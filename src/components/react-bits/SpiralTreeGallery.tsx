@@ -30,7 +30,7 @@ const DESKTOP_MEDIA_QUERY = '(min-width: 768px)';
 const TOTAL_HELIX_SWEEP_DEG = 420;
 const HELIX_RADIUS_X = 210;
 const HELIX_RADIUS_Z = 180;
-const HELIX_VERTICAL_STEP = 112;
+const HELIX_VERTICAL_STEP = 84;
 
 function useIsDesktop(): boolean {
   const [isDesktop, setIsDesktop] = useState<boolean>(() => {
@@ -192,12 +192,12 @@ export function SpiralTreeGallery({
         <div
           ref={stageRef}
           data-testid="lookbook-spiral-stage"
-          className="relative flex min-h-[100dvh] w-full flex-col justify-between overflow-hidden pt-20 pb-8"
+          className="relative flex min-h-[100dvh] w-full flex-col justify-between overflow-x-clip pt-20 pb-10"
           style={{ perspective: '1200px' }}
         >
           <div className="relative grid w-full flex-1 grid-cols-1 items-center gap-8 lg:grid-cols-12">
-            {/* 3D Helical stage + central axis — overflow-hidden prevents background frames spilling over caption panel */}
-            <div className="relative flex min-h-[60dvh] w-full items-center justify-center overflow-hidden lg:col-span-8">
+            {/* 3D Helical stage + central axis — overflow-x-clip prevents horizontal spill into caption panel while keeping vertical orbit unclipped */}
+            <div className="relative flex min-h-[74dvh] md:min-h-[78dvh] w-full items-center justify-center overflow-x-clip overflow-y-visible py-8 lg:col-span-8">
               {/* Subtle radial axis depth glow behind the 1px hairline */}
               <div
                 data-testid="spiral-axis-glow"
