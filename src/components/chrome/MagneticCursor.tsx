@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { useTheme } from '../../context/ThemeContext';
 
 const HOVER_FINE_QUERY = '(hover: hover) and (pointer: fine)';
+const CLICKABLE_SELECTOR = 'a, button, [role="button"]';
 
 function matchesHoverFine(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
@@ -11,14 +12,85 @@ function matchesHoverFine(): boolean {
   return window.matchMedia(HOVER_FINE_QUERY).matches;
 }
 
+function getVisibleTextWithoutAriaHidden(root: Element): string {
+  const parts: string[] = [];
+
+  const walk = (node: Node) => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      const value = node.textContent?.trim();
+      if (value) parts.push(value);
+      return;
+    }
+    if (node.nodeType === Node.ELEMENT_NODE) {
+      const el = node as Element;
+      if (el.getAttribute('aria-hidden') === 'true') {
+        return;
+      }
+      for (const child of Array.from(el.childNodes)) {
+        walk(child);
+      }
+    }
+  };
+
+  walk(root);
+  return parts.join(' ').replace(/\s+/g, ' ').trim();
+}
+
+function resolveCursorTarget(rawTarget: Element | null): {
+  label: string;
+  interactive: boolean;
+} {
+  if (!rawTarget) {
+    return { label: '', interactive: false };
+  }
+
+  const clickable = rawTarget.closest?.(CLICKABLE_SELECTOR) ?? null;
+  const cursorLabelEl = rawTarget.closest?.('[data-cursor-label]') ?? null;
+  const cursorEl = rawTarget.closest?.('[data-cursor]') ?? null;
+
+  // 1. Explicit data-cursor-label / data-cursor on the clickable itself (or ancestor) wins
+  const explicitLabel =
+    clickable?.getAttribute('data-cursor-label')?.trim() ||
+    cursorLabelEl?.getAttribute('data-cursor-label')?.trim() ||
+    clickable?.getAttribute('data-cursor')?.trim() ||
+    cursorEl?.getAttribute('data-cursor')?.trim() ||
+    '';
+
+  if (explicitLabel) {
+    return { label: explicitLabel, interactive: true };
+  }
+
+  // 2. Otherwise derive a clean visible label from the clickable element
+  if (clickable) {
+    const visibleText = getVisibleTextWithoutAriaHidden(clickable);
+    if (visibleText) {
+      return { label: visibleText, interactive: true };
+    }
+    const aria = clickable.getAttribute('aria-label')?.trim();
+    if (aria) {
+      return { label: aria, interactive: true };
+    }
+    return { label: 'OPEN', interactive: true };
+  }
+
+  return { label: '', interactive: false };
+}
+
 export function MagneticCursor() {
   const { prefersReducedMotion } = useTheme();
   const [isHoverFine, setIsHoverFine] = useState<boolean>(matchesHoverFine);
   const [cursorLabel, setCursorLabel] = useState<string>('');
+  const [isInteractive, setIsInteractive] = useState<boolean>(false);
+  const [isPressed, setIsPressed] = useState<boolean>(false);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const dotRef = useRef<HTMLDivElement | null>(null);
   const ringRef = useRef<HTMLDivElement | null>(null);
+  const hasLabelRef = useRef<boolean>(false);
+  const isPressedRef = useRef<boolean>(false);
+
+  hasLabelRef.current = cursorLabel.length > 0;
+  isPressedRef.current = isPressed;
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
@@ -64,6 +136,35 @@ export function MagneticCursor() {
     const ringYTo = ringEl
       ? gsap.quickTo(ringEl, 'y', { duration: 0.32, ease: 'power3.out' })
       : null;
+    const ringScaleXTo = ringEl
+      ? gsap.quickTo(ringEl, 'scaleX', { duration: 0.2, ease: 'power2.out' })
+      : null;
+    const ringScaleYTo = ringEl
+      ? gsap.quickTo(ringEl, 'scaleY', { duration: 0.2, ease: 'power2.out' })
+      : null;
+    const ringRotateTo = ringEl
+      ? gsap.quickTo(ringEl, 'rotation', { duration: 0.2, ease: 'power2.out' })
+      : null;
+
+    let lastX: number | null = null;
+    let lastY: number | null = null;
+    let restTimerId: number | null = null;
+
+    const resetRingShape = (pressed = isPressedRef.current) => {
+      const targetScale = pressed ? 0.85 : 1;
+      ringScaleXTo?.(targetScale);
+      ringScaleYTo?.(targetScale);
+      ringRotateTo?.(0);
+    };
+
+    const syncFromElement = (el: Element | null) => {
+      const next = resolveCursorTarget(el);
+      setCursorLabel(next.label);
+      setIsInteractive(next.interactive);
+      if (next.label) {
+        resetRingShape();
+      }
+    };
 
     const handlePointerMove = (event: PointerEvent) => {
       if (containerEl && containerEl.style.opacity !== '1') {
@@ -73,20 +174,57 @@ export function MagneticCursor() {
       dotYTo?.(event.clientY);
       ringXTo?.(event.clientX);
       ringYTo?.(event.clientY);
+
+      const elementUnderPointer =
+        typeof document.elementFromPoint === 'function'
+          ? document.elementFromPoint(event.clientX, event.clientY)
+          : null;
+      syncFromElement(elementUnderPointer ?? (event.target as Element | null));
+
+      if (lastX !== null && lastY !== null && !hasLabelRef.current && !isPressedRef.current) {
+        const dx = event.clientX - lastX;
+        const dy = event.clientY - lastY;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist > 2) {
+          const stretch = Math.min(dist / 55, 0.16);
+          const angleDeg = (Math.atan2(dy, dx) * 180) / Math.PI;
+          ringScaleXTo?.(1 + stretch);
+          ringScaleYTo?.(1 - stretch * 0.75);
+          ringRotateTo?.(angleDeg);
+
+          if (restTimerId !== null) {
+            window.clearTimeout(restTimerId);
+          }
+          restTimerId = window.setTimeout(() => {
+            resetRingShape();
+            restTimerId = null;
+          }, 80);
+        }
+      }
+
+      lastX = event.clientX;
+      lastY = event.clientY;
     };
 
     const handlePointerOver = (event: PointerEvent) => {
-      const target = event.target as Element | null;
-      const cursorTarget = target?.closest?.('[data-cursor]');
-      const label = cursorTarget?.getAttribute('data-cursor') ?? '';
-      setCursorLabel(label);
+      syncFromElement(event.target as Element | null);
     };
 
     const handlePointerOut = (event: PointerEvent) => {
-      const related = event.relatedTarget as Element | null;
-      const nextTarget = related?.closest?.('[data-cursor]');
-      const nextLabel = nextTarget?.getAttribute('data-cursor') ?? '';
-      setCursorLabel(nextLabel);
+      syncFromElement(event.relatedTarget as Element | null);
+    };
+
+    const handlePointerDown = () => {
+      setIsPressed(true);
+      isPressedRef.current = true;
+      resetRingShape(true);
+    };
+
+    const handlePointerUp = () => {
+      setIsPressed(false);
+      isPressedRef.current = false;
+      resetRingShape(false);
     };
 
     const handleMouseLeave = () => {
@@ -94,20 +232,35 @@ export function MagneticCursor() {
         containerEl.style.opacity = '0';
       }
       setCursorLabel('');
+      setIsInteractive(false);
+      setIsPressed(false);
+      isPressedRef.current = false;
+      resetRingShape(false);
     };
 
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    window.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('pointerup', handlePointerUp);
     document.addEventListener('pointerover', handlePointerOver);
     document.addEventListener('pointerout', handlePointerOut);
     document.addEventListener('mouseleave', handleMouseLeave);
 
     return () => {
       root.classList.remove('has-custom-cursor');
+      if (restTimerId !== null) {
+        window.clearTimeout(restTimerId);
+      }
+      if (dotEl) gsap.killTweensOf(dotEl);
+      if (ringEl) gsap.killTweensOf(ringEl);
       window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('pointerup', handlePointerUp);
       document.removeEventListener('pointerover', handlePointerOver);
       document.removeEventListener('pointerout', handlePointerOut);
       document.removeEventListener('mouseleave', handleMouseLeave);
       setCursorLabel('');
+      setIsInteractive(false);
+      setIsPressed(false);
     };
   }, [isEnabled]);
 
@@ -116,31 +269,38 @@ export function MagneticCursor() {
   }
 
   const hasLabel = cursorLabel.length > 0;
+  const cursorState = hasLabel ? 'labeled' : isInteractive ? 'interactive' : 'idle';
 
   return (
     <div
       ref={containerRef}
       aria-hidden="true"
       data-testid="magnetic-cursor"
+      data-state={cursorState}
+      data-pressed={isPressed ? 'true' : 'false'}
       style={{ opacity: 0 }}
       className="pointer-events-none fixed top-0 left-0 z-50 transition-opacity duration-150"
     >
       <div
         ref={dotRef}
         data-testid="magnetic-cursor-dot"
-        className="fixed top-0 left-0 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent-soft"
+        className={`fixed top-0 left-0 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent transition-[width,height,opacity] duration-150 ${
+          hasLabel ? 'h-2 w-2 opacity-0' : 'h-2.5 w-2.5 opacity-100'
+        }`}
       />
       <div
         ref={ringRef}
         data-testid="magnetic-cursor-ring"
-        className={`fixed top-0 left-0 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border transition-[width,height,padding,background-color,border-color] duration-200 ${
+        className={`fixed top-0 left-0 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center border transition-[width,height,padding,background-color,border-color] duration-200 ${
           hasLabel
-            ? 'h-8 w-auto min-w-[64px] border-accent-soft/50 bg-glass/80 px-3 backdrop-blur-md'
-            : 'h-9 w-9 border-accent-soft/60'
+            ? 'h-11 w-auto min-w-[96px] rounded-[500px] border-[#4d4d4d] bg-black/75 px-5 backdrop-blur-[4px]'
+            : isInteractive
+              ? 'h-[76px] w-[76px] rounded-full border-accent/65 bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--accent-primary)_22%,transparent),rgba(255,255,255,0.05))] backdrop-blur-[5px]'
+              : 'h-14 w-14 rounded-full border-white/25 bg-[radial-gradient(closest-side,rgba(255,255,255,0.10),rgba(255,255,255,0.015))] backdrop-blur-[4px]'
         }`}
       >
         {hasLabel ? (
-          <span className="font-label text-[10px] font-semibold uppercase tracking-[0.18em] text-ink">
+          <span className="max-w-[240px] truncate whitespace-nowrap font-label text-[11px] font-normal uppercase tracking-[0.18em] text-[#ffffff]">
             {cursorLabel}
           </span>
         ) : null}
