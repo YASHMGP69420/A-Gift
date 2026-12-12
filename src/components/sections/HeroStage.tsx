@@ -5,7 +5,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowDown, Pause, Play, Sparkles } from 'lucide-react';
 import { useMode } from '../../context/ModeContext';
-import { useOptionalMotion } from '../../context/MotionContext';
 import { useTheme } from '../../context/ThemeContext';
 import { BIRTHDAY_DATA } from '../../data/birthday';
 import { PROFILE } from '../../data/profile';
@@ -19,8 +18,6 @@ const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export function HeroStage() {
   const { isBirthdayMode } = useMode();
-  const motionCtx = useOptionalMotion();
-  const lenis = motionCtx?.lenis ?? null;
   const {
     looks,
     activeLook,
@@ -131,64 +128,48 @@ export function HeroStage() {
       onBlurCapture={handleBlurCapture}
       className="min-h-dvh text-ink p-4 md:p-6 flex flex-col overflow-x-clip"
     >
-      <div className="relative flex-1 min-h-[calc(100dvh-2rem)] md:min-h-[calc(100dvh-3rem)] flex flex-col justify-between overflow-hidden">
+      <div className="relative flex-1 min-h-[calc(100dvh-2rem)] md:min-h-[calc(100dvh-3rem)] border border-[rgba(250,248,245,0.14)] flex flex-col justify-between overflow-hidden">
+        {/* Corner architectural hairlines */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 left-0 h-4 w-4 border-t border-l border-accent/30 z-20"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 right-0 h-4 w-4 border-t border-r border-accent/30 z-20"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-0 left-0 h-4 w-4 border-b border-l border-accent/30 z-20"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-0 right-0 h-4 w-4 border-b border-r border-accent/30 z-20"
+        />
 
-        {/* Edge-pinned header */}
-        <header className="relative z-20 flex items-center justify-between gap-4 p-4 md:p-6">
-          <span className="font-label text-[11px] font-normal uppercase tracking-[0.18em] text-[#ffffff]">
+        {/* Edge-pinned 2-column header */}
+        <header className="relative z-20 flex items-center justify-between p-4 md:p-6">
+          <span className="font-label text-xs font-semibold uppercase tracking-[0.18em] text-[#ffffff]">
             {PROFILE.brandMark}
           </span>
 
-          <div className="flex items-center gap-3 md:gap-4">
-            <nav
-              aria-label="Primary sections"
-              className="hidden md:flex items-center gap-2"
-            >
-              {[
-                { href: '#projects', label: 'Works' },
-                { href: '#lookbook', label: 'Lookbook' },
-                { href: '#contact', label: 'Connect' },
-              ].map((item, idx) => (
-                <div key={item.href} className="inline-flex items-center gap-2">
-                  {idx > 0 && (
-                    <span aria-hidden="true" className="text-[#808080] text-xs select-none">
-                      ·
-                    </span>
-                  )}
-                  <a
-                    href={item.href}
-                    onClick={(event) => {
-                      if (lenis) {
-                        event.preventDefault();
-                        lenis.scrollTo(item.href);
-                      }
-                    }}
-                    className="inline-flex items-center rounded-[5px] border-2 border-white/60 px-[6px] py-[1px] font-label text-[11px] font-normal uppercase tracking-[0.12em] text-[#ffffff] hover:border-white hover:bg-white/10 transition-[opacity,border-color,background-color] duration-300 ease-out focus-visible:outline-1 focus-visible:outline-white/60"
-                  >
-                    {item.label}
-                  </a>
-                </div>
-              ))}
-            </nav>
-
-            <span className="inline-flex items-center gap-2 rounded-[500px] border border-[#4d4d4d] bg-black/50 backdrop-blur-[4px] px-[14px] py-[3px] font-label text-[11px] font-normal uppercase tracking-[0.16em] text-[#ffffff]">
-              {isBirthdayMode ? (
-                <Sparkles className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
-              ) : (
-                <span
-                  aria-hidden="true"
-                  className="h-1.5 w-1.5 rounded-full bg-accent"
-                />
-              )}
-              <span>{isBirthdayMode ? BIRTHDAY_DATA.editionBadge : 'REGULAR'}</span>
-            </span>
-          </div>
+          <span className="inline-flex items-center gap-2 font-label text-xs font-semibold uppercase tracking-[0.18em] text-ink/90 border border-accent/60 bg-black/60 backdrop-blur-md px-3 py-1.5">
+            {isBirthdayMode ? (
+              <Sparkles className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
+            ) : (
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 rounded-full bg-accent"
+              />
+            )}
+            <span>{isBirthdayMode ? BIRTHDAY_DATA.editionBadge : 'REGULAR'}</span>
+          </span>
         </header>
 
-        {/* Centered Portal Portrait Frame floating in #000000 void */}
+        {/* Portrait Canvas: mobile 62dvh portrait-first, desktop full-bleed backdrop */}
         <div
           ref={portraitContainerRef}
-          className="mx-auto my-auto relative w-[min(76vw,380px)] md:w-[min(42vw,440px)] aspect-[4/5] rounded-t-[500px] rounded-b-[12px] md:rounded-full overflow-hidden border border-[#4d4d4d] bg-black/50 ring-1 ring-[var(--accent-primary)]/45"
+          className="relative h-[62dvh] md:absolute md:inset-0 md:h-auto overflow-hidden"
         >
           <AnimatePresence mode="sync">
             {hasImageError ? (
@@ -239,24 +220,24 @@ export function HeroStage() {
                   duration: prefersReducedMotion ? 0 : 0.8,
                   ease: EDITORIAL_EASE,
                 }}
-                className="absolute inset-0 h-full w-full object-cover object-[50%_18%] select-none"
+                className="absolute inset-0 h-full w-full object-cover object-center select-none"
               />
             )}
           </AnimatePresence>
 
-          {/* Subtle portal rim vignette */}
+          {/* Bottom gradient scrim for razor-sharp typography over any dress color */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 z-10"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 z-10"
             style={{
               background:
-                'linear-gradient(to top, rgba(0, 0, 0, 0.65) 0%, transparent 100%)',
+                'linear-gradient(to top, rgba(0, 0, 0, 0.72) 0%, transparent 100%)',
             }}
           />
         </div>
 
         {/* Bottom Editorial Overlay */}
-        <div className="relative z-20 mt-auto flex flex-col gap-6 p-4 md:p-6">
+        <div className="relative z-20 mt-auto flex flex-col gap-6 p-4 md:p-6 -mt-12 md:mt-auto">
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             {/* Headline & Subtitle */}
             <div className="max-w-4xl">

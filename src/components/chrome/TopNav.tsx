@@ -40,7 +40,7 @@ export function TopNav() {
   return (
     <header
       aria-label="Sticky navigation"
-      className="fixed top-0 inset-x-0 z-30 h-[68px] px-5 md:px-12 flex items-center justify-between bg-black/75 backdrop-blur-[4px] border-b border-[#4d4d4d] transition-opacity duration-300"
+      className="fixed top-0 inset-x-0 z-30 h-[68px] px-5 md:px-12 flex items-center justify-between bg-black/60 backdrop-blur-md shadow-[inset_0_-1px_0_0_rgba(255,255,255,0.08)] transition-opacity duration-300"
     >
       <a
         href="#"
@@ -51,51 +51,43 @@ export function TopNav() {
             lenis.scrollTo(0);
           }
         }}
-        className="font-label text-[11px] font-normal uppercase tracking-[0.18em] text-[#ffffff] hover:text-accent transition-colors duration-200 ease-out"
+        className="font-label text-xs font-semibold uppercase tracking-[0.18em] text-[#ffffff] hover:text-accent-soft transition-colors"
       >
         {PROFILE.brandMark}
       </a>
 
-      <div className="flex items-center gap-3 md:gap-4">
-        <nav
-          aria-label="Sticky sections"
-          className="hidden md:flex items-center gap-2"
-        >
-          {NAV_LINKS.map((item, idx) => (
-            <div key={item.href} className="inline-flex items-center gap-2">
-              {idx > 0 && (
-                <span aria-hidden="true" className="text-[#808080] text-xs select-none">
-                  ·
-                </span>
-              )}
-              <a
-                href={item.href}
-                onClick={(event) => {
-                  if (lenis) {
-                    event.preventDefault();
-                    lenis.scrollTo(item.href);
-                  }
-                }}
-                className="inline-flex items-center rounded-[5px] border-2 border-white/60 px-[6px] py-[1px] font-label text-[11px] font-normal uppercase tracking-[0.12em] text-[#ffffff] hover:border-white hover:bg-white/10 transition-[opacity,border-color,background-color] duration-300 ease-out focus-visible:outline-1 focus-visible:outline-white/60"
-              >
-                {item.label}
-              </a>
-            </div>
-          ))}
-        </nav>
+      <nav
+        aria-label="Sticky sections"
+        className="hidden md:flex items-center gap-6 absolute left-1/2 -translate-x-1/2"
+      >
+        {NAV_LINKS.map((item) => (
+          <a
+            key={item.href}
+            href={item.href}
+            onClick={(event) => {
+              if (lenis) {
+                event.preventDefault();
+                lenis.scrollTo(item.href);
+              }
+            }}
+            className="font-label text-xs font-semibold uppercase tracking-[0.18em] text-ink/80 hover:text-accent-soft transition-colors"
+          >
+            {item.label}
+          </a>
+        ))}
+      </nav>
 
-        <span className="inline-flex items-center gap-2 rounded-[500px] border border-[#4d4d4d] bg-[#343755]/80 px-[14px] py-[3px] font-label text-[11px] font-normal uppercase tracking-[0.16em] text-[#ffffff]">
-          {isBirthdayMode ? (
-            <Sparkles className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
-          ) : (
-            <span
-              aria-hidden="true"
-              className="h-1.5 w-1.5 rounded-full bg-accent"
-            />
-          )}
-          <span>{isBirthdayMode ? BIRTHDAY_DATA.editionBadge : 'REGULAR'}</span>
-        </span>
-      </div>
+      <span className="inline-flex items-center gap-2 font-label text-xs font-semibold uppercase tracking-[0.18em] text-ink/90 border border-accent/60 bg-black/60 backdrop-blur-md px-3 py-1.5">
+        {isBirthdayMode ? (
+          <Sparkles className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
+        ) : (
+          <span
+            aria-hidden="true"
+            className="h-1.5 w-1.5 rounded-full bg-accent"
+          />
+        )}
+        <span>{isBirthdayMode ? BIRTHDAY_DATA.editionBadge : 'REGULAR'}</span>
+      </span>
     </header>
   );
 }
