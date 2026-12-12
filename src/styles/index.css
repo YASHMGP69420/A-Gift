@@ -117,6 +117,15 @@
     background-color: var(--accent-primary);
     color: var(--selection-fg, #000000);
   }
+
+  img,
+  picture {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-user-drag: none;
+    -khtml-user-drag: none;
+    -moz-user-drag: none;
+  }
 }
 
 .ghost-card {
