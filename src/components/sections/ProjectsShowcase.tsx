@@ -170,10 +170,10 @@ export function ProjectsShowcase() {
     <section
       id="projects"
       aria-label="Selected Works"
-      className="relative overflow-hidden px-4 py-24 text-[#ffffff] md:px-10 md:py-32"
+      className="relative overflow-hidden px-5 py-12 text-[#ffffff] md:px-10 md:py-16 lg:px-14"
     >
-      <div className="relative mx-auto max-w-7xl">
-        <header className="mb-10 flex flex-col gap-6 border-b border-[#4d4d4d] pb-8 md:flex-row md:items-end md:justify-between">
+      <div className="relative mx-auto max-w-[1440px]">
+        <header className="mb-6 flex flex-col gap-6 border-b border-[#4d4d4d] pb-6 md:mb-8 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="font-label text-[11px] font-normal uppercase tracking-[0.2em]">
               <ShinyText text="01 — CASE STUDIES" />
@@ -266,8 +266,8 @@ export function ProjectsShowcase() {
                     ? 'aspect-[4/5]'
                     : 'aspect-[16/10]';
                   const widthClass = isPortrait
-                    ? 'w-[82vw] sm:w-[68vw] md:w-[44vw] lg:w-[36vw]'
-                    : 'w-[88vw] sm:w-[76vw] md:w-[54vw] lg:w-[46vw]';
+                    ? 'w-[84vw] sm:w-[70vw] md:w-[46vw] lg:w-[38vw]'
+                    : 'w-[90vw] sm:w-[78vw] md:w-[58vw] lg:w-[52vw]';
 
                   return (
                     <article
@@ -286,7 +286,7 @@ export function ProjectsShowcase() {
                           className="group block min-h-[44px] w-full rounded-[12px] border border-[#4d4d4d] bg-black/50 px-[28px] py-6 text-left backdrop-blur-[4px] transition-[opacity,transform,border-color] duration-300 ease-out hover:-translate-y-1 hover:border-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                         >
                           <div
-                            className={`relative w-full overflow-hidden rounded-[12px] border border-[#4d4d4d]/60 bg-black ${aspectClass}`}
+                            className={`relative h-[52dvh] md:h-[58dvh] lg:h-[62dvh] w-full overflow-hidden rounded-[12px] border border-[#4d4d4d]/60 bg-black ${aspectClass}`}
                           >
                             <img
                               src={project.coverImage}
@@ -307,7 +307,7 @@ export function ProjectsShowcase() {
                                   {project.category}
                                 </span>
                               </div>
-                              <h3 className="mt-1.5 truncate font-display text-2xl font-bold uppercase leading-[0.95] tracking-[-0.01em] text-[#ffffff] transition-colors group-hover:text-accent md:text-4xl">
+                              <h3 className="mt-1.5 truncate font-display text-2xl font-bold uppercase leading-[0.95] tracking-[-0.01em] text-[#ffffff] transition-colors group-hover:text-accent md:text-4xl lg:text-[42px]">
                                 {project.title}
                               </h3>
                             </div>
