@@ -313,19 +313,12 @@ export function HeroStage({
                               }
                             : undefined
                         }
-                        className={`relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 px-2.5 font-label text-[12px] font-bold uppercase tracking-[0.16em] transition-all duration-300 ease-out focus-visible:outline-2 focus-visible:outline-accent-soft rounded-[500px] ${
+                        className={`relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2.5 font-label text-[12px] font-bold uppercase tracking-[0.16em] transition-all duration-300 ease-out focus-visible:outline-2 focus-visible:outline-accent-soft rounded-[500px] ${
                           isActive
                             ? ''
                             : 'text-[#c6c6c6] hover:text-[#ffffff] hover:bg-white/10'
                         }`}
                       >
-                        {!isActive && (
-                          <span
-                            aria-hidden="true"
-                            style={{ backgroundColor: lookAccent }}
-                            className="h-1.5 w-1.5 rounded-full opacity-80"
-                          />
-                        )}
                         <span>{look.index}</span>
                         {isActive && (
                           <span

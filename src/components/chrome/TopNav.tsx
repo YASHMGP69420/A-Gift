@@ -46,10 +46,10 @@ export function TopNav({ introActive = false }: TopNavProps) {
 
   const marginTop = useTransform(smooth, [0, 1], [28, 0]);
   const marginRight = useTransform(smooth, [0, 1], [28, 0]);
-  const width = useTransform(smooth, (v) => `calc(236px + (100% - 236px) * ${v.toFixed(4)})`);
+  const width = useTransform(smooth, (v) => `calc(288px + (100% - 288px) * ${v.toFixed(4)})`);
   const height = useTransform(smooth, [0, 1], [38, 68]);
   const borderRadius = useTransform(smooth, [0, 1], [999, 0]);
-  const paddingX = useTransform(smooth, [0, 1], [16, 40]);
+  const paddingX = useTransform(smooth, [0, 1], [20, 40]);
   const backgroundColor = useTransform(
     smooth,
     [0, 1],
@@ -75,7 +75,7 @@ export function TopNav({ introActive = false }: TopNavProps) {
           marginTop,
           marginRight,
           width,
-          minWidth: '236px',
+          minWidth: '288px',
           maxWidth: '100%',
           height,
           borderRadius,
