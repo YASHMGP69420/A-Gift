@@ -29,10 +29,10 @@ export interface SpiralTreeGalleryProps {
 }
 
 const DESKTOP_MEDIA_QUERY = '(min-width: 768px)';
-const TOTAL_HELIX_SWEEP_DEG = 300;
-const HELIX_RADIUS_X = 330;
-const HELIX_RADIUS_Z = 260;
-const HELIX_VERTICAL_STEP = 150;
+const TOTAL_HELIX_SWEEP_DEG = 420;
+const HELIX_RADIUS_X = 270;
+const HELIX_RADIUS_Z = 210;
+const HELIX_VERTICAL_STEP = 84;
 
 function useIsDesktop(): boolean {
   const [isDesktop, setIsDesktop] = useState<boolean>(() => {
@@ -246,10 +246,10 @@ export function SpiralTreeGallery({
                   const y = (idx - scrollProgress * maxIndex) * HELIX_VERTICAL_STEP;
 
                   const depthNorm = (Math.cos(rad) + 1) / 2;
-                  const scale = 0.68 + depthNorm * 0.36;
-                  const opacity = 0.24 + depthNorm * 0.76;
+                  const scale = 0.72 + depthNorm * 0.38;
+                  const opacity = 0.28 + depthNorm * 0.72;
                   const zIndex = Math.round(depthNorm * 40) + (idx === activeIndex ? 10 : 0);
-                  const rotateY = Math.max(-36, Math.min(36, Math.sin(rad) * 24));
+                  const rotateY = Math.max(-38, Math.min(38, Math.sin(rad) * 26));
                   const isFront = idx === activeIndex;
 
                   return (
@@ -266,7 +266,7 @@ export function SpiralTreeGallery({
                         opacity: Number(opacity.toFixed(3)),
                         zIndex,
                       }}
-                      className="group absolute w-[210px] text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-primary)] md:w-[240px] lg:w-[260px]"
+                      className="group absolute w-[240px] text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-primary)] md:w-[280px] lg:w-[310px]"
                     >
                       <TiltedCard
                         maxTilt={8}
@@ -276,7 +276,7 @@ export function SpiralTreeGallery({
                             : 'border-[#4d4d4d]'
                         }`}
                       >
-                        <div className={`max-h-[30dvh] w-full overflow-hidden ${getAspectClass(item.aspect)}`}>
+                        <div className={`max-h-[38dvh] w-full overflow-hidden ${getAspectClass(item.aspect)}`}>
                           <img
                             src={item.imageUrl}
                             alt={item.imageAlt}
