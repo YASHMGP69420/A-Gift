@@ -1,4 +1,4 @@
-import { useRef, useState, type FocusEvent } from 'react';
+import { useEffect, useRef, useState, type FocusEvent } from 'react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -16,7 +16,11 @@ gsap.registerPlugin(ScrollTrigger);
 
 const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
-export function HeroStage() {
+interface HeroStageProps {
+  introActive?: boolean;
+}
+
+export function HeroStage({ introActive = false }: HeroStageProps) {
   const { isBirthdayMode } = useMode();
   const {
     looks,
@@ -29,6 +33,14 @@ export function HeroStage() {
     setHoverPaused,
     setFocusPaused,
   } = useTheme();
+
+  useEffect(() => {
+    if (introActive) {
+      setHoverPaused(true);
+      return () => setHoverPaused(false);
+    }
+    return undefined;
+  }, [introActive, setHoverPaused]);
 
   const prefersReducedMotion = Boolean(useReducedMotion());
   const [failedLookIds, setFailedLookIds] = useState<Record<string, boolean>>({});

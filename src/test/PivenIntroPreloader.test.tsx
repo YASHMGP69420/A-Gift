@@ -45,12 +45,12 @@ describe('PivenIntroPreloader', () => {
     expect(screen.getByText(/Sipra/i)).toBeInTheDocument();
     expect(onComplete).not.toHaveBeenCalled();
 
-    // Advance through particle/develop phase (2450ms) then exit fade (480ms)
+    // Advance through particle/develop phase (2450ms) then exit fade (650ms)
     act(() => {
       vi.advanceTimersByTime(2500);
     });
     act(() => {
-      vi.advanceTimersByTime(550);
+      vi.advanceTimersByTime(700);
     });
 
     expect(onComplete).toHaveBeenCalledTimes(1);
@@ -85,7 +85,7 @@ describe('PivenIntroPreloader', () => {
     fireEvent.keyDown(window, { key: 'Escape' });
 
     act(() => {
-      vi.advanceTimersByTime(520);
+      vi.advanceTimersByTime(700);
     });
 
     expect(onComplete).toHaveBeenCalledTimes(1);

@@ -79,8 +79,8 @@ function samplePortraitParticles(
   height: number,
 ): Particle[] {
   const offscreen = document.createElement('canvas');
-  const sampleW = 120;
-  const sampleH = 150;
+  const sampleW = 140;
+  const sampleH = 140;
   offscreen.width = sampleW;
   offscreen.height = sampleH;
   const offCtx = offscreen.getContext('2d');
@@ -88,18 +88,35 @@ function samplePortraitParticles(
     return buildFallbackParticles(width, height);
   }
 
-  offCtx.drawImage(img, 0, 0, sampleW, sampleH);
+  // Match HeroStage frame geometry (p-4 = 16px on mobile, md:p-6 = 24px on desktop)
+  const pad = width >= 768 ? 24 : 16;
+  const frameX = pad;
+  const frameY = pad;
+  const frameW = Math.max(1, width - pad * 2);
+  const frameH = width >= 768 ? Math.max(1, height - pad * 2) : Math.max(1, height * 0.62);
+
+  // Compute object-cover crop from natural image aspect into frame
+  const imgRatio = (img.naturalWidth || 4) / (img.naturalHeight || 5);
+  const frameRatio = frameW / frameH;
+  let sx0 = 0;
+  let sy0 = 0;
+  let sw = img.naturalWidth || sampleW;
+  let sh = img.naturalHeight || sampleH;
+  if (imgRatio > frameRatio) {
+    sw = sh * frameRatio;
+    sx0 = ((img.naturalWidth || sw) - sw) * 0.5;
+  } else {
+    sh = sw / frameRatio;
+    sy0 = ((img.naturalHeight || sh) - sh) * 0.5;
+  }
+
+  offCtx.drawImage(img, sx0, sy0, sw, sh, 0, 0, sampleW, sampleH);
   let data: Uint8ClampedArray;
   try {
     data = offCtx.getImageData(0, 0, sampleW, sampleH).data;
   } catch {
     return buildFallbackParticles(width, height);
   }
-
-  const targetH = Math.min(height * 0.72, 560);
-  const targetW = targetH * 0.8;
-  const offsetX = width * 0.5 - targetW * 0.5;
-  const offsetY = height * 0.5 - targetH * 0.5;
 
   const particles: Particle[] = [];
   const step = 2;
@@ -111,22 +128,22 @@ function samplePortraitParticles(
       const g = data[idx + 1] ?? 0;
       const b = data[idx + 2] ?? 0;
       const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-      if (lum < 0.14) continue;
+      if (lum < 0.12) continue;
 
       const nx = sx / sampleW;
       const ny = sy / sampleH;
-      const tx = offsetX + nx * targetW;
-      const ty = offsetY + ny * targetH;
+      const tx = frameX + nx * frameW;
+      const ty = frameY + ny * frameH;
       const seed = sx * 37 + sy * 91;
 
       particles.push({
-        x0: tx - width * 0.22 - (1 - nx) * width * 0.25,
-        y0: ty + Math.sin(seed) * height * 0.24,
+        x0: tx - width * 0.18 - (1 - nx) * width * 0.22,
+        y0: ty + Math.sin(seed) * height * 0.18,
         tx,
         ty,
-        size: 0.9 + lum * 1.4,
-        alpha: Math.min(1, 0.25 + lum * 0.75),
-        delay: nx * 0.35,
+        size: 1.0 + lum * 1.4,
+        alpha: Math.min(1, 0.22 + lum * 0.72),
+        delay: nx * 0.32,
       });
     }
   }
@@ -174,7 +191,7 @@ export function PivenIntroPreloader({ onComplete }: PivenIntroPreloaderProps) {
     if (phase === 'done') return;
 
     if (phase === 'exiting') {
-      const exitTimer = window.setTimeout(finish, 480);
+      const exitTimer = window.setTimeout(finish, 650);
       return () => window.clearTimeout(exitTimer);
     }
 
@@ -285,9 +302,11 @@ export function PivenIntroPreloader({ onComplete }: PivenIntroPreloaderProps) {
       data-testid="piven-intro-preloader"
       initial={{ opacity: 1 }}
       animate={{ opacity: phase === 'exiting' ? 0 : 1 }}
-      transition={{ duration: 0.48, ease: 'easeOut' }}
+      transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
       onClick={handleSkip}
-      className="fixed inset-0 z-50 bg-[#0b0b0c] overflow-hidden cursor-pointer select-none"
+      className={`fixed inset-0 z-50 bg-[#0b0b0c] overflow-hidden select-none ${
+        phase === 'exiting' ? 'pointer-events-none' : 'cursor-pointer'
+      }`}
     >
       {/* SVG Liquid Goo Filter (Piven Ilya style) */}
       <svg aria-hidden="true" className="absolute h-0 w-0 pointer-events-none">
@@ -313,27 +332,38 @@ export function PivenIntroPreloader({ onComplete }: PivenIntroPreloaderProps) {
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        className="absolute inset-0 h-full w-full pointer-events-none"
+        className="absolute inset-0 h-full w-full pointer-events-none z-10"
       />
 
-      {/* Photographic Develop Layer */}
+      {/* Photographic Develop Layer — pixel-aligned with HeroStage */}
       {heroImageUrl && (
         <motion.div
           aria-hidden="true"
-          initial={{ opacity: 0, filter: 'grayscale(1) contrast(1.25) brightness(0.7)' }}
+          initial={{ opacity: 0, filter: 'grayscale(1) contrast(1.2) brightness(0.72)' }}
           animate={
             phase === 'developing' || phase === 'exiting'
-              ? { opacity: 0.85, filter: 'grayscale(0) contrast(1.02) brightness(0.92)' }
-              : { opacity: 0, filter: 'grayscale(1) contrast(1.25) brightness(0.7)' }
+              ? { opacity: 1, filter: 'grayscale(0) contrast(1) brightness(1)' }
+              : { opacity: 0, filter: 'grayscale(1) contrast(1.2) brightness(0.72)' }
           }
-          transition={{ duration: 0.95, ease: 'easeOut' }}
-          className="absolute inset-0 flex items-center justify-center pointer-events-none"
+          transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
+          className="absolute inset-0 p-4 md:p-6 flex flex-col pointer-events-none"
         >
-          <img
-            src={heroImageUrl}
-            alt=""
-            className="h-[72vh] max-h-[560px] w-auto aspect-[4/5] object-cover object-center opacity-90"
-          />
+          <div className="relative flex-1 min-h-[calc(100dvh-2rem)] md:min-h-[calc(100dvh-3rem)] border border-[rgba(250,248,245,0.14)] overflow-hidden flex flex-col justify-between">
+            <div className="relative h-[62dvh] md:absolute md:inset-0 md:h-auto overflow-hidden">
+              <img
+                src={heroImageUrl}
+                alt=""
+                className="absolute inset-0 h-full w-full object-cover object-center select-none"
+              />
+              <div
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 z-10"
+                style={{
+                  background:
+                    'linear-gradient(to top, rgba(0, 0, 0, 0.72) 0%, transparent 100%)',
+                }}
+              />
+            </div>
+          </div>
         </motion.div>
       )}
 

@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import { FilmGrainOverlay } from './components/chrome/FilmGrainOverlay';
 import { MagneticCursor } from './components/chrome/MagneticCursor';
@@ -20,16 +20,17 @@ const BirthdayExperience = lazy(
 
 function PortfolioShell() {
   const { isBirthdayMode } = useMode();
+  const [introActive, setIntroActive] = useState(true);
 
   return (
     <>
-      <PivenIntroPreloader />
+      <PivenIntroPreloader onComplete={() => setIntroActive(false)} />
       <SilkBackground />
       <FilmGrainOverlay />
       <TopNav />
       <MagneticCursor />
       <main className="relative z-10">
-        <HeroStage />
+        <HeroStage introActive={introActive} />
         <section
           aria-label="Editorial Marquee"
           className="border-y border-[#4d4d4d] bg-black/50 backdrop-blur-[4px] py-6 md:py-8 space-y-4 overflow-hidden"
