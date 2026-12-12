@@ -7,6 +7,7 @@ import {
   resetEditorialConfetti,
 } from '../../services/editorialConfetti';
 import { BirthdayTribute } from './BirthdayTribute';
+import { CandleSurprise } from './CandleSurprise';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -36,6 +37,7 @@ export default function BirthdayExperience() {
   return (
     <div data-testid="birthday-experience" className="relative">
       <BirthdayTribute />
+      <CandleSurprise />
     </div>
   );
 }
