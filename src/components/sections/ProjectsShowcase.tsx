@@ -87,9 +87,11 @@ export function ProjectsShowcase() {
         scrollTrigger: {
           trigger: stage,
           pin: true,
+          pinSpacing: true,
+          anticipatePin: 1,
           scrub: 0.85,
           start: 'top top',
-          end: () => `+=${Math.max(getDistance(), window.innerHeight)}`,
+          end: () => `+=${Math.max(getDistance(), window.innerHeight * 0.9)}`,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
             const progress = Math.max(0, Math.min(1, self.progress));
@@ -106,8 +108,13 @@ export function ProjectsShowcase() {
 
     return () => {
       ctx.revert();
+      ScrollTrigger.refresh();
     };
   }, [isDesktopStage]);
+
+  useEffect(() => {
+    ScrollTrigger.refresh();
+  }, [viewMode]);
 
   const handleSnapRailScroll = useCallback(() => {
     if (isDesktopStage || !stageRef.current) {
@@ -252,7 +259,7 @@ export function ProjectsShowcase() {
               onScroll={handleSnapRailScroll}
               className={
                 isDesktopStage
-                  ? 'flex min-h-[100dvh] flex-col justify-center overflow-hidden'
+                  ? 'flex min-h-[100dvh] flex-col justify-center overflow-hidden pt-20 pb-8'
                   : 'flex overflow-x-auto snap-x snap-mandatory pb-6'
               }
             >
@@ -266,8 +273,8 @@ export function ProjectsShowcase() {
                     ? 'aspect-[4/5]'
                     : 'aspect-[16/10]';
                   const widthClass = isPortrait
-                    ? 'w-[84vw] sm:w-[70vw] md:w-[46vw] lg:w-[38vw]'
-                    : 'w-[90vw] sm:w-[78vw] md:w-[58vw] lg:w-[52vw]';
+                    ? 'w-[80vw] sm:w-[62vw] md:w-[36vw] lg:w-[30vw]'
+                    : 'w-[86vw] sm:w-[70vw] md:w-[48vw] lg:w-[40vw]';
 
                   return (
                     <article
@@ -283,10 +290,10 @@ export function ProjectsShowcase() {
                           onClick={(event) =>
                             handleOpenProject(project, event.currentTarget)
                           }
-                          className="group block min-h-[44px] w-full rounded-[12px] border border-[#4d4d4d] bg-black/50 px-[28px] py-6 text-left backdrop-blur-[4px] transition-[opacity,transform,border-color] duration-300 ease-out hover:-translate-y-1 hover:border-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                          className="group block min-h-[44px] w-full rounded-[12px] border border-[#4d4d4d] bg-black/50 px-[28px] py-5 text-left backdrop-blur-[4px] transition-[opacity,transform,border-color] duration-300 ease-out hover:-translate-y-1 hover:border-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                         >
                           <div
-                            className={`relative h-[52dvh] md:h-[58dvh] lg:h-[62dvh] w-full overflow-hidden rounded-[12px] border border-[#4d4d4d]/60 bg-black ${aspectClass}`}
+                            className={`relative max-h-[54dvh] w-full overflow-hidden rounded-[12px] border border-[#4d4d4d]/60 bg-black ${aspectClass}`}
                           >
                             <img
                               src={project.coverImage}

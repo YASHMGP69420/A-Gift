@@ -28,9 +28,9 @@ export interface SpiralTreeGalleryProps {
 
 const DESKTOP_MEDIA_QUERY = '(min-width: 768px)';
 const TOTAL_HELIX_SWEEP_DEG = 420;
-const HELIX_RADIUS_X = 340;
-const HELIX_RADIUS_Z = 260;
-const HELIX_VERTICAL_STEP = 168;
+const HELIX_RADIUS_X = 210;
+const HELIX_RADIUS_Z = 180;
+const HELIX_VERTICAL_STEP = 112;
 
 function useIsDesktop(): boolean {
   const [isDesktop, setIsDesktop] = useState<boolean>(() => {
@@ -114,6 +114,8 @@ export function SpiralTreeGallery({
       ScrollTrigger.create({
         trigger: stage,
         pin: true,
+        pinSpacing: true,
+        anticipatePin: 1,
         scrub: 0.85,
         start: 'top top',
         end: () => '+=' + Math.max(window.innerHeight * 2.2, items.length * 320),
@@ -132,6 +134,7 @@ export function SpiralTreeGallery({
 
     return () => {
       ctx.revert();
+      ScrollTrigger.refresh();
     };
   }, [isDesktopSpiral, items.length, maxIndex]);
 
@@ -185,12 +188,12 @@ export function SpiralTreeGallery({
         <div
           ref={stageRef}
           data-testid="lookbook-spiral-stage"
-          className="relative flex min-h-[100dvh] w-full flex-col justify-between overflow-hidden py-8"
+          className="relative flex min-h-[100dvh] w-full flex-col justify-between overflow-hidden pt-20 pb-8"
           style={{ perspective: '1200px' }}
         >
-          <div className="relative flex w-full flex-1 flex-col gap-8 lg:flex-row lg:items-center">
-            {/* 3D Helical stage + central axis */}
-            <div className="relative flex min-h-[64dvh] w-full flex-1 items-center justify-center">
+          <div className="relative grid w-full flex-1 grid-cols-1 items-center gap-8 lg:grid-cols-12">
+            {/* 3D Helical stage + central axis — overflow-hidden prevents background frames spilling over caption panel */}
+            <div className="relative flex min-h-[60dvh] w-full items-center justify-center overflow-hidden lg:col-span-8">
               {/* Subtle radial axis depth glow behind the 1px hairline */}
               <div
                 data-testid="spiral-axis-glow"
@@ -246,13 +249,13 @@ export function SpiralTreeGallery({
                         opacity: Number(opacity.toFixed(3)),
                         zIndex,
                       }}
-                      className={`group absolute w-[280px] overflow-hidden rounded-[12px] border bg-black/50 text-left backdrop-blur-[4px] transition-[border-color,box-shadow] duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-primary)] md:w-[340px] lg:w-[370px] ${
+                      className={`group absolute w-[220px] overflow-hidden rounded-[12px] border bg-black/50 text-left backdrop-blur-[4px] transition-[border-color,box-shadow] duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-primary)] md:w-[250px] lg:w-[270px] ${
                         isFront
                           ? 'border-[#ffffff]/60 shadow-[0_24px_60px_rgba(0,0,0,0.85)]'
                           : 'border-[#4d4d4d]'
                       }`}
                     >
-                      <div className={`w-full overflow-hidden ${getAspectClass(item.aspect)}`}>
+                      <div className={`max-h-[34dvh] w-full overflow-hidden ${getAspectClass(item.aspect)}`}>
                         <img
                           src={item.imageUrl}
                           alt={item.imageAlt}
@@ -287,7 +290,7 @@ export function SpiralTreeGallery({
               <aside
                 data-testid="spiral-active-panel"
                 aria-label="Active lookbook plate"
-                className="relative z-40 w-full shrink-0 rounded-[12px] border border-[#4d4d4d] bg-black/65 p-6 backdrop-blur-[8px] lg:w-[340px]"
+                className="relative z-40 w-full shrink-0 rounded-[12px] border border-[#4d4d4d] bg-black/65 p-6 backdrop-blur-[8px] lg:col-span-4"
               >
                 <div className="flex items-center justify-between gap-3 font-label text-[11px] uppercase tracking-[0.18em] text-[#c6c6c6]">
                   <span>{activeFrame.index}</span>

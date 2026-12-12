@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Grid2x2, Orbit } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { GALLERY_ITEMS } from '../../data/gallery';
@@ -62,6 +63,10 @@ export function LookbookGallery() {
 
   const [viewMode, setViewMode] = useState<LookbookViewMode>('spiral');
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+
+  useEffect(() => {
+    ScrollTrigger.refresh();
+  }, [viewMode]);
 
   const returnFocusRef = useRef<HTMLElement | null>(null);
 
