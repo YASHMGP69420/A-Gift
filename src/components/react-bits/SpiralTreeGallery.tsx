@@ -7,7 +7,7 @@ import {
 } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { motion, useMotionValue, useMotionValueEvent, useSpring } from 'motion/react';
+import { motion } from 'motion/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { GalleryItem } from '../../data/types';
 import { TiltedCard } from './TiltedCard';
@@ -101,13 +101,9 @@ export function SpiralTreeGallery({
   const isDesktopSpiral = isDesktop && !reducedMotion;
 
   const [activeIndex, setActiveIndex] = useState(0);
-  const targetProgress = useMotionValue(0);
-  const dampedProgress = useSpring(
-    targetProgress,
-    reducedMotion
-      ? { stiffness: 1000, damping: 100 }
-      : { stiffness: 110, damping: 24, mass: 0.75 },
-  );
+  const progressRef = useRef({ value: 0 });
+  const activeIndexRef = useRef(0);
+  activeIndexRef.current = activeIndex;
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const snapRailRef = useRef<HTMLDivElement | null>(null);
@@ -145,15 +141,11 @@ export function SpiralTreeGallery({
     [items.length, maxIndex],
   );
 
-  useMotionValueEvent(dampedProgress, 'change', (latest) => {
-    applyHelixTransforms(latest, activeIndex);
-  });
-
   useEffect(() => {
     if (isDesktopSpiral) {
-      applyHelixTransforms(dampedProgress.get(), activeIndex);
+      applyHelixTransforms(progressRef.current.value, activeIndex);
     }
-  }, [activeIndex, applyHelixTransforms, dampedProgress, isDesktopSpiral]);
+  }, [activeIndex, applyHelixTransforms, isDesktopSpiral]);
 
   useEffect(() => {
     if (activeIndex > maxIndex) {
@@ -175,17 +167,19 @@ export function SpiralTreeGallery({
         pinSpacing: true,
         anticipatePin: 1.5,
         refreshPriority: 1,
-        scrub: 1.4,
+        scrub: 0.65,
         start: 'top top',
         end: () => '+=' + Math.max(window.innerHeight * 2.2, items.length * 320),
         invalidateOnRefresh: true,
         onUpdate: (self) => {
           const progress = Math.max(0, Math.min(1, self.progress));
-          targetProgress.set(progress);
+          progressRef.current.value = progress;
           const nextIndex = Math.min(
             maxIndex,
             Math.round(progress * maxIndex),
           );
+          activeIndexRef.current = nextIndex;
+          applyHelixTransforms(progress, nextIndex);
           setActiveIndex((prev) => (prev === nextIndex ? prev : nextIndex));
         },
       });
@@ -198,16 +192,26 @@ export function SpiralTreeGallery({
       ctx.revert();
       ScrollTrigger.refresh();
     };
-  }, [isDesktopSpiral, items.length, maxIndex]);
+  }, [applyHelixTransforms, isDesktopSpiral, items.length, maxIndex]);
 
   const stepToIndex = useCallback(
     (nextIndex: number) => {
       const clamped = Math.max(0, Math.min(maxIndex, nextIndex));
       setActiveIndex(clamped);
       const nextProgress = maxIndex > 0 ? clamped / maxIndex : 0;
-      targetProgress.set(nextProgress);
 
-      if (!isDesktopSpiral) {
+      if (isDesktopSpiral) {
+        gsap.to(progressRef.current, {
+          value: nextProgress,
+          duration: reducedMotion ? 0 : 0.5,
+          ease: 'power3.out',
+          overwrite: 'auto',
+          onUpdate: () => {
+            applyHelixTransforms(progressRef.current.value, clamped);
+          },
+        });
+      } else {
+        progressRef.current.value = nextProgress;
         const target = fallbackItemRefs.current[clamped];
         target?.scrollIntoView?.({
           behavior: reducedMotion ? 'auto' : 'smooth',
@@ -216,7 +220,7 @@ export function SpiralTreeGallery({
         });
       }
     },
-    [isDesktopSpiral, maxIndex, reducedMotion],
+    [applyHelixTransforms, isDesktopSpiral, maxIndex, reducedMotion],
   );
 
   const handleSnapScroll = useCallback(() => {
@@ -229,9 +233,9 @@ export function SpiralTreeGallery({
       return;
     }
     const progress = Math.max(0, Math.min(1, el.scrollLeft / maxScroll));
-    targetProgress.set(progress);
+    progressRef.current.value = progress;
     setActiveIndex(Math.min(maxIndex, Math.round(progress * maxIndex)));
-  }, [isDesktopSpiral, maxIndex, targetProgress]);
+  }, [isDesktopSpiral, maxIndex]);
 
   const handleFrameClick = (
     frame: SpiralTreeGalleryItem,
@@ -314,7 +318,7 @@ export function SpiralTreeGallery({
                         opacity: Number(opacity.toFixed(3)),
                         zIndex,
                       }}
-                      className="absolute w-[280px] md:w-[340px] lg:w-[370px]"
+                      className="absolute w-[280px] md:w-[340px] lg:w-[370px] will-change-[transform,opacity]"
                     >
                       <TiltedCard
                         maxTilt={8}
@@ -335,7 +339,7 @@ export function SpiralTreeGallery({
                                 }
                               : undefined
                           }
-                          className={`group block w-full overflow-hidden rounded-[12px] border bg-black/50 text-left backdrop-blur-[4px] transition-[border-color,box-shadow,filter] duration-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-primary)] ${
+                          className={`group block w-full overflow-hidden rounded-[12px] border bg-black/80 text-left transition-[border-color,box-shadow,filter] duration-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-primary)] ${
                             isFront
                               ? 'grayscale-0 brightness-100'
                               : 'border-[#4d4d4d] grayscale-[45%] brightness-90'

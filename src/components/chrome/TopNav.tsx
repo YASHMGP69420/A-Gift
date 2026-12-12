@@ -47,8 +47,8 @@ export function TopNav({ introActive = false }: TopNavProps) {
 
   const baseWidth = isBirthdayMode ? 428 : 288;
   const clampedBase = `min(calc(100vw - 32px), ${baseWidth}px)`;
-  const marginTop = useTransform(smooth, [0, 1], [28, 0]);
-  const marginRight = useTransform(smooth, [0, 1], [28, 0]);
+  const translateY = useTransform(smooth, [0, 1], [28, 0]);
+  const translateX = useTransform(smooth, [0, 1], [-28, 0]);
   const width = useTransform(
     smooth,
     (v) => `calc(${clampedBase} + (100% - ${clampedBase}) * ${v.toFixed(4)})`,
@@ -82,8 +82,8 @@ export function TopNav({ introActive = false }: TopNavProps) {
       <motion.header
         aria-label="Primary navigation"
         style={{
-          marginTop,
-          marginRight,
+          y: translateY,
+          x: translateX,
           width,
           minWidth: clampedBase,
           maxWidth: '100%',
@@ -91,8 +91,9 @@ export function TopNav({ introActive = false }: TopNavProps) {
           borderRadius,
           backgroundColor,
           borderColor,
+          contain: 'layout style',
         }}
-        className="pointer-events-auto relative flex items-center justify-between border px-5 backdrop-blur-md overflow-hidden will-change-[width,height,border-radius] md:px-8"
+        className="pointer-events-auto relative flex items-center justify-between border px-5 backdrop-blur-md overflow-hidden will-change-[transform,width,height,border-radius] md:px-8"
       >
         <motion.div
           style={{ width: leftSlotWidth, opacity: leftSlotOpacity }}

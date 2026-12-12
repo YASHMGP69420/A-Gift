@@ -149,6 +149,8 @@ export function MagneticCursor() {
     let lastX: number | null = null;
     let lastY: number | null = null;
     let restTimerId: number | null = null;
+    let lastLabel = '';
+    let lastInteractive = false;
 
     const resetRingShape = (pressed = isPressedRef.current) => {
       const targetScale = pressed ? 0.85 : 1;
@@ -159,8 +161,14 @@ export function MagneticCursor() {
 
     const syncFromElement = (el: Element | null) => {
       const next = resolveCursorTarget(el);
-      setCursorLabel(next.label);
-      setIsInteractive(next.interactive);
+      if (next.label !== lastLabel) {
+        lastLabel = next.label;
+        setCursorLabel(next.label);
+      }
+      if (next.interactive !== lastInteractive) {
+        lastInteractive = next.interactive;
+        setIsInteractive(next.interactive);
+      }
       if (next.label) {
         resetRingShape();
       }
@@ -175,11 +183,7 @@ export function MagneticCursor() {
       ringXTo?.(event.clientX);
       ringYTo?.(event.clientY);
 
-      const elementUnderPointer =
-        typeof document.elementFromPoint === 'function'
-          ? document.elementFromPoint(event.clientX, event.clientY)
-          : null;
-      syncFromElement(elementUnderPointer ?? (event.target as Element | null));
+      syncFromElement(event.target as Element | null);
 
       if (lastX !== null && lastY !== null && !hasLabelRef.current && !isPressedRef.current) {
         const dx = event.clientX - lastX;
@@ -284,14 +288,14 @@ export function MagneticCursor() {
       <div
         ref={dotRef}
         data-testid="magnetic-cursor-dot"
-        className={`fixed top-0 left-0 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent transition-[width,height,opacity] duration-150 ${
+        className={`fixed top-0 left-0 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent will-change-transform transition-[width,height,opacity] duration-150 ${
           hasLabel ? 'h-2 w-2 opacity-0' : 'h-2.5 w-2.5 opacity-100'
         }`}
       />
       <div
         ref={ringRef}
         data-testid="magnetic-cursor-ring"
-        className={`fixed top-0 left-0 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center border transition-[width,height,padding,background-color,border-color] duration-200 ${
+        className={`fixed top-0 left-0 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center border will-change-transform transition-[width,height,padding,background-color,border-color] duration-200 ${
           hasLabel
             ? 'h-11 w-auto min-w-[96px] rounded-[500px] border-[#4d4d4d] bg-black/75 px-5 backdrop-blur-[4px]'
             : isInteractive

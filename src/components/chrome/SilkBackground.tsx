@@ -26,6 +26,7 @@ uniform vec3 uColorSecondary;
 uniform float uSpeed;
 uniform float uScale;
 uniform float uNoiseIntensity;
+uniform float uBlur;
 
 const float e = 2.71828182845904523536;
 
@@ -47,24 +48,25 @@ void main() {
   float aspect = uResolution.x / max(uResolution.y, 1.0);
   vec2 centeredUv = (vUv - 0.5) * vec2(aspect, 1.0);
 
-  // Subtle pointer-reactive ripple on desktop
+  // Subtle pointer-reactive ripple on desktop (attenuated as silk blurs out of focus)
   float mouseDist = length(vUv - uMouse);
-  float ripple = exp(-mouseDist * 4.5) * 0.08 * sin(mouseDist * 18.0 - uTime * 2.2);
+  float ripple = exp(-mouseDist * 4.5) * 0.08 * (1.0 - uBlur * 0.75) * sin(mouseDist * 18.0 - uTime * 2.2);
 
-  vec2 uv = rotateUvs(centeredUv * uScale, 0.42 + ripple);
+  vec2 uv = rotateUvs(centeredUv * mix(uScale, uScale * 0.68, uBlur), 0.42 + ripple);
   vec2 tex = uv;
   float tOffset = uSpeed * uTime;
 
-  tex.y += 0.035 * sin(7.5 * tex.x - tOffset);
+  tex.y += 0.035 * (1.0 - uBlur * 0.65) * sin(7.5 * tex.x - tOffset);
 
+  float highFreq = sin(18.0 * (tex.x + tex.y - 0.1 * tOffset)) * (1.0 - uBlur * 0.92);
   float pattern = 0.58 + 0.42 * sin(
     4.6 * (tex.x + tex.y + cos(3.0 * tex.x + 4.8 * tex.y) + 0.02 * tOffset) +
-    sin(18.0 * (tex.x + tex.y - 0.1 * tOffset))
+    highFreq
   );
 
-  // Soft, painterly out-of-focus couture folds
-  float fold = smoothstep(0.05, 0.98, pattern);
-  float rim = pow(fold, 1.6);
+  // Soft, painterly out-of-focus couture folds (shader-side blur avoids CSS filter repaints)
+  float fold = smoothstep(0.05 - uBlur * 0.35, 0.98 + uBlur * 0.35, pattern);
+  float rim = mix(pow(fold, 1.6), fold * 0.65, uBlur);
 
   vec3 base = mix(uColorBg, uColorPrimary * 0.52, fold);
   vec3 col = mix(base, uColorSecondary * 0.75, rim * 0.28);
@@ -117,6 +119,7 @@ export function SilkBackground() {
   const scrimLayerRef = useRef<HTMLDivElement | null>(null);
   const { activeLook, accentOverride, prefersReducedMotion } = useTheme();
   const [webglReady, setWebglReady] = useState(true);
+  const targetBlurRef = useRef(0);
 
   useEffect(() => {
     if (typeof window === 'undefined' || prefersReducedMotion) {
@@ -129,10 +132,9 @@ export function SilkBackground() {
       rafPending = 0;
       const threshold = Math.max(window.innerHeight * 0.65, 320);
       const factor = Math.min(Math.max(window.scrollY / threshold, 0), 1);
+      targetBlurRef.current = factor;
       if (silkLayerRef.current) {
-        const blurPx = Math.round(factor * 40);
         silkLayerRef.current.style.opacity = (0.44 + factor * 0.1).toFixed(3);
-        silkLayerRef.current.style.filter = `blur(${blurPx}px)`;
       }
       if (dotLayerRef.current) {
         dotLayerRef.current.style.opacity = (factor * 0.55).toFixed(3);
@@ -265,6 +267,7 @@ export function SilkBackground() {
     const uSpeedLoc = gl.getUniformLocation(program, 'uSpeed');
     const uScaleLoc = gl.getUniformLocation(program, 'uScale');
     const uNoiseLoc = gl.getUniformLocation(program, 'uNoiseIntensity');
+    const uBlurLoc = gl.getUniformLocation(program, 'uBlur');
 
     const currentBg: [number, number, number] = [...targetColorsRef.current.bg];
     const currentPrimary: [number, number, number] = [
@@ -275,6 +278,7 @@ export function SilkBackground() {
     ];
     const currentMouse: [number, number] = [0.5, 0.5];
     const targetMouse: [number, number] = [0.5, 0.5];
+    let currentBlur = prefersReducedMotion ? 0.6 : targetBlurRef.current;
 
     const handleResize = () => {
       const width = Math.max(1, Math.floor(window.innerWidth * dpr));
@@ -312,6 +316,7 @@ export function SilkBackground() {
       gl.uniform1f(uSpeedLoc, 0.55);
       gl.uniform1f(uScaleLoc, 1.35);
       gl.uniform1f(uNoiseLoc, 0.85);
+      gl.uniform1f(uBlurLoc, currentBlur);
 
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
@@ -363,6 +368,9 @@ export function SilkBackground() {
         currentMouse[1] += (targetMouse[1] - currentMouse[1]) * mouseLerp;
       }
 
+      const blurLerp = 1 - Math.exp(-dt * 8.0);
+      currentBlur += (targetBlurRef.current - currentBlur) * blurLerp;
+
       drawFrame(time * 0.001);
 
       if (!document.hidden) {
@@ -410,7 +418,6 @@ export function SilkBackground() {
   }, [prefersReducedMotion]);
 
   const silkOpacity = prefersReducedMotion ? 0.36 : 0.44;
-  const silkBlurPx = prefersReducedMotion ? 24 : 0;
   const dotOpacity = prefersReducedMotion ? 0.25 : 0;
 
   return (
@@ -421,10 +428,10 @@ export function SilkBackground() {
     >
       <div
         ref={silkLayerRef}
-        className="absolute inset-0 scale-105 will-change-[opacity,filter]"
+        className="absolute inset-0 scale-105 will-change-[opacity]"
         style={{
           opacity: silkOpacity,
-          filter: `blur(${silkBlurPx}px)`,
+          filter: prefersReducedMotion ? 'blur(24px)' : 'blur(0px)',
           ...(webglReady
             ? undefined
             : {

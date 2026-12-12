@@ -272,7 +272,7 @@ export function ProjectsShowcase() {
             >
               <div
                 ref={trackRef}
-                className="flex w-max items-center gap-6 md:gap-10"
+                className="flex w-max items-center gap-6 md:gap-10 will-change-transform"
               >
                 {PROJECTS.map((project) => {
                   const isPortrait = project.aspectRatio === '4:5';
