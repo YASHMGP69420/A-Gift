@@ -134,7 +134,8 @@ export function VariableProximity({
           style={{
             display: 'inline-block',
             transform: 'scale(1)',
-            transition: 'transform 160ms ease-out',
+            willChange: 'transform',
+            backfaceVisibility: 'hidden',
             transformOrigin: 'bottom center',
           }}
         >

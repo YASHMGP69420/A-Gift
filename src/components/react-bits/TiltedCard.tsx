@@ -69,6 +69,23 @@ export function TiltedCard({
   }, []);
 
   const isEnabled = isHoverFine && !prefersReducedMotion;
+  const rectRef = useRef<DOMRect | null>(null);
+
+  useEffect(() => {
+    if (!isEnabled || typeof window === 'undefined') {
+      rectRef.current = null;
+      return;
+    }
+    const invalidate = () => {
+      rectRef.current = null;
+    };
+    window.addEventListener('resize', invalidate, { passive: true });
+    window.addEventListener('scroll', invalidate, { passive: true });
+    return () => {
+      window.removeEventListener('resize', invalidate);
+      window.removeEventListener('scroll', invalidate);
+    };
+  }, [isEnabled]);
 
   const rawRotateX = useMotionValue(0);
   const rawRotateY = useMotionValue(0);
@@ -100,7 +117,8 @@ export function TiltedCard({
       return;
     }
 
-    const rect = cardRef.current.getBoundingClientRect();
+    const rect = rectRef.current ?? cardRef.current.getBoundingClientRect();
+    rectRef.current = rect;
     if (rect.width <= 0 || rect.height <= 0) {
       return;
     }
@@ -120,6 +138,7 @@ export function TiltedCard({
   };
 
   const handlePointerLeave = () => {
+    rectRef.current = null;
     if (!isEnabled) {
       return;
     }

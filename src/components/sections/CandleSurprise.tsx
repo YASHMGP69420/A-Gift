@@ -59,7 +59,9 @@ export function CandleSurprise() {
   const [isHolding, setIsHolding] = useState(false);
   const [pointerOffset, setPointerOffset] = useState(0);
   const [soundEnabled, setSoundEnabled] = useState(false);
+  const [isInView, setIsInView] = useState(true);
 
+  const sectionRef = useRef<HTMLElement | null>(null);
   const intervalRef = useRef<number | null>(null);
   const isPointerActiveRef = useRef(false);
   const swipeStartXRef = useRef<number | null>(null);
@@ -67,6 +69,7 @@ export function CandleSurprise() {
   const hasFiredWishRef = useRef(false);
   const emberCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const stageBoxRef = useRef<HTMLDivElement | null>(null);
+  const startEmberLoopRef = useRef<(() => void) | null>(null);
   const prevLitRef = useRef<boolean[]>(TAPERS.map(() => true));
   const particlesRef = useRef<
     Array<{
@@ -259,8 +262,10 @@ export function CandleSurprise() {
     const width = stage?.clientWidth || 560;
     const height = stage?.clientHeight || 320;
 
+    let spawned = false;
     litStates.forEach((isLit, idx) => {
       if (prevLitRef.current[idx] && !isLit) {
+        spawned = true;
         if (soundEnabled) {
           playTaperExtinguishChime(idx);
         }
@@ -293,11 +298,31 @@ export function CandleSurprise() {
       }
     });
 
+    if (spawned) {
+      startEmberLoopRef.current?.();
+    }
+
     prevLitRef.current = litStates;
   }, [litStates, prefersReducedMotion, soundEnabled]);
 
   useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || typeof IntersectionObserver === 'undefined') {
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setIsInView(entries.some((entry) => entry.isIntersecting));
+      },
+      { threshold: 0 },
+    );
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
     if (prefersReducedMotion || typeof window === 'undefined') {
+      startEmberLoopRef.current = null;
       return;
     }
     const canvas = emberCanvasRef.current;
@@ -312,7 +337,7 @@ export function CandleSurprise() {
     if (!ctx) return;
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const w = Math.max(1, canvas.clientWidth);
       const h = Math.max(1, canvas.clientHeight);
       canvas.width = Math.floor(w * dpr);
@@ -325,6 +350,7 @@ export function CandleSurprise() {
 
     let rafId = 0;
     const renderParticles = (now: number) => {
+      rafId = 0;
       if (!ctx) return;
       const w = canvas.clientWidth;
       const h = canvas.clientHeight;
@@ -356,13 +382,23 @@ export function CandleSurprise() {
         }
       }
 
-      rafId = window.requestAnimationFrame(renderParticles);
+      if (list.length > 0) {
+        rafId = window.requestAnimationFrame(renderParticles);
+      }
     };
 
-    rafId = window.requestAnimationFrame(renderParticles);
+    const startLoop = () => {
+      if (!rafId && particlesRef.current.length > 0) {
+        rafId = window.requestAnimationFrame(renderParticles);
+      }
+    };
+
+    startEmberLoopRef.current = startLoop;
+    startLoop();
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      startEmberLoopRef.current = null;
+      if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
     };
   }, [prefersReducedMotion]);
@@ -372,8 +408,10 @@ export function CandleSurprise() {
 
   return (
     <section
+      ref={sectionRef}
       id="candle-surprise"
       aria-label="Interactive Candle Surprise"
+      style={{ contain: 'layout style' }}
       className="relative mx-auto max-w-[1440px] px-5 py-12 md:px-10 md:py-16 lg:px-14 text-[#ffffff] border-b border-[#4d4d4d]"
     >
       <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
@@ -552,7 +590,7 @@ export function CandleSurprise() {
                               : { opacity: 0, y: 6 }
                           }
                           animate={
-                            prefersReducedMotion
+                            prefersReducedMotion || !isInView
                               ? { opacity: 0.45, y: 0 }
                               : {
                                   opacity: [0.65, 0.35, 0],
@@ -561,8 +599,8 @@ export function CandleSurprise() {
                                 }
                           }
                           transition={{
-                            duration: prefersReducedMotion ? 0 : 2.2,
-                            repeat: prefersReducedMotion ? 0 : Infinity,
+                            duration: prefersReducedMotion || !isInView ? 0 : 2.2,
+                            repeat: prefersReducedMotion || !isInView ? 0 : Infinity,
                             ease: 'easeOut',
                           }}
                         >
@@ -595,7 +633,7 @@ export function CandleSurprise() {
                             ry="17"
                             fill={`url(#flame-${taper.id})`}
                             animate={
-                              prefersReducedMotion
+                              prefersReducedMotion || !isInView
                                 ? undefined
                                 : {
                                     scaleY: [1, 1.06, 0.96, 1],
@@ -604,7 +642,7 @@ export function CandleSurprise() {
                             }
                             transition={{
                               duration: 1.4 + idx * 0.15,
-                              repeat: Infinity,
+                              repeat: prefersReducedMotion || !isInView ? 0 : Infinity,
                               ease: 'easeInOut',
                             }}
                             style={{ transformOrigin: '24px 54px' }}

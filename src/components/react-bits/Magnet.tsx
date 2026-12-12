@@ -49,11 +49,25 @@ export function Magnet({
   }, []);
 
   const isEnabled = isHoverFine && !prefersReducedMotion;
+  const rectRef = useRef<DOMRect | null>(null);
 
   useEffect(() => {
     if (!isEnabled && wrapperRef.current) {
       gsap.set(wrapperRef.current, { x: 0, y: 0 });
     }
+    if (!isEnabled || typeof window === 'undefined') {
+      rectRef.current = null;
+      return;
+    }
+    const invalidate = () => {
+      rectRef.current = null;
+    };
+    window.addEventListener('resize', invalidate, { passive: true });
+    window.addEventListener('scroll', invalidate, { passive: true });
+    return () => {
+      window.removeEventListener('resize', invalidate);
+      window.removeEventListener('scroll', invalidate);
+    };
   }, [isEnabled]);
 
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
@@ -62,7 +76,8 @@ export function Magnet({
     }
 
     const el = wrapperRef.current;
-    const rect = el.getBoundingClientRect();
+    const rect = rectRef.current ?? el.getBoundingClientRect();
+    rectRef.current = rect;
     const centerX = rect.left + rect.width / 2;
     const centerY = rect.top + rect.height / 2;
 
@@ -85,6 +100,7 @@ export function Magnet({
   };
 
   const handlePointerLeave = () => {
+    rectRef.current = null;
     if (!isEnabled || !wrapperRef.current) {
       return;
     }
