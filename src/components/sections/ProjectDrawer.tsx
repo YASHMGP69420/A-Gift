@@ -128,7 +128,7 @@ export function ProjectDrawer({
             exit={{ opacity: 0 }}
             transition={{ duration: transitionDuration, ease: DRAWER_EASE }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/65 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/80 backdrop-blur-[4px]"
           />
 
           <motion.div
@@ -142,10 +142,10 @@ export function ProjectDrawer({
             animate={prefersReducedMotion ? { opacity: 1 } : { x: 0 }}
             exit={prefersReducedMotion ? { opacity: 0 } : { x: '100%' }}
             transition={{ duration: transitionDuration, ease: DRAWER_EASE }}
-            className="relative z-10 flex h-full w-full flex-col border-l border-[rgba(250,248,245,0.14)] bg-glass/90 text-ink shadow-2xl backdrop-blur-xl focus:outline-none md:w-[65vw] md:max-w-4xl"
+            className="relative z-10 flex h-full w-full flex-col border-l border-[#4d4d4d] bg-black/90 text-[#ffffff] backdrop-blur-xl focus:outline-none md:w-[65vw] md:max-w-4xl"
           >
-            <header className="flex items-center justify-between gap-4 border-b border-[rgba(250,248,245,0.14)] px-6 py-5 md:px-10">
-              <div className="flex items-center gap-3 font-label text-xs font-semibold uppercase tracking-[0.18em] text-accent-soft">
+            <header className="flex items-center justify-between gap-4 border-b border-[#4d4d4d] px-6 py-5 md:px-10">
+              <div className="flex items-center gap-3 font-label text-[11px] font-normal uppercase tracking-[0.18em] text-[#c6c6c6]">
                 <span>{project.index}</span>
                 <span aria-hidden="true">/</span>
                 <span>{project.category}</span>
@@ -156,7 +156,7 @@ export function ProjectDrawer({
                 type="button"
                 onClick={onClose}
                 aria-label="Close case study"
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[rgba(250,248,245,0.18)] text-ink transition-colors hover:border-accent-soft hover:text-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[5px] border-2 border-white/60 text-[#ffffff] transition-colors hover:border-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -169,45 +169,45 @@ export function ProjectDrawer({
               <div>
                 <h2
                   id="project-drawer-title"
-                  className="font-display text-3xl font-normal tracking-tight text-ink md:text-5xl"
+                  className="font-display text-3xl md:text-5xl font-bold uppercase tracking-[-0.02em] text-[#ffffff]"
                 >
                   {project.title}
                 </h2>
-                <p className="mt-4 text-base leading-relaxed text-ink/85 md:text-lg">
+                <p className="mt-4 font-serif text-[16px] leading-[1.88] text-[#c6c6c6]">
                   {project.summary}
                 </p>
               </div>
 
-              <dl className="grid grid-cols-1 gap-6 border-y border-[rgba(250,248,245,0.14)] py-6 sm:grid-cols-3">
+              <dl className="grid grid-cols-1 gap-6 border-y border-[#4d4d4d] py-6 sm:grid-cols-3">
                 <div>
-                  <dt className="font-label text-[11px] font-semibold uppercase tracking-[0.18em] text-accent-soft">
+                  <dt className="font-label text-[11px] font-normal uppercase tracking-[0.18em] text-[#999999]">
                     Client
                   </dt>
-                  <dd className="mt-1.5 text-sm text-ink">{project.client}</dd>
+                  <dd className="mt-1.5 font-serif text-[16px] text-[#ffffff]">{project.client}</dd>
                 </div>
                 <div>
-                  <dt className="font-label text-[11px] font-semibold uppercase tracking-[0.18em] text-accent-soft">
+                  <dt className="font-label text-[11px] font-normal uppercase tracking-[0.18em] text-[#999999]">
                     Role
                   </dt>
-                  <dd className="mt-1.5 text-sm text-ink">{project.role}</dd>
+                  <dd className="mt-1.5 font-serif text-[16px] text-[#ffffff]">{project.role}</dd>
                 </div>
                 <div>
-                  <dt className="font-label text-[11px] font-semibold uppercase tracking-[0.18em] text-accent-soft">
+                  <dt className="font-label text-[11px] font-normal uppercase tracking-[0.18em] text-[#999999]">
                     Year
                   </dt>
-                  <dd className="mt-1.5 text-sm text-ink">{project.year}</dd>
+                  <dd className="mt-1.5 font-serif text-[16px] text-[#ffffff]">{project.year}</dd>
                 </div>
               </dl>
 
               <div>
-                <h3 className="font-label text-xs font-semibold uppercase tracking-[0.18em] text-accent-soft">
+                <h3 className="font-label text-[11px] font-normal uppercase tracking-[0.18em] text-[#999999]">
                   Deliverables
                 </h3>
                 <ul className="mt-3 flex flex-wrap gap-2">
                   {project.deliverables.map((item) => (
                     <li
                       key={item}
-                      className="rounded-full border border-[rgba(250,248,245,0.16)] bg-surface/40 px-3.5 py-1.5 text-xs tracking-wide text-ink/90"
+                      className="rounded-[500px] border border-[#4d4d4d] bg-[#343755]/60 px-[18px] py-[4px] font-label text-[12px] font-normal uppercase tracking-[0.1em] text-[#ffffff]"
                     >
                       {item}
                     </li>
@@ -216,15 +216,15 @@ export function ProjectDrawer({
               </div>
 
               <div>
-                <h3 className="font-label text-xs font-semibold uppercase tracking-[0.18em] text-accent-soft">
+                <h3 className="font-label text-[11px] font-normal uppercase tracking-[0.18em] text-[#999999]">
                   Highlights
                 </h3>
-                <ul className="mt-3 space-y-2.5 text-sm leading-relaxed text-ink/85">
+                <ul className="mt-3 space-y-2.5 font-serif text-[16px] leading-[1.88] text-[#c6c6c6]">
                   {project.highlights.map((highlight) => (
                     <li key={highlight} className="flex items-start gap-3">
                       <span
                         aria-hidden="true"
-                        className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent-soft"
+                        className="mt-3 h-1.5 w-1.5 shrink-0 rounded-full bg-[#c6c6c6]"
                       />
                       <span>{highlight}</span>
                     </li>
@@ -233,14 +233,14 @@ export function ProjectDrawer({
               </div>
 
               <div className="space-y-6 pt-2">
-                <h3 className="font-label text-xs font-semibold uppercase tracking-[0.18em] text-accent-soft">
+                <h3 className="font-label text-[11px] font-normal uppercase tracking-[0.18em] text-[#999999]">
                   Editorial Plates
                 </h3>
                 <div className="grid grid-cols-1 gap-6">
                   {project.galleryImages.map((plate) => (
                     <figure
                       key={plate.url}
-                      className="overflow-hidden rounded-lg border border-[rgba(250,248,245,0.14)] bg-surface/40"
+                      className="overflow-hidden rounded-[12px] border border-[#4d4d4d] bg-black/50"
                     >
                       <img
                         src={plate.url}
@@ -249,7 +249,7 @@ export function ProjectDrawer({
                         className="h-auto w-full object-cover"
                       />
                       {plate.caption ? (
-                        <figcaption className="border-t border-[rgba(250,248,245,0.12)] px-4 py-3 text-xs text-ink/75">
+                        <figcaption className="border-t border-[#4d4d4d] px-[28px] py-3 font-serif text-[14px] leading-[1.7] text-[#c6c6c6]">
                           {plate.caption}
                         </figcaption>
                       ) : null}
