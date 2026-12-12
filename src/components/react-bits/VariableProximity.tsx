@@ -83,7 +83,10 @@ export function VariableProximity({
             dist >= radius
               ? 1
               : Number((1 + (maxScale - 1) * (1 - dist / radius)).toFixed(3));
-          letterEl.style.transform = `scale(${nextScale})`;
+          const nextTransform = `scale(${nextScale})`;
+          if (letterEl.style.transform !== nextTransform) {
+            letterEl.style.transform = nextTransform;
+          }
         }
       });
     };

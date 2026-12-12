@@ -3,7 +3,6 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { motion, useReducedMotion } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
-import { useTheme } from '../../context/ThemeContext';
 import {
   PRACTICE_DISCIPLINES,
   PRACTICE_EYEBROW,
@@ -24,7 +23,6 @@ if (typeof window !== 'undefined') {
 const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export function PracticeShowcase() {
-  const { activeLook } = useTheme();
   const prefersReducedMotion = Boolean(useReducedMotion());
   const sectionRef = useRef<HTMLElement | null>(null);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
@@ -93,13 +91,12 @@ export function PracticeShowcase() {
     return null;
   }
 
-  const spotlightTint = `${activeLook?.palette.accentPrimary ?? '#E11D48'}2E`;
-
   return (
     <section
       ref={sectionRef}
       id="practice"
       aria-label="Practice & Capabilities"
+      style={{ contain: 'layout style' }}
       className="relative mx-auto max-w-[1440px] px-5 py-12 md:px-10 md:py-16 lg:px-14 text-[#ffffff] border-b border-[#4d4d4d]"
     >
       <header className="mb-10 md:mb-12 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
@@ -157,7 +154,7 @@ export function PracticeShowcase() {
                 data-cursor="VIEW"
                 onClick={() => handleSelectDiscipline(discipline.id)}
                 onMouseEnter={() => handleSelectDiscipline(discipline.id)}
-                className={`group w-full min-h-[44px] rounded-[12px] border px-5 py-4 text-left transition-all duration-300 ease-out focus-visible:outline-2 focus-visible:outline-accent-soft ${
+                className={`group w-full min-h-[44px] rounded-[12px] border px-5 py-4 text-left transition-colors duration-200 ease-out focus-visible:outline-2 focus-visible:outline-accent-soft ${
                   isActive
                     ? 'border-accent/80 bg-white/[0.06] text-[#ffffff]'
                     : 'border-[#4d4d4d] bg-black/40 text-[#c6c6c6] hover:border-white/40 hover:text-[#ffffff]'
@@ -204,7 +201,6 @@ export function PracticeShowcase() {
             className="h-full rounded-[12px]"
           >
             <SpotlightCard
-              spotlightColor={spotlightTint}
               className="h-full rounded-[12px] border border-[#4d4d4d] bg-black/70"
             >
               <motion.div

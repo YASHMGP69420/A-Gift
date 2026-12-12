@@ -1,4 +1,4 @@
-import { useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useRef, type MouseEvent, type ReactNode } from 'react';
 import { useTheme } from '../../context/ThemeContext';
 
 export interface SpotlightCardProps {
@@ -14,8 +14,8 @@ export function SpotlightCard({
 }: SpotlightCardProps) {
   const { prefersReducedMotion } = useTheme();
   const cardRef = useRef<HTMLDivElement | null>(null);
-  const [position, setPosition] = useState({ x: 0, y: 0 });
-  const [opacity, setOpacity] = useState(0);
+  const spotRef = useRef<HTMLDivElement | null>(null);
+  const rectRef = useRef<DOMRect | null>(null);
 
   const isHoverFine =
     typeof window !== 'undefined' &&
@@ -24,13 +24,31 @@ export function SpotlightCard({
 
   const isInteractive = isHoverFine && !prefersReducedMotion;
 
+  useEffect(() => {
+    if (!isInteractive) {
+      if (spotRef.current) {
+        spotRef.current.style.opacity = '0';
+      }
+      return;
+    }
+    const invalidate = () => {
+      rectRef.current = null;
+    };
+    window.addEventListener('resize', invalidate, { passive: true });
+    window.addEventListener('scroll', invalidate, { passive: true });
+    return () => {
+      window.removeEventListener('resize', invalidate);
+      window.removeEventListener('scroll', invalidate);
+    };
+  }, [isInteractive]);
+
   const handleMouseMove = (event: MouseEvent<HTMLDivElement>) => {
-    if (!isInteractive || !cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    setPosition({
-      x: event.clientX - rect.left,
-      y: event.clientY - rect.top,
-    });
+    if (!isInteractive || !cardRef.current || !spotRef.current) return;
+    const rect = rectRef.current ?? cardRef.current.getBoundingClientRect();
+    rectRef.current = rect;
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    spotRef.current.style.background = `radial-gradient(420px circle at ${x}px ${y}px, ${spotlightColor}, transparent 65%)`;
   };
 
   return (
@@ -38,18 +56,22 @@ export function SpotlightCard({
       ref={cardRef}
       onMouseMove={handleMouseMove}
       onMouseEnter={() => {
-        if (isInteractive) setOpacity(1);
+        if (!isInteractive || !cardRef.current || !spotRef.current) return;
+        rectRef.current = cardRef.current.getBoundingClientRect();
+        spotRef.current.style.opacity = '1';
       }}
-      onMouseLeave={() => setOpacity(0)}
+      onMouseLeave={() => {
+        rectRef.current = null;
+        if (spotRef.current) {
+          spotRef.current.style.opacity = '0';
+        }
+      }}
       className={`relative overflow-hidden ${className}`}
     >
       <div
+        ref={spotRef}
         aria-hidden="true"
-        className="pointer-events-none absolute -inset-px transition-opacity duration-300"
-        style={{
-          opacity: isInteractive ? opacity : 0,
-          background: `radial-gradient(420px circle at ${position.x}px ${position.y}px, ${spotlightColor}, transparent 65%)`,
-        }}
+        className="pointer-events-none absolute -inset-px opacity-0 transition-opacity duration-300"
       />
       <div className="relative z-10 h-full">{children}</div>
     </div>
