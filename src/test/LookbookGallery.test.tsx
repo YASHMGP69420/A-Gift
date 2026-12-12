@@ -204,4 +204,39 @@ describe('LookbookGallery & LookbookLightbox (SHOW-04)', () => {
     expect(mocks.startScroll).toHaveBeenCalledTimes(1);
     expect(document.activeElement).toBe(openPlateBtn);
   });
+
+  it('switches to Stack mode, cycles plates with live :root accent sync, and opens LookbookLightbox', () => {
+    renderLookbook();
+
+    act(() => {
+      mocks.observerCallback?.(
+        [{ isIntersecting: true } as IntersectionObserverEntry],
+        {} as IntersectionObserver,
+      );
+    });
+
+    const stackBtn = screen.getByRole('button', { name: 'Stack' });
+    fireEvent.click(stackBtn);
+
+    expect(stackBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTestId('lookbook-stack')).toBeInTheDocument();
+    expect(screen.getByTestId('stack-active-indicator')).toHaveTextContent('01 / 06');
+    expect(
+      document.documentElement.style.getPropertyValue('--accent-primary'),
+    ).toBe(GALLERY_ITEMS[0]!.accentColor);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next stack plate' }));
+    expect(screen.getByTestId('stack-active-indicator')).toHaveTextContent('02 / 06');
+    expect(
+      document.documentElement.style.getPropertyValue('--accent-primary'),
+    ).toBe(GALLERY_ITEMS[1]!.accentColor);
+
+    const openPlateBtn = within(screen.getByTestId('lookbook-stack')).getByRole(
+      'button',
+      { name: 'Open Plate' },
+    );
+    fireEvent.click(openPlateBtn);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.queryByText(/IN FOCUS/i)).not.toBeInTheDocument();
+  });
 });

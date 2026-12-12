@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Grid2x2, Orbit } from 'lucide-react';
+import { motion } from 'motion/react';
+import { Grid2x2, Layers, Orbit } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { GALLERY_ITEMS } from '../../data/gallery';
 import type { GalleryItem } from '../../data/types';
@@ -8,12 +9,15 @@ import {
   SpiralTreeGallery,
   type SpiralTreeGalleryItem,
 } from '../react-bits/SpiralTreeGallery';
+import { PixelTransition } from '../react-bits/PixelTransition';
 import { ShinyText } from '../react-bits/ShinyText';
 import { SplitText } from '../react-bits/SplitText';
+import { SpotlightCard } from '../react-bits/SpotlightCard';
+import { Stack } from '../react-bits/Stack';
 import { TiltedCard } from '../react-bits/TiltedCard';
 import { LookbookLightbox } from './LookbookLightbox';
 
-type LookbookViewMode = 'spiral' | 'grid';
+type LookbookViewMode = 'spiral' | 'stack' | 'grid';
 
 const HOVER_FINE_QUERY = '(hover: hover) and (pointer: fine)';
 
@@ -97,7 +101,7 @@ export function LookbookGallery() {
   }, []);
 
   useEffect(() => {
-    if (isInView && viewMode === 'spiral') {
+    if (isInView && (viewMode === 'spiral' || viewMode === 'stack')) {
       setAccentOverride(activeSpiralAccent);
     } else {
       setAccentOverride(null);
@@ -161,45 +165,62 @@ export function LookbookGallery() {
           <div
             role="group"
             aria-label="Lookbook view mode"
-            className="inline-flex w-fit items-center rounded-[500px] border border-[#4d4d4d] bg-black/50 p-1"
+            className="inline-flex w-fit items-center rounded-[500px] border border-[#4d4d4d] bg-black/70 p-1"
           >
-            <button
-              type="button"
-              onClick={() => setViewMode('spiral')}
-              aria-pressed={viewMode === 'spiral'}
-              className={`inline-flex min-h-[44px] items-center gap-2 rounded-[500px] px-[18px] py-[4px] font-label text-[14px] font-bold uppercase tracking-[0.1em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] ${
-                viewMode === 'spiral'
-                  ? 'bg-[#343755] text-[#ffffff]'
-                  : 'text-[#c6c6c6] hover:text-[#ffffff]'
-              }`}
-            >
-              <Orbit className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Spiral</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setViewMode('grid')}
-              aria-pressed={viewMode === 'grid'}
-              className={`inline-flex min-h-[44px] items-center gap-2 rounded-[500px] px-[18px] py-[4px] font-label text-[14px] font-bold uppercase tracking-[0.1em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] ${
-                viewMode === 'grid'
-                  ? 'bg-[#343755] text-[#ffffff]'
-                  : 'text-[#c6c6c6] hover:text-[#ffffff]'
-              }`}
-            >
-              <Grid2x2 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Grid</span>
-            </button>
+            {(
+              [
+                { id: 'spiral', label: 'Spiral', Icon: Orbit },
+                { id: 'stack', label: 'Stack', Icon: Layers },
+                { id: 'grid', label: 'Grid', Icon: Grid2x2 },
+              ] as const
+            ).map(({ id, label, Icon }) => {
+              const isSelected = viewMode === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setViewMode(id)}
+                  aria-pressed={isSelected}
+                  className={`relative inline-flex min-h-[44px] items-center gap-2 rounded-[500px] px-[18px] py-[4px] font-label text-[14px] font-bold uppercase tracking-[0.1em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] ${
+                    isSelected
+                      ? 'text-[#ffffff]'
+                      : 'text-[#c6c6c6] hover:text-[#ffffff]'
+                  }`}
+                >
+                  {isSelected && (
+                    <motion.span
+                      layoutId="lookbook-mode-pill"
+                      transition={
+                        prefersReducedMotion
+                          ? { duration: 0 }
+                          : { type: 'spring', stiffness: 360, damping: 30 }
+                      }
+                      aria-hidden="true"
+                      className="absolute inset-0 rounded-[500px] bg-[#343755]"
+                    />
+                  )}
+                  <Icon className="relative z-10 h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="relative z-10">{label}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* Spiral Mode (SpiralTreeGallery) OR Grid Mode */}
+        {/* Spiral Mode (SpiralTreeGallery), Stack Mode (Draggable Deck), OR Grid Mode */}
         {viewMode === 'spiral' ? (
           <SpiralTreeGallery
             items={GALLERY_ITEMS}
             reducedMotion={prefersReducedMotion}
             onSelect={handleSelectFrame}
             onActiveFrameChange={handleActiveFrameChange}
+          />
+        ) : viewMode === 'stack' ? (
+          <Stack
+            items={GALLERY_ITEMS}
+            reducedMotion={prefersReducedMotion}
+            onSelect={handleSelectFrame}
+            onTopCardChange={handleActiveFrameChange}
           />
         ) : (
           <div
@@ -212,46 +233,62 @@ export function LookbookGallery() {
                 maxTilt={8}
                 className="overflow-visible rounded-[12px]"
               >
-                <button
-                  type="button"
-                  data-cursor="VIEW"
-                  data-cursor-label={item.title}
-                  onClick={(event) => handleOpenFrame(idx, event.currentTarget)}
-                  aria-label={`Inspect ${item.title} (${item.shootDate})`}
-                  className="group relative block w-full overflow-hidden rounded-[12px] border border-[#4d4d4d] bg-black/70 text-left transition-[transform,border-color] duration-300 ease-out hover:-translate-y-1 hover:border-white/60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-primary)]"
+                <SpotlightCard
+                  spotlightColor={`${item.accentColor}2E`}
+                  className="rounded-[12px] border border-[#4d4d4d] bg-black/70 transition-colors duration-300 hover:border-white/60"
                 >
-                  <div className={`w-full overflow-hidden ${getAspectClass(item.aspect)}`}>
-                    <img
-                      src={item.imageUrl}
-                      alt={item.imageAlt}
-                      draggable={false}
-                      className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                    />
-                  </div>
-
-                  <div
-                    className={`pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/88 via-black/55 to-transparent p-4 transition-opacity duration-300 ${
-                      isHoverFine
-                        ? 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100'
-                        : 'opacity-100'
-                    }`}
+                  <button
+                    type="button"
+                    data-cursor="VIEW"
+                    data-cursor-label={item.title}
+                    onClick={(event) => handleOpenFrame(idx, event.currentTarget)}
+                    aria-label={`Inspect ${item.title} (${item.shootDate})`}
+                    className="group relative block w-full overflow-hidden rounded-[12px] text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-primary)]"
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-label text-[11px] uppercase tracking-[0.18em] text-[#c6c6c6]">
-                        {item.shootDate}
-                      </span>
-                      <span className="font-label text-[11px] uppercase tracking-[0.18em] text-[#c6c6c6]">
-                        {item.index}
-                      </span>
+                    <PixelTransition
+                      pixelColor={item.accentColor}
+                      className={`w-full ${getAspectClass(item.aspect)}`}
+                      firstContent={
+                        <img
+                          src={item.imageUrl}
+                          alt={item.imageAlt}
+                          draggable={false}
+                          className="h-full w-full object-cover grayscale-[55%] brightness-90"
+                        />
+                      }
+                      secondContent={
+                        <img
+                          src={item.imageUrl}
+                          alt=""
+                          aria-hidden="true"
+                          draggable={false}
+                          className="h-full w-full object-cover grayscale-0 brightness-100 scale-[1.03]"
+                        />
+                      }
+                    />
+
+                    <div
+                      className={`pointer-events-none relative z-30 border-t border-[#4d4d4d]/80 bg-black/85 p-4 transition-colors duration-300 ${
+                        isHoverFine ? 'group-hover:bg-black/90' : ''
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-label text-[11px] uppercase tracking-[0.18em] text-[#c6c6c6]">
+                          {item.shootDate}
+                        </span>
+                        <span className="font-label text-[11px] uppercase tracking-[0.18em] text-[#c6c6c6]">
+                          {item.index}
+                        </span>
+                      </div>
+                      <p className="mt-1 font-display text-lg font-bold uppercase text-[#ffffff]">
+                        {item.title}
+                      </p>
+                      <p className="mt-1 line-clamp-2 font-sans text-[14px] leading-[1.6] text-[#c6c6c6]">
+                        {item.caption}
+                      </p>
                     </div>
-                    <p className="mt-1 font-display text-lg font-bold uppercase text-[#ffffff]">
-                      {item.title}
-                    </p>
-                    <p className="mt-1 line-clamp-2 font-sans text-[14px] leading-[1.6] text-[#c6c6c6]">
-                      {item.caption}
-                    </p>
-                  </div>
-                </button>
+                  </button>
+                </SpotlightCard>
               </TiltedCard>
             ))}
           </div>
