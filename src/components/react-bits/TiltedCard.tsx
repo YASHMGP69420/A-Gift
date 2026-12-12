@@ -82,7 +82,7 @@ export function TiltedCard({
   const sheenY = useSpring(rawSheenY, SPRING_CONFIG);
   const sheenOpacity = useSpring(rawSheenOpacity, SPRING_CONFIG);
 
-  const sheenBackground = useMotionTemplate`radial-gradient(circle at ${sheenX}% ${sheenY}%, color-mix(in srgb, var(--accent-secondary, #FAF8F5) 75%, #FAF8F5) 0%, transparent 62%)`;
+  const sheenBackground = useMotionTemplate`radial-gradient(circle at ${sheenX}% ${sheenY}%, color-mix(in srgb, var(--accent-secondary, #ffffff) 65%, #ffffff) 0%, transparent 62%)`;
   const sheenOpacityClamped = useTransform(sheenOpacity, (v) => clamp(v, 0, 0.12));
 
   useEffect(() => {
