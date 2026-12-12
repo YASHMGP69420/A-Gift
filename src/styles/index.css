@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+@property --surface-tint {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #1A060A;
+}
+
+@property --surface-glass {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #2B0C12;
+}
+
+@property --accent-primary {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #E11D48;
+}
+
+@property --accent-secondary {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #FDA4AF;
+}
+
+@property --accent-fg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #FAF8F5;
+}
+
+:root {
+  --surface-tint: #1A060A;
+  --surface-glass: #2B0C12;
+  --accent-primary: #E11D48;
+  --accent-secondary: #FDA4AF;
+  --accent-fg: #FAF8F5;
+
+  transition:
+    --surface-tint 800ms cubic-bezier(0.22, 1, 0.36, 1),
+    --surface-glass 800ms cubic-bezier(0.22, 1, 0.36, 1),
+    --accent-primary 800ms cubic-bezier(0.22, 1, 0.36, 1),
+    --accent-secondary 800ms cubic-bezier(0.22, 1, 0.36, 1),
+    --accent-fg 800ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    transition: none;
+  }
+}
+
+@theme {
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-label: "Syne", sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+
+  --color-surface: var(--surface-tint);
+  --color-glass: var(--surface-glass);
+  --color-accent: var(--accent-primary);
+  --color-accent-soft: var(--accent-secondary);
+  --color-ink: var(--accent-fg);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--surface-tint);
+    color: var(--accent-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
