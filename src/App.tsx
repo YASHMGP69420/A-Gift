@@ -2,7 +2,10 @@ import { MotionConfig } from 'motion/react';
 import { MagneticCursor } from './components/chrome/MagneticCursor';
 import { SilkBackground } from './components/chrome/SilkBackground';
 import { ScrollVelocity } from './components/react-bits/ScrollVelocity';
+import { ContactFooter } from './components/sections/ContactFooter';
 import { HeroStage } from './components/sections/HeroStage';
+import { LookbookGallery } from './components/sections/LookbookGallery';
+import { ProjectsShowcase } from './components/sections/ProjectsShowcase';
 import { ModeProvider } from './context/ModeContext';
 import { MotionProvider } from './context/MotionContext';
 import { ThemeProvider } from './context/ThemeContext';
@@ -39,11 +42,9 @@ export default function App() {
                   ]}
                 />
               </section>
-              <section
-                id="lookbook"
-                aria-label="Lookbook Anchor"
-                className="min-h-[40vh] px-4 md:px-6 py-16 flex items-center justify-center"
-              />
+              <ProjectsShowcase />
+              <LookbookGallery />
+              <ContactFooter />
             </main>
           </MotionProvider>
         </ThemeProvider>
