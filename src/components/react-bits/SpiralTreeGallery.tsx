@@ -43,9 +43,12 @@ export interface SpiralTreeGalleryProps {
 
 const DESKTOP_MEDIA_QUERY = '(min-width: 768px)';
 const TOTAL_HELIX_SWEEP_DEG = 420;
-const HELIX_RADIUS_X = 340;
-const HELIX_RADIUS_Z = 260;
-const HELIX_VERTICAL_STEP = 168;
+const DESKTOP_HELIX_RADIUS_X = 340;
+const DESKTOP_HELIX_RADIUS_Z = 260;
+const DESKTOP_HELIX_VERTICAL_STEP = 168;
+const MOBILE_HELIX_RADIUS_X = 86;
+const MOBILE_HELIX_RADIUS_Z = 140;
+const MOBILE_HELIX_VERTICAL_STEP = 128;
 
 function useIsDesktop(): boolean {
   const [isDesktop, setIsDesktop] = useState<boolean>(() => {
@@ -102,7 +105,12 @@ export function SpiralTreeGallery({
   className = '',
 }: SpiralTreeGalleryProps) {
   const isDesktop = useIsDesktop();
-  const isDesktopSpiral = isDesktop && !reducedMotion;
+  const isDesktopSpiral = !reducedMotion;
+  const helixRadiusX = isDesktop ? DESKTOP_HELIX_RADIUS_X : MOBILE_HELIX_RADIUS_X;
+  const helixRadiusZ = isDesktop ? DESKTOP_HELIX_RADIUS_Z : MOBILE_HELIX_RADIUS_Z;
+  const helixVerticalStep = isDesktop
+    ? DESKTOP_HELIX_VERTICAL_STEP
+    : MOBILE_HELIX_VERTICAL_STEP;
 
   const [activeIndex, setActiveIndex] = useState(0);
   const progressRef = useRef({ value: 0 });
@@ -127,9 +135,9 @@ export function SpiralTreeGallery({
         const angleDeg = baseAngleDeg - helixRotationDeg;
         const rad = (angleDeg * Math.PI) / 180;
 
-        const x = Math.sin(rad) * HELIX_RADIUS_X;
-        const z = Math.cos(rad) * HELIX_RADIUS_Z;
-        const y = (idx - progress * maxIndex) * HELIX_VERTICAL_STEP;
+        const x = Math.sin(rad) * helixRadiusX;
+        const z = Math.cos(rad) * helixRadiusZ;
+        const y = (idx - progress * maxIndex) * helixVerticalStep;
 
         const depthNorm = (Math.cos(rad) + 1) / 2;
         const scale = 0.72 + depthNorm * 0.38;
@@ -142,7 +150,7 @@ export function SpiralTreeGallery({
         el.style.zIndex = String(zIndex);
       }
     },
-    [items.length, maxIndex],
+    [helixRadiusX, helixRadiusZ, helixVerticalStep, items.length, maxIndex],
   );
 
   useLayoutEffect(() => {
@@ -271,7 +279,7 @@ export function SpiralTreeGallery({
         >
           <div className="relative grid w-full flex-1 grid-cols-1 items-center gap-8 lg:grid-cols-12">
             {/* 3D Helical stage + central axis — overflow-x-clip prevents horizontal spill into caption panel while keeping vertical orbit unclipped */}
-            <div className="relative flex min-h-[78dvh] md:min-h-[82dvh] w-full items-center justify-center overflow-x-clip overflow-y-visible py-10 lg:col-span-9">
+            <div className="relative flex min-h-[58dvh] md:min-h-[82dvh] w-full items-center justify-center overflow-x-clip overflow-y-visible py-6 md:py-10 lg:col-span-9">
               {/* Subtle radial axis depth glow behind the 1px hairline */}
               <div
                 data-testid="spiral-axis-glow"
@@ -302,9 +310,9 @@ export function SpiralTreeGallery({
                   const angleDeg = baseAngleDeg - helixRotationDeg;
                   const rad = (angleDeg * Math.PI) / 180;
 
-                  const x = Math.sin(rad) * HELIX_RADIUS_X;
-                  const z = Math.cos(rad) * HELIX_RADIUS_Z;
-                  const y = (idx - currentProgress * maxIndex) * HELIX_VERTICAL_STEP;
+                  const x = Math.sin(rad) * helixRadiusX;
+                  const z = Math.cos(rad) * helixRadiusZ;
+                  const y = (idx - currentProgress * maxIndex) * helixVerticalStep;
 
                   const depthNorm = (Math.cos(rad) + 1) / 2;
                   const scale = 0.72 + depthNorm * 0.38;
@@ -324,7 +332,7 @@ export function SpiralTreeGallery({
                         opacity: Number(opacity.toFixed(3)),
                         zIndex,
                       }}
-                      className="absolute w-[280px] md:w-[340px] lg:w-[370px] will-change-[transform,opacity]"
+                      className="absolute w-[220px] sm:w-[270px] md:w-[340px] lg:w-[370px] will-change-[transform,opacity]"
                     >
                       <TiltedCard
                         maxTilt={8}

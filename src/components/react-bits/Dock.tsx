@@ -108,7 +108,7 @@ export function Dock({ items, className = '' }: DockProps) {
           transition={{ duration: prefersReducedMotion ? 0 : 0.3, ease: [0.22, 1, 0.36, 1] }}
           onMouseMove={(e) => mouseX.set(e.clientX)}
           onMouseLeave={() => mouseX.set(Infinity)}
-          className={`fixed bottom-4 left-1/2 z-30 hidden -translate-x-1/2 items-end gap-2.5 rounded-[500px] border border-[#4d4d4d] bg-black/65 px-3 py-2 backdrop-blur-md md:flex ${className}`}
+          className={`fixed bottom-3 left-1/2 z-30 flex max-w-[calc(100vw-24px)] -translate-x-1/2 items-end gap-1.5 rounded-[500px] border border-[#4d4d4d] bg-black/65 px-2.5 py-1.5 backdrop-blur-md md:bottom-4 md:gap-2.5 md:px-3 md:py-2 ${className}`}
         >
           {items.map((item) => (
             <DockIconButton

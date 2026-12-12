@@ -38,15 +38,24 @@ export function TopNav({ introActive = false }: TopNavProps) {
     setShowSideChrome((prev) => (prev === shouldShow ? prev : shouldShow));
   });
 
-  const baseWidth = isBirthdayMode ? 428 : 288;
-  const clampedBase = `min(calc(100vw - 32px), ${baseWidth}px)`;
-  const translateY = useTransform(smooth, [0, 1], [28, 0]);
-  const translateX = useTransform(smooth, [0, 1], [-28, 0]);
+  const isMobileViewport =
+    typeof window !== 'undefined' && window.innerWidth < 768;
+  const baseWidth = isBirthdayMode
+    ? isMobileViewport
+      ? 336
+      : 428
+    : isMobileViewport
+      ? 248
+      : 288;
+  const clampedBase = `min(calc(100vw - 24px), ${baseWidth}px)`;
+  const pillInset = isMobileViewport ? 12 : 28;
+  const translateY = useTransform(smooth, [0, 1], [pillInset, 0]);
+  const translateX = useTransform(smooth, [0, 1], [-pillInset, 0]);
   const width = useTransform(
     smooth,
     (v) => `calc(${clampedBase} + (100% - ${clampedBase}) * ${v.toFixed(4)})`,
   );
-  const height = useTransform(smooth, [0, 1], [38, 68]);
+  const height = useTransform(smooth, [0, 1], [isMobileViewport ? 40 : 38, 64]);
   const borderRadius = useTransform(smooth, [0, 1], [999, 0]);
   const backgroundColor = useTransform(
     smooth,
@@ -58,12 +67,15 @@ export function TopNav({ introActive = false }: TopNavProps) {
     [0, 1],
     ['rgba(255, 255, 255, 0.16)', 'rgba(255, 255, 255, 0.08)'],
   );
-  const leftSlotWidth = useTransform(smooth, [0, 1], [0, 120]);
+  const leftSlotWidth = useTransform(smooth, [0, 1], [0, isMobileViewport ? 48 : 120]);
   const leftSlotOpacity = useTransform(smooth, [0.25, 0.85], [0, 1]);
   const rightSlotWidth = useTransform(
     smooth,
     [0, 1],
-    [isBirthdayMode ? 128 : 0, 140],
+    [
+      isBirthdayMode ? (isMobileViewport ? 98 : 128) : 0,
+      isBirthdayMode ? (isMobileViewport ? 104 : 140) : isMobileViewport ? 48 : 140,
+    ],
   );
 
   return (
