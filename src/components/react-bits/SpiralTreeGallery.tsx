@@ -498,22 +498,6 @@ export function SpiralTreeGallery({
                               className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                             />
                           </div>
-                          <div className="border-t border-[#4d4d4d]/80 bg-black/75 p-4">
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="font-sans text-[11px] uppercase tracking-[0.18em] text-[#c6c6c6]">
-                                {item.shootDate}
-                              </span>
-                              <span className="font-display text-sm font-bold uppercase tracking-[0.12em] text-[#c6c6c6]">
-                                {item.index}
-                              </span>
-                            </div>
-                            <p className="mt-1 font-display text-xl font-bold uppercase leading-[1.05] text-[#ffffff]">
-                              {item.title}
-                            </p>
-                            <p className="mt-1.5 line-clamp-2 font-sans text-[13px] leading-[1.5] text-[#c6c6c6]">
-                              {item.caption}
-                            </p>
-                          </div>
                         </button>
                       </TiltedCard>
                     </div>
