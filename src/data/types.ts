@@ -75,3 +75,25 @@ export interface GalleryItem {
   aspect: 'portrait' | 'landscape' | 'square';
   spatial: GallerySpatialPosition;
 }
+
+export interface BirthdayMemoryNote {
+  id: string;
+  index: string;
+  author: string;
+  role: string;
+  note: string;
+  dateLabel: string;
+}
+
+export interface BirthdayData {
+  editionBadge: string;
+  heroSubtitle: string;
+  tributeEyebrow: string;
+  tributeTitle: string;
+  essayParagraphs: string[];
+  memoryNotes: BirthdayMemoryNote[];
+  wishEyebrow: string;
+  wishTitle: string;
+  wishMessage: string;
+  relightLabel: string;
+}

@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowDown, Pause, Play, Sparkles } from 'lucide-react';
 import { useMode } from '../../context/ModeContext';
 import { useTheme } from '../../context/ThemeContext';
+import { BIRTHDAY_DATA } from '../../data/birthday';
 import { PROFILE } from '../../data/profile';
 import { BlurText } from '../react-bits/BlurText';
 import { Magnet } from '../react-bits/Magnet';
@@ -82,6 +83,10 @@ export function HeroStage() {
     ? `Happy Birthday, ${PROFILE.name}!`
     : PROFILE.name;
 
+  const subtitle = isBirthdayMode
+    ? BIRTHDAY_DATA.heroSubtitle
+    : `${PROFILE.subtitle} · ${PROFILE.city} · ${PROFILE.availability}`;
+
   if (!activeLook) {
     return (
       <section
@@ -94,7 +99,7 @@ export function HeroStage() {
               {PROFILE.brandMark}
             </span>
             <span className="font-label text-xs font-semibold uppercase tracking-[0.18em] text-ink/80 border border-accent/50 px-2 py-1">
-              {isBirthdayMode ? '01/07 EDITION' : 'REGULAR'}
+              {isBirthdayMode ? BIRTHDAY_DATA.editionBadge : 'REGULAR'}
             </span>
           </header>
 
@@ -157,7 +162,7 @@ export function HeroStage() {
                 className="h-1.5 w-1.5 rounded-full bg-accent"
               />
             )}
-            <span>{isBirthdayMode ? '01/07 EDITION' : 'REGULAR'}</span>
+            <span>{isBirthdayMode ? BIRTHDAY_DATA.editionBadge : 'REGULAR'}</span>
           </span>
         </header>
 
@@ -243,8 +248,9 @@ export function HeroStage() {
                 className="font-display text-[clamp(48px,8.5vw,128px)] leading-none font-normal text-ink tracking-tight"
               />
               <BlurText
+                key={isBirthdayMode ? 'birthday-sub' : 'regular-sub'}
                 as="p"
-                text={`${PROFILE.subtitle} · ${PROFILE.city} · ${PROFILE.availability}`}
+                text={subtitle}
                 className="mt-3 font-sans text-base text-ink/85"
               />
             </div>
