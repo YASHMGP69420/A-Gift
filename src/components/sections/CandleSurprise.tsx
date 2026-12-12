@@ -7,10 +7,15 @@ import {
   type PointerEvent,
 } from 'react';
 import { motion } from 'motion/react';
-import { RotateCcw, Sparkles, Wind } from 'lucide-react';
+import { RotateCcw, Sparkles, Volume2, VolumeX, Wind } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { BIRTHDAY_DATA } from '../../data/birthday';
 import type { LookPalette } from '../../data/types';
+import {
+  playTaperExtinguishChime,
+  playWishChord,
+  unlockBirthdayAudio,
+} from '../../services/birthdayAudio';
 import { fireEditorialConfetti } from '../../services/editorialConfetti';
 import { Magnet } from '../react-bits/Magnet';
 
@@ -53,11 +58,28 @@ export function CandleSurprise() {
   const [isExtinguished, setIsExtinguished] = useState(false);
   const [isHolding, setIsHolding] = useState(false);
   const [pointerOffset, setPointerOffset] = useState(0);
+  const [soundEnabled, setSoundEnabled] = useState(false);
 
   const intervalRef = useRef<number | null>(null);
   const isPointerActiveRef = useRef(false);
   const swipeStartXRef = useRef<number | null>(null);
+  const lastMoveXRef = useRef<number | null>(null);
   const hasFiredWishRef = useRef(false);
+  const emberCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const stageBoxRef = useRef<HTMLDivElement | null>(null);
+  const prevLitRef = useRef<boolean[]>(TAPERS.map(() => true));
+  const particlesRef = useRef<
+    Array<{
+      kind: 'ember' | 'smoke';
+      x: number;
+      y: number;
+      vx: number;
+      vy: number;
+      life: number;
+      decay: number;
+      size: number;
+    }>
+  >([]);
 
   const clearBreathTimer = useCallback(() => {
     if (intervalRef.current !== null) {
@@ -83,6 +105,9 @@ export function CandleSurprise() {
 
       if (!hasFiredWishRef.current) {
         hasFiredWishRef.current = true;
+        if (soundEnabled) {
+          playWishChord();
+        }
         fireEditorialConfetti(
           activeLook?.palette ?? DEFAULT_PALETTE,
           prefersReducedMotion,
@@ -96,6 +121,7 @@ export function CandleSurprise() {
     clearBreathTimer,
     activeLook,
     prefersReducedMotion,
+    soundEnabled,
   ]);
 
   const startHoldTimer = useCallback(() => {
@@ -146,9 +172,12 @@ export function CandleSurprise() {
 
   const handleStagePointerMove = (event: PointerEvent<HTMLDivElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
+    const vx = lastMoveXRef.current !== null ? event.clientX - lastMoveXRef.current : 0;
+    lastMoveXRef.current = event.clientX;
     if (!prefersReducedMotion && rect.width > 0) {
       const normalized = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-      setPointerOffset(clamp(normalized, -1, 1));
+      const velocityBias = clamp(vx * 0.04, -0.45, 0.45);
+      setPointerOffset(clamp(normalized + velocityBias, -1, 1));
     }
 
     if (
@@ -178,6 +207,7 @@ export function CandleSurprise() {
   };
 
   const handleStagePointerLeave = () => {
+    lastMoveXRef.current = null;
     setPointerOffset(0);
     if (isPointerActiveRef.current) {
       handleStagePointerRelease();
@@ -195,16 +225,149 @@ export function CandleSurprise() {
     clearBreathTimer();
     isPointerActiveRef.current = false;
     swipeStartXRef.current = null;
+    lastMoveXRef.current = null;
     hasFiredWishRef.current = false;
+    prevLitRef.current = TAPERS.map(() => true);
+    particlesRef.current = [];
     setIsHolding(false);
     setPointerOffset(0);
     setBreathProgress(0);
     setIsExtinguished(false);
   };
 
-  const litCount = isExtinguished
-    ? 0
-    : TAPERS.filter((taper) => breathProgress < taper.threshold).length;
+  const handleToggleSound = () => {
+    setSoundEnabled((prev) => {
+      const next = !prev;
+      if (next) {
+        unlockBirthdayAudio();
+        playTaperExtinguishChime(2);
+      }
+      return next;
+    });
+  };
+
+  const litStates = TAPERS.map(
+    (taper) => !isExtinguished && breathProgress < taper.threshold,
+  );
+  const litCount = litStates.filter(Boolean).length;
+
+  useEffect(() => {
+    if (prefersReducedMotion || typeof window === 'undefined') {
+      prevLitRef.current = litStates;
+      return;
+    }
+
+    const stage = stageBoxRef.current;
+    const width = stage?.clientWidth || 560;
+    const height = stage?.clientHeight || 320;
+
+    litStates.forEach((isLit, idx) => {
+      if (prevLitRef.current[idx] && !isLit) {
+        if (soundEnabled) {
+          playTaperExtinguishChime(idx);
+        }
+        const x = width * (0.24 + idx * 0.173);
+        const y = Math.max(48, height - 180);
+        for (let i = 0; i < 16; i += 1) {
+          particlesRef.current.push({
+            kind: 'ember',
+            x,
+            y,
+            vx: (Math.random() - 0.5) * 2.2,
+            vy: -1.3 - Math.random() * 2.3,
+            life: 1,
+            decay: 0.02 + Math.random() * 0.015,
+            size: 1.5 + Math.random() * 2,
+          });
+        }
+        for (let i = 0; i < 8; i += 1) {
+          particlesRef.current.push({
+            kind: 'smoke',
+            x: x + (Math.random() - 0.5) * 6,
+            y: y - 4,
+            vx: (Math.random() - 0.5) * 0.55,
+            vy: -0.65 - Math.random() * 0.85,
+            life: 1,
+            decay: 0.01 + Math.random() * 0.006,
+            size: 5 + Math.random() * 7,
+          });
+        }
+      }
+    });
+
+    prevLitRef.current = litStates;
+  }, [litStates, prefersReducedMotion, soundEnabled]);
+
+  useEffect(() => {
+    if (prefersReducedMotion || typeof window === 'undefined') {
+      return;
+    }
+    const canvas = emberCanvasRef.current;
+    if (!canvas) return;
+
+    let ctx: CanvasRenderingContext2D | null = null;
+    try {
+      ctx = canvas.getContext('2d');
+    } catch {
+      ctx = null;
+    }
+    if (!ctx) return;
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(1, canvas.clientWidth);
+      const h = Math.max(1, canvas.clientHeight);
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+
+    let rafId = 0;
+    const renderParticles = (now: number) => {
+      if (!ctx) return;
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      const list = particlesRef.current;
+      for (let i = list.length - 1; i >= 0; i -= 1) {
+        const p = list[i];
+        p.x += p.vx + Math.sin(now * 0.005 + i) * 0.14;
+        p.y += p.vy;
+        p.life -= p.decay;
+        if (p.life <= 0) {
+          list.splice(i, 1);
+          continue;
+        }
+        if (p.kind === 'ember') {
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.fillStyle = `rgba(244, 185, 86, ${p.life.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        } else {
+          ctx.fillStyle = `rgba(220, 220, 226, ${(p.life * 0.22).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * (1.7 - p.life), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      rafId = window.requestAnimationFrame(renderParticles);
+    };
+
+    rafId = window.requestAnimationFrame(renderParticles);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', resize);
+    };
+  }, [prefersReducedMotion]);
 
   const flameTiltDeg = prefersReducedMotion ? 0 : pointerOffset * 14;
   const flameSkewDeg = prefersReducedMotion ? 0 : pointerOffset * -8;
@@ -232,18 +395,35 @@ export function CandleSurprise() {
 
           {/* Universal Accessible Controls & Wish Reveal */}
           <div className="flex flex-col items-start gap-6">
-            {!isExtinguished && (
+            <div className="flex flex-wrap items-center gap-3">
+              {!isExtinguished && (
+                <button
+                  type="button"
+                  onClick={startAccessibleSweep}
+                  onKeyDown={handleBlowButtonKeyDown}
+                  aria-pressed={isHolding}
+                  className="min-h-[44px] inline-flex items-center gap-2.5 rounded-[500px] bg-[#343755] hover:bg-accent px-[18px] py-[8px] font-label text-[14px] font-bold uppercase tracking-[0.1em] text-[#ffffff] transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  <Wind className="h-4 w-4 text-[#ffffff]" aria-hidden="true" />
+                  <span>Hold or Press to Blow Out Candles</span>
+                </button>
+              )}
+
               <button
                 type="button"
-                onClick={startAccessibleSweep}
-                onKeyDown={handleBlowButtonKeyDown}
-                aria-pressed={isHolding}
-                className="min-h-[44px] inline-flex items-center gap-2.5 rounded-[500px] bg-[#343755] hover:bg-accent px-[18px] py-[8px] font-label text-[14px] font-bold uppercase tracking-[0.1em] text-[#ffffff] transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                onClick={handleToggleSound}
+                aria-pressed={soundEnabled}
+                aria-label={soundEnabled ? 'Mute birthday chime' : 'Enable birthday chime'}
+                className="min-h-[44px] inline-flex items-center gap-2 rounded-[500px] border border-[#4d4d4d] bg-black/50 px-4 py-2 font-label text-[11px] font-normal uppercase tracking-[0.14em] text-[#c6c6c6] hover:border-accent hover:text-[#ffffff] transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
-                <Wind className="h-4 w-4 text-[#ffffff]" aria-hidden="true" />
-                <span>Hold or Press to Blow Out Candles</span>
+                {soundEnabled ? (
+                  <Volume2 className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
+                ) : (
+                  <VolumeX className="h-3.5 w-3.5 text-[#c6c6c6]" aria-hidden="true" />
+                )}
+                <span>{soundEnabled ? 'Chime: On' : 'Chime: Off'}</span>
               </button>
-            )}
+            </div>
 
             <div aria-live="polite" className="w-full">
               {isExtinguished && (
@@ -283,6 +463,7 @@ export function CandleSurprise() {
         {/* Dark Frosted Architectural Plinth */}
         <div className="lg:col-span-7">
           <div
+            ref={stageBoxRef}
             data-testid="candle-stage"
             data-cursor="BLOW"
             onPointerDown={handleStagePointerDown}
@@ -292,6 +473,27 @@ export function CandleSurprise() {
             onPointerLeave={handleStagePointerLeave}
             className="relative touch-pan-y select-none overflow-hidden rounded-[12px] border border-[#4d4d4d] bg-black/50 backdrop-blur-[4px] px-6 sm:px-10 pt-14 pb-8 md:pt-16 md:pb-10"
           >
+            {/* 01/07 Dusk Violet + Champagne Portal Ring Glow (Spike 002) */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#343755]/45 transition-transform duration-700"
+              style={{
+                boxShadow: isExtinguished
+                  ? '0 0 60px rgba(201,169,110,0.28), inset 0 0 40px rgba(52,55,85,0.4)'
+                  : '0 0 36px rgba(52,55,85,0.25)',
+                transform: `translate(-50%, -50%) scale(${isExtinguished ? 1.12 : 1})`,
+              }}
+            />
+
+            {/* 60fps Canvas Ember & Smoke Overlay (Spike 001) */}
+            {!prefersReducedMotion && (
+              <canvas
+                ref={emberCanvasRef}
+                aria-hidden="true"
+                data-testid="candle-ember-canvas"
+                className="pointer-events-none absolute inset-0 z-20 h-full w-full"
+              />
+            )}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-x-10 top-6 h-32 rounded-full opacity-25 blur-2xl transition-opacity duration-500"
