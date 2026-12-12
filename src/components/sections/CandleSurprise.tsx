@@ -236,14 +236,12 @@ export function CandleSurprise() {
   };
 
   const handleToggleSound = () => {
-    setSoundEnabled((prev) => {
-      const next = !prev;
-      if (next) {
-        unlockBirthdayAudio();
-        playTaperExtinguishChime(2);
-      }
-      return next;
-    });
+    const next = !soundEnabled;
+    setSoundEnabled(next);
+    if (next) {
+      unlockBirthdayAudio();
+      playTaperExtinguishChime(2);
+    }
   };
 
   const litStates = TAPERS.map(
