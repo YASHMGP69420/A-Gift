@@ -28,9 +28,9 @@ export interface SpiralTreeGalleryProps {
 
 const DESKTOP_MEDIA_QUERY = '(min-width: 768px)';
 const TOTAL_HELIX_SWEEP_DEG = 420;
-const HELIX_RADIUS_X = 270;
-const HELIX_RADIUS_Z = 220;
-const HELIX_VERTICAL_STEP = 148;
+const HELIX_RADIUS_X = 340;
+const HELIX_RADIUS_Z = 260;
+const HELIX_VERTICAL_STEP = 168;
 
 function useIsDesktop(): boolean {
   const [isDesktop, setIsDesktop] = useState<boolean>(() => {
@@ -177,6 +177,7 @@ export function SpiralTreeGallery({
 
   const formattedCurrent = String(activeIndex + 1).padStart(2, '0');
   const formattedTotal = String(items.length).padStart(2, '0');
+  const activeFrame = items[activeIndex];
 
   return (
     <div className={`relative ${className}`}>
@@ -184,86 +185,129 @@ export function SpiralTreeGallery({
         <div
           ref={stageRef}
           data-testid="lookbook-spiral-stage"
-          className="relative flex min-h-[100dvh] w-full flex-col justify-between overflow-hidden py-10"
+          className="relative flex min-h-[100dvh] w-full flex-col justify-between overflow-hidden py-8"
           style={{ perspective: '1200px' }}
         >
-          {/* Central 1px vertical axis hairline */}
-          <div
-            data-testid="spiral-axis-hairline"
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-8 left-1/2 w-px -translate-x-1/2 bg-[#4d4d4d]/60"
-          />
+          <div className="relative flex w-full flex-1 flex-col gap-8 lg:flex-row lg:items-center">
+            {/* 3D Helical stage + central axis */}
+            <div className="relative flex min-h-[64dvh] w-full flex-1 items-center justify-center">
+              {/* Subtle radial axis depth glow behind the 1px hairline */}
+              <div
+                data-testid="spiral-axis-glow"
+                aria-hidden="true"
+                className="pointer-events-none absolute left-1/2 top-1/2 h-[68dvh] w-[360px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-30 blur-3xl md:w-[540px]"
+                style={{
+                  background:
+                    'radial-gradient(circle, var(--accent-primary) 0%, transparent 72%)',
+                }}
+              />
 
-          {/* 3D Helical stage */}
-          <div
-            className="relative mx-auto flex w-full flex-1 items-center justify-center"
-            style={{ transformStyle: 'preserve-3d' }}
-          >
-            {items.map((item, idx) => {
-              const baseAngleDeg =
-                maxIndex > 0 ? (idx / maxIndex) * TOTAL_HELIX_SWEEP_DEG : 0;
-              const helixRotationDeg = scrollProgress * TOTAL_HELIX_SWEEP_DEG;
-              const angleDeg = baseAngleDeg - helixRotationDeg;
-              const rad = (angleDeg * Math.PI) / 180;
+              {/* Central 1px vertical axis hairline */}
+              <div
+                data-testid="spiral-axis-hairline"
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-6 left-1/2 w-px -translate-x-1/2 bg-[#4d4d4d]/60"
+              />
 
-              const x = Math.sin(rad) * HELIX_RADIUS_X;
-              const z = Math.cos(rad) * HELIX_RADIUS_Z;
-              const y = (idx - scrollProgress * maxIndex) * HELIX_VERTICAL_STEP;
+              {/* 3D Helical frames */}
+              <div
+                className="relative mx-auto flex w-full flex-1 items-center justify-center"
+                style={{ transformStyle: 'preserve-3d' }}
+              >
+                {items.map((item, idx) => {
+                  const baseAngleDeg =
+                    maxIndex > 0 ? (idx / maxIndex) * TOTAL_HELIX_SWEEP_DEG : 0;
+                  const helixRotationDeg = scrollProgress * TOTAL_HELIX_SWEEP_DEG;
+                  const angleDeg = baseAngleDeg - helixRotationDeg;
+                  const rad = (angleDeg * Math.PI) / 180;
 
-              const depthNorm = (Math.cos(rad) + 1) / 2;
-              const scale = 0.68 + depthNorm * 0.36;
-              const opacity = 0.28 + depthNorm * 0.72;
-              const zIndex = Math.round(depthNorm * 40) + (idx === activeIndex ? 10 : 0);
-              const rotateY = Math.max(-38, Math.min(38, Math.sin(rad) * 26));
-              const isFront = idx === activeIndex;
+                  const x = Math.sin(rad) * HELIX_RADIUS_X;
+                  const z = Math.cos(rad) * HELIX_RADIUS_Z;
+                  const y = (idx - scrollProgress * maxIndex) * HELIX_VERTICAL_STEP;
 
-              return (
+                  const depthNorm = (Math.cos(rad) + 1) / 2;
+                  const scale = 0.72 + depthNorm * 0.38;
+                  const opacity = 0.28 + depthNorm * 0.72;
+                  const zIndex = Math.round(depthNorm * 40) + (idx === activeIndex ? 10 : 0);
+                  const rotateY = Math.max(-38, Math.min(38, Math.sin(rad) * 26));
+                  const isFront = idx === activeIndex;
+
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      data-testid={`spiral-frame-${item.id}`}
+                      data-cursor="VIEW"
+                      data-cursor-label={item.title}
+                      onClick={(event) => handleFrameClick(item, event)}
+                      aria-label={`Inspect ${item.title} (${item.shootDate})`}
+                      style={{
+                        transform: `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, ${z.toFixed(2)}px) rotateY(${rotateY.toFixed(2)}deg) scale(${scale.toFixed(3)})`,
+                        opacity: Number(opacity.toFixed(3)),
+                        zIndex,
+                      }}
+                      className={`group absolute w-[280px] overflow-hidden rounded-[12px] border bg-black/50 text-left backdrop-blur-[4px] transition-[border-color,box-shadow] duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-primary)] md:w-[340px] lg:w-[370px] ${
+                        isFront
+                          ? 'border-[#ffffff]/60 shadow-[0_24px_60px_rgba(0,0,0,0.85)]'
+                          : 'border-[#4d4d4d]'
+                      }`}
+                    >
+                      <div className={`w-full overflow-hidden ${getAspectClass(item.aspect)}`}>
+                        <img
+                          src={item.imageUrl}
+                          alt={item.imageAlt}
+                          draggable={false}
+                          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                        />
+                      </div>
+                      <div className="border-t border-[#4d4d4d]/80 bg-black/75 p-4">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-sans text-[11px] uppercase tracking-[0.18em] text-[#c6c6c6]">
+                            {item.shootDate}
+                          </span>
+                          <span className="font-display text-sm font-bold uppercase tracking-[0.12em] text-[#c6c6c6]">
+                            {item.index}
+                          </span>
+                        </div>
+                        <p className="mt-1 font-display text-xl font-bold uppercase leading-[1.05] text-[#ffffff]">
+                          {item.title}
+                        </p>
+                        <p className="mt-1.5 line-clamp-2 font-sans text-[13px] leading-[1.5] text-[#c6c6c6]">
+                          {item.caption}
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Live active-frame editorial caption panel */}
+            {activeFrame ? (
+              <aside
+                data-testid="spiral-active-panel"
+                aria-label="Active lookbook plate"
+                className="relative z-40 w-full shrink-0 rounded-[12px] border border-[#4d4d4d] bg-black/65 p-6 backdrop-blur-[8px] lg:w-[340px]"
+              >
+                <div className="flex items-center justify-between gap-3 font-label text-[11px] uppercase tracking-[0.18em] text-[#c6c6c6]">
+                  <span>{activeFrame.index}</span>
+                  <span>{activeFrame.shootDate}</span>
+                </div>
+                <h3 className="mt-3 font-display text-2xl font-bold uppercase leading-[0.98] text-[#ffffff] md:text-3xl">
+                  {activeFrame.title}
+                </h3>
+                <p className="mt-3 font-sans text-[14px] leading-[1.6] text-[#c6c6c6]">
+                  {activeFrame.caption}
+                </p>
                 <button
-                  key={item.id}
                   type="button"
-                  data-testid={`spiral-frame-${item.id}`}
-                  data-cursor="VIEW"
-                  data-cursor-label={item.title}
-                  onClick={(event) => handleFrameClick(item, event)}
-                  aria-label={`Inspect ${item.title} (${item.shootDate})`}
-                  style={{
-                    transform: `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, ${z.toFixed(2)}px) rotateY(${rotateY.toFixed(2)}deg) scale(${scale.toFixed(3)})`,
-                    opacity: Number(opacity.toFixed(3)),
-                    zIndex,
-                  }}
-                  className={`group absolute w-[260px] md:w-[300px] overflow-hidden rounded-[12px] border bg-black/50 backdrop-blur-[4px] text-left transition-[border-color,box-shadow] duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-primary)] ${
-                    isFront
-                      ? 'border-[#ffffff]/60 shadow-[0_24px_60px_rgba(0,0,0,0.85)]'
-                      : 'border-[#4d4d4d]'
-                  }`}
+                  onClick={(event) => onSelect(activeFrame, event.currentTarget)}
+                  className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-[500px] bg-[#343755] px-[18px] py-[8px] font-label text-[12px] font-bold uppercase tracking-[0.12em] text-[#ffffff] transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
                 >
-                  <div className={`w-full overflow-hidden ${getAspectClass(item.aspect)}`}>
-                    <img
-                      src={item.imageUrl}
-                      alt={item.imageAlt}
-                      draggable={false}
-                      className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                    />
-                  </div>
-                  <div className="border-t border-[#4d4d4d]/80 bg-black/75 p-4">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-sans text-[11px] uppercase tracking-[0.18em] text-[#c6c6c6]">
-                        {item.shootDate}
-                      </span>
-                      <span className="font-display text-sm font-bold uppercase tracking-[0.12em] text-[#c6c6c6]">
-                        {item.index}
-                      </span>
-                    </div>
-                    <p className="mt-1 font-display text-xl font-bold uppercase leading-[1.05] text-[#ffffff]">
-                      {item.title}
-                    </p>
-                    <p className="mt-1.5 line-clamp-2 font-sans text-[13px] leading-[1.5] text-[#c6c6c6]">
-                      {item.caption}
-                    </p>
-                  </div>
+                  Open Plate
                 </button>
-              );
-            })}
+              </aside>
+            ) : null}
           </div>
 
           {/* Bottom controls bar: Prev / 01 / 06 / Next */}

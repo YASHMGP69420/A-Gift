@@ -88,11 +88,11 @@ export function LookbookGallery() {
     <section
       id="lookbook"
       aria-labelledby="lookbook-heading"
-      className="relative overflow-hidden px-5 py-24 md:px-12 md:py-36 text-[#ffffff]"
+      className="relative overflow-hidden px-5 py-12 md:px-10 md:py-16 lg:px-14 text-[#ffffff]"
     >
-      <div className="relative mx-auto max-w-[1344px]">
+      <div className="relative mx-auto max-w-[1440px]">
         {/* Section header + Spiral/Grid 500px pill toggle */}
-        <div className="mb-10 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between md:mb-14">
+        <div className="mb-6 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between md:mb-8">
           <div>
             <span className="font-label text-[11px] font-normal uppercase tracking-[0.2em]">
               <ShinyText text="Editorial Plates" />
