@@ -5,8 +5,8 @@ import { useOptionalMotion } from '../../context/MotionContext';
 import { PROFILE } from '../../data/profile';
 import { Magnet } from '../react-bits/Magnet';
 import { ShinyText } from '../react-bits/ShinyText';
-import { SplitText } from '../react-bits/SplitText';
 import { SpotlightCard } from '../react-bits/SpotlightCard';
+import { VariableProximity } from '../react-bits/VariableProximity';
 
 interface ToastState {
   message: string;
@@ -123,11 +123,9 @@ export function ContactFooter() {
             <p className="font-label text-xs uppercase tracking-[0.26em] text-[#c6c6c6]">
               <ShinyText text="Bookings & Inquiries" />
             </p>
-            <SplitText
-              text="Let's Connect"
-              as="h2"
-              className="font-display text-[clamp(56px,9vw,148px)] font-bold uppercase tracking-[-0.03em] text-[#ffffff] leading-[0.9]"
-            />
+            <h2 className="font-display text-[clamp(56px,9vw,148px)] font-bold uppercase tracking-[-0.03em] text-[#ffffff] leading-[0.9]">
+              <VariableProximity text="Let's Connect" />
+            </h2>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 font-label text-xs uppercase tracking-[0.16em] text-[#c6c6c6]">
               <span>{PROFILE.role}</span>
               <span aria-hidden="true" className="text-[#808080]">

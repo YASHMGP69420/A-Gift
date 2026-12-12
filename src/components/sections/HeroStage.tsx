@@ -9,6 +9,7 @@ import { getSelectionForeground, useTheme } from '../../context/ThemeContext';
 import { BIRTHDAY_DATA } from '../../data/birthday';
 import { PROFILE } from '../../data/profile';
 import { BlurText } from '../react-bits/BlurText';
+import { Crosshair } from '../react-bits/Crosshair';
 import { Magnet } from '../react-bits/Magnet';
 import { SplitText } from '../react-bits/SplitText';
 
@@ -49,6 +50,7 @@ export function HeroStage({
   const prefersReducedMotion = Boolean(useReducedMotion());
   const [failedLookIds, setFailedLookIds] = useState<Record<string, boolean>>({});
   const sectionRef = useRef<HTMLElement | null>(null);
+  const frameRef = useRef<HTMLDivElement | null>(null);
   const portraitContainerRef = useRef<HTMLDivElement | null>(null);
 
   useGSAP(
@@ -144,7 +146,16 @@ export function HeroStage({
       onBlurCapture={handleBlurCapture}
       className="min-h-dvh text-ink p-4 md:p-6 flex flex-col overflow-x-clip"
     >
-      <div className="relative flex-1 min-h-[calc(100dvh-2rem)] md:min-h-[calc(100dvh-3rem)] border border-[rgba(250,248,245,0.14)] flex flex-col justify-between overflow-hidden">
+      <div
+        ref={frameRef}
+        className="relative flex-1 min-h-[calc(100dvh-2rem)] md:min-h-[calc(100dvh-3rem)] border border-[rgba(250,248,245,0.14)] flex flex-col justify-between overflow-hidden"
+      >
+        {!introActive && (
+          <Crosshair
+            containerRef={frameRef}
+            color={`${activeLook.palette.accentPrimary}38`}
+          />
+        )}
         {/* Corner architectural hairlines */}
         <span
           aria-hidden="true"
@@ -385,8 +396,8 @@ export function HeroStage({
           <div className="flex items-center justify-between pt-2 border-t border-[#4d4d4d]">
             <Magnet maxPull={10}>
               <a
-                href="#lookbook"
-                aria-label="Explore Lookbook"
+                href={isBirthdayMode ? '#lookbook' : '#practice'}
+                aria-label={isBirthdayMode ? 'Explore Lookbook' : 'Explore Practice'}
                 className="inline-flex items-center gap-2 font-label text-[11px] font-normal uppercase tracking-[0.18em] text-[#c6c6c6] hover:text-[#ffffff] transition-colors duration-200 ease-out focus-visible:outline-2 focus-visible:outline-accent-soft py-1"
               >
                 <ArrowDown size={14} aria-hidden="true" />

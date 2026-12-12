@@ -6,6 +6,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { PROJECTS } from '../../data/projects';
 import type { ProjectItem } from '../../data/types';
 import { FlowingMenu, type FlowingMenuItem } from '../react-bits/FlowingMenu';
+import { PixelTransition } from '../react-bits/PixelTransition';
 import { ShinyText } from '../react-bits/ShinyText';
 import { SplitText } from '../react-bits/SplitText';
 import { TiltedCard } from '../react-bits/TiltedCard';
@@ -296,11 +297,26 @@ export function ProjectsShowcase() {
                           <div
                             className={`relative max-h-[54dvh] w-full overflow-hidden rounded-[12px] border border-[#4d4d4d]/60 bg-black ${aspectClass}`}
                           >
-                            <img
-                              src={project.coverImage}
-                              alt={project.coverAlt}
-                              loading="lazy"
-                              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                            <PixelTransition
+                              className="h-full w-full"
+                              firstContent={
+                                <img
+                                  src={project.coverImage}
+                                  alt={project.coverAlt}
+                                  loading="lazy"
+                                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                                />
+                              }
+                              secondContent={
+                                <div className="flex h-full w-full flex-col justify-end bg-gradient-to-t from-black/90 via-black/55 to-transparent p-5">
+                                  <span className="font-label text-[10px] font-semibold uppercase tracking-[0.2em] text-accent-soft">
+                                    Open Case Study
+                                  </span>
+                                  <p className="mt-1.5 line-clamp-2 font-sans text-sm leading-relaxed text-[#e5e5e5]">
+                                    {project.summary}
+                                  </p>
+                                </div>
+                              }
                             />
                           </div>
 
