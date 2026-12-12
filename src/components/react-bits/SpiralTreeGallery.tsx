@@ -7,6 +7,7 @@ import {
 } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { motion, useMotionValue, useMotionValueEvent, useSpring } from 'motion/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { GalleryItem } from '../../data/types';
 import { TiltedCard } from './TiltedCard';
@@ -90,7 +91,18 @@ export function SpiralTreeGallery({
   const isDesktopSpiral = isDesktop && !reducedMotion;
 
   const [activeIndex, setActiveIndex] = useState(0);
+  const targetProgress = useMotionValue(0);
+  const dampedProgress = useSpring(
+    targetProgress,
+    reducedMotion
+      ? { stiffness: 1000, damping: 100 }
+      : { stiffness: 110, damping: 24, mass: 0.75 },
+  );
   const [scrollProgress, setScrollProgress] = useState(0);
+
+  useMotionValueEvent(dampedProgress, 'change', (latest) => {
+    setScrollProgress(latest);
+  });
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const snapRailRef = useRef<HTMLDivElement | null>(null);
@@ -116,15 +128,15 @@ export function SpiralTreeGallery({
         trigger: stage,
         pin: true,
         pinSpacing: true,
-        anticipatePin: 1,
+        anticipatePin: 1.5,
         refreshPriority: 1,
-        scrub: 0.85,
+        scrub: 1.4,
         start: 'top top',
         end: () => '+=' + Math.max(window.innerHeight * 2.2, items.length * 320),
         invalidateOnRefresh: true,
         onUpdate: (self) => {
           const progress = Math.max(0, Math.min(1, self.progress));
-          setScrollProgress(progress);
+          targetProgress.set(progress);
           const nextIndex = Math.min(
             maxIndex,
             Math.round(progress * maxIndex),
@@ -148,7 +160,7 @@ export function SpiralTreeGallery({
       const clamped = Math.max(0, Math.min(maxIndex, nextIndex));
       setActiveIndex(clamped);
       const nextProgress = maxIndex > 0 ? clamped / maxIndex : 0;
-      setScrollProgress(nextProgress);
+      targetProgress.set(nextProgress);
 
       if (!isDesktopSpiral) {
         const target = fallbackItemRefs.current[clamped];
@@ -172,9 +184,9 @@ export function SpiralTreeGallery({
       return;
     }
     const progress = Math.max(0, Math.min(1, el.scrollLeft / maxScroll));
-    setScrollProgress(progress);
+    targetProgress.set(progress);
     setActiveIndex(Math.min(maxIndex, Math.round(progress * maxIndex)));
-  }, [isDesktopSpiral, maxIndex]);
+  }, [isDesktopSpiral, maxIndex, targetProgress]);
 
   const handleFrameClick = (
     frame: SpiralTreeGalleryItem,
@@ -302,23 +314,30 @@ export function SpiralTreeGallery({
                 aria-label="Active lookbook plate"
                 className="relative z-40 w-full shrink-0 rounded-[12px] border border-[#4d4d4d] bg-black/65 p-6 backdrop-blur-[8px] lg:col-span-3"
               >
-                <div className="flex items-center justify-between gap-3 font-label text-[11px] uppercase tracking-[0.18em] text-[#c6c6c6]">
-                  <span>{activeFrame.index}</span>
-                  <span>{activeFrame.shootDate}</span>
-                </div>
-                <h3 className="mt-3 font-display text-2xl font-bold uppercase leading-[0.98] text-[#ffffff] md:text-3xl">
-                  {activeFrame.title}
-                </h3>
-                <p className="mt-3 font-sans text-[14px] leading-[1.6] text-[#c6c6c6]">
-                  {activeFrame.caption}
-                </p>
-                <button
-                  type="button"
-                  onClick={(event) => onSelect(activeFrame, event.currentTarget)}
-                  className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-[500px] bg-[#343755] px-[18px] py-[8px] font-label text-[12px] font-bold uppercase tracking-[0.12em] text-[#ffffff] transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
+                <motion.div
+                  key={activeFrame.id}
+                  initial={reducedMotion ? false : { opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: reducedMotion ? 0 : 0.35, ease: [0.22, 1, 0.36, 1] }}
                 >
-                  Open Plate
-                </button>
+                  <div className="flex items-center justify-between gap-3 font-label text-[11px] uppercase tracking-[0.18em] text-[#c6c6c6]">
+                    <span>{activeFrame.index}</span>
+                    <span>{activeFrame.shootDate}</span>
+                  </div>
+                  <h3 className="mt-3 font-display text-2xl font-bold uppercase leading-[0.98] text-[#ffffff] md:text-3xl">
+                    {activeFrame.title}
+                  </h3>
+                  <p className="mt-3 font-sans text-[14px] leading-[1.6] text-[#c6c6c6]">
+                    {activeFrame.caption}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={(event) => onSelect(activeFrame, event.currentTarget)}
+                    className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-[500px] bg-[#343755] px-[18px] py-[8px] font-label text-[12px] font-bold uppercase tracking-[0.12em] text-[#ffffff] transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
+                  >
+                    Open Plate
+                  </button>
+                </motion.div>
               </aside>
             ) : null}
           </div>
