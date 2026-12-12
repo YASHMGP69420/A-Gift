@@ -152,9 +152,42 @@ describe('LookbookGallery & LookbookLightbox (SHOW-04)', () => {
     renderLookbook();
 
     for (const item of GALLERY_ITEMS) {
-      expect(screen.getByText(item.shootDate)).toBeInTheDocument();
-      expect(screen.getByText(item.caption)).toBeInTheDocument();
+      expect(screen.getAllByText(item.shootDate).length).toBeGreaterThanOrEqual(1);
+      expect(screen.getAllByText(item.caption).length).toBeGreaterThanOrEqual(1);
     }
+  });
+
+  it('renders spiral-axis-glow and synchronizes spiral-active-panel with Next stepping and Open Plate lightbox trigger', async () => {
+    renderLookbook();
+
+    expect(screen.getByTestId('spiral-axis-glow')).toBeInTheDocument();
+
+    const activePanel = screen.getByTestId('spiral-active-panel');
+    expect(within(activePanel).getByText(GALLERY_ITEMS[0].title)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next spiral frame' }));
+    expect(within(activePanel).getByText(GALLERY_ITEMS[1].title)).toBeInTheDocument();
+
+    const openPlateBtn = within(activePanel).getByRole('button', { name: 'Open Plate' });
+    fireEvent.click(openPlateBtn);
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toBeInTheDocument();
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(mocks.stopScroll).toHaveBeenCalledTimes(1);
+    expect(within(dialog).getByText(`02 / 0${GALLERY_ITEMS.length}`)).toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(within(dialog).getByLabelText('Close lightbox')).toHaveFocus();
+    });
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    expect(mocks.startScroll).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(openPlateBtn);
   });
 
   it('opens LookbookLightbox on frame click, locks Lenis scroll, supports Next/Prev & Arrow keys, and restores focus on Escape', async () => {
