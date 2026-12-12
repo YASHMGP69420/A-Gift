@@ -10,6 +10,7 @@ import { getSelectionForeground, useTheme } from '../../context/ThemeContext';
 import { BIRTHDAY_DATA } from '../../data/birthday';
 import { PROFILE } from '../../data/profile';
 import { BlurText } from '../react-bits/BlurText';
+import { CircularText } from '../react-bits/CircularText';
 import { Crosshair } from '../react-bits/Crosshair';
 import { Magnet } from '../react-bits/Magnet';
 import { SplitText } from '../react-bits/SplitText';
@@ -292,6 +293,11 @@ export function HeroStage({
 
             {/* Right Metadata & 500px Pill Look Switcher */}
             <div className="flex flex-col items-start md:items-end gap-3">
+              <CircularText
+                text="SIPRA MOHANTY · 2026 · EDITION · "
+                size={96}
+                className="hidden lg:inline-flex text-ink/70"
+              />
               <div className="hidden md:flex items-center gap-3 font-label text-[11px] font-normal uppercase tracking-[0.18em] text-[#c6c6c6]">
                 <span>{PROFILE.role}</span>
                 <span aria-hidden="true">·</span>

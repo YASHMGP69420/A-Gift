@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { motion } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { PROJECTS } from '../../data/projects';
 import type { ProjectItem } from '../../data/types';
+import { DecryptedText } from '../react-bits/DecryptedText';
 import { FlowingMenu, type FlowingMenuItem } from '../react-bits/FlowingMenu';
 import { PixelTransition } from '../react-bits/PixelTransition';
 import { ShinyText } from '../react-bits/ShinyText';
@@ -58,10 +60,28 @@ export function ProjectsShowcase() {
   const isDesktop = useIsDesktop();
 
   const [viewMode, setViewMode] = useState<'stage' | 'index'>('stage');
+  const [activeCategory, setActiveCategory] = useState<string>('All');
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(
     null,
   );
   const [activeIndex, setActiveIndex] = useState(0);
+
+  const categories = useMemo(
+    () => ['All', ...Array.from(new Set(PROJECTS.map((p) => p.category)))],
+    [],
+  );
+
+  const filteredProjects = useMemo(
+    () =>
+      activeCategory === 'All'
+        ? PROJECTS
+        : PROJECTS.filter((p) => p.category === activeCategory),
+    [activeCategory],
+  );
+
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [activeCategory]);
 
   const triggerRef = useRef<HTMLElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -100,9 +120,10 @@ export function ProjectsShowcase() {
             if (progressBarRef.current) {
               progressBarRef.current.style.transform = `scaleX(${Math.max(0.08, progress)})`;
             }
+            const maxIdx = Math.max(0, filteredProjects.length - 1);
             const nextIndex = Math.min(
-              PROJECTS.length - 1,
-              Math.round(progress * (PROJECTS.length - 1)),
+              maxIdx,
+              Math.round(progress * maxIdx),
             );
             setActiveIndex((prev) => (prev === nextIndex ? prev : nextIndex));
           },
@@ -114,11 +135,11 @@ export function ProjectsShowcase() {
       ctx.revert();
       ScrollTrigger.refresh();
     };
-  }, [isDesktopStage]);
+  }, [filteredProjects.length, isDesktopStage]);
 
   useEffect(() => {
     ScrollTrigger.refresh();
-  }, [viewMode]);
+  }, [activeCategory, viewMode]);
 
   const handleSnapRailScroll = useCallback(() => {
     if (isDesktopStage || !stageRef.current) {
@@ -133,12 +154,13 @@ export function ProjectsShowcase() {
     if (progressBarRef.current) {
       progressBarRef.current.style.transform = `scaleX(${Math.max(0.08, progress)})`;
     }
+    const maxIdx = Math.max(0, filteredProjects.length - 1);
     const nextIndex = Math.min(
-      PROJECTS.length - 1,
-      Math.round(progress * (PROJECTS.length - 1)),
+      maxIdx,
+      Math.round(progress * maxIdx),
     );
     setActiveIndex((prev) => (prev === nextIndex ? prev : nextIndex));
-  }, [isDesktopStage]);
+  }, [filteredProjects.length, isDesktopStage]);
 
   const handleOpenProject = useCallback(
     (project: ProjectItem, triggerElement: HTMLElement) => {
@@ -204,12 +226,52 @@ export function ProjectsShowcase() {
               calibrated to each commission&apos;s visual language.
             </p>
 
-            <div className="flex flex-wrap items-center gap-4">
+            <div className="flex flex-wrap items-center justify-end gap-3">
+              <div
+                role="group"
+                aria-label="Filter projects by category"
+                className="flex flex-wrap items-center gap-1.5"
+              >
+                {categories.map((cat) => {
+                  const isSelected = activeCategory === cat;
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() => setActiveCategory(cat)}
+                      className={`relative min-h-[34px] rounded-[500px] border border-[#4d4d4d] px-3 py-1 font-label text-[10px] font-semibold uppercase tracking-[0.14em] transition-colors ${
+                        isSelected
+                          ? 'border-accent/70 text-[#ffffff]'
+                          : 'bg-black/50 text-[#c6c6c6] hover:text-[#ffffff]'
+                      }`}
+                    >
+                      {isSelected && (
+                        <motion.span
+                          layoutId="projects-filter-pill"
+                          transition={
+                            prefersReducedMotion
+                              ? { duration: 0 }
+                              : { type: 'spring', stiffness: 360, damping: 30 }
+                          }
+                          aria-hidden="true"
+                          className="absolute inset-0 rounded-[500px] bg-accent/20"
+                        />
+                      )}
+                      <span className="relative z-10">{cat}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
               <span
                 data-testid="projects-counter"
                 className="font-label text-[11px] font-normal uppercase tracking-[0.18em] text-[#c6c6c6]"
               >
-                {formattedCurrent} / {formattedTotal}
+                <DecryptedText
+                  key={`${formattedCurrent}-${formattedTotal}`}
+                  text={`${formattedCurrent} / ${formattedTotal}`}
+                />
               </span>
 
               <div
@@ -274,7 +336,7 @@ export function ProjectsShowcase() {
                 ref={trackRef}
                 className="flex w-max items-center gap-6 md:gap-10 will-change-transform"
               >
-                {PROJECTS.map((project) => {
+                {filteredProjects.map((project) => {
                   const isPortrait = project.aspectRatio === '4:5';
                   const aspectClass = isPortrait
                     ? 'aspect-[4/5]'

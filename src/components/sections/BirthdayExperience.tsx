@@ -7,6 +7,7 @@ import {
   fireEditorialConfetti,
   resetEditorialConfetti,
 } from '../../services/editorialConfetti';
+import { BirthdayParticles } from '../react-bits/BirthdayParticles';
 import { BirthdayTribute } from './BirthdayTribute';
 import { CandleSurprise } from './CandleSurprise';
 import { LookbookGallery } from './LookbookGallery';
@@ -59,6 +60,7 @@ export default function BirthdayExperience() {
       transition={{ duration: prefersReducedMotion ? 0 : 0.42, ease: [0.22, 1, 0.36, 1] }}
       className="relative"
     >
+      <BirthdayParticles />
       <BirthdayTribute />
       <CandleSurprise />
       <LookbookGallery />

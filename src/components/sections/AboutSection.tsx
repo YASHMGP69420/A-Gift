@@ -1,4 +1,5 @@
 import { useTheme } from '../../context/ThemeContext';
+import { CountUp } from '../react-bits/CountUp';
 import { DecryptedText } from '../react-bits/DecryptedText';
 import { Magnet } from '../react-bits/Magnet';
 import { ScrollReveal } from '../react-bits/ScrollReveal';
@@ -77,7 +78,41 @@ export function AboutSection() {
               className="font-sans text-lg leading-[1.75] text-[#f5f3ef] md:text-2xl md:leading-[1.6]"
             />
 
-            <div className="mt-8 grid grid-cols-1 gap-4 border-t border-[#4d4d4d] pt-6 sm:grid-cols-3">
+            <div className="mt-8 grid grid-cols-3 gap-4 border-t border-[#4d4d4d] pt-6">
+              <div>
+                <CountUp
+                  to={4}
+                  padTo={2}
+                  suffix="+"
+                  className="font-display text-3xl font-black tracking-[-0.02em] text-accent-soft md:text-4xl"
+                />
+                <p className="mt-1 font-label text-[10px] uppercase tracking-[0.18em] text-[#808080]">
+                  Production Systems
+                </p>
+              </div>
+              <div>
+                <CountUp
+                  to={6}
+                  padTo={2}
+                  className="font-display text-3xl font-black tracking-[-0.02em] text-[#ffffff] md:text-4xl"
+                />
+                <p className="mt-1 font-label text-[10px] uppercase tracking-[0.18em] text-[#808080]">
+                  Core CS Pillars
+                </p>
+              </div>
+              <div>
+                <CountUp
+                  to={100}
+                  suffix="%"
+                  className="font-display text-3xl font-black tracking-[-0.02em] text-[#ffffff] md:text-4xl"
+                />
+                <p className="mt-1 font-label text-[10px] uppercase tracking-[0.18em] text-[#808080]">
+                  Cloud &amp; API Focus
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-6 grid grid-cols-1 gap-4 border-t border-[#4d4d4d] pt-6 sm:grid-cols-3">
               {ABOUT_HIGHLIGHTS.map((item) => (
                 <div key={item.index} className="space-y-1">
                   <div className="flex items-center gap-2 font-label text-[11px] font-semibold uppercase tracking-[0.18em] text-[#808080]">

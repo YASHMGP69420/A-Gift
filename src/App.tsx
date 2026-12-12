@@ -13,6 +13,7 @@ import {
 import { FilmGrainOverlay } from './components/chrome/FilmGrainOverlay';
 import { MagneticCursor } from './components/chrome/MagneticCursor';
 import { PivenIntroPreloader } from './components/chrome/PivenIntroPreloader';
+import { ScrollProgressHairline } from './components/chrome/ScrollProgressHairline';
 import { SilkBackground } from './components/chrome/SilkBackground';
 import { TopNav } from './components/chrome/TopNav';
 import { ClickSpark } from './components/react-bits/ClickSpark';
@@ -147,6 +148,7 @@ function PortfolioShell() {
         }}
       />
       <SilkBackground />
+      <ScrollProgressHairline />
       <FilmGrainOverlay />
       <TopNav introActive={introActive} />
       <MagneticCursor />
