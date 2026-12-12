@@ -1,0 +1,293 @@
+import { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { motion, useReducedMotion } from 'motion/react';
+import { ArrowUpRight } from 'lucide-react';
+import { useTheme } from '../../context/ThemeContext';
+import {
+  PRACTICE_DISCIPLINES,
+  PRACTICE_EYEBROW,
+  PRACTICE_INTRO,
+  PRACTICE_TITLE,
+} from '../../data/practice';
+import { DecryptedText } from '../react-bits/DecryptedText';
+import { Magnet } from '../react-bits/Magnet';
+import { ShinyText } from '../react-bits/ShinyText';
+import { SplitText } from '../react-bits/SplitText';
+import { SpotlightCard } from '../react-bits/SpotlightCard';
+import { TiltedCard } from '../react-bits/TiltedCard';
+
+if (typeof window !== 'undefined') {
+  gsap.registerPlugin(ScrollTrigger);
+}
+
+const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+export function PracticeShowcase() {
+  const { activeLook } = useTheme();
+  const prefersReducedMotion = Boolean(useReducedMotion());
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const manualOverrideRef = useRef(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [activeId, setActiveId] = useState<string>(
+    PRACTICE_DISCIPLINES[0]?.id ?? '',
+  );
+
+  useEffect(() => {
+    if (
+      prefersReducedMotion ||
+      !sectionRef.current ||
+      typeof window === 'undefined'
+    ) {
+      return;
+    }
+
+    const isDesktop =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(min-width: 768px)').matches;
+
+    if (!isDesktop) {
+      return;
+    }
+
+    const ctx = gsap.context(() => {
+      ScrollTrigger.create({
+        trigger: sectionRef.current,
+        start: 'top 55%',
+        end: 'bottom 55%',
+        scrub: 0.6,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          const progress = Math.max(0, Math.min(1, self.progress));
+          setScrollProgress(progress);
+          if (manualOverrideRef.current) return;
+          const idx = Math.min(
+            PRACTICE_DISCIPLINES.length - 1,
+            Math.floor(progress * PRACTICE_DISCIPLINES.length),
+          );
+          const next = PRACTICE_DISCIPLINES[idx];
+          if (next) {
+            setActiveId(next.id);
+          }
+        },
+      });
+    }, sectionRef);
+
+    return () => {
+      ctx.revert();
+    };
+  }, [prefersReducedMotion]);
+
+  const handleSelectDiscipline = (id: string) => {
+    manualOverrideRef.current = true;
+    setActiveId(id);
+  };
+
+  const activeDiscipline =
+    PRACTICE_DISCIPLINES.find((item) => item.id === activeId) ??
+    PRACTICE_DISCIPLINES[0];
+
+  if (!activeDiscipline) {
+    return null;
+  }
+
+  const spotlightTint = `${activeLook?.palette.accentPrimary ?? '#E11D48'}2E`;
+
+  return (
+    <section
+      ref={sectionRef}
+      id="practice"
+      aria-label="Practice & Capabilities"
+      className="relative mx-auto max-w-[1440px] px-5 py-12 md:px-10 md:py-16 lg:px-14 text-[#ffffff] border-b border-[#4d4d4d]"
+    >
+      <header className="mb-10 md:mb-12 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div className="max-w-2xl">
+          <ShinyText
+            text={PRACTICE_EYEBROW}
+            className="font-label text-xs font-semibold uppercase tracking-[0.22em]"
+          />
+          <SplitText
+            as="h2"
+            text={PRACTICE_TITLE}
+            className="mt-3 font-display text-[clamp(36px,5vw,64px)] font-bold uppercase leading-[0.95] tracking-[-0.02em] text-[#ffffff]"
+          />
+          <p className="mt-4 font-sans text-base leading-[1.75] text-[#c6c6c6]">
+            {PRACTICE_INTRO}
+          </p>
+        </div>
+
+        <div className="inline-flex items-center gap-2 self-start md:self-auto rounded-[500px] border border-[#4d4d4d] bg-black/50 backdrop-blur-[4px] px-4 py-2 font-label text-[11px] font-semibold uppercase tracking-[0.18em] text-[#c6c6c6]">
+          <span
+            aria-hidden="true"
+            className="h-1.5 w-1.5 rounded-full bg-accent"
+          />
+          <span>04 DISCIPLINES</span>
+        </div>
+      </header>
+
+      <div className="mb-6 h-[1px] w-full overflow-hidden bg-[#4d4d4d]/50">
+        <div
+          data-testid="practice-progress-hairline"
+          style={{
+            transform: `scaleX(${Math.max(0.12, scrollProgress)})`,
+            transformOrigin: 'left',
+          }}
+          className="h-full w-full bg-accent transition-transform duration-150 ease-out"
+        />
+      </div>
+
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
+        <div
+          role="group"
+          aria-label="Creative disciplines"
+          className="lg:col-span-5 flex flex-col gap-3"
+        >
+          {PRACTICE_DISCIPLINES.map((discipline) => {
+            const isActive = discipline.id === activeDiscipline.id;
+            return (
+              <button
+                key={discipline.id}
+                type="button"
+                aria-pressed={isActive}
+                data-cursor="VIEW"
+                onClick={() => handleSelectDiscipline(discipline.id)}
+                onMouseEnter={() => handleSelectDiscipline(discipline.id)}
+                className={`group w-full min-h-[44px] rounded-[12px] border px-5 py-4 text-left transition-all duration-300 ease-out focus-visible:outline-2 focus-visible:outline-accent-soft ${
+                  isActive
+                    ? 'border-accent/80 bg-white/[0.06] text-[#ffffff]'
+                    : 'border-[#4d4d4d] bg-black/40 text-[#c6c6c6] hover:border-white/40 hover:text-[#ffffff]'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex items-baseline gap-3.5">
+                    <span
+                      className={`font-label text-xs font-bold uppercase tracking-[0.18em] transition-colors ${
+                        isActive ? 'text-accent-soft' : 'text-[#808080]'
+                      }`}
+                    >
+                      {discipline.index}
+                    </span>
+                    <div>
+                      <span className="block font-display text-2xl md:text-[28px] font-bold uppercase leading-[1.05] tracking-[-0.01em]">
+                        {discipline.title}
+                      </span>
+                      <span className="mt-1.5 block font-sans text-sm leading-snug text-[#a3a3a3]">
+                        {discipline.tagline}
+                      </span>
+                    </div>
+                  </div>
+
+                  <span
+                    className={`mt-1 inline-flex shrink-0 items-center gap-1 rounded-[500px] border px-2.5 py-0.5 font-label text-[10px] font-semibold uppercase tracking-[0.16em] transition-colors ${
+                      isActive
+                        ? 'border-accent/70 bg-accent/15 text-accent-soft'
+                        : 'border-[#4d4d4d] bg-black/40 text-[#808080] group-hover:border-white/30 group-hover:text-[#c6c6c6]'
+                    }`}
+                  >
+                    {isActive ? 'ACTIVE' : 'SELECT'}
+                  </span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="lg:col-span-7">
+          <TiltedCard
+            maxTilt={6}
+            data-cursor="EXPLORE"
+            className="h-full rounded-[12px]"
+          >
+            <SpotlightCard
+              spotlightColor={spotlightTint}
+              className="h-full rounded-[12px] border border-[#4d4d4d] bg-black/50 backdrop-blur-[4px]"
+            >
+              <motion.div
+                key={activeDiscipline.id}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: prefersReducedMotion ? 0 : 0.35,
+                  ease: EDITORIAL_EASE,
+                }}
+                className="flex h-full flex-col justify-between p-6 md:p-8 lg:p-10"
+              >
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#4d4d4d] pb-5">
+                    <div className="flex items-baseline gap-3">
+                      <DecryptedText
+                        key={`idx-${activeDiscipline.id}`}
+                        text={`/${activeDiscipline.index}`}
+                        className="font-label text-xs font-bold uppercase tracking-[0.2em] text-accent-soft"
+                      />
+                      <h3 className="font-display text-3xl md:text-4xl font-bold uppercase leading-none tracking-[-0.01em] text-[#ffffff]">
+                        {activeDiscipline.title}
+                      </h3>
+                    </div>
+
+                    <span className="inline-flex items-center gap-1 rounded-[500px] border border-[#4d4d4d] bg-black/60 px-3 py-1 font-label text-[11px] font-medium uppercase tracking-[0.16em] text-[#c6c6c6]">
+                      <span>CAPABILITY</span>
+                      <ArrowUpRight className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
+                    </span>
+                  </div>
+
+                  <p className="mt-6 font-sans text-base md:text-[17px] leading-[1.8] text-[#e0e0e0]">
+                    {activeDiscipline.summary}
+                  </p>
+
+                  <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    <div>
+                      <h4 className="font-label text-[11px] font-semibold uppercase tracking-[0.2em] text-[#808080]">
+                        Key Deliverables
+                      </h4>
+                      <ul className="mt-3 space-y-2.5">
+                        {activeDiscipline.deliverables.map((item) => (
+                          <li
+                            key={item}
+                            className="flex items-start gap-2.5 font-sans text-sm leading-relaxed text-[#c6c6c6]"
+                          >
+                            <span
+                              aria-hidden="true"
+                              className="mt-2 h-1 w-1 shrink-0 rounded-full bg-accent-soft"
+                            />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div>
+                      <h4 className="font-label text-[11px] font-semibold uppercase tracking-[0.2em] text-[#808080]">
+                        Craft & Stack
+                      </h4>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {activeDiscipline.tools.map((tool) => (
+                          <Magnet key={tool} maxPull={6}>
+                            <span className="inline-flex items-center rounded-[500px] border border-[#4d4d4d] bg-black/60 px-3.5 py-1.5 font-label text-[11px] font-medium uppercase tracking-[0.14em] text-[#e5e5e5] transition-colors hover:border-accent/60 hover:text-[#ffffff]">
+                              {tool}
+                            </span>
+                          </Magnet>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#4d4d4d] pt-5">
+                  <span className="font-label text-[11px] font-semibold uppercase tracking-[0.2em] text-[#808080]">
+                    {activeDiscipline.metric.label}
+                  </span>
+                  <DecryptedText
+                    key={`metric-${activeDiscipline.id}`}
+                    text={activeDiscipline.metric.value}
+                    className="font-display text-3xl md:text-4xl font-black tracking-[-0.02em] text-accent-soft"
+                  />
+                </div>
+              </motion.div>
+            </SpotlightCard>
+          </TiltedCard>
+        </div>
+      </div>
+    </section>
+  );
+}
