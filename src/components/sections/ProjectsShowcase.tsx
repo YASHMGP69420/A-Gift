@@ -176,7 +176,7 @@ export function ProjectsShowcase() {
 
   const flowingItems: FlowingMenuItem[] = useMemo(
     () =>
-      PROJECTS.map((project) => ({
+      filteredProjects.map((project) => ({
         id: project.id,
         index: project.index,
         title: project.title,
@@ -185,7 +185,7 @@ export function ProjectsShowcase() {
         image: project.coverImage,
         imageAlt: project.coverAlt,
       })),
-    [],
+    [filteredProjects],
   );
 
   const handleSelectFlowingItem = useCallback(
@@ -199,7 +199,7 @@ export function ProjectsShowcase() {
   );
 
   const formattedCurrent = String(activeIndex + 1).padStart(2, '0');
-  const formattedTotal = String(PROJECTS.length).padStart(2, '0');
+  const formattedTotal = String(filteredProjects.length).padStart(2, '0');
 
   return (
     <section
