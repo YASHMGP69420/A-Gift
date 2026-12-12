@@ -89,6 +89,7 @@ export function ProjectsShowcase() {
           pin: true,
           pinSpacing: true,
           anticipatePin: 1,
+          refreshPriority: 0,
           scrub: 0.85,
           start: 'top top',
           end: () => `+=${Math.max(getDistance(), window.innerHeight * 0.9)}`,
@@ -177,7 +178,7 @@ export function ProjectsShowcase() {
     <section
       id="projects"
       aria-label="Selected Works"
-      className="relative overflow-hidden px-5 py-12 text-[#ffffff] md:px-10 md:py-16 lg:px-14"
+      className="relative z-10 overflow-hidden border-t border-[#4d4d4d] bg-black px-5 py-12 text-[#ffffff] md:px-10 md:py-16 lg:px-14"
     >
       <div className="relative mx-auto max-w-[1440px]">
         <header className="mb-6 flex flex-col gap-6 border-b border-[#4d4d4d] pb-6 md:mb-8 md:flex-row md:items-end md:justify-between">

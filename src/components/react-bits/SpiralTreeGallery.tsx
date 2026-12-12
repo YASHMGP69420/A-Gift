@@ -116,6 +116,7 @@ export function SpiralTreeGallery({
         pin: true,
         pinSpacing: true,
         anticipatePin: 1,
+        refreshPriority: 1,
         scrub: 0.85,
         start: 'top top',
         end: () => '+=' + Math.max(window.innerHeight * 2.2, items.length * 320),
@@ -131,6 +132,9 @@ export function SpiralTreeGallery({
         },
       });
     }, stageRef);
+
+    ScrollTrigger.sort();
+    ScrollTrigger.refresh();
 
     return () => {
       ctx.revert();

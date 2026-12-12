@@ -8,36 +8,53 @@ import {
 } from '../../services/editorialConfetti';
 import { BirthdayTribute } from './BirthdayTribute';
 import { CandleSurprise } from './CandleSurprise';
+import { LookbookGallery } from './LookbookGallery';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function BirthdayExperience() {
   const { activeLook, prefersReducedMotion } = useTheme();
   const hasFiredEntryRef = useRef(false);
+  const activeLookRef = useRef(activeLook);
+  const reducedMotionRef = useRef(prefersReducedMotion);
+
+  activeLookRef.current = activeLook;
+  reducedMotionRef.current = prefersReducedMotion;
 
   useEffect(() => {
-    const mountRafId = requestAnimationFrame(() => {
+    const refreshTriggers = () => {
+      ScrollTrigger.sort();
       ScrollTrigger.refresh();
-    });
+    };
 
-    if (!hasFiredEntryRef.current && activeLook) {
+    const mountRafId = requestAnimationFrame(refreshTriggers);
+    const settleTimerId = window.setTimeout(refreshTriggers, 120);
+
+    if (!hasFiredEntryRef.current && activeLookRef.current) {
       hasFiredEntryRef.current = true;
-      fireEditorialConfetti(activeLook.palette, prefersReducedMotion, 'entry');
+      fireEditorialConfetti(
+        activeLookRef.current.palette,
+        reducedMotionRef.current,
+        'entry',
+      );
     }
 
     return () => {
       cancelAnimationFrame(mountRafId);
+      window.clearTimeout(settleTimerId);
       resetEditorialConfetti();
       requestAnimationFrame(() => {
+        ScrollTrigger.sort();
         ScrollTrigger.refresh();
       });
     };
-  }, [activeLook, prefersReducedMotion]);
+  }, []);
 
   return (
     <div data-testid="birthday-experience" className="relative">
       <BirthdayTribute />
       <CandleSurprise />
+      <LookbookGallery />
     </div>
   );
 }
