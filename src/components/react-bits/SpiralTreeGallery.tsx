@@ -56,9 +56,8 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
 }
 
 function computeAxisTiltDeg(progress: number): number {
-  const orbitalMix = smoothstep(0.18, 0.52, progress);
-  const branchMix = smoothstep(0.55, 0.92, progress);
-  return -18 * orbitalMix + 30 * branchMix;
+  const actTwoMix = smoothstep(0.42, 0.88, progress);
+  return -16 * smoothstep(0.35, 0.65, progress) + 28 * actTwoMix;
 }
 
 function computeMorphCardCoords(
@@ -69,42 +68,43 @@ function computeMorphCardCoords(
   radiusZ: number,
   verticalStep: number,
 ) {
-  const orbitalMix = smoothstep(0.18, 0.52, progress);
-  const branchMix = smoothstep(0.55, 0.92, progress);
-
+  // Act I (01-03): True 3D helical spin around central axis
+  // Act II (04-06): Morphs into wide alternating left/right wing tree
+  const branchMix = smoothstep(0.42, 0.88, progress);
   const signedDist = idx - progress * maxIndex;
   const absDist = Math.abs(signedDist);
-  const wingSign = idx % 2 === 0 ? -1 : 1;
-  const wingSpread = Math.sin(Math.min(1, absDist) * (Math.PI / 2));
 
   const baseAngleDeg = maxIndex > 0 ? (idx / maxIndex) * TOTAL_HELIX_SWEEP_DEG : 0;
   const helixRotationDeg = progress * TOTAL_HELIX_SWEEP_DEG;
   const angleDeg = baseAngleDeg - helixRotationDeg;
   const rad = (angleDeg * Math.PI) / 180;
 
-  const helixX =
-    wingSign * radiusX * wingSpread * (1 + 0.08 * orbitalMix) +
-    Math.sin(rad) * (radiusX * 0.12) * (1 - branchMix);
-  const helixZ = (1 - Math.min(1, absDist)) * radiusZ - Math.min(1.5, absDist) * (radiusZ * 0.65);
-  const chronologicalY = signedDist * verticalStep;
+  // Act I: true 3D spin (sin/cos orbit) with non-overlapping chronological vertical step
+  const spinX = Math.sin(rad) * (radiusX * 0.88);
+  const spinZ = Math.cos(rad) * radiusZ;
+  const spinRotateY = Math.max(-36, Math.min(36, Math.sin(rad) * 32));
 
-  const branchX = wingSign * radiusX * (0.95 + (idx % 3) * 0.08) * Math.min(1, absDist + 0.35);
-  const branchZ = helixZ * 0.5;
+  // Act II: alternating left/right non-overlapping wing branches
+  const wingSign = idx % 2 === 0 ? -1 : 1;
+  const wingSpread = Math.sin(Math.min(1, absDist) * (Math.PI / 2));
+  const branchX =
+    wingSign * radiusX * (0.95 + (idx % 3) * 0.08) * Math.max(0.28, wingSpread);
+  const branchZ = (1 - Math.min(1, absDist)) * (radiusZ * 0.55) - absDist * 65;
 
-  const x = helixX + (branchX - helixX) * branchMix;
-  const y = chronologicalY;
-  const z = helixZ + (branchZ - helixZ) * branchMix;
+  const x = spinX + (branchX - spinX) * branchMix;
+  const y = signedDist * verticalStep;
+  const z = spinZ + (branchZ - spinZ) * branchMix;
 
-  const depthNorm = Math.max(0, 1 - Math.min(1, absDist * 0.65));
+  const spinDepth = (Math.cos(rad) + 1) / 2;
+  const wingDepth = Math.max(0, 1 - Math.min(1, absDist * 0.65));
+  const depthNorm = spinDepth + (wingDepth - spinDepth) * branchMix;
+
   const frontSurge = Math.pow(depthNorm, 3) * 0.06;
   const scale = 0.74 + depthNorm * 0.26 + frontSurge;
-  const focusWindowFade = Math.max(0, 1 - Math.max(0, absDist - 0.9) * 1.65);
+  const focusWindowFade = Math.max(0, 1 - Math.max(0, absDist - 0.95) * 1.55);
   const opacity = (0.35 + Math.pow(depthNorm, 1.2) * 0.65) * focusWindowFade;
-  const rotateY = Math.max(
-    -38,
-    Math.min(38, Math.sin(rad) * 26 * (1 - 0.55 * branchMix)),
-  );
-  const rotateZ = wingSign * 4.5 * branchMix - 3 * orbitalMix * (1 - branchMix);
+  const rotateY = spinRotateY * (1 - 0.65 * branchMix);
+  const rotateZ = wingSign * 5 * branchMix;
 
   return { x, y, z, depthNorm, scale, opacity, rotateY, rotateZ };
 }
