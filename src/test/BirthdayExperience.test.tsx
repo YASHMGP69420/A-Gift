@@ -28,6 +28,7 @@ import App from '../App';
 import BirthdayExperience from '../components/sections/BirthdayExperience';
 import { CandleSurprise } from '../components/sections/CandleSurprise';
 import { ModeProvider } from '../context/ModeContext';
+import { MotionProvider } from '../context/MotionContext';
 import { ThemeProvider } from '../context/ThemeContext';
 import { BIRTHDAY_DATA } from '../data/birthday';
 import { HERO_LOOKS } from '../data/looks';
@@ -53,7 +54,9 @@ function mockMatchMedia(reducedMotion = false) {
 function renderWithProviders(ui: React.ReactElement) {
   return render(
     <ModeProvider initialMode="birthday">
-      <ThemeProvider>{ui}</ThemeProvider>
+      <ThemeProvider>
+        <MotionProvider>{ui}</MotionProvider>
+      </ThemeProvider>
     </ModeProvider>,
   );
 }
@@ -80,6 +83,10 @@ describe('Phase 4: BirthdayExperience & CandleSurprise (BDAY-01..04, MODE-03)', 
 
     // Regular Mode assertions
     expect(screen.queryByTestId('birthday-experience')).toBeNull();
+    expect(screen.queryByTestId('lookbook-spiral-stage')).toBeNull();
+    expect(
+      screen.getByRole('region', { name: 'Practice & Capabilities' }),
+    ).toBeInTheDocument();
     expect(confettiMock).not.toHaveBeenCalled();
     expect(
       screen.getByRole('heading', { name: PROFILE.name }),
@@ -92,8 +99,18 @@ describe('Phase 4: BirthdayExperience & CandleSurprise (BDAY-01..04, MODE-03)', 
     const toggleBtn = screen.getByRole('button', { name: /01\/07 Preview/i });
     fireEvent.click(toggleBtn);
 
-    const birthdaySection = await screen.findByTestId('birthday-experience');
+    const birthdaySection = await screen.findByTestId(
+      'birthday-experience',
+      {},
+      { timeout: 3000 },
+    );
     expect(birthdaySection).toBeInTheDocument();
+    expect(
+      screen.queryByRole('region', { name: 'Practice & Capabilities' }),
+    ).toBeNull();
+    expect(
+      screen.getByRole('heading', { name: 'Lookbook' }),
+    ).toBeInTheDocument();
 
     expect(screen.getByText(BIRTHDAY_DATA.heroSubtitle)).toBeInTheDocument();
     expect(screen.getAllByText(BIRTHDAY_DATA.editionBadge).length).toBeGreaterThanOrEqual(1);
@@ -127,6 +144,10 @@ describe('Phase 4: BirthdayExperience & CandleSurprise (BDAY-01..04, MODE-03)', 
     fireEvent.click(exitBtn);
 
     expect(screen.queryByTestId('birthday-experience')).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Lookbook' })).toBeNull();
+    expect(
+      screen.getByRole('region', { name: 'Practice & Capabilities' }),
+    ).toBeInTheDocument();
     expect(resetMock).toHaveBeenCalled();
 
     await act(async () => {

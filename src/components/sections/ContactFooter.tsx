@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Check, Copy, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, Mail, Sparkles } from 'lucide-react';
 import { useMode } from '../../context/ModeContext';
 import { PROFILE } from '../../data/profile';
+import { DecryptedText } from '../react-bits/DecryptedText';
 import { Magnet } from '../react-bits/Magnet';
 import { ShinyText } from '../react-bits/ShinyText';
 import { SpotlightCard } from '../react-bits/SpotlightCard';
+import { TiltedCard } from '../react-bits/TiltedCard';
 import { VariableProximity } from '../react-bits/VariableProximity';
 
 interface ToastState {
@@ -106,14 +108,30 @@ export function ContactFooter() {
       id="contact"
       aria-label="Contact and Footer"
       style={{ contain: 'layout style' }}
-      className="relative border-t border-[#4d4d4d] bg-black px-5 md:px-10 lg:px-14 pt-12 pb-10 md:pt-16 md:pb-10"
+      className="relative overflow-hidden border-t border-[#4d4d4d] bg-black px-5 md:px-10 lg:px-14 pt-14 pb-10 md:pt-20 md:pb-12"
     >
-      <div className="mx-auto max-w-[1440px] space-y-10">
+      {/* Subtle GPU-only radial editorial aura */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 left-1/2 h-72 w-[min(920px,95vw)] -translate-x-1/2 rounded-full opacity-25"
+        style={{
+          background:
+            'radial-gradient(ellipse at center, color-mix(in srgb, var(--accent-primary) 26%, #343755 74%) 0%, transparent 70%)',
+        }}
+      />
+
+      <div className="relative z-10 mx-auto max-w-[1440px] space-y-12">
         <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-8 space-y-5">
-            <p className="font-label text-xs uppercase tracking-[0.26em] text-[#c6c6c6]">
-              <ShinyText text="Bookings & Inquiries" />
-            </p>
+          <div className="lg:col-span-7 space-y-5">
+            <div className="inline-flex items-center gap-2.5">
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 rounded-full bg-accent"
+              />
+              <p className="font-label text-xs uppercase tracking-[0.26em] text-[#c6c6c6]">
+                <ShinyText text="Bookings & Inquiries" />
+              </p>
+            </div>
             <h2 className="font-display text-[clamp(56px,9vw,148px)] font-bold uppercase tracking-[-0.03em] text-[#ffffff] leading-[0.9]">
               <VariableProximity text="Let's Connect" />
             </h2>
@@ -126,18 +144,23 @@ export function ContactFooter() {
               <span aria-hidden="true" className="text-[#808080]">
                 /
               </span>
-              <span className="text-[#ffffff]">{PROFILE.availability.trim()}</span>
+              <span className="inline-flex items-center gap-2 text-[#ffffff]">
+                <DecryptedText
+                  text={PROFILE.availability.trim()}
+                  className="text-[#ffffff]"
+                />
+              </span>
             </div>
           </div>
 
-          <div className="lg:col-span-4 lg:flex lg:justify-end">
+          <div className="lg:col-span-5 flex flex-col sm:flex-row lg:flex-col xl:flex-row items-stretch sm:items-center lg:items-end justify-end gap-3">
             <Magnet maxPull={8}>
               <button
                 type="button"
                 data-cursor="COPY EMAIL"
                 onClick={handleCopyEmail}
                 aria-label={`Copy booking email ${PROFILE.bookingEmail}`}
-                className="group inline-flex min-h-[44px] w-full sm:w-auto items-center justify-between gap-4 rounded-[500px] bg-[#343755] hover:bg-accent text-[#ffffff] px-[18px] py-[10px] font-label text-[14px] font-bold transition-colors duration-300 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="group inline-flex min-h-[46px] w-full sm:w-auto items-center justify-between gap-4 rounded-[500px] bg-[#343755] hover:bg-accent text-[#ffffff] px-5 py-2.5 font-label text-[14px] font-bold transition-colors duration-300 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 <span className="font-label text-[14px] font-bold tracking-normal text-[#ffffff]">
                   {PROFILE.bookingEmail}
@@ -151,42 +174,64 @@ export function ContactFooter() {
                 </span>
               </button>
             </Magnet>
+
+            <Magnet maxPull={6}>
+              <a
+                href={`mailto:${PROFILE.bookingEmail}`}
+                data-cursor="MAIL"
+                aria-label={`Open mail client for ${PROFILE.bookingEmail}`}
+                className="inline-flex min-h-[46px] w-full sm:w-auto items-center justify-center gap-2.5 rounded-[500px] border border-[#4d4d4d] bg-black/75 px-5 py-2.5 font-label text-[12px] font-semibold uppercase tracking-[0.16em] text-[#e5e5e5] hover:border-accent/80 hover:text-[#ffffff] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                <Mail className="h-4 w-4 text-accent-soft" aria-hidden="true" />
+                <span>Send Email</span>
+              </a>
+            </Magnet>
           </div>
         </div>
 
         <div className="border-t border-[#4d4d4d] pt-10">
-          <p className="mb-4 font-label text-xs uppercase tracking-[0.22em] text-[#c6c6c6]">
-            Representation &amp; Socials
-          </p>
+          <div className="mb-5 flex items-center justify-between">
+            <p className="font-label text-xs uppercase tracking-[0.22em] text-[#c6c6c6]">
+              Representation &amp; Socials
+            </p>
+            <span className="font-label text-[11px] uppercase tracking-[0.18em] text-[#808080]">
+              {String(PROFILE.socials.length).padStart(2, '0')} CHANNELS
+            </span>
+          </div>
           <ul className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {PROFILE.socials.map((social) => (
+            {PROFILE.socials.map((social, idx) => (
               <li key={social.label}>
-                <Magnet maxPull={6} className="block">
-                  <SpotlightCard className="rounded-[12px] border border-[#4d4d4d] bg-black/70">
+                <TiltedCard maxTilt={5} className="h-full rounded-[12px]">
+                  <SpotlightCard className="h-full rounded-[12px] border border-[#4d4d4d] bg-black/75 transition-colors duration-200 hover:border-accent/65">
                     <a
                       href={social.href}
                       target="_blank"
                       rel="noopener noreferrer"
                       data-cursor={social.label}
-                      className="group flex min-h-[44px] items-center justify-between px-[28px] py-7 no-underline text-[#c6c6c6] hover:text-[#ffffff] transition-transform duration-300 ease-out hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-accent"
+                      className="group flex min-h-[44px] h-full flex-col justify-between gap-6 px-[28px] py-7 no-underline text-[#c6c6c6] hover:text-[#ffffff] focus-visible:outline-2 focus-visible:outline-accent"
                     >
+                      <div className="flex items-center justify-between">
+                        <span className="font-label text-[11px] font-bold uppercase tracking-[0.2em] text-[#808080] group-hover:text-accent-soft transition-colors">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <ArrowUpRight
+                          className="h-5 w-5 text-[#c6c6c6] group-hover:text-[#ffffff] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                          aria-hidden="true"
+                        />
+                      </div>
                       <div>
-                        <span className="block font-display text-2xl font-bold uppercase tracking-[0.02em] text-[#ffffff] group-hover:text-accent transition-colors">
+                        <span className="block font-display text-2xl md:text-[28px] font-bold uppercase tracking-[0.02em] text-[#ffffff] group-hover:text-accent transition-colors">
                           {social.label}
                         </span>
                         {social.handle ? (
-                          <span className="block font-label text-[12px] text-[#c6c6c6] mt-1">
+                          <span className="block font-label text-[12px] text-[#c6c6c6] mt-1.5">
                             {social.handle}
                           </span>
                         ) : null}
                       </div>
-                      <ArrowUpRight
-                        className="h-5 w-5 text-[#c6c6c6] group-hover:text-[#ffffff] transition-transform duration-300 group-hover:translate-x-1"
-                        aria-hidden="true"
-                      />
                     </a>
                   </SpotlightCard>
-                </Magnet>
+                </TiltedCard>
               </li>
             ))}
           </ul>
