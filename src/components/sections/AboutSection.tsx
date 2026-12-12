@@ -1,0 +1,99 @@
+import { useTheme } from '../../context/ThemeContext';
+import { DecryptedText } from '../react-bits/DecryptedText';
+import { Magnet } from '../react-bits/Magnet';
+import { ScrollReveal } from '../react-bits/ScrollReveal';
+import { ShinyText } from '../react-bits/ShinyText';
+import { SplitText } from '../react-bits/SplitText';
+import { SpotlightCard } from '../react-bits/SpotlightCard';
+
+export const ABOUT_BIO =
+  'B.Tech Computer Science student with hands-on experience building and deploying full-stack systems — RESTful APIs, database-driven backends, and cloud-hosted production apps. Comfortable with Java, Python, and JavaScript, and grounded in data structures, algorithms, and OOP fundamentals. Focused on writing efficient, scalable code and solving ambiguous technical problems in fast-paced environments.';
+
+const ABOUT_PILLARS = [
+  'B.Tech Computer Science',
+  'Full-Stack Systems',
+  'DSA & OOP',
+  'Cloud-Hosted Apps',
+] as const;
+
+const ABOUT_HIGHLIGHTS = [
+  {
+    index: '01',
+    label: 'Systems',
+    value: 'RESTful APIs & DBs',
+  },
+  {
+    index: '02',
+    label: 'Languages',
+    value: 'Java · Python · JS',
+  },
+  {
+    index: '03',
+    label: 'Focus',
+    value: 'Scalable Production',
+  },
+] as const;
+
+export function AboutSection() {
+  const { activeLook } = useTheme();
+  const spotlightTint = `${activeLook?.palette.accentPrimary ?? '#E11D48'}28`;
+
+  return (
+    <section
+      id="about"
+      aria-label="About Me"
+      className="relative mx-auto max-w-[1440px] border-b border-[#4d4d4d] px-5 py-12 text-[#ffffff] md:px-10 md:py-16 lg:px-14"
+    >
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
+        <div className="lg:col-span-4">
+          <ShinyText
+            text="Profile & Background"
+            className="font-label text-xs font-semibold uppercase tracking-[0.22em]"
+          />
+          <SplitText
+            as="h2"
+            text="About Me"
+            className="mt-3 font-display text-[clamp(38px,5.5vw,72px)] font-bold uppercase leading-[0.9] tracking-[-0.02em] text-[#ffffff]"
+          />
+
+          <div className="mt-6 flex flex-wrap gap-2">
+            {ABOUT_PILLARS.map((pillar) => (
+              <Magnet key={pillar} maxPull={6}>
+                <span className="inline-flex items-center rounded-[500px] border border-[#4d4d4d] bg-black/55 px-3.5 py-1.5 font-label text-[11px] font-medium uppercase tracking-[0.14em] text-[#c6c6c6] transition-colors hover:border-accent/60 hover:text-[#ffffff]">
+                  {pillar}
+                </span>
+              </Magnet>
+            ))}
+          </div>
+        </div>
+
+        <div className="lg:col-span-8">
+          <SpotlightCard
+            spotlightColor={spotlightTint}
+            className="rounded-[12px] border border-[#4d4d4d] bg-black/50 p-6 backdrop-blur-[4px] md:p-8 lg:p-10"
+          >
+            <ScrollReveal
+              text={ABOUT_BIO}
+              className="font-sans text-lg leading-[1.75] text-[#f5f3ef] md:text-2xl md:leading-[1.6]"
+            />
+
+            <div className="mt-8 grid grid-cols-1 gap-4 border-t border-[#4d4d4d] pt-6 sm:grid-cols-3">
+              {ABOUT_HIGHLIGHTS.map((item) => (
+                <div key={item.index} className="space-y-1">
+                  <div className="flex items-center gap-2 font-label text-[11px] font-semibold uppercase tracking-[0.18em] text-[#808080]">
+                    <span className="text-accent-soft">{item.index}</span>
+                    <span>{item.label}</span>
+                  </div>
+                  <DecryptedText
+                    text={item.value}
+                    className="block font-display text-xl font-bold uppercase tracking-[0.01em] text-[#ffffff] md:text-2xl"
+                  />
+                </div>
+              ))}
+            </div>
+          </SpotlightCard>
+        </div>
+      </div>
+    </section>
+  );
+}

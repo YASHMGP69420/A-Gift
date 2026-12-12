@@ -6,9 +6,10 @@ import { PivenIntroPreloader } from './components/chrome/PivenIntroPreloader';
 import { SilkBackground } from './components/chrome/SilkBackground';
 import { TopNav } from './components/chrome/TopNav';
 import { ScrollVelocity } from './components/react-bits/ScrollVelocity';
+import { AboutSection } from './components/sections/AboutSection';
 import { ContactFooter } from './components/sections/ContactFooter';
 import { HeroStage } from './components/sections/HeroStage';
-import { LookbookGallery } from './components/sections/LookbookGallery';
+import { PracticeShowcase } from './components/sections/PracticeShowcase';
 import { ProjectsShowcase } from './components/sections/ProjectsShowcase';
 import { ModeProvider, useMode } from './context/ModeContext';
 import { MotionProvider } from './context/MotionContext';
@@ -52,21 +53,35 @@ function PortfolioShell() {
           />
           <ScrollVelocity
             baseVelocity={24}
-            ariaLabel="Lookbook and Projects Marquee"
-            items={[
-              { text: 'LOOKBOOK', variant: 'grotesk-solid' },
-              { text: 'PROJECTS', variant: 'serif-outline' },
-              { text: '01/07', variant: 'grotesk-solid' },
-            ]}
+            ariaLabel={
+              isBirthdayMode
+                ? 'Lookbook and Projects Marquee'
+                : 'Practice and Projects Marquee'
+            }
+            items={
+              isBirthdayMode
+                ? [
+                    { text: 'LOOKBOOK', variant: 'grotesk-solid' },
+                    { text: 'PROJECTS', variant: 'serif-outline' },
+                    { text: '01/07', variant: 'grotesk-solid' },
+                  ]
+                : [
+                    { text: 'PRACTICE', variant: 'grotesk-solid' },
+                    { text: 'PROJECTS', variant: 'serif-outline' },
+                    { text: 'STUDIO', variant: 'grotesk-solid' },
+                  ]
+            }
           />
         </section>
-        {isBirthdayMode && (
+        {isBirthdayMode ? (
           <Suspense fallback={null}>
             <BirthdayExperience />
           </Suspense>
+        ) : (
+          <AboutSection />
         )}
         <ProjectsShowcase />
-        <LookbookGallery />
+        {!isBirthdayMode && <PracticeShowcase />}
         <ContactFooter />
       </main>
     </>
