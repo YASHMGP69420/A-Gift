@@ -49,7 +49,33 @@ export function ThemeProvider({
     typeof document !== 'undefined' ? document.hidden : false,
   );
 
-  const prefersReducedMotion = Boolean(useReducedMotion());
+  const motionReduced = Boolean(useReducedMotion());
+  const [mediaReduced, setMediaReduced] = useState(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) {
+      return false;
+    }
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) {
+      return;
+    }
+
+    const mql = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setMediaReduced(mql.matches);
+
+    const handleChange = (event: MediaQueryListEvent) => {
+      setMediaReduced(event.matches);
+    };
+
+    mql.addEventListener?.('change', handleChange);
+    return () => {
+      mql.removeEventListener?.('change', handleChange);
+    };
+  }, []);
+
+  const prefersReducedMotion = motionReduced || mediaReduced;
 
   const safeIndex = looks.length > 0 ? activeLookIndex % looks.length : -1;
   const activeLook = safeIndex >= 0 ? looks[safeIndex] : null;
