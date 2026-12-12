@@ -5,6 +5,7 @@ import App from '../App';
 import { HeroStage } from '../components/sections/HeroStage';
 import { ModeProvider } from '../context/ModeContext';
 import { ThemeProvider } from '../context/ThemeContext';
+import { PROFILE } from '../data/profile';
 import type { HeroLook } from '../data/types';
 
 function mockMatchMedia(reducedMotion: boolean) {
@@ -56,7 +57,7 @@ describe('HeroStage & Dress-Palette Engine', () => {
     expect(
       screen.getByRole('heading', { name: 'Sipra Mohanty' }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Model · Creative · Portfolio/)).toBeInTheDocument();
+    expect(screen.getByText(new RegExp(PROFILE.subtitle))).toBeInTheDocument();
     expect(screen.getByText('SM')).toBeInTheDocument();
     expect(screen.getByText('REGULAR')).toBeInTheDocument();
     expect(screen.getByText('SCROLL')).toBeInTheDocument();

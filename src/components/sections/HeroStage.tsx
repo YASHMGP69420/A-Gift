@@ -1,9 +1,16 @@
-import { useEffect, useState, type FocusEvent } from 'react';
+import { useRef, useState, type FocusEvent } from 'react';
+import { useGSAP } from '@gsap/react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowDown, Pause, Play, Sparkles } from 'lucide-react';
 import { useMode } from '../../context/ModeContext';
 import { useTheme } from '../../context/ThemeContext';
 import { PROFILE } from '../../data/profile';
+import { BlurText } from '../react-bits/BlurText';
+import { SplitText } from '../react-bits/SplitText';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -22,34 +29,43 @@ export function HeroStage() {
   } = useTheme();
 
   const prefersReducedMotion = Boolean(useReducedMotion());
-  const [fontsReady, setFontsReady] = useState(false);
   const [failedLookIds, setFailedLookIds] = useState<Record<string, boolean>>({});
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const portraitContainerRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    let active = true;
-    const fontsApi = typeof document !== 'undefined' ? document.fonts : undefined;
+  useGSAP(
+    () => {
+      if (
+        prefersReducedMotion ||
+        !portraitContainerRef.current ||
+        !sectionRef.current
+      ) {
+        return;
+      }
 
-    if (!fontsApi?.ready) {
-      setFontsReady(true);
-      return;
-    }
+      const isFinePointer =
+        typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(pointer: fine)').matches;
 
-    fontsApi.ready
-      .then(() => {
-        if (active) {
-          setFontsReady(true);
-        }
-      })
-      .catch(() => {
-        if (active) {
-          setFontsReady(true);
-        }
+      if (!isFinePointer) {
+        return;
+      }
+
+      gsap.to(portraitContainerRef.current, {
+        yPercent: 10,
+        scale: 1.04,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: true,
+        },
       });
-
-    return () => {
-      active = false;
-    };
-  }, []);
+    },
+    { scope: sectionRef, dependencies: [prefersReducedMotion] },
+  );
 
   const handleBlurCapture = (event: FocusEvent<HTMLElement>) => {
     if (!event.currentTarget.contains(event.relatedTarget)) {
@@ -69,7 +85,7 @@ export function HeroStage() {
     return (
       <section
         aria-label="Hero Stage"
-        className="min-h-dvh bg-surface text-ink p-4 md:p-6 flex flex-col"
+        className="min-h-dvh text-ink p-4 md:p-6 flex flex-col"
       >
         <div className="relative flex-1 border border-[rgba(250,248,245,0.14)] flex flex-col justify-between p-4 md:p-6">
           <header className="flex items-center justify-between">
@@ -98,12 +114,13 @@ export function HeroStage() {
 
   return (
     <section
+      ref={sectionRef}
       aria-label="Hero Stage"
       onMouseEnter={() => setHoverPaused(true)}
       onMouseLeave={() => setHoverPaused(false)}
       onFocusCapture={() => setFocusPaused(true)}
       onBlurCapture={handleBlurCapture}
-      className="min-h-dvh bg-surface text-ink p-4 md:p-6 flex flex-col overflow-x-clip"
+      className="min-h-dvh text-ink p-4 md:p-6 flex flex-col overflow-x-clip"
     >
       <div className="relative flex-1 min-h-[calc(100dvh-2rem)] md:min-h-[calc(100dvh-3rem)] border border-[rgba(250,248,245,0.14)] flex flex-col justify-between overflow-hidden">
         {/* Corner architectural hairlines */}
@@ -144,7 +161,10 @@ export function HeroStage() {
         </header>
 
         {/* Portrait Canvas: mobile 62dvh portrait-first, desktop full-bleed backdrop */}
-        <div className="relative h-[62dvh] md:absolute md:inset-0 md:h-auto overflow-hidden">
+        <div
+          ref={portraitContainerRef}
+          className="relative h-[62dvh] md:absolute md:inset-0 md:h-auto overflow-hidden"
+        >
           <AnimatePresence mode="sync">
             {hasImageError ? (
               <motion.div
@@ -214,25 +234,19 @@ export function HeroStage() {
         <div className="relative z-20 mt-auto flex flex-col gap-6 p-4 md:p-6 -mt-12 md:mt-auto">
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             {/* Headline & Subtitle */}
-            <motion.div
-              initial={false}
-              animate={{
-                opacity: fontsReady ? 1 : 0.92,
-                y: prefersReducedMotion || fontsReady ? 0 : 8,
-              }}
-              transition={{
-                duration: prefersReducedMotion ? 0 : 0.6,
-                ease: EDITORIAL_EASE,
-              }}
-              className="max-w-4xl"
-            >
-              <h1 className="font-display text-[clamp(48px,8.5vw,128px)] leading-none font-normal text-ink tracking-tight">
-                {headline}
-              </h1>
-              <p className="mt-3 font-sans text-base text-ink/85">
-                {PROFILE.subtitle} · {PROFILE.city} · {PROFILE.availability}
-              </p>
-            </motion.div>
+            <div className="max-w-4xl">
+              <SplitText
+                as="h1"
+                text={headline}
+                scrollTrigger={false}
+                className="font-display text-[clamp(48px,8.5vw,128px)] leading-none font-normal text-ink tracking-tight"
+              />
+              <BlurText
+                as="p"
+                text={`${PROFILE.subtitle} · ${PROFILE.city} · ${PROFILE.availability}`}
+                className="mt-3 font-sans text-base text-ink/85"
+              />
+            </div>
 
             {/* Right Metadata & Liquid-Glass Look Switcher Pill */}
             <div className="flex flex-col items-start md:items-end gap-3">
