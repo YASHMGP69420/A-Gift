@@ -50,6 +50,61 @@ const MOBILE_HELIX_RADIUS_X = 86;
 const MOBILE_HELIX_RADIUS_Z = 140;
 const MOBILE_HELIX_VERTICAL_STEP = 128;
 
+function smoothstep(edge0: number, edge1: number, x: number): number {
+  const t = Math.max(0, Math.min(1, (x - edge0) / Math.max(edge1 - edge0, 1e-4)));
+  return t * t * (3 - 2 * t);
+}
+
+function computeAxisTiltDeg(progress: number): number {
+  const orbitalMix = smoothstep(0.18, 0.52, progress);
+  const branchMix = smoothstep(0.55, 0.92, progress);
+  return -18 * orbitalMix + 30 * branchMix;
+}
+
+function computeMorphCardCoords(
+  idx: number,
+  progress: number,
+  maxIndex: number,
+  radiusX: number,
+  radiusZ: number,
+  verticalStep: number,
+) {
+  const orbitalMix = smoothstep(0.18, 0.52, progress);
+  const branchMix = smoothstep(0.55, 0.92, progress);
+
+  const baseAngleDeg = maxIndex > 0 ? (idx / maxIndex) * TOTAL_HELIX_SWEEP_DEG : 0;
+  const helixRotationDeg = progress * TOTAL_HELIX_SWEEP_DEG;
+  const angleDeg = baseAngleDeg - helixRotationDeg;
+  const rad = (angleDeg * Math.PI) / 180;
+
+  const helixX = Math.sin(rad) * radiusX * (1 + 0.16 * orbitalMix);
+  const helixZ = Math.cos(rad) * radiusZ;
+  const helixY =
+    (idx - progress * maxIndex) * verticalStep +
+    Math.sin(rad) * 44 * orbitalMix;
+
+  const branchSign = idx % 2 === 0 ? -1 : 1;
+  const branchX = branchSign * radiusX * (0.88 + (idx % 3) * 0.14);
+  const branchY = (idx - progress * maxIndex) * (verticalStep * 0.85);
+  const branchZ = helixZ * 0.45;
+
+  const x = helixX + (branchX - helixX) * branchMix;
+  const y = helixY + (branchY - helixY) * branchMix;
+  const z = helixZ + (branchZ - helixZ) * branchMix;
+
+  const depthNorm = (Math.cos(rad) + 1) / 2;
+  const frontSurge = Math.pow(depthNorm, 3) * 0.08;
+  const scale = 0.72 + depthNorm * 0.36 + frontSurge;
+  const opacity = 0.3 + depthNorm * 0.7;
+  const rotateY = Math.max(
+    -38,
+    Math.min(38, Math.sin(rad) * 26 * (1 - 0.55 * branchMix)),
+  );
+  const rotateZ = branchSign * 4.5 * branchMix - 3 * orbitalMix * (1 - branchMix);
+
+  return { x, y, z, depthNorm, scale, opacity, rotateY, rotateZ };
+}
+
 function useIsDesktop(): boolean {
   const [isDesktop, setIsDesktop] = useState<boolean>(() => {
     if (
@@ -119,35 +174,59 @@ export function SpiralTreeGallery({
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const snapRailRef = useRef<HTMLDivElement | null>(null);
+  const axisHairlineRef = useRef<HTMLDivElement | null>(null);
+  const axisGlowRef = useRef<HTMLDivElement | null>(null);
   const cardRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const branchLineRefs = useRef<Array<SVGLineElement | null>>([]);
   const fallbackItemRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const maxIndex = Math.max(0, items.length - 1);
 
   const applyHelixTransforms = useCallback(
     (progress: number, currentActive: number) => {
+      const axisTiltDeg = computeAxisTiltDeg(progress);
+      if (axisHairlineRef.current) {
+        axisHairlineRef.current.style.transform = `translateX(-50%) rotate(${axisTiltDeg.toFixed(2)}deg)`;
+      }
+      if (axisGlowRef.current) {
+        axisGlowRef.current.style.transform = `translate(-50%, -50%) rotate(${axisTiltDeg.toFixed(2)}deg)`;
+      }
+
       for (let idx = 0; idx < items.length; idx += 1) {
+        const coords = computeMorphCardCoords(
+          idx,
+          progress,
+          maxIndex,
+          helixRadiusX,
+          helixRadiusZ,
+          helixVerticalStep,
+        );
+        const zIndex =
+          Math.round(coords.depthNorm * 40) + (idx === currentActive ? 10 : 0);
+
         const el = cardRefs.current[idx];
-        if (!el) continue;
-        const baseAngleDeg =
-          maxIndex > 0 ? (idx / maxIndex) * TOTAL_HELIX_SWEEP_DEG : 0;
-        const helixRotationDeg = progress * TOTAL_HELIX_SWEEP_DEG;
-        const angleDeg = baseAngleDeg - helixRotationDeg;
-        const rad = (angleDeg * Math.PI) / 180;
+        if (el) {
+          el.style.transform = `translate3d(${coords.x.toFixed(2)}px, ${coords.y.toFixed(2)}px, ${coords.z.toFixed(2)}px) rotateY(${coords.rotateY.toFixed(2)}deg) rotateZ(${coords.rotateZ.toFixed(2)}deg) scale(${coords.scale.toFixed(3)})`;
+          el.style.opacity = coords.opacity.toFixed(3);
+          el.style.zIndex = String(zIndex);
+        }
 
-        const x = Math.sin(rad) * helixRadiusX;
-        const z = Math.cos(rad) * helixRadiusZ;
-        const y = (idx - progress * maxIndex) * helixVerticalStep;
-
-        const depthNorm = (Math.cos(rad) + 1) / 2;
-        const scale = 0.72 + depthNorm * 0.38;
-        const opacity = 0.28 + depthNorm * 0.72;
-        const zIndex = Math.round(depthNorm * 40) + (idx === currentActive ? 10 : 0);
-        const rotateY = Math.max(-38, Math.min(38, Math.sin(rad) * 26));
-
-        el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, ${z.toFixed(2)}px) rotateY(${rotateY.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
-        el.style.opacity = opacity.toFixed(3);
-        el.style.zIndex = String(zIndex);
+        const lineEl = branchLineRefs.current[idx];
+        if (lineEl) {
+          const isCurrent = idx === currentActive;
+          const cardX = 500 + coords.x * 0.85;
+          const cardY = 300 + coords.y * 0.72;
+          const spineY = 300 + coords.y * 0.35;
+          lineEl.setAttribute('x1', '500');
+          lineEl.setAttribute('y1', spineY.toFixed(1));
+          lineEl.setAttribute('x2', cardX.toFixed(1));
+          lineEl.setAttribute('y2', cardY.toFixed(1));
+          lineEl.setAttribute(
+            'stroke-opacity',
+            isCurrent ? '0.85' : (0.18 + coords.depthNorm * 0.2).toFixed(2),
+          );
+          lineEl.setAttribute('stroke-width', isCurrent ? '1.6' : '1');
+        }
       }
     },
     [helixRadiusX, helixRadiusZ, helixVerticalStep, items.length, maxIndex],
@@ -282,20 +361,59 @@ export function SpiralTreeGallery({
             <div className="relative flex min-h-[58dvh] md:min-h-[82dvh] w-full items-center justify-center overflow-x-clip overflow-y-visible py-6 md:py-10 lg:col-span-9">
               {/* Subtle radial axis depth glow behind the 1px hairline */}
               <div
+                ref={axisGlowRef}
                 data-testid="spiral-axis-glow"
                 aria-hidden="true"
-                className="pointer-events-none absolute left-1/2 top-1/2 h-[68dvh] w-[360px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-35 blur-3xl transition-colors duration-500 md:w-[540px]"
+                className="pointer-events-none absolute left-1/2 top-1/2 h-[68dvh] w-[360px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-35 blur-3xl transition-colors duration-500 will-change-transform md:w-[540px]"
                 style={{
                   background: `radial-gradient(circle, ${activeAccent} 0%, transparent 72%)`,
                 }}
               />
 
-              {/* Central 1px vertical axis hairline */}
+              {/* Central morphing axis hairline */}
               <div
+                ref={axisHairlineRef}
                 data-testid="spiral-axis-hairline"
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-y-6 left-1/2 w-px -translate-x-1/2 bg-[#4d4d4d]/60"
+                className="pointer-events-none absolute inset-y-6 left-1/2 w-px -translate-x-1/2 bg-[#4d4d4d]/75 will-change-transform"
               />
+
+              {/* Hairline SVG branch connectors linking central axis to orbital/branched plates */}
+              <svg
+                data-testid="spiral-branch-svg"
+                aria-hidden="true"
+                viewBox="0 0 1000 600"
+                preserveAspectRatio="none"
+                className="pointer-events-none absolute inset-0 h-full w-full"
+              >
+                {items.map((item, idx) => {
+                  const coords = computeMorphCardCoords(
+                    idx,
+                    progressRef.current.value,
+                    maxIndex,
+                    helixRadiusX,
+                    helixRadiusZ,
+                    helixVerticalStep,
+                  );
+                  const isCurrent = idx === activeIndex;
+                  return (
+                    <line
+                      key={`branch-${item.id}`}
+                      ref={(el) => {
+                        branchLineRefs.current[idx] = el;
+                      }}
+                      x1="500"
+                      y1={(300 + coords.y * 0.35).toFixed(1)}
+                      x2={(500 + coords.x * 0.85).toFixed(1)}
+                      y2={(300 + coords.y * 0.72).toFixed(1)}
+                      stroke={isCurrent ? activeAccent : '#4d4d4d'}
+                      strokeOpacity={isCurrent ? 0.85 : 0.25}
+                      strokeWidth={isCurrent ? 1.6 : 1}
+                      strokeDasharray={isCurrent ? undefined : '4 4'}
+                    />
+                  );
+                })}
+              </svg>
 
               {/* 3D Helical frames */}
               <div
@@ -303,22 +421,17 @@ export function SpiralTreeGallery({
                 style={{ transformStyle: 'preserve-3d' }}
               >
                 {items.map((item, idx) => {
-                  const currentProgress = progressRef.current.value;
-                  const baseAngleDeg =
-                    maxIndex > 0 ? (idx / maxIndex) * TOTAL_HELIX_SWEEP_DEG : 0;
-                  const helixRotationDeg = currentProgress * TOTAL_HELIX_SWEEP_DEG;
-                  const angleDeg = baseAngleDeg - helixRotationDeg;
-                  const rad = (angleDeg * Math.PI) / 180;
-
-                  const x = Math.sin(rad) * helixRadiusX;
-                  const z = Math.cos(rad) * helixRadiusZ;
-                  const y = (idx - currentProgress * maxIndex) * helixVerticalStep;
-
-                  const depthNorm = (Math.cos(rad) + 1) / 2;
-                  const scale = 0.72 + depthNorm * 0.38;
-                  const opacity = 0.28 + depthNorm * 0.72;
-                  const zIndex = Math.round(depthNorm * 40) + (idx === activeIndex ? 10 : 0);
-                  const rotateY = Math.max(-38, Math.min(38, Math.sin(rad) * 26));
+                  const coords = computeMorphCardCoords(
+                    idx,
+                    progressRef.current.value,
+                    maxIndex,
+                    helixRadiusX,
+                    helixRadiusZ,
+                    helixVerticalStep,
+                  );
+                  const zIndex =
+                    Math.round(coords.depthNorm * 40) +
+                    (idx === activeIndex ? 10 : 0);
                   const isFront = idx === activeIndex;
 
                   return (
@@ -328,8 +441,8 @@ export function SpiralTreeGallery({
                         cardRefs.current[idx] = el;
                       }}
                       style={{
-                        transform: `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, ${z.toFixed(2)}px) rotateY(${rotateY.toFixed(2)}deg) scale(${scale.toFixed(3)})`,
-                        opacity: Number(opacity.toFixed(3)),
+                        transform: `translate3d(${coords.x.toFixed(2)}px, ${coords.y.toFixed(2)}px, ${coords.z.toFixed(2)}px) rotateY(${coords.rotateY.toFixed(2)}deg) rotateZ(${coords.rotateZ.toFixed(2)}deg) scale(${coords.scale.toFixed(3)})`,
+                        opacity: Number(coords.opacity.toFixed(3)),
                         zIndex,
                       }}
                       className="absolute w-[220px] sm:w-[270px] md:w-[340px] lg:w-[370px] will-change-[transform,opacity]"

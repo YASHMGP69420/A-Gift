@@ -106,7 +106,7 @@ describe('LookbookGallery & LookbookLightbox (SHOW-04)', () => {
     document.documentElement.style.cssText = '';
   });
 
-  it('renders Lookbook heading, defaults to Spiral (SpiralTreeGallery) with 01 / 06 counter, and toggles to Grid view', () => {
+  it('renders Spiral-only Lookbook with morphing branch connectors, 01 / 06 counter, and no Stack/Grid toggles', () => {
     renderLookbook();
 
     expect(
@@ -116,17 +116,13 @@ describe('LookbookGallery & LookbookLightbox (SHOW-04)', () => {
     const spiralStage = screen.getByTestId('lookbook-spiral-stage');
     expect(spiralStage).toBeInTheDocument();
     expect(screen.getByTestId('spiral-axis-hairline')).toBeInTheDocument();
+    expect(screen.getByTestId('spiral-branch-svg')).toBeInTheDocument();
     expect(screen.getByTestId('spiral-active-indicator')).toHaveTextContent('01 / 06');
+    expect(screen.queryByRole('button', { name: 'Grid' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Stack' })).toBeNull();
     expect(screen.queryByTestId('lookbook-grid')).not.toBeInTheDocument();
     expect(screen.queryByTestId('lookbook-act-two')).not.toBeInTheDocument();
     expect(screen.queryByText(/IN FOCUS/i)).not.toBeInTheDocument();
-
-    const gridButton = screen.getByRole('button', { name: 'Grid' });
-    fireEvent.click(gridButton);
-
-    expect(gridButton).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByTestId('lookbook-grid')).toBeInTheDocument();
-    expect(screen.queryByTestId('lookbook-spiral-stage')).not.toBeInTheDocument();
   });
 
   it('blooms active Spiral frame to full color, syncs :root --accent-primary while in view, and restores on scroll-out', () => {
@@ -203,40 +199,5 @@ describe('LookbookGallery & LookbookLightbox (SHOW-04)', () => {
     });
     expect(mocks.startScroll).toHaveBeenCalledTimes(1);
     expect(document.activeElement).toBe(openPlateBtn);
-  });
-
-  it('switches to Stack mode, cycles plates with live :root accent sync, and opens LookbookLightbox', () => {
-    renderLookbook();
-
-    act(() => {
-      mocks.observerCallback?.(
-        [{ isIntersecting: true } as IntersectionObserverEntry],
-        {} as IntersectionObserver,
-      );
-    });
-
-    const stackBtn = screen.getByRole('button', { name: 'Stack' });
-    fireEvent.click(stackBtn);
-
-    expect(stackBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByTestId('lookbook-stack')).toBeInTheDocument();
-    expect(screen.getByTestId('stack-active-indicator')).toHaveTextContent('01 / 06');
-    expect(
-      document.documentElement.style.getPropertyValue('--accent-primary'),
-    ).toBe(GALLERY_ITEMS[0]!.accentColor);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Next stack plate' }));
-    expect(screen.getByTestId('stack-active-indicator')).toHaveTextContent('02 / 06');
-    expect(
-      document.documentElement.style.getPropertyValue('--accent-primary'),
-    ).toBe(GALLERY_ITEMS[1]!.accentColor);
-
-    const openPlateBtn = within(screen.getByTestId('lookbook-stack')).getByRole(
-      'button',
-      { name: 'Open Plate' },
-    );
-    fireEvent.click(openPlateBtn);
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.queryByText(/IN FOCUS/i)).not.toBeInTheDocument();
   });
 });
