@@ -213,16 +213,16 @@ export function CandleSurprise() {
     <section
       id="candle-surprise"
       aria-label="Interactive Candle Surprise"
-      className="relative mx-auto max-w-6xl px-4 py-16 md:px-6 md:py-24 text-ink border-b border-[rgba(250,248,245,0.12)]"
+      className="relative mx-auto max-w-6xl px-4 py-16 md:px-6 md:py-24 text-[#ffffff] border-b border-[#4d4d4d]"
     >
       <div className="mx-auto max-w-3xl text-center">
-        <p className="font-label text-xs font-semibold uppercase tracking-[0.18em] text-accent-soft">
+        <p className="font-label text-xs font-normal uppercase tracking-[0.18em] text-[#c6c6c6]">
           {BIRTHDAY_DATA.wishEyebrow}
         </p>
-        <h2 className="mt-3 font-display text-[clamp(34px,5vw,68px)] leading-[1.04] font-normal text-ink">
+        <h2 className="mt-3 font-display text-[clamp(34px,5vw,68px)] leading-[1.04] font-bold uppercase text-[#ffffff]">
           Make a Wish
         </h2>
-        <p className="mt-3 font-sans text-sm md:text-base text-ink/75">
+        <p className="mt-3 font-serif text-[16px] leading-[1.88] text-[#c6c6c6]">
           Press and hold, swipe across the flames, or use the blow control below to
           extinguish all four tapers.
         </p>
@@ -238,7 +238,7 @@ export function CandleSurprise() {
           onPointerUp={handleStagePointerRelease}
           onPointerCancel={handleStagePointerRelease}
           onPointerLeave={handleStagePointerLeave}
-          className="relative touch-pan-y select-none overflow-hidden border border-[rgba(250,248,245,0.14)] bg-glass/75 backdrop-blur-md px-6 pt-14 pb-8 md:px-10 md:pt-16 md:pb-10"
+          className="relative touch-pan-y select-none overflow-hidden rounded-[12px] border border-[#4d4d4d] bg-black/50 backdrop-blur-[4px] px-[28px] pt-14 pb-8 md:pt-16 md:pb-10"
         >
           <div
             aria-hidden="true"
@@ -442,9 +442,9 @@ export function CandleSurprise() {
               onClick={startAccessibleSweep}
               onKeyDown={handleBlowButtonKeyDown}
               aria-pressed={isHolding}
-              className="min-h-[44px] inline-flex items-center gap-2.5 border border-[rgba(250,248,245,0.24)] bg-surface/80 px-6 py-3 font-label text-xs font-semibold uppercase tracking-[0.18em] text-ink transition-colors hover:border-accent-soft hover:text-accent-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft"
+              className="min-h-[44px] inline-flex items-center gap-2.5 rounded-[500px] bg-[#343755] hover:bg-accent px-[18px] py-[8px] font-label text-[14px] font-bold uppercase tracking-[0.1em] text-[#ffffff] transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
-              <Wind className="h-4 w-4 text-accent-soft" aria-hidden="true" />
+              <Wind className="h-4 w-4 text-[#ffffff]" aria-hidden="true" />
               <span>Hold or Press to Blow Out Candles</span>
             </button>
           )}
@@ -453,16 +453,16 @@ export function CandleSurprise() {
             {isExtinguished && (
               <div
                 data-testid="wish-reveal"
-                className="border border-[rgba(243,229,171,0.28)] bg-glass/80 backdrop-blur-md p-6 md:p-8 text-center"
+                className="rounded-[12px] border border-[#4d4d4d] bg-black/50 backdrop-blur-[4px] px-[28px] py-8 text-center"
               >
-                <div className="inline-flex items-center gap-2 font-label text-xs font-semibold uppercase tracking-[0.18em] text-accent-soft">
-                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                <div className="inline-flex items-center gap-2 font-label text-[11px] font-normal uppercase tracking-[0.18em] text-[#c6c6c6]">
+                  <Sparkles className="h-3.5 w-3.5 text-[#c6c6c6]" aria-hidden="true" />
                   <span>{BIRTHDAY_DATA.editionBadge}</span>
                 </div>
-                <h3 className="mt-3 font-display text-2xl md:text-3xl font-normal text-ink">
+                <h3 className="mt-3 font-display text-2xl md:text-3xl font-bold uppercase text-[#ffffff]">
                   {BIRTHDAY_DATA.wishTitle}
                 </h3>
-                <p className="mx-auto mt-3 max-w-xl font-sans text-sm md:text-base leading-relaxed text-ink/90">
+                <p className="mx-auto mt-3 max-w-xl font-serif text-[16px] leading-[1.88] text-[#c6c6c6]">
                   {BIRTHDAY_DATA.wishMessage}
                 </p>
 
@@ -471,9 +471,9 @@ export function CandleSurprise() {
                     <button
                       type="button"
                       onClick={handleRelight}
-                      className="min-h-[44px] inline-flex items-center gap-2 border border-accent-soft/60 bg-accent-soft/10 px-6 py-3 font-label text-xs font-semibold uppercase tracking-[0.18em] text-accent-soft transition-colors hover:bg-accent-soft/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft"
+                      className="min-h-[44px] inline-flex items-center gap-2.5 rounded-[500px] bg-[#343755] hover:bg-accent px-[18px] py-[8px] font-label text-[14px] font-bold uppercase tracking-[0.1em] text-[#ffffff] transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     >
-                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                      <RotateCcw className="h-3.5 w-3.5 text-[#ffffff]" aria-hidden="true" />
                       <span>{BIRTHDAY_DATA.relightLabel}</span>
                     </button>
                   </Magnet>
