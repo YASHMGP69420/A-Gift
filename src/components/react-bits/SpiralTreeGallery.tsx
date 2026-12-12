@@ -101,7 +101,7 @@ export function SpiralTreeGallery({
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const snapRailRef = useRef<HTMLDivElement | null>(null);
-  const cardRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const cardRefs = useRef<Array<HTMLDivElement | null>>([]);
   const fallbackItemRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const maxIndex = Math.max(0, items.length - 1);
@@ -287,58 +287,62 @@ export function SpiralTreeGallery({
                   const isFront = idx === activeIndex;
 
                   return (
-                    <button
+                    <div
                       key={item.id}
                       ref={(el) => {
                         cardRefs.current[idx] = el;
                       }}
-                      type="button"
-                      data-testid={`spiral-frame-${item.id}`}
-                      data-cursor="VIEW"
-                      data-cursor-label={item.title}
-                      onClick={(event) => handleFrameClick(item, event)}
-                      aria-label={`Inspect ${item.title} (${item.shootDate})`}
                       style={{
                         transform: `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, ${z.toFixed(2)}px) rotateY(${rotateY.toFixed(2)}deg) scale(${scale.toFixed(3)})`,
                         opacity: Number(opacity.toFixed(3)),
                         zIndex,
                       }}
-                      className="group absolute w-[280px] text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-primary)] md:w-[340px] lg:w-[370px]"
+                      className="absolute w-[280px] md:w-[340px] lg:w-[370px]"
                     >
                       <TiltedCard
                         maxTilt={8}
-                        className={`w-full overflow-hidden rounded-[12px] border bg-black/50 backdrop-blur-[4px] transition-[border-color,box-shadow] duration-300 ${
-                          isFront
-                            ? 'border-[#ffffff]/60 shadow-[0_24px_60px_rgba(0,0,0,0.85)]'
-                            : 'border-[#4d4d4d]'
-                        }`}
+                        className="w-full overflow-visible rounded-[12px]"
                       >
-                        <div className={`w-full overflow-hidden ${getAspectClass(item.aspect)}`}>
-                          <img
-                            src={item.imageUrl}
-                            alt={item.imageAlt}
-                            draggable={false}
-                            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                          />
-                        </div>
-                        <div className="border-t border-[#4d4d4d]/80 bg-black/75 p-4">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="font-sans text-[11px] uppercase tracking-[0.18em] text-[#c6c6c6]">
-                              {item.shootDate}
-                            </span>
-                            <span className="font-display text-sm font-bold uppercase tracking-[0.12em] text-[#c6c6c6]">
-                              {item.index}
-                            </span>
+                        <button
+                          type="button"
+                          data-testid={`spiral-frame-${item.id}`}
+                          data-cursor="VIEW"
+                          data-cursor-label={item.title}
+                          onClick={(event) => handleFrameClick(item, event)}
+                          aria-label={`Inspect ${item.title} (${item.shootDate})`}
+                          className={`group block w-full overflow-hidden rounded-[12px] border bg-black/50 text-left backdrop-blur-[4px] transition-[border-color,box-shadow] duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-primary)] ${
+                            isFront
+                              ? 'border-[#ffffff]/60 shadow-[0_24px_60px_rgba(0,0,0,0.85)]'
+                              : 'border-[#4d4d4d]'
+                          }`}
+                        >
+                          <div className={`w-full overflow-hidden ${getAspectClass(item.aspect)}`}>
+                            <img
+                              src={item.imageUrl}
+                              alt={item.imageAlt}
+                              draggable={false}
+                              className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                            />
                           </div>
-                          <p className="mt-1 font-display text-xl font-bold uppercase leading-[1.05] text-[#ffffff]">
-                            {item.title}
-                          </p>
-                          <p className="mt-1.5 line-clamp-2 font-sans text-[13px] leading-[1.5] text-[#c6c6c6]">
-                            {item.caption}
-                          </p>
-                        </div>
+                          <div className="border-t border-[#4d4d4d]/80 bg-black/75 p-4">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-sans text-[11px] uppercase tracking-[0.18em] text-[#c6c6c6]">
+                                {item.shootDate}
+                              </span>
+                              <span className="font-display text-sm font-bold uppercase tracking-[0.12em] text-[#c6c6c6]">
+                                {item.index}
+                              </span>
+                            </div>
+                            <p className="mt-1 font-display text-xl font-bold uppercase leading-[1.05] text-[#ffffff]">
+                              {item.title}
+                            </p>
+                            <p className="mt-1.5 line-clamp-2 font-sans text-[13px] leading-[1.5] text-[#c6c6c6]">
+                              {item.caption}
+                            </p>
+                          </div>
+                        </button>
                       </TiltedCard>
-                    </button>
+                    </div>
                   );
                 })}
               </div>
