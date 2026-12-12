@@ -205,32 +205,35 @@ export function PivenIntroPreloader({
     }
   }, [phase, onDeveloping, onComplete]);
 
-  // Sequence timeline:
-  // 0ms -> 1100ms: colorless (grayscale) Hero portrait visible + subtle name reveal
-  // 1100ms -> 2300ms: colored micro-particles sweep in & bloom full color into Hero portrait
-  // 2300ms -> 2950ms: preloader fades out cleanly
+  // Sequence timeline (~2.2s total):
+  // 0ms -> 850ms: monochrome particle assembly + editorial name reveal
+  // 850ms -> 1750ms: colored micro-particles bloom into true RGB & Hero portrait colorizes
+  // 1750ms -> 2200ms: preloader fades out cleanly
   useEffect(() => {
     if (phase === 'done') return;
 
-    if (phase === 'exiting') {
-      const exitTimer = window.setTimeout(finish, 650);
-      return () => window.clearTimeout(exitTimer);
-    }
-
     const developTimer = window.setTimeout(() => {
-      setPhase('developing');
+      setPhase((prev) => (prev === 'active' ? 'developing' : prev));
       onDeveloping?.();
-    }, 1100);
+    }, 850);
 
     const exitStartTimer = window.setTimeout(() => {
-      setPhase('exiting');
-    }, 2300);
+      setPhase((prev) => (prev === 'done' ? prev : 'exiting'));
+    }, 1750);
 
     return () => {
       window.clearTimeout(developTimer);
       window.clearTimeout(exitStartTimer);
     };
-  }, [phase, finish, onDeveloping]);
+    // Intentionally run once on mount so phase transitions never reset the timeline
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (phase !== 'exiting') return;
+    const exitTimer = window.setTimeout(finish, 450);
+    return () => window.clearTimeout(exitTimer);
+  }, [phase, finish]);
 
   // Keyboard skip (Escape / Space / Enter)
   useEffect(() => {
@@ -251,7 +254,7 @@ export function PivenIntroPreloader({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [phase, handleSkip]);
 
-  // 2D Canvas monochrome particle assembly
+  // 2D Canvas monochrome -> true-color particle assembly (runs monotonically without resetting on phase change)
   useEffect(() => {
     if (phase === 'done') return;
     const canvas = canvasRef.current;
@@ -277,42 +280,41 @@ export function PivenIntroPreloader({
     img.src = HERO_LOOKS[0]?.imageUrl ?? '';
 
     const start = performance.now();
-    const assembleDuration = 1200;
+    const assembleDuration = 950;
 
     const render = (now: number) => {
       const elapsed = now - start;
       ctx.clearRect(0, 0, width, height);
 
-      // Second stage (~1000ms+): dots sweep in carrying the photo's true RGB colors
-      const dotAppear = Math.max(0, Math.min(1, (elapsed - 900) / 550));
-      const colorMix = Math.max(0, Math.min(1, (elapsed - 1050) / 800));
-      const dissolve = Math.max(0, Math.min(1, (elapsed - 1950) / 850));
+      // 0ms -> 850ms: monochrome silver particles assemble; 850ms+: RGB bloom; 1700ms+: dissolve into Hero photo
+      const dotAppear = Math.max(0, Math.min(1, elapsed / 280));
+      const colorMix = Math.max(0, Math.min(1, (elapsed - 820) / 720));
+      const dissolve = Math.max(0, Math.min(1, (elapsed - 1680) / 520));
       const masterAlpha = dotAppear * (1 - dissolve);
 
       if (masterAlpha > 0.01) {
-        const dotProgress = Math.max(0, elapsed - 850);
         for (let i = 0; i < particles.length; i += 1) {
           const p = particles[i];
           const localT = Math.max(
             0,
-            Math.min(1, (dotProgress / assembleDuration - p.delay) / (1 - p.delay)),
+            Math.min(1, (elapsed / assembleDuration - p.delay) / (1 - p.delay)),
           );
           const eased = 1 - Math.pow(1 - localT, 3);
           const drift = (1 - eased) * Math.sin(elapsed * 0.004 + p.phase) * 6;
           const x = p.x0 + (p.tx - p.x0) * eased;
           const y = p.y0 + (p.ty - p.y0) * eased + drift;
 
-          const cr = Math.round(240 + (p.r - 240) * colorMix);
-          const cg = Math.round(236 + (p.g - 236) * colorMix);
-          const cb = Math.round(230 + (p.b - 230) * colorMix);
-          const alpha = p.alpha * (0.25 + 0.75 * eased) * masterAlpha;
+          const cr = Math.round(236 + (p.r - 236) * colorMix);
+          const cg = Math.round(232 + (p.g - 232) * colorMix);
+          const cb = Math.round(226 + (p.b - 226) * colorMix);
+          const alpha = p.alpha * (0.28 + 0.72 * eased) * masterAlpha;
 
           ctx.fillStyle = `rgba(${cr}, ${cg}, ${cb}, ${alpha.toFixed(3)})`;
           ctx.fillRect(x, y, p.size, p.size);
         }
       }
 
-      if (elapsed < 2900) {
+      if (elapsed < 2250) {
         rafId = window.requestAnimationFrame(render);
       }
     };
@@ -321,7 +323,9 @@ export function PivenIntroPreloader({
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, [phase]);
+    // Run once on mount so phase transitions do not reset elapsed time
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   if (phase === 'done') {
     return null;
@@ -339,7 +343,7 @@ export function PivenIntroPreloader({
       data-testid="piven-intro-preloader"
       initial={{ opacity: 1 }}
       animate={{ opacity: phase === 'exiting' ? 0 : 1 }}
-      transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
       onClick={handleSkip}
       className={`fixed inset-0 z-50 overflow-hidden select-none ${
         phase === 'exiting' ? 'pointer-events-none' : 'cursor-pointer'
@@ -383,7 +387,7 @@ export function PivenIntroPreloader({
 
       {/* Crisp Editorial Name Reveal — responsive, zero filter clipping */}
       <div className="relative z-10 h-full w-full p-4 md:p-6 flex flex-col justify-end pointer-events-none">
-        <div className="p-4 md:p-6 pb-20 md:pb-24">
+        <div className="p-4 md:p-6 pb-16 md:pb-20 flex flex-col gap-5">
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={
@@ -391,7 +395,7 @@ export function PivenIntroPreloader({
                 ? { opacity: 1, y: 0 }
                 : { opacity: 0, y: -6 }
             }
-            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
             className="max-w-full"
           >
             <p className="font-display text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-bold uppercase leading-[0.9] tracking-[-0.03em] text-[#ffffff]">
@@ -404,6 +408,22 @@ export function PivenIntroPreloader({
               )}
             </p>
           </motion.div>
+
+          {/* Subtle darkroom progress hairline + skip hint */}
+          <div className="flex items-center justify-between gap-4 max-w-md">
+            <div className="h-[1px] flex-1 bg-white/20 overflow-hidden">
+              <motion.div
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ duration: 1.75, ease: [0.22, 1, 0.36, 1] }}
+                style={{ transformOrigin: 'left' }}
+                className="h-full w-full bg-white/85"
+              />
+            </div>
+            <span className="font-mono text-[10px] tracking-[0.24em] uppercase text-white/50">
+              Skip
+            </span>
+          </div>
         </div>
       </div>
 
