@@ -209,6 +209,16 @@ export function ContactFooter() {
           <button
             type="button"
             onClick={handleTogglePreview}
+            onMouseEnter={() => {
+              if (!isBirthdayMode) {
+                void import('./BirthdayExperience');
+              }
+            }}
+            onFocus={() => {
+              if (!isBirthdayMode) {
+                void import('./BirthdayExperience');
+              }
+            }}
             aria-pressed={isBirthdayMode}
             className="inline-flex min-h-[44px] items-center gap-2 rounded-[5px] border-2 border-white/60 px-[6px] py-[2px] font-label text-[11px] font-normal uppercase tracking-[0.12em] text-[#ffffff] hover:border-white hover:bg-white/10 transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-accent"
           >

@@ -1,5 +1,6 @@
-import { lazy, Suspense, useState } from 'react';
-import { MotionConfig } from 'motion/react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowUp,
   Briefcase,
@@ -26,20 +27,23 @@ import { ModeProvider, useMode } from './context/ModeContext';
 import { MotionProvider, useOptionalMotion } from './context/MotionContext';
 import { ThemeProvider } from './context/ThemeContext';
 
-const BirthdayExperience = lazy(
-  () => import('./components/sections/BirthdayExperience'),
-);
+const loadBirthdayExperience = () =>
+  import('./components/sections/BirthdayExperience');
+const BirthdayExperience = lazy(loadBirthdayExperience);
 
 function PortfolioShell() {
   const { isBirthdayMode, setPreviewMode } = useMode();
+  const prefersReducedMotion = Boolean(useReducedMotion());
   const motionCtx = useOptionalMotion();
   const lenis = motionCtx?.lenis ?? null;
   const [introActive, setIntroActive] = useState(true);
   const [introColorized, setIntroColorized] = useState(false);
+  const [transitionPulse, setTransitionPulse] = useState(0);
+  const prevBirthdayRef = useRef(isBirthdayMode);
 
-  const jumpTo = (target: string | number) => {
+  const jumpTo = (target: string | number, duration = 1.15) => {
     if (lenis) {
-      lenis.scrollTo(target, { duration: 1.15 });
+      lenis.scrollTo(target, { duration });
       return;
     }
     if (typeof target === 'number') {
@@ -48,6 +52,29 @@ function PortfolioShell() {
       document.querySelector(target)?.scrollIntoView({ behavior: 'smooth' });
     }
   };
+
+  useEffect(() => {
+    if (prevBirthdayRef.current === isBirthdayMode) {
+      return;
+    }
+    prevBirthdayRef.current = isBirthdayMode;
+    setTransitionPulse((c) => c + 1);
+    jumpTo(0, 0.9);
+
+    const t1 = window.setTimeout(() => {
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
+    }, 120);
+    const t2 = window.setTimeout(() => {
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
+    }, 450);
+
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
+  }, [isBirthdayMode]);
 
   const dockItems: DockItem[] = [
     {
@@ -102,8 +129,10 @@ function PortfolioShell() {
       isActive: isBirthdayMode,
       onClick: () => {
         const nextMode = isBirthdayMode ? 'regular' : 'birthday';
+        if (nextMode === 'birthday') {
+          void loadBirthdayExperience();
+        }
         setPreviewMode(nextMode);
-        if (nextMode === 'birthday') jumpTo(0);
       },
     },
   ];
@@ -122,6 +151,19 @@ function PortfolioShell() {
       <TopNav introActive={introActive} />
       <MagneticCursor />
       <Dock items={dockItems} />
+      <AnimatePresence>
+        {transitionPulse > 0 && !prefersReducedMotion && (
+          <motion.div
+            key={transitionPulse}
+            aria-hidden="true"
+            initial={{ opacity: 0.36 }}
+            animate={{ opacity: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className="pointer-events-none fixed inset-0 z-40 bg-black will-change-[opacity]"
+          />
+        )}
+      </AnimatePresence>
       <main className="relative z-10 overflow-x-clip">
         <HeroStage introActive={introActive} introColorized={introColorized} />
         <section

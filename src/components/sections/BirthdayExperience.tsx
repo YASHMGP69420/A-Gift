@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { motion } from 'motion/react';
 import { useTheme } from '../../context/ThemeContext';
 import {
   fireEditorialConfetti,
@@ -51,10 +52,16 @@ export default function BirthdayExperience() {
   }, []);
 
   return (
-    <div data-testid="birthday-experience" className="relative">
+    <motion.div
+      data-testid="birthday-experience"
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: prefersReducedMotion ? 0 : 0.42, ease: [0.22, 1, 0.36, 1] }}
+      className="relative"
+    >
       <BirthdayTribute />
       <CandleSurprise />
       <LookbookGallery />
-    </div>
+    </motion.div>
   );
 }

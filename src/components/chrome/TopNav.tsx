@@ -1,12 +1,5 @@
 import { useState } from 'react';
-import {
-  motion,
-  useMotionValueEvent,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-} from 'motion/react';
+import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
 import { Sparkles } from 'lucide-react';
 import { useMode } from '../../context/ModeContext';
 import { useOptionalMotion } from '../../context/MotionContext';
@@ -93,7 +86,7 @@ export function TopNav({ introActive = false }: TopNavProps) {
           borderColor,
           contain: 'layout style',
         }}
-        className="pointer-events-auto relative flex items-center justify-between border px-5 backdrop-blur-md overflow-hidden will-change-[transform,width,height,border-radius] md:px-8"
+        className="pointer-events-auto relative flex items-center justify-between border px-5 backdrop-blur-md overflow-hidden will-change-[transform,width,height,border-radius] transition-[min-width] duration-300 ease-out md:px-8"
       >
         <motion.div
           style={{ width: leftSlotWidth, opacity: leftSlotOpacity }}
@@ -139,14 +132,23 @@ export function TopNav({ introActive = false }: TopNavProps) {
 
         <motion.div
           style={{ width: rightSlotWidth }}
-          className="flex items-center justify-end overflow-hidden shrink-0"
+          className="flex items-center justify-end overflow-hidden shrink-0 transition-[width] duration-300 ease-out"
         >
-          {isBirthdayMode && (
-            <span className="inline-flex items-center gap-1.5 rounded-[500px] border border-accent/60 bg-black/45 px-2.5 py-0.5 font-label text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/95 whitespace-nowrap">
-              <Sparkles className="h-3 w-3 text-accent-soft" aria-hidden="true" />
-              <span>{BIRTHDAY_DATA.editionBadge}</span>
-            </span>
-          )}
+          <AnimatePresence initial={false}>
+            {isBirthdayMode && (
+              <motion.span
+                key="edition-badge"
+                initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.9 }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
+                className="inline-flex items-center gap-1.5 rounded-[500px] border border-accent/60 bg-black/45 px-2.5 py-0.5 font-label text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/95 whitespace-nowrap"
+              >
+                <Sparkles className="h-3 w-3 text-accent-soft" aria-hidden="true" />
+                <span>{BIRTHDAY_DATA.editionBadge}</span>
+              </motion.span>
+            )}
+          </AnimatePresence>
         </motion.div>
       </motion.header>
     </div>
