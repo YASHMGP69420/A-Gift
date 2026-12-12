@@ -1,0 +1,386 @@
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+} from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import type { GalleryItem } from '../../data/types';
+
+if (typeof window !== 'undefined') {
+  gsap.registerPlugin(ScrollTrigger);
+}
+
+export type SpiralTreeGalleryItem = Pick<
+  GalleryItem,
+  'id' | 'index' | 'title' | 'shootDate' | 'caption' | 'imageUrl' | 'imageAlt' | 'aspect'
+>;
+
+export interface SpiralTreeGalleryProps {
+  items: ReadonlyArray<SpiralTreeGalleryItem>;
+  onSelect: (frame: SpiralTreeGalleryItem, triggerElement: HTMLElement) => void;
+  reducedMotion?: boolean;
+  className?: string;
+}
+
+const DESKTOP_MEDIA_QUERY = '(min-width: 768px)';
+const TOTAL_HELIX_SWEEP_DEG = 420;
+const HELIX_RADIUS_X = 270;
+const HELIX_RADIUS_Z = 220;
+const HELIX_VERTICAL_STEP = 148;
+
+function useIsDesktop(): boolean {
+  const [isDesktop, setIsDesktop] = useState<boolean>(() => {
+    if (
+      typeof window === 'undefined' ||
+      typeof window.matchMedia !== 'function'
+    ) {
+      return false;
+    }
+    return window.matchMedia(DESKTOP_MEDIA_QUERY).matches;
+  });
+
+  useEffect(() => {
+    if (
+      typeof window === 'undefined' ||
+      typeof window.matchMedia !== 'function'
+    ) {
+      return;
+    }
+
+    const mql = window.matchMedia(DESKTOP_MEDIA_QUERY);
+    setIsDesktop(mql.matches);
+
+    const handleChange = (event: MediaQueryListEvent) => {
+      setIsDesktop(event.matches);
+    };
+
+    mql.addEventListener?.('change', handleChange);
+    return () => {
+      mql.removeEventListener?.('change', handleChange);
+    };
+  }, []);
+
+  return isDesktop;
+}
+
+function getAspectClass(aspect: SpiralTreeGalleryItem['aspect']): string {
+  switch (aspect) {
+    case 'landscape':
+      return 'aspect-[16/10]';
+    case 'square':
+      return 'aspect-square';
+    case 'portrait':
+    default:
+      return 'aspect-[4/5]';
+  }
+}
+
+export function SpiralTreeGallery({
+  items,
+  onSelect,
+  reducedMotion = false,
+  className = '',
+}: SpiralTreeGalleryProps) {
+  const isDesktop = useIsDesktop();
+  const isDesktopSpiral = isDesktop && !reducedMotion;
+
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [scrollProgress, setScrollProgress] = useState(0);
+
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const snapRailRef = useRef<HTMLDivElement | null>(null);
+  const fallbackItemRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  const maxIndex = Math.max(0, items.length - 1);
+
+  useEffect(() => {
+    if (activeIndex > maxIndex) {
+      setActiveIndex(maxIndex);
+    }
+  }, [activeIndex, maxIndex]);
+
+  useEffect(() => {
+    if (!isDesktopSpiral || !stageRef.current || items.length === 0) {
+      return;
+    }
+
+    const stage = stageRef.current;
+
+    const ctx = gsap.context(() => {
+      ScrollTrigger.create({
+        trigger: stage,
+        pin: true,
+        scrub: 0.85,
+        start: 'top top',
+        end: () => '+=' + Math.max(window.innerHeight * 2.2, items.length * 320),
+        invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          const progress = Math.max(0, Math.min(1, self.progress));
+          setScrollProgress(progress);
+          const nextIndex = Math.min(
+            maxIndex,
+            Math.round(progress * maxIndex),
+          );
+          setActiveIndex(nextIndex);
+        },
+      });
+    }, stageRef);
+
+    return () => {
+      ctx.revert();
+    };
+  }, [isDesktopSpiral, items.length, maxIndex]);
+
+  const stepToIndex = useCallback(
+    (nextIndex: number) => {
+      const clamped = Math.max(0, Math.min(maxIndex, nextIndex));
+      setActiveIndex(clamped);
+      const nextProgress = maxIndex > 0 ? clamped / maxIndex : 0;
+      setScrollProgress(nextProgress);
+
+      if (!isDesktopSpiral) {
+        const target = fallbackItemRefs.current[clamped];
+        target?.scrollIntoView?.({
+          behavior: reducedMotion ? 'auto' : 'smooth',
+          inline: 'center',
+          block: 'nearest',
+        });
+      }
+    },
+    [isDesktopSpiral, maxIndex, reducedMotion],
+  );
+
+  const handleSnapScroll = useCallback(() => {
+    if (isDesktopSpiral || !snapRailRef.current || maxIndex === 0) {
+      return;
+    }
+    const el = snapRailRef.current;
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    if (maxScroll <= 0) {
+      return;
+    }
+    const progress = Math.max(0, Math.min(1, el.scrollLeft / maxScroll));
+    setScrollProgress(progress);
+    setActiveIndex(Math.min(maxIndex, Math.round(progress * maxIndex)));
+  }, [isDesktopSpiral, maxIndex]);
+
+  const handleFrameClick = (
+    frame: SpiralTreeGalleryItem,
+    event: MouseEvent<HTMLButtonElement>,
+  ) => {
+    onSelect(frame, event.currentTarget);
+  };
+
+  const formattedCurrent = String(activeIndex + 1).padStart(2, '0');
+  const formattedTotal = String(items.length).padStart(2, '0');
+
+  return (
+    <div className={`relative ${className}`}>
+      {isDesktopSpiral ? (
+        <div
+          ref={stageRef}
+          data-testid="lookbook-spiral-stage"
+          className="relative flex min-h-[100dvh] w-full flex-col justify-between overflow-hidden py-10"
+          style={{ perspective: '1200px' }}
+        >
+          {/* Central 1px vertical axis hairline */}
+          <div
+            data-testid="spiral-axis-hairline"
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-8 left-1/2 w-px -translate-x-1/2 bg-[#4d4d4d]/60"
+          />
+
+          {/* 3D Helical stage */}
+          <div
+            className="relative mx-auto flex w-full flex-1 items-center justify-center"
+            style={{ transformStyle: 'preserve-3d' }}
+          >
+            {items.map((item, idx) => {
+              const baseAngleDeg =
+                maxIndex > 0 ? (idx / maxIndex) * TOTAL_HELIX_SWEEP_DEG : 0;
+              const helixRotationDeg = scrollProgress * TOTAL_HELIX_SWEEP_DEG;
+              const angleDeg = baseAngleDeg - helixRotationDeg;
+              const rad = (angleDeg * Math.PI) / 180;
+
+              const x = Math.sin(rad) * HELIX_RADIUS_X;
+              const z = Math.cos(rad) * HELIX_RADIUS_Z;
+              const y = (idx - scrollProgress * maxIndex) * HELIX_VERTICAL_STEP;
+
+              const depthNorm = (Math.cos(rad) + 1) / 2;
+              const scale = 0.68 + depthNorm * 0.36;
+              const opacity = 0.28 + depthNorm * 0.72;
+              const zIndex = Math.round(depthNorm * 40) + (idx === activeIndex ? 10 : 0);
+              const rotateY = Math.max(-38, Math.min(38, Math.sin(rad) * 26));
+              const isFront = idx === activeIndex;
+
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  data-testid={`spiral-frame-${item.id}`}
+                  data-cursor="VIEW"
+                  data-cursor-label={item.title}
+                  onClick={(event) => handleFrameClick(item, event)}
+                  aria-label={`Inspect ${item.title} (${item.shootDate})`}
+                  style={{
+                    transform: `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, ${z.toFixed(2)}px) rotateY(${rotateY.toFixed(2)}deg) scale(${scale.toFixed(3)})`,
+                    opacity: Number(opacity.toFixed(3)),
+                    zIndex,
+                  }}
+                  className={`group absolute w-[260px] md:w-[300px] overflow-hidden rounded-[12px] border bg-black/50 backdrop-blur-[4px] text-left transition-[border-color,box-shadow] duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-primary)] ${
+                    isFront
+                      ? 'border-[#ffffff]/60 shadow-[0_24px_60px_rgba(0,0,0,0.85)]'
+                      : 'border-[#4d4d4d]'
+                  }`}
+                >
+                  <div className={`w-full overflow-hidden ${getAspectClass(item.aspect)}`}>
+                    <img
+                      src={item.imageUrl}
+                      alt={item.imageAlt}
+                      draggable={false}
+                      className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                    />
+                  </div>
+                  <div className="border-t border-[#4d4d4d]/80 bg-black/75 p-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-sans text-[11px] uppercase tracking-[0.18em] text-[#c6c6c6]">
+                        {item.shootDate}
+                      </span>
+                      <span className="font-display text-sm font-bold uppercase tracking-[0.12em] text-[#c6c6c6]">
+                        {item.index}
+                      </span>
+                    </div>
+                    <p className="mt-1 font-display text-xl font-bold uppercase leading-[1.05] text-[#ffffff]">
+                      {item.title}
+                    </p>
+                    <p className="mt-1.5 line-clamp-2 font-sans text-[13px] leading-[1.5] text-[#c6c6c6]">
+                      {item.caption}
+                    </p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Bottom controls bar: Prev / 01 / 06 / Next */}
+          <div className="relative z-50 mx-auto flex w-full max-w-md items-center justify-between gap-4 pt-4">
+            <button
+              type="button"
+              onClick={() => stepToIndex(activeIndex - 1)}
+              disabled={activeIndex <= 0}
+              aria-label="Previous spiral frame"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[500px] border border-[#4d4d4d] bg-black/50 px-4 text-[#ffffff] backdrop-blur-[4px] transition-colors hover:border-white disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
+            >
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+            </button>
+
+            <div className="flex items-center gap-3 rounded-[500px] border border-[#4d4d4d] bg-black/50 px-5 py-2 backdrop-blur-[4px]">
+              <span
+                data-testid="spiral-active-indicator"
+                className="font-display text-base font-bold uppercase tracking-[0.16em] text-[#ffffff]"
+              >
+                {formattedCurrent} / {formattedTotal}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => stepToIndex(activeIndex + 1)}
+              disabled={activeIndex >= maxIndex}
+              aria-label="Next spiral frame"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[500px] border border-[#4d4d4d] bg-black/50 px-4 text-[#ffffff] backdrop-blur-[4px] transition-colors hover:border-white disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
+            >
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="relative">
+          <div
+            ref={snapRailRef}
+            data-testid="lookbook-spiral-snap-fallback"
+            onScroll={handleSnapScroll}
+            className="flex overflow-x-auto snap-x snap-mandatory gap-5 pb-6"
+          >
+            {items.map((item, idx) => (
+              <button
+                key={item.id}
+                ref={(el) => {
+                  fallbackItemRefs.current[idx] = el;
+                }}
+                type="button"
+                data-testid={`spiral-frame-${item.id}`}
+                data-cursor="VIEW"
+                data-cursor-label={item.title}
+                onClick={(event) => handleFrameClick(item, event)}
+                aria-label={`Inspect ${item.title} (${item.shootDate})`}
+                className="group w-[78vw] max-w-[320px] shrink-0 snap-center overflow-hidden rounded-[12px] border border-[#4d4d4d] bg-black/50 backdrop-blur-[4px] text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-primary)]"
+              >
+                <div className={`w-full overflow-hidden ${getAspectClass(item.aspect)}`}>
+                  <img
+                    src={item.imageUrl}
+                    alt={item.imageAlt}
+                    draggable={false}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="border-t border-[#4d4d4d]/80 bg-black/75 p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-sans text-[11px] uppercase tracking-[0.18em] text-[#c6c6c6]">
+                      {item.shootDate}
+                    </span>
+                    <span className="font-display text-sm font-bold uppercase tracking-[0.12em] text-[#c6c6c6]">
+                      {item.index}
+                    </span>
+                  </div>
+                  <p className="mt-1 font-display text-xl font-bold uppercase leading-[1.05] text-[#ffffff]">
+                    {item.title}
+                  </p>
+                  <p className="mt-1.5 line-clamp-2 font-sans text-[13px] leading-[1.5] text-[#c6c6c6]">
+                    {item.caption}
+                  </p>
+                </div>
+              </button>
+            ))}
+          </div>
+
+          {/* Controls bar in fallback mode */}
+          <div className="mx-auto mt-4 flex w-full max-w-md items-center justify-between gap-4">
+            <button
+              type="button"
+              onClick={() => stepToIndex(activeIndex - 1)}
+              disabled={activeIndex <= 0}
+              aria-label="Previous spiral frame"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[500px] border border-[#4d4d4d] bg-black/50 px-4 text-[#ffffff] backdrop-blur-[4px] transition-colors hover:border-white disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
+            >
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+            </button>
+
+            <div className="flex items-center gap-3 rounded-[500px] border border-[#4d4d4d] bg-black/50 px-5 py-2 backdrop-blur-[4px]">
+              <span
+                data-testid="spiral-active-indicator"
+                className="font-display text-base font-bold uppercase tracking-[0.16em] text-[#ffffff]"
+              >
+                {formattedCurrent} / {formattedTotal}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => stepToIndex(activeIndex + 1)}
+              disabled={activeIndex >= maxIndex}
+              aria-label="Next spiral frame"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[500px] border border-[#4d4d4d] bg-black/50 px-4 text-[#ffffff] backdrop-blur-[4px] transition-colors hover:border-white disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
+            >
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
