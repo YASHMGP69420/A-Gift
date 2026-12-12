@@ -1,64 +1,76 @@
-import { useEffect, useRef } from 'react';
-import { Mesh, Program, Renderer, Triangle } from 'ogl';
+import { useEffect, useRef, useState } from 'react';
 import { useTheme } from '../../context/ThemeContext';
 
-const SILK_VERTEX_SHADER = /* glsl */ `
-attribute vec2 position;
-attribute vec2 uv;
+const SILK_VERTEX_SHADER = `
+attribute vec2 aPosition;
 varying vec2 vUv;
 
 void main() {
-  vUv = uv;
-  gl_Position = vec4(position, 0.0, 1.0);
+  vUv = aPosition * 0.5 + 0.5;
+  gl_Position = vec4(aPosition, 0.0, 1.0);
 }
 `;
 
-const SILK_FRAGMENT_SHADER = /* glsl */ `
+// Authentic React Bits Silk diagonal couture fold + specular sheen shader
+const SILK_FRAGMENT_SHADER = `
 precision highp float;
+
+varying vec2 vUv;
 
 uniform float uTime;
 uniform vec2 uResolution;
 uniform vec2 uMouse;
+uniform vec3 uColorBg;
 uniform vec3 uColorPrimary;
 uniform vec3 uColorSecondary;
 uniform float uSpeed;
 uniform float uScale;
 uniform float uNoiseIntensity;
 
-varying vec2 vUv;
+const float e = 2.71828182845904523536;
 
-float hash(vec2 p) {
-  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+float noise(vec2 texCoord) {
+  float G = e;
+  vec2 r = (G * sin(G * texCoord));
+  return fract(r.x * r.y * (1.0 + texCoord.x));
 }
 
-float noise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  vec2 u = f * f * (3.0 - 2.0 * f);
-  return mix(
-    mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
-    mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
-    u.y
-  );
+vec2 rotateUvs(vec2 uv, float angle) {
+  float c = cos(angle);
+  float s = sin(angle);
+  mat2 rot = mat2(c, -s, s, c);
+  return rot * uv;
 }
 
 void main() {
-  vec2 aspect = vec2(uResolution.x / max(uResolution.y, 1.0), 1.0);
-  vec2 uv = (vUv - 0.5) * aspect * uScale;
-  vec2 mouseOffset = (uMouse - 0.5) * 0.35;
+  float rnd = noise(gl_FragCoord.xy);
+  float aspect = uResolution.x / max(uResolution.y, 1.0);
+  vec2 centeredUv = (vUv - 0.5) * vec2(aspect, 1.0);
 
-  float t = uTime * uSpeed;
-  vec2 p = uv + mouseOffset;
+  // Subtle pointer-reactive ripple on desktop
+  float mouseDist = length(vUv - uMouse);
+  float ripple = exp(-mouseDist * 4.5) * 0.08 * sin(mouseDist * 18.0 - uTime * 2.2);
 
-  float waveA = sin(p.x * 2.4 + t + sin(p.y * 1.8 - t * 0.6));
-  float waveB = cos(p.y * 2.1 - t * 0.8 + cos(p.x * 1.5 + t * 0.4));
-  float fold = 0.5 + 0.5 * sin((waveA + waveB) * 1.35 + noise(p * 1.5 + t * 0.2) * uNoiseIntensity);
+  vec2 uv = rotateUvs(centeredUv * uScale, 0.42 + ripple);
+  vec2 tex = uv;
+  float tOffset = uSpeed * uTime;
 
-  float sheen = smoothstep(0.25, 0.88, fold);
-  vec3 color = mix(uColorSecondary, uColorPrimary, sheen);
+  tex.y += 0.035 * sin(7.5 * tex.x - tOffset);
 
-  float vignette = 1.0 - smoothstep(0.45, 1.35, length(vUv - 0.5) * 1.45);
-  gl_FragColor = vec4(color * (0.7 + 0.3 * sheen), 0.85 * vignette);
+  float pattern = 0.58 + 0.42 * sin(
+    4.6 * (tex.x + tex.y + cos(3.0 * tex.x + 4.8 * tex.y) + 0.02 * tOffset) +
+    sin(18.0 * (tex.x + tex.y - 0.1 * tOffset))
+  );
+
+  // Soft, painterly out-of-focus couture folds
+  float fold = smoothstep(0.05, 0.98, pattern);
+  float rim = pow(fold, 1.6);
+
+  vec3 base = mix(uColorBg, uColorPrimary * 0.52, fold);
+  vec3 col = mix(base, uColorSecondary * 0.75, rim * 0.28);
+  col -= (rnd / 28.0) * uNoiseIntensity;
+
+  gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }
 `;
 
@@ -82,30 +94,70 @@ export function hexToRgbNormalized(hex: string): [number, number, number] {
   return [0.5, 0.5, 0.5];
 }
 
+function compileShader(
+  gl: WebGLRenderingContext,
+  type: number,
+  source: string,
+): WebGLShader | null {
+  const shader = gl.createShader(type);
+  if (!shader) return null;
+  gl.shaderSource(shader, source);
+  gl.compileShader(shader);
+  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+    gl.deleteShader(shader);
+    return null;
+  }
+  return shader;
+}
+
 export function SilkBackground() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const { activeLook, prefersReducedMotion } = useTheme();
+  const [webglReady, setWebglReady] = useState(true);
+  const [scrollFactor, setScrollFactor] = useState(0);
 
+  useEffect(() => {
+    if (typeof window === 'undefined' || prefersReducedMotion) {
+      return;
+    }
+
+    const handleScroll = () => {
+      const threshold = Math.max(window.innerHeight * 0.65, 320);
+      const next = Math.min(Math.max(window.scrollY / threshold, 0), 1);
+      setScrollFactor(next);
+    };
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, [prefersReducedMotion]);
+
+  const initialBg = activeLook
+    ? hexToRgbNormalized(activeLook.palette.surfaceTint)
+    : ([0.05, 0.02, 0.03] as [number, number, number]);
   const initialPrimary = activeLook
     ? hexToRgbNormalized(activeLook.palette.accentPrimary)
     : ([0.88, 0.11, 0.28] as [number, number, number]);
   const initialSecondary = activeLook
     ? hexToRgbNormalized(activeLook.palette.accentSecondary)
-    : ([0.98, 0.75, 0.8] as [number, number, number]);
+    : ([0.98, 0.64, 0.69] as [number, number, number]);
 
   const targetColorsRef = useRef<{
+    bg: [number, number, number];
     primary: [number, number, number];
     secondary: [number, number, number];
   }>({
+    bg: initialBg,
     primary: initialPrimary,
     secondary: initialSecondary,
   });
 
   useEffect(() => {
-    if (!activeLook) {
-      return;
-    }
+    if (!activeLook) return;
     targetColorsRef.current = {
+      bg: hexToRgbNormalized(activeLook.palette.surfaceTint),
       primary: hexToRgbNormalized(activeLook.palette.accentPrimary),
       secondary: hexToRgbNormalized(activeLook.palette.accentSecondary),
     };
@@ -120,24 +172,79 @@ export function SilkBackground() {
     const isFinePointer = window.matchMedia?.('(pointer: fine)').matches ?? false;
     const dpr = isFinePointer ? Math.min(window.devicePixelRatio || 1, 1.5) : 1;
 
-    let renderer: Renderer;
-    let gl: Renderer['gl'];
-
+    let gl: WebGLRenderingContext | null = null;
     try {
-      renderer = new Renderer({
-        canvas,
-        alpha: true,
-        antialias: false,
-        powerPreference: 'low-power',
-        dpr,
-      });
-      gl = renderer.gl;
+      gl =
+        (canvas.getContext('webgl2', {
+          alpha: true,
+          antialias: false,
+          powerPreference: 'low-power',
+        }) as WebGLRenderingContext | null) ||
+        (canvas.getContext('webgl', {
+          alpha: true,
+          antialias: false,
+          powerPreference: 'low-power',
+        }) as WebGLRenderingContext | null);
     } catch {
-      // Headless / restricted WebGL2 environments fall back cleanly to CSS --surface-tint
+      gl = null;
+    }
+
+    if (!gl) {
+      setWebglReady(false);
       return;
     }
 
-    const geometry = new Triangle(gl);
+    const vert = compileShader(gl, gl.VERTEX_SHADER, SILK_VERTEX_SHADER);
+    const frag = compileShader(gl, gl.FRAGMENT_SHADER, SILK_FRAGMENT_SHADER);
+    if (!vert || !frag) {
+      if (vert) gl.deleteShader(vert);
+      if (frag) gl.deleteShader(frag);
+      setWebglReady(false);
+      return;
+    }
+
+    const program = gl.createProgram();
+    if (!program) {
+      gl.deleteShader(vert);
+      gl.deleteShader(frag);
+      setWebglReady(false);
+      return;
+    }
+
+    gl.attachShader(program, vert);
+    gl.attachShader(program, frag);
+    gl.linkProgram(program);
+
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      gl.deleteProgram(program);
+      gl.deleteShader(vert);
+      gl.deleteShader(frag);
+      setWebglReady(false);
+      return;
+    }
+
+    setWebglReady(true);
+
+    const buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(
+      gl.ARRAY_BUFFER,
+      new Float32Array([-1, -1, 3, -1, -1, 3]),
+      gl.STATIC_DRAW,
+    );
+
+    const aPosLoc = gl.getAttribLocation(program, 'aPosition');
+    const uTimeLoc = gl.getUniformLocation(program, 'uTime');
+    const uResLoc = gl.getUniformLocation(program, 'uResolution');
+    const uMouseLoc = gl.getUniformLocation(program, 'uMouse');
+    const uBgLoc = gl.getUniformLocation(program, 'uColorBg');
+    const uPrimaryLoc = gl.getUniformLocation(program, 'uColorPrimary');
+    const uSecondaryLoc = gl.getUniformLocation(program, 'uColorSecondary');
+    const uSpeedLoc = gl.getUniformLocation(program, 'uSpeed');
+    const uScaleLoc = gl.getUniformLocation(program, 'uScale');
+    const uNoiseLoc = gl.getUniformLocation(program, 'uNoiseIntensity');
+
+    const currentBg: [number, number, number] = [...targetColorsRef.current.bg];
     const currentPrimary: [number, number, number] = [
       ...targetColorsRef.current.primary,
     ];
@@ -147,52 +254,59 @@ export function SilkBackground() {
     const currentMouse: [number, number] = [0.5, 0.5];
     const targetMouse: [number, number] = [0.5, 0.5];
 
-    const program = new Program(gl, {
-      vertex: SILK_VERTEX_SHADER,
-      fragment: SILK_FRAGMENT_SHADER,
-      transparent: true,
-      depthTest: false,
-      depthWrite: false,
-      uniforms: {
-        uTime: { value: 0 },
-        uResolution: { value: [window.innerWidth, window.innerHeight] },
-        uMouse: { value: currentMouse },
-        uColorPrimary: { value: currentPrimary },
-        uColorSecondary: { value: currentSecondary },
-        uSpeed: { value: 0.28 },
-        uScale: { value: 1.45 },
-        uNoiseIntensity: { value: 0.75 },
-      },
-    });
-
-    const mesh = new Mesh(gl, { geometry, program });
-
     const handleResize = () => {
-      const width = window.innerWidth;
-      const height = window.innerHeight;
-      renderer.setSize(width, height);
-      program.uniforms.uResolution.value = [width, height];
+      const width = Math.max(1, Math.floor(window.innerWidth * dpr));
+      const height = Math.max(1, Math.floor(window.innerHeight * dpr));
+      canvas.width = width;
+      canvas.height = height;
+      canvas.style.width = `${window.innerWidth}px`;
+      canvas.style.height = `${window.innerHeight}px`;
+      gl?.viewport(0, 0, width, height);
     };
 
     handleResize();
     window.addEventListener('resize', handleResize);
 
-    if (prefersReducedMotion) {
-      program.uniforms.uTime.value = 0;
-      program.uniforms.uColorPrimary.value = [...targetColorsRef.current.primary];
-      program.uniforms.uColorSecondary.value = [...targetColorsRef.current.secondary];
-      renderer.render({ scene: mesh });
+    const drawFrame = (timeSec: number) => {
+      if (!gl || gl.isContextLost()) return;
+      gl.useProgram(program);
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      if (aPosLoc >= 0) {
+        gl.enableVertexAttribArray(aPosLoc);
+        gl.vertexAttribPointer(aPosLoc, 2, gl.FLOAT, false, 0, 0);
+      }
 
+      gl.uniform1f(uTimeLoc, timeSec);
+      gl.uniform2f(uResLoc, canvas.width, canvas.height);
+      gl.uniform2f(uMouseLoc, currentMouse[0], currentMouse[1]);
+      gl.uniform3f(uBgLoc, currentBg[0], currentBg[1], currentBg[2]);
+      gl.uniform3f(uPrimaryLoc, currentPrimary[0], currentPrimary[1], currentPrimary[2]);
+      gl.uniform3f(
+        uSecondaryLoc,
+        currentSecondary[0],
+        currentSecondary[1],
+        currentSecondary[2],
+      );
+      gl.uniform1f(uSpeedLoc, 0.55);
+      gl.uniform1f(uScaleLoc, 1.35);
+      gl.uniform1f(uNoiseLoc, 0.85);
+
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+
+    if (prefersReducedMotion) {
+      drawFrame(0);
       return () => {
         window.removeEventListener('resize', handleResize);
-        gl.getExtension('WEBGL_lose_context')?.loseContext();
+        gl?.deleteBuffer(buffer);
+        gl?.deleteProgram(program);
+        gl?.deleteShader(vert);
+        gl?.deleteShader(frag);
       };
     }
 
     const handlePointerMove = (event: PointerEvent) => {
-      if (!isFinePointer) {
-        return;
-      }
+      if (!isFinePointer) return;
       const w = Math.max(window.innerWidth, 1);
       const h = Math.max(window.innerHeight, 1);
       targetMouse[0] = event.clientX / w;
@@ -210,18 +324,16 @@ export function SilkBackground() {
       const dt = lastTime === 0 ? 0.016 : Math.min((time - lastTime) / 1000, 0.1);
       lastTime = time;
 
-      // Smooth ~800ms exponential lerp when ThemeContext activeLook switches
       const colorLerp = 1 - Math.exp(-dt * 4.5);
+      const targetBg = targetColorsRef.current.bg;
       const targetP = targetColorsRef.current.primary;
       const targetS = targetColorsRef.current.secondary;
 
-      currentPrimary[0] += (targetP[0] - currentPrimary[0]) * colorLerp;
-      currentPrimary[1] += (targetP[1] - currentPrimary[1]) * colorLerp;
-      currentPrimary[2] += (targetP[2] - currentPrimary[2]) * colorLerp;
-
-      currentSecondary[0] += (targetS[0] - currentSecondary[0]) * colorLerp;
-      currentSecondary[1] += (targetS[1] - currentSecondary[1]) * colorLerp;
-      currentSecondary[2] += (targetS[2] - currentSecondary[2]) * colorLerp;
+      for (let i = 0; i < 3; i += 1) {
+        currentBg[i] += (targetBg[i] - currentBg[i]) * colorLerp;
+        currentPrimary[i] += (targetP[i] - currentPrimary[i]) * colorLerp;
+        currentSecondary[i] += (targetS[i] - currentSecondary[i]) * colorLerp;
+      }
 
       if (isFinePointer) {
         const mouseLerp = 1 - Math.exp(-dt * 3.0);
@@ -229,12 +341,7 @@ export function SilkBackground() {
         currentMouse[1] += (targetMouse[1] - currentMouse[1]) * mouseLerp;
       }
 
-      program.uniforms.uColorPrimary.value = [...currentPrimary];
-      program.uniforms.uColorSecondary.value = [...currentSecondary];
-      program.uniforms.uMouse.value = [...currentMouse];
-      program.uniforms.uTime.value = time * 0.001;
-
-      renderer.render({ scene: mesh });
+      drawFrame(time * 0.001);
 
       if (!document.hidden) {
         rafId = window.requestAnimationFrame(animate);
@@ -250,16 +357,12 @@ export function SilkBackground() {
       }
     };
 
-    const stopLoop = () => {
-      if (rafId !== null) {
-        window.cancelAnimationFrame(rafId);
-        rafId = null;
-      }
-    };
-
     const handleVisibilityChange = () => {
       if (document.hidden) {
-        stopLoop();
+        if (rafId !== null) {
+          window.cancelAnimationFrame(rafId);
+          rafId = null;
+        }
       } else {
         startLoop();
       }
@@ -269,20 +372,62 @@ export function SilkBackground() {
     startLoop();
 
     return () => {
-      stopLoop();
-      window.removeEventListener('resize', handleResize);
-      window.removeEventListener('pointermove', handlePointerMove);
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
       document.removeEventListener('visibilitychange', handleVisibilityChange);
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      window.removeEventListener('resize', handleResize);
+      if (isFinePointer) {
+        window.removeEventListener('pointermove', handlePointerMove);
+      }
+      gl?.deleteBuffer(buffer);
+      gl?.deleteProgram(program);
+      gl?.deleteShader(vert);
+      gl?.deleteShader(frag);
     };
   }, [prefersReducedMotion]);
+
+  const silkOpacity = prefersReducedMotion ? 0.36 : 0.44 + scrollFactor * 0.1;
+  const silkBlurPx = prefersReducedMotion ? 24 : Math.round(scrollFactor * 40);
+  const dotOpacity = prefersReducedMotion ? 0.25 : scrollFactor * 0.55;
 
   return (
     <div
       aria-hidden="true"
-      className="fixed inset-0 z-0 pointer-events-none opacity-[0.22]"
+      data-testid="silk-background"
+      className="fixed inset-0 z-0 pointer-events-none"
     >
-      <canvas ref={canvasRef} className="block h-full w-full" />
+      <div
+        className="absolute inset-0 scale-105 transition-[opacity,filter] duration-300"
+        style={{
+          opacity: silkOpacity,
+          filter: `blur(${silkBlurPx}px)`,
+          ...(webglReady
+            ? undefined
+            : {
+                background:
+                  'radial-gradient(ellipse 80% 60% at 25% 20%, color-mix(in srgb, var(--accent-primary) 26%, transparent), transparent 65%), radial-gradient(ellipse 70% 55% at 75% 75%, color-mix(in srgb, var(--accent-secondary) 18%, transparent), transparent 70%)',
+              }),
+        }}
+      >
+        <canvas ref={canvasRef} className="block h-full w-full" />
+      </div>
+      <div
+        className="absolute inset-0 transition-opacity duration-500"
+        style={{
+          opacity: dotOpacity,
+          backgroundImage:
+            'radial-gradient(circle, rgba(255, 255, 255, 0.14) 1px, transparent 1px)',
+          backgroundSize: '28px 28px',
+        }}
+      />
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(circle at 50% 45%, transparent 28%, rgba(0, 0, 0, 0.72) 72%, #000000 100%)',
+        }}
+      />
     </div>
   );
 }

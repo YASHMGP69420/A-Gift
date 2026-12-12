@@ -1,17 +1,18 @@
 @import "tailwindcss";
+@import "lenis/dist/lenis.css";
 
 @custom-variant hover-fine (@media (hover: hover) and (pointer: fine));
 
 @property --surface-tint {
   syntax: "<color>";
   inherits: true;
-  initial-value: #1A060A;
+  initial-value: #09090A;
 }
 
 @property --surface-glass {
   syntax: "<color>";
   inherits: true;
-  initial-value: #2B0C12;
+  initial-value: #141416;
 }
 
 @property --accent-primary {
@@ -29,15 +30,27 @@
 @property --accent-fg {
   syntax: "<color>";
   inherits: true;
-  initial-value: #FAF8F5;
+  initial-value: #ECEAE4;
 }
 
 :root {
-  --surface-tint: #1A060A;
-  --surface-glass: #2B0C12;
+  --color-void-black: #000000;
+  --color-dusk-violet: #343755;
+  --color-ash-border: #4d4d4d;
+  --color-ghost-white: #ffffff;
+  --color-pale-mist: #c6c6c6;
+  --color-smoke: #808080;
+  --color-fog: #999999;
+  --color-overlay-void: rgba(0, 0, 0, 0.5);
+  --color-frosted: rgba(255, 255, 255, 0.1);
+
+  --surface-tint: #09090A;
+  --surface-glass: #141416;
   --accent-primary: #E11D48;
   --accent-secondary: #FDA4AF;
-  --accent-fg: #FAF8F5;
+  --accent-fg: #ECEAE4;
+  --ink-body: #c6c6c6;
+  --neutral-3: #4d4d4d;
 
   transition:
     --surface-tint 800ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -54,31 +67,101 @@
 }
 
 @theme {
-  --font-display: "Cormorant Garamond", Georgia, serif;
-  --font-label: "Syne", sans-serif;
-  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-label: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-ui: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: "Times", "Times New Roman", Georgia, serif;
+  --font-sans: "Times", "Times New Roman", Georgia, serif;
 
-  --color-surface: var(--surface-tint);
+  --color-surface: var(--color-void-black);
   --color-glass: var(--surface-glass);
   --color-accent: var(--accent-primary);
   --color-accent-soft: var(--accent-secondary);
-  --color-ink: var(--accent-fg);
+  --color-ink: var(--color-ghost-white);
+  --color-muted: var(--color-pale-mist);
+  --color-ash: var(--color-ash-border);
+  --color-dusk: var(--color-dusk-violet);
 }
 
 @layer base {
   html,
   body {
-    background-color: var(--surface-tint);
-    color: var(--accent-fg);
-    font-family: var(--font-sans);
+    background-color: var(--color-void-black);
+    color: var(--color-ghost-white);
+    font-family: var(--font-serif);
+    font-size: 16px;
+    line-height: 1.88;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+
+  a {
+    color: var(--color-pale-mist);
+    text-decoration: none;
+    transition: color 0.25s ease-out;
+  }
+
+  a:hover {
+    color: var(--color-ghost-white);
+  }
+
+  ::selection {
+    background-color: var(--accent-primary);
+    color: var(--selection-fg, #000000);
+  }
+}
+
+.ghost-card {
+  border: 1px solid var(--color-ash-border);
+  border-radius: 12px;
+  background-color: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  padding-left: 28px;
+  padding-right: 28px;
+  box-shadow: none;
+}
+
+.ghost-nav-btn {
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  border-radius: 5px;
+  padding: 1px 6px;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+.pill-cta {
+  border-radius: 500px;
+  padding: 4px 18px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 700;
 }
 
 @media (hover: hover) and (pointer: fine) {
   html.has-custom-cursor,
   html.has-custom-cursor * {
     cursor: none !important;
+  }
+}
+
+@keyframes shiny-sweep {
+  0% {
+    background-position: 120% 0;
+  }
+  100% {
+    background-position: -120% 0;
+  }
+}
+
+.animate-shiny-sweep {
+  animation: shiny-sweep 4.5s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-shiny-sweep {
+    animation: none;
   }
 }
