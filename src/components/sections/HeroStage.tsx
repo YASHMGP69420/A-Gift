@@ -18,9 +18,13 @@ const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 interface HeroStageProps {
   introActive?: boolean;
+  introColorized?: boolean;
 }
 
-export function HeroStage({ introActive = false }: HeroStageProps) {
+export function HeroStage({
+  introActive = false,
+  introColorized = true,
+}: HeroStageProps) {
   const { isBirthdayMode } = useMode();
   const {
     looks,
@@ -236,7 +240,11 @@ export function HeroStage({ introActive = false }: HeroStageProps) {
                   duration: prefersReducedMotion ? 0 : 0.8,
                   ease: EDITORIAL_EASE,
                 }}
-                className="absolute inset-0 h-full w-full object-cover object-center select-none"
+                className={`absolute inset-0 h-full w-full object-cover object-center select-none transition-[filter] duration-1000 ease-out ${
+                  introColorized
+                    ? 'grayscale-0 contrast-100 brightness-100'
+                    : 'grayscale contrast-110 brightness-90'
+                }`}
               />
             )}
           </AnimatePresence>

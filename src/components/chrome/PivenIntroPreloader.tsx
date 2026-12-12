@@ -20,6 +20,7 @@ interface Particle {
 }
 
 interface PivenIntroPreloaderProps {
+  onDeveloping?: () => void;
   onComplete?: () => void;
 }
 
@@ -167,7 +168,10 @@ function samplePortraitParticles(
   return particles.length > 0 ? particles : buildFallbackParticles(width, height);
 }
 
-export function PivenIntroPreloader({ onComplete }: PivenIntroPreloaderProps) {
+export function PivenIntroPreloader({
+  onDeveloping,
+  onComplete,
+}: PivenIntroPreloaderProps) {
   const [phase, setPhase] = useState<'active' | 'developing' | 'exiting' | 'done'>(() =>
     shouldSkipIntro() ? 'done' : 'active',
   );
@@ -188,21 +192,23 @@ export function PivenIntroPreloader({ onComplete }: PivenIntroPreloaderProps) {
 
   const handleSkip = useCallback(() => {
     if (phase === 'done' || phase === 'exiting') return;
+    onDeveloping?.();
     setPhase('exiting');
-  }, [phase]);
+  }, [phase, onDeveloping]);
 
   // Immediate completion when skipped at init
   useEffect(() => {
     if (phase === 'done' && !completedRef.current) {
       completedRef.current = true;
+      onDeveloping?.();
       onComplete?.();
     }
-  }, [phase, onComplete]);
+  }, [phase, onDeveloping, onComplete]);
 
   // Sequence timeline:
-  // 0ms -> 1500ms: goo name coalesces + monochrome particles assemble portrait
-  // 1500ms -> 2400ms: portrait develops through particle field, goo melts out
-  // 2400ms -> 2950ms: overlay fades out into live HeroStage
+  // 0ms -> 1100ms: colorless (grayscale) Hero portrait visible + subtle name reveal
+  // 1100ms -> 2300ms: colored micro-particles sweep in & bloom full color into Hero portrait
+  // 2300ms -> 2950ms: preloader fades out cleanly
   useEffect(() => {
     if (phase === 'done') return;
 
@@ -213,17 +219,18 @@ export function PivenIntroPreloader({ onComplete }: PivenIntroPreloaderProps) {
 
     const developTimer = window.setTimeout(() => {
       setPhase('developing');
-    }, 1350);
+      onDeveloping?.();
+    }, 1100);
 
     const exitStartTimer = window.setTimeout(() => {
       setPhase('exiting');
-    }, 2350);
+    }, 2300);
 
     return () => {
       window.clearTimeout(developTimer);
       window.clearTimeout(exitStartTimer);
     };
-  }, [phase, finish]);
+  }, [phase, finish, onDeveloping]);
 
   // Keyboard skip (Escape / Space / Enter)
   useEffect(() => {
@@ -270,42 +277,42 @@ export function PivenIntroPreloader({ onComplete }: PivenIntroPreloaderProps) {
     img.src = HERO_LOOKS[0]?.imageUrl ?? '';
 
     const start = performance.now();
-    const assembleDuration = 1600;
+    const assembleDuration = 1200;
 
     const render = (now: number) => {
       const elapsed = now - start;
       ctx.clearRect(0, 0, width, height);
 
-      // Colorize particles progressively as the photograph develops (1.0s -> 2.1s)
-      const colorMix = Math.max(0, Math.min(1, (elapsed - 950) / 1050));
-      // Gently dissolve micro-particles once the full-res portrait has developed (2.0s -> 2.85s)
-      const dissolve = Math.max(0, Math.min(1, (elapsed - 1950) / 900));
-      const masterAlpha = 1 - dissolve;
+      // Second stage (~1000ms+): dots sweep in carrying the photo's true RGB colors
+      const dotAppear = Math.max(0, Math.min(1, (elapsed - 900) / 550));
+      const colorMix = Math.max(0, Math.min(1, (elapsed - 1050) / 800));
+      const dissolve = Math.max(0, Math.min(1, (elapsed - 1950) / 850));
+      const masterAlpha = dotAppear * (1 - dissolve);
 
       if (masterAlpha > 0.01) {
+        const dotProgress = Math.max(0, elapsed - 850);
         for (let i = 0; i < particles.length; i += 1) {
           const p = particles[i];
           const localT = Math.max(
             0,
-            Math.min(1, (elapsed / assembleDuration - p.delay) / (1 - p.delay)),
+            Math.min(1, (dotProgress / assembleDuration - p.delay) / (1 - p.delay)),
           );
           const eased = 1 - Math.pow(1 - localT, 3);
           const drift = (1 - eased) * Math.sin(elapsed * 0.004 + p.phase) * 6;
           const x = p.x0 + (p.tx - p.x0) * eased;
           const y = p.y0 + (p.ty - p.y0) * eased + drift;
 
-          // Silver-halide warm ivory (245, 240, 234) -> true photo RGB
-          const cr = Math.round(245 + (p.r - 245) * colorMix);
-          const cg = Math.round(240 + (p.g - 240) * colorMix);
-          const cb = Math.round(234 + (p.b - 234) * colorMix);
-          const alpha = p.alpha * (0.28 + 0.72 * eased) * masterAlpha;
+          const cr = Math.round(240 + (p.r - 240) * colorMix);
+          const cg = Math.round(236 + (p.g - 236) * colorMix);
+          const cb = Math.round(230 + (p.b - 230) * colorMix);
+          const alpha = p.alpha * (0.25 + 0.75 * eased) * masterAlpha;
 
           ctx.fillStyle = `rgba(${cr}, ${cg}, ${cb}, ${alpha.toFixed(3)})`;
           ctx.fillRect(x, y, p.size, p.size);
         }
       }
 
-      if (elapsed < 3050) {
+      if (elapsed < 2900) {
         rafId = window.requestAnimationFrame(render);
       }
     };
@@ -338,13 +345,13 @@ export function PivenIntroPreloader({ onComplete }: PivenIntroPreloaderProps) {
         phase === 'exiting' ? 'pointer-events-none' : 'cursor-pointer'
       }`}
     >
-      {/* Darkroom veil — dissolves directly into the real HeroStage Look 01 portrait underneath */}
+      {/* Subtle darkroom tint that lifts as colors bloom */}
       <motion.div
         aria-hidden="true"
-        initial={{ opacity: 1 }}
-        animate={{ opacity: phase === 'active' ? 1 : 0 }}
+        initial={{ opacity: 0.45 }}
+        animate={{ opacity: phase === 'active' ? 0.45 : 0 }}
         transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
-        className="absolute inset-0 bg-[#050506]"
+        className="absolute inset-0 bg-[#000000]"
       />
 
       {/* SVG Liquid Goo Filter (Piven Ilya style) */}

@@ -21,16 +21,23 @@ const BirthdayExperience = lazy(
 function PortfolioShell() {
   const { isBirthdayMode } = useMode();
   const [introActive, setIntroActive] = useState(true);
+  const [introColorized, setIntroColorized] = useState(false);
 
   return (
     <>
-      <PivenIntroPreloader onComplete={() => setIntroActive(false)} />
+      <PivenIntroPreloader
+        onDeveloping={() => setIntroColorized(true)}
+        onComplete={() => {
+          setIntroColorized(true);
+          setIntroActive(false);
+        }}
+      />
       <SilkBackground />
       <FilmGrainOverlay />
       <TopNav />
       <MagneticCursor />
       <main className="relative z-10 overflow-x-clip">
-        <HeroStage introActive={introActive} />
+        <HeroStage introActive={introActive} introColorized={introColorized} />
         <section
           aria-label="Editorial Marquee"
           className="border-y border-[#4d4d4d] bg-black/50 backdrop-blur-[4px] py-6 md:py-8 space-y-4 overflow-hidden"
