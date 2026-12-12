@@ -67,11 +67,11 @@
 }
 
 @theme {
-  --font-display: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-label: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-ui: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-serif: "Times", "Times New Roman", Georgia, serif;
-  --font-sans: "Times", "Times New Roman", Georgia, serif;
+  --font-display: "Big Shoulders Display", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-label: "Big Shoulders Display", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-ui: "Familjen Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: "Familjen Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Familjen Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
 
   --color-surface: var(--color-void-black);
   --color-glass: var(--surface-glass);
@@ -88,9 +88,9 @@
   body {
     background-color: var(--color-void-black);
     color: var(--color-ghost-white);
-    font-family: var(--font-serif);
+    font-family: var(--font-sans);
     font-size: 16px;
-    line-height: 1.88;
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
