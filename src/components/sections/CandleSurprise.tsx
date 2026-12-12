@@ -133,7 +133,11 @@ export function CandleSurprise() {
     if (isExtinguished) {
       return;
     }
-    event.currentTarget.setPointerCapture?.(event.pointerId);
+    try {
+      event.currentTarget.setPointerCapture?.(event.pointerId);
+    } catch {
+      // Ignore synthetic / jsdom pointerId capture errors
+    }
     isPointerActiveRef.current = true;
     swipeStartXRef.current = event.clientX;
     setIsHolding(true);

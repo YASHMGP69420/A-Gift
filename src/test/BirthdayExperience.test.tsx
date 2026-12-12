@@ -1,0 +1,239 @@
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const { confettiMock, shapeFromPathMock, resetMock } = vi.hoisted(() => {
+  const shapeFromPath = vi.fn((opts: { path: string }) => ({ path: opts.path }));
+  const reset = vi.fn();
+  const confetti = Object.assign(
+    vi.fn(() => Promise.resolve()),
+    {
+      shapeFromPath,
+      reset,
+    },
+  );
+  return {
+    confettiMock: confetti,
+    shapeFromPathMock: shapeFromPath,
+    resetMock: reset,
+  };
+});
+
+vi.mock('canvas-confetti', () => ({
+  default: confettiMock,
+}));
+
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+import App from '../App';
+import BirthdayExperience from '../components/sections/BirthdayExperience';
+import { CandleSurprise } from '../components/sections/CandleSurprise';
+import { ModeProvider } from '../context/ModeContext';
+import { ThemeProvider } from '../context/ThemeContext';
+import { BIRTHDAY_DATA } from '../data/birthday';
+import { HERO_LOOKS } from '../data/looks';
+import { PROFILE } from '../data/profile';
+
+function mockMatchMedia(reducedMotion = false) {
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    configurable: true,
+    value: (query: string) => ({
+      matches: reducedMotion && query.includes('prefers-reduced-motion: reduce'),
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    }),
+  });
+}
+
+function renderWithProviders(ui: React.ReactElement) {
+  return render(
+    <ModeProvider initialMode="birthday">
+      <ThemeProvider>{ui}</ThemeProvider>
+    </ModeProvider>,
+  );
+}
+
+describe('Phase 4: BirthdayExperience & CandleSurprise (BDAY-01..04, MODE-03)', () => {
+  const refreshSpy = vi.spyOn(ScrollTrigger, 'refresh');
+
+  beforeEach(() => {
+    mockMatchMedia(false);
+    window.history.replaceState(null, '', '/');
+    confettiMock.mockClear();
+    shapeFromPathMock.mockClear();
+    resetMock.mockClear();
+    refreshSpy.mockClear();
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+  });
+
+  it('BDAY-01 & MODE-03: keeps BirthdayExperience unmounted in Regular Mode and lazy-loads with ScrollTrigger.refresh on 01/07 toggle', async () => {
+    render(<App />);
+
+    // Regular Mode assertions
+    expect(screen.queryByTestId('birthday-experience')).toBeNull();
+    expect(confettiMock).not.toHaveBeenCalled();
+    expect(
+      screen.getByRole('heading', { name: PROFILE.name }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText((content) => content.includes(PROFILE.subtitle.trim())),
+    ).toBeInTheDocument();
+
+    // Toggle into 01/07 Birthday Mode via ContactFooter preview button
+    const toggleBtn = screen.getByRole('button', { name: /01\/07 Preview/i });
+    fireEvent.click(toggleBtn);
+
+    const birthdaySection = await screen.findByTestId('birthday-experience');
+    expect(birthdaySection).toBeInTheDocument();
+
+    expect(screen.getByText(BIRTHDAY_DATA.heroSubtitle)).toBeInTheDocument();
+    expect(screen.getAllByText(BIRTHDAY_DATA.editionBadge).length).toBeGreaterThanOrEqual(1);
+
+    // Wait for rAF ScrollTrigger.refresh()
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 40));
+    });
+    expect(refreshSpy).toHaveBeenCalled();
+
+    // BDAY-02: editorial confetti uses shapeFromPath and palette + champagne/ivory
+    expect(shapeFromPathMock).toHaveBeenCalled();
+    expect(confettiMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        disableForReducedMotion: true,
+        colors: expect.arrayContaining([
+          '#F3E5AB',
+          '#FAF8F5',
+          HERO_LOOKS[0].palette.accentPrimary,
+          HERO_LOOKS[0].palette.accentSecondary,
+        ]),
+      }),
+    );
+
+    refreshSpy.mockClear();
+
+    // Toggle back to Regular Mode
+    const exitBtn = screen.getByRole('button', {
+      name: /Exit Birthday Preview/i,
+    });
+    fireEvent.click(exitBtn);
+
+    expect(screen.queryByTestId('birthday-experience')).toBeNull();
+    expect(resetMock).toHaveBeenCalled();
+
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 40));
+    });
+    expect(refreshSpy).toHaveBeenCalled();
+  });
+
+  it('BDAY-02: skips confetti entirely when prefers-reduced-motion is reduce', () => {
+    mockMatchMedia(true);
+    renderWithProviders(<BirthdayExperience />);
+
+    expect(screen.getByTestId('birthday-experience')).toBeInTheDocument();
+    expect(confettiMock).not.toHaveBeenCalled();
+  });
+
+  it('BDAY-03: renders BirthdayTribute dedication essay and all 4 memory notes', () => {
+    renderWithProviders(<BirthdayExperience />);
+
+    expect(
+      screen.getByRole('heading', { name: BIRTHDAY_DATA.tributeTitle }),
+    ).toBeInTheDocument();
+
+    for (const paragraph of BIRTHDAY_DATA.essayParagraphs) {
+      expect(screen.getByText(paragraph)).toBeInTheDocument();
+    }
+
+    for (const note of BIRTHDAY_DATA.memoryNotes) {
+      expect(screen.getByText(note.note)).toBeInTheDocument();
+      expect(screen.getByText(note.author)).toBeInTheDocument();
+      expect(screen.getByText(note.role)).toBeInTheDocument();
+    }
+  });
+
+  it('BDAY-04: renders 4 architectural tapers with data-cursor="BLOW", extinguishes on pointer hold, reveals wish, and resets on Relight', () => {
+    vi.useFakeTimers();
+    renderWithProviders(<CandleSurprise />);
+
+    const stage = screen.getByTestId('candle-stage');
+    expect(stage).toHaveAttribute('data-cursor', 'BLOW');
+
+    for (const id of ['taper-1', 'taper-2', 'taper-3', 'taper-4']) {
+      expect(screen.getByTestId(id)).toHaveAttribute('data-lit', 'true');
+    }
+
+    // Hold pointer for ~1100ms
+    fireEvent.pointerDown(stage, { pointerId: 1, clientX: 100 });
+    act(() => {
+      vi.advanceTimersByTime(1100);
+    });
+    fireEvent.pointerUp(stage, { pointerId: 1, clientX: 100 });
+
+    for (const id of ['taper-1', 'taper-2', 'taper-3', 'taper-4']) {
+      expect(screen.getByTestId(id)).toHaveAttribute('data-lit', 'false');
+      expect(screen.getByTestId(`${id}-smoke`)).toBeInTheDocument();
+    }
+
+    expect(confettiMock).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('wish-reveal')).toBeInTheDocument();
+    expect(screen.getByText(BIRTHDAY_DATA.wishMessage)).toBeInTheDocument();
+
+    const relightBtn = screen.getByRole('button', {
+      name: new RegExp(BIRTHDAY_DATA.relightLabel, 'i'),
+    });
+    expect(relightBtn).toHaveClass('min-h-[44px]');
+
+    // Click Relight to reset
+    fireEvent.click(relightBtn);
+
+    expect(screen.queryByTestId('wish-reveal')).toBeNull();
+    for (const id of ['taper-1', 'taper-2', 'taper-3', 'taper-4']) {
+      expect(screen.getByTestId(id)).toHaveAttribute('data-lit', 'true');
+    }
+  });
+
+  it('BDAY-04: extinguishes all candles on horizontal swipe across stage', () => {
+    renderWithProviders(<CandleSurprise />);
+
+    const stage = screen.getByTestId('candle-stage');
+    fireEvent.pointerDown(stage, { pointerId: 2, clientX: 20 });
+    fireEvent.pointerMove(stage, { pointerId: 2, clientX: 160 });
+    fireEvent.pointerUp(stage, { pointerId: 2, clientX: 160 });
+
+    for (const id of ['taper-1', 'taper-2', 'taper-3', 'taper-4']) {
+      expect(screen.getByTestId(id)).toHaveAttribute('data-lit', 'false');
+    }
+    expect(screen.getByText(BIRTHDAY_DATA.wishMessage)).toBeInTheDocument();
+    expect(confettiMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('BDAY-04: extinguishes all candles via keyboard Enter/Space on accessible blow button', () => {
+    vi.useFakeTimers();
+    renderWithProviders(<CandleSurprise />);
+
+    const blowBtn = screen.getByRole('button', {
+      name: /Hold or Press to Blow Out Candles/i,
+    });
+    expect(blowBtn).toHaveClass('min-h-[44px]');
+
+    fireEvent.keyDown(blowBtn, { key: 'Enter' });
+    act(() => {
+      vi.advanceTimersByTime(600);
+    });
+
+    for (const id of ['taper-1', 'taper-2', 'taper-3', 'taper-4']) {
+      expect(screen.getByTestId(id)).toHaveAttribute('data-lit', 'false');
+    }
+    expect(screen.getByText(BIRTHDAY_DATA.wishMessage)).toBeInTheDocument();
+  });
+});
