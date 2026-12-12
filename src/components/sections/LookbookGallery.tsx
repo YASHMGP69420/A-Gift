@@ -94,8 +94,8 @@ export function LookbookGallery() {
       className="relative overflow-x-clip px-4 py-10 md:px-8 md:py-12 lg:px-10 text-[#ffffff]"
     >
       <div className="relative w-full">
-        {/* Clean minimal editorial header */}
-        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between md:mb-8">
+        {/* Clean minimal editorial header — z-20 keeps header strictly above spinning cards */}
+        <div className="relative z-20 mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between md:mb-8">
           <div>
             <span className="font-label text-[11px] font-normal uppercase tracking-[0.2em]">
               <ShinyText text="Editorial Plates" />

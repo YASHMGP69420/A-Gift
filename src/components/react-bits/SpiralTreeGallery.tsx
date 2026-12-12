@@ -43,12 +43,12 @@ export interface SpiralTreeGalleryProps {
 
 const DESKTOP_MEDIA_QUERY = '(min-width: 768px)';
 const TOTAL_HELIX_SWEEP_DEG = 420;
-const DESKTOP_HELIX_RADIUS_X = 340;
-const DESKTOP_HELIX_RADIUS_Z = 260;
-const DESKTOP_HELIX_VERTICAL_STEP = 168;
-const MOBILE_HELIX_RADIUS_X = 86;
-const MOBILE_HELIX_RADIUS_Z = 140;
-const MOBILE_HELIX_VERTICAL_STEP = 128;
+const DESKTOP_HELIX_RADIUS_X = 275;
+const DESKTOP_HELIX_RADIUS_Z = 240;
+const DESKTOP_HELIX_VERTICAL_STEP = 160;
+const MOBILE_HELIX_RADIUS_X = 74;
+const MOBILE_HELIX_RADIUS_Z = 130;
+const MOBILE_HELIX_VERTICAL_STEP = 122;
 
 function smoothstep(edge0: number, edge1: number, x: number): number {
   const t = Math.max(0, Math.min(1, (x - edge0) / Math.max(edge1 - edge0, 1e-4)));
@@ -84,7 +84,7 @@ function computeMorphCardCoords(
     Math.sin(rad) * 44 * orbitalMix;
 
   const branchSign = idx % 2 === 0 ? -1 : 1;
-  const branchX = branchSign * radiusX * (0.88 + (idx % 3) * 0.14);
+  const branchX = branchSign * radiusX * (0.78 + (idx % 3) * 0.12);
   const branchY = (idx - progress * maxIndex) * (verticalStep * 0.85);
   const branchZ = helixZ * 0.45;
 
@@ -95,7 +95,7 @@ function computeMorphCardCoords(
   const depthNorm = (Math.cos(rad) + 1) / 2;
   const frontSurge = Math.pow(depthNorm, 3) * 0.08;
   const scale = 0.72 + depthNorm * 0.36 + frontSurge;
-  const opacity = 0.3 + depthNorm * 0.7;
+  const opacity = 0.18 + Math.pow(depthNorm, 1.35) * 0.82;
   const rotateY = Math.max(
     -38,
     Math.min(38, Math.sin(rad) * 26 * (1 - 0.55 * branchMix)),
@@ -353,12 +353,22 @@ export function SpiralTreeGallery({
         <div
           ref={stageRef}
           data-testid="lookbook-spiral-stage"
-          className="relative flex min-h-[100dvh] w-full flex-col justify-between overflow-x-clip pt-20 pb-10"
-          style={{ perspective: '1200px' }}
+          className="relative z-10 flex min-h-[100dvh] w-full flex-col justify-between pt-20 pb-10"
+          style={{ perspective: '1200px', isolation: 'isolate' }}
         >
           <div className="relative grid w-full flex-1 grid-cols-1 items-center gap-8 lg:grid-cols-12">
-            {/* 3D Helical stage + central axis — overflow-x-clip prevents horizontal spill into caption panel while keeping vertical orbit unclipped */}
-            <div className="relative flex min-h-[58dvh] md:min-h-[82dvh] w-full items-center justify-center overflow-x-clip overflow-y-visible py-6 md:py-10 lg:col-span-9">
+            {/* 3D Helical stage + central axis — GPU mask feathering softly dissolves cards at edges without hard cutoffs and keeps cards below chrome */}
+            <div
+              className="relative z-10 flex min-h-[58dvh] md:min-h-[82dvh] w-full items-center justify-center py-6 md:py-10 lg:col-span-9"
+              style={{
+                maskImage:
+                  'linear-gradient(to right, transparent 0%, black 11%, black 89%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 8%, black 90%, transparent 100%)',
+                WebkitMaskImage:
+                  'linear-gradient(to right, transparent 0%, black 11%, black 89%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 8%, black 90%, transparent 100%)',
+                maskComposite: 'intersect',
+                WebkitMaskComposite: 'source-in',
+              }}
+            >
               {/* Subtle radial axis depth glow behind the 1px hairline */}
               <div
                 ref={axisGlowRef}
