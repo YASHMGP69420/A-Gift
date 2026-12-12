@@ -1,5 +1,12 @@
-import { useEffect, useState } from 'react';
-import { useReducedMotion } from 'motion/react';
+import { useState } from 'react';
+import {
+  motion,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'motion/react';
 import { Sparkles } from 'lucide-react';
 import { useMode } from '../../context/ModeContext';
 import { useOptionalMotion } from '../../context/MotionContext';
@@ -21,38 +28,40 @@ export function TopNav({ introActive = false }: TopNavProps) {
   const motionCtx = useOptionalMotion();
   const lenis = motionCtx?.lenis ?? null;
   const prefersReducedMotion = Boolean(useReducedMotion());
-  const [progress, setProgress] = useState(0);
+  const [showSideChrome, setShowSideChrome] = useState(false);
 
-  useEffect(() => {
-    if (typeof window === 'undefined') {
-      return;
-    }
+  const { scrollY } = useScroll();
+  const rawProgress = useTransform(scrollY, [0, 140], [0, 1], { clamp: true });
+  const smooth = useSpring(
+    rawProgress,
+    prefersReducedMotion
+      ? { stiffness: 1000, damping: 100 }
+      : { stiffness: 190, damping: 28, mass: 0.55 },
+  );
 
-    const onScroll = () => {
-      const next = Math.max(0, Math.min(1, window.scrollY / 140));
-      setProgress(next);
-    };
+  useMotionValueEvent(smooth, 'change', (latest) => {
+    const shouldShow = latest > 0.28;
+    setShowSideChrome((prev) => (prev === shouldShow ? prev : shouldShow));
+  });
 
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-    };
-  }, []);
-
-  // Ease progress slightly for tactile glass expansion
-  const eased = prefersReducedMotion
-    ? progress > 0.4
-      ? 1
-      : 0
-    : 1 - Math.pow(1 - progress, 2);
-
-  const isExpanded = eased > 0.35;
-  const topPx = (1 - eased) * 28;
-  const rightPx = (1 - eased) * 28;
-  const radiusPx = (1 - eased) * 999;
-  const heightPx = 36 + eased * 32; // 36px pill -> 68px full header
-  const bgAlpha = 0.45 + eased * 0.2;
+  const marginTop = useTransform(smooth, [0, 1], [28, 0]);
+  const marginRight = useTransform(smooth, [0, 1], [28, 0]);
+  const width = useTransform(smooth, (v) => `calc(236px + (100% - 236px) * ${v.toFixed(4)})`);
+  const height = useTransform(smooth, [0, 1], [38, 68]);
+  const borderRadius = useTransform(smooth, [0, 1], [999, 0]);
+  const paddingX = useTransform(smooth, [0, 1], [16, 40]);
+  const backgroundColor = useTransform(
+    smooth,
+    [0, 1],
+    ['rgba(0, 0, 0, 0.45)', 'rgba(0, 0, 0, 0.68)'],
+  );
+  const borderColor = useTransform(
+    smooth,
+    [0, 1],
+    ['rgba(255, 255, 255, 0.16)', 'rgba(255, 255, 255, 0.08)'],
+  );
+  const sideSlotWidth = useTransform(smooth, [0, 1], [0, 120]);
+  const sideSlotOpacity = useTransform(smooth, [0.25, 0.85], [0, 1]);
 
   return (
     <div
@@ -60,54 +69,47 @@ export function TopNav({ introActive = false }: TopNavProps) {
         introActive ? 'opacity-0' : 'opacity-100'
       }`}
     >
-      <header
+      <motion.header
         aria-label="Primary navigation"
         style={{
-          marginTop: `${topPx}px`,
-          marginRight: `${rightPx}px`,
-          width:
-            eased < 0.02
-              ? 'fit-content'
-              : `calc(240px + (100% - 240px) * ${eased.toFixed(4)})`,
-          minWidth: '230px',
+          marginTop,
+          marginRight,
+          width,
+          minWidth: '236px',
           maxWidth: '100%',
-          height: `${heightPx}px`,
-          borderRadius: `${radiusPx}px`,
-          backgroundColor: `rgba(0, 0, 0, ${bgAlpha.toFixed(3)})`,
-          borderColor: `rgba(255, 255, 255, ${(0.15 - eased * 0.07).toFixed(3)})`,
-          paddingLeft: `${14 + eased * 34}px`,
-          paddingRight: `${14 + eased * 34}px`,
+          height,
+          borderRadius,
+          paddingLeft: paddingX,
+          paddingRight: paddingX,
+          backgroundColor,
+          borderColor,
         }}
-        className="pointer-events-auto relative flex items-center justify-between border backdrop-blur-md"
+        className="pointer-events-auto relative flex items-center justify-between border backdrop-blur-md overflow-hidden"
       >
-        {isExpanded ? (
-          <a
-            href="#"
-            data-cursor="TOP"
-            onClick={(event) => {
-              if (lenis) {
-                event.preventDefault();
-                lenis.scrollTo(0);
-              }
-            }}
-            style={{ opacity: Math.min(1, (eased - 0.35) / 0.4) }}
-            className="font-label text-xs font-semibold uppercase tracking-[0.18em] text-[#ffffff] hover:text-accent-soft transition-colors"
-          >
-            {PROFILE.brandMark}
-          </a>
-        ) : (
-          <span className="w-0 overflow-hidden" aria-hidden="true" />
-        )}
+        <motion.div
+          style={{ width: sideSlotWidth, opacity: sideSlotOpacity }}
+          className="flex items-center overflow-hidden shrink-0"
+        >
+          {showSideChrome && (
+            <a
+              href="#"
+              data-cursor="TOP"
+              onClick={(event) => {
+                if (lenis) {
+                  event.preventDefault();
+                  lenis.scrollTo(0);
+                }
+              }}
+              className="font-label text-xs font-semibold uppercase tracking-[0.18em] text-[#ffffff] hover:text-accent-soft transition-colors whitespace-nowrap"
+            >
+              {PROFILE.brandMark}
+            </a>
+          )}
+        </motion.div>
 
         <nav
           aria-label="Primary sections"
-          style={{
-            left: isExpanded ? '50%' : undefined,
-            transform: isExpanded ? 'translateX(-50%)' : undefined,
-          }}
-          className={`flex items-center gap-3.5 md:gap-6 ${
-            isExpanded ? 'absolute' : 'mx-auto'
-          }`}
+          className="flex items-center justify-center gap-3.5 md:gap-6 shrink-0"
         >
           {NAV_LINKS.map((item) => (
             <a
@@ -126,18 +128,18 @@ export function TopNav({ introActive = false }: TopNavProps) {
           ))}
         </nav>
 
-        {isExpanded && isBirthdayMode ? (
-          <span
-            style={{ opacity: Math.min(1, (eased - 0.35) / 0.4) }}
-            className="hidden sm:inline-flex items-center gap-1.5 rounded-[500px] border border-accent/60 bg-black/50 backdrop-blur-md px-3 py-1 font-label text-[11px] font-semibold uppercase tracking-[0.16em] text-ink/90"
-          >
-            <Sparkles className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
-            <span>{BIRTHDAY_DATA.editionBadge}</span>
-          </span>
-        ) : (
-          <span className="w-0 overflow-hidden" aria-hidden="true" />
-        )}
-      </header>
+        <motion.div
+          style={{ width: sideSlotWidth, opacity: sideSlotOpacity }}
+          className="flex items-center justify-end overflow-hidden shrink-0"
+        >
+          {showSideChrome && isBirthdayMode && (
+            <span className="hidden sm:inline-flex items-center gap-1.5 rounded-[500px] border border-accent/60 bg-black/50 backdrop-blur-md px-3 py-1 font-label text-[11px] font-semibold uppercase tracking-[0.16em] text-ink/90 whitespace-nowrap">
+              <Sparkles className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
+              <span>{BIRTHDAY_DATA.editionBadge}</span>
+            </span>
+          )}
+        </motion.div>
+      </motion.header>
     </div>
   );
 }
