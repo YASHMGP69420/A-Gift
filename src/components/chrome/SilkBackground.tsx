@@ -120,42 +120,32 @@ export function SilkBackground() {
   const { activeLook, accentOverride, prefersReducedMotion } = useTheme();
   const [webglReady, setWebglReady] = useState(true);
   const targetBlurRef = useRef(0);
+  const lastFactorRef = useRef(-1);
 
-  useEffect(() => {
+  const syncScrollOverlays = () => {
     if (typeof window === 'undefined' || prefersReducedMotion) {
       return;
     }
+    const threshold = Math.max(window.innerHeight * 0.65, 320);
+    const factor = Math.min(Math.max(window.scrollY / threshold, 0), 1);
+    targetBlurRef.current = factor;
+    if (Math.abs(factor - lastFactorRef.current) < 0.001) {
+      return;
+    }
+    lastFactorRef.current = factor;
+    if (silkLayerRef.current) {
+      silkLayerRef.current.style.opacity = (0.44 + factor * 0.1).toFixed(3);
+    }
+    if (dotLayerRef.current) {
+      dotLayerRef.current.style.opacity = (factor * 0.55).toFixed(3);
+    }
+    if (scrimLayerRef.current) {
+      scrimLayerRef.current.style.opacity = (factor * 0.5).toFixed(3);
+    }
+  };
 
-    let rafPending = 0;
-
-    const applyScrollFactor = () => {
-      rafPending = 0;
-      const threshold = Math.max(window.innerHeight * 0.65, 320);
-      const factor = Math.min(Math.max(window.scrollY / threshold, 0), 1);
-      targetBlurRef.current = factor;
-      if (silkLayerRef.current) {
-        silkLayerRef.current.style.opacity = (0.44 + factor * 0.1).toFixed(3);
-      }
-      if (dotLayerRef.current) {
-        dotLayerRef.current.style.opacity = (factor * 0.55).toFixed(3);
-      }
-      if (scrimLayerRef.current) {
-        scrimLayerRef.current.style.opacity = (factor * 0.5).toFixed(3);
-      }
-    };
-
-    const handleScroll = () => {
-      if (!rafPending) {
-        rafPending = window.requestAnimationFrame(applyScrollFactor);
-      }
-    };
-
-    applyScrollFactor();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      if (rafPending) window.cancelAnimationFrame(rafPending);
-    };
+  useEffect(() => {
+    syncScrollOverlays();
   }, [prefersReducedMotion]);
 
   const initialBg = activeLook
@@ -368,6 +358,7 @@ export function SilkBackground() {
         currentMouse[1] += (targetMouse[1] - currentMouse[1]) * mouseLerp;
       }
 
+      syncScrollOverlays();
       const blurLerp = 1 - Math.exp(-dt * 8.0);
       currentBlur += (targetBlurRef.current - currentBlur) * blurLerp;
 

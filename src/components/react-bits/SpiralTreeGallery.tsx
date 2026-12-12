@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type MouseEvent,
@@ -141,7 +142,7 @@ export function SpiralTreeGallery({
     [items.length, maxIndex],
   );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (isDesktopSpiral) {
       applyHelixTransforms(progressRef.current.value, activeIndex);
     }
@@ -291,14 +292,16 @@ export function SpiralTreeGallery({
                 style={{ transformStyle: 'preserve-3d' }}
               >
                 {items.map((item, idx) => {
+                  const currentProgress = progressRef.current.value;
                   const baseAngleDeg =
                     maxIndex > 0 ? (idx / maxIndex) * TOTAL_HELIX_SWEEP_DEG : 0;
-                  const angleDeg = baseAngleDeg;
+                  const helixRotationDeg = currentProgress * TOTAL_HELIX_SWEEP_DEG;
+                  const angleDeg = baseAngleDeg - helixRotationDeg;
                   const rad = (angleDeg * Math.PI) / 180;
 
                   const x = Math.sin(rad) * HELIX_RADIUS_X;
                   const z = Math.cos(rad) * HELIX_RADIUS_Z;
-                  const y = idx * HELIX_VERTICAL_STEP;
+                  const y = (idx - currentProgress * maxIndex) * HELIX_VERTICAL_STEP;
 
                   const depthNorm = (Math.cos(rad) + 1) / 2;
                   const scale = 0.72 + depthNorm * 0.38;
