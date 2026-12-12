@@ -160,7 +160,11 @@ export function HeroStage({ introActive = false }: HeroStageProps) {
         />
 
         {/* Edge-pinned 2-column header */}
-        <header className="relative z-20 flex items-center justify-between p-4 md:p-6">
+        <header
+          className={`relative z-20 flex items-center justify-between p-4 md:p-6 transition-opacity duration-700 ease-out ${
+            introActive ? 'opacity-0' : 'opacity-100'
+          }`}
+        >
           <span className="font-label text-xs font-semibold uppercase tracking-[0.18em] text-[#ffffff]">
             {PROFILE.brandMark}
           </span>
@@ -249,7 +253,11 @@ export function HeroStage({ introActive = false }: HeroStageProps) {
         </div>
 
         {/* Bottom Editorial Overlay */}
-        <div className="relative z-20 mt-auto flex flex-col gap-6 p-4 md:p-6 -mt-12 md:mt-auto">
+        <div
+          className={`relative z-20 mt-auto flex flex-col gap-6 p-4 md:p-6 -mt-12 md:mt-auto transition-opacity duration-700 ease-out ${
+            introActive ? 'opacity-0' : 'opacity-100'
+          }`}
+        >
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             {/* Headline & Subtitle */}
             <div className="max-w-4xl">

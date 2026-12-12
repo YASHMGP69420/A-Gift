@@ -212,11 +212,11 @@ export function PivenIntroPreloader({ onComplete }: PivenIntroPreloaderProps) {
 
     const developTimer = window.setTimeout(() => {
       setPhase('developing');
-    }, 1500);
+    }, 1350);
 
     const exitStartTimer = window.setTimeout(() => {
       setPhase('exiting');
-    }, 2450);
+    }, 2350);
 
     return () => {
       window.clearTimeout(developTimer);
@@ -322,7 +322,6 @@ export function PivenIntroPreloader({ onComplete }: PivenIntroPreloaderProps) {
   const nameParts = PROFILE.name.split(' ');
   const firstName = nameParts[0] ?? PROFILE.name;
   const lastName = nameParts.slice(1).join(' ');
-  const heroImageUrl = HERO_LOOKS[0]?.imageUrl;
 
   return (
     <motion.div
@@ -334,10 +333,19 @@ export function PivenIntroPreloader({ onComplete }: PivenIntroPreloaderProps) {
       animate={{ opacity: phase === 'exiting' ? 0 : 1 }}
       transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
       onClick={handleSkip}
-      className={`fixed inset-0 z-50 bg-[#0b0b0c] overflow-hidden select-none ${
+      className={`fixed inset-0 z-50 overflow-hidden select-none ${
         phase === 'exiting' ? 'pointer-events-none' : 'cursor-pointer'
       }`}
     >
+      {/* Darkroom veil — dissolves directly into the real HeroStage Look 01 portrait underneath */}
+      <motion.div
+        aria-hidden="true"
+        initial={{ opacity: 1 }}
+        animate={{ opacity: phase === 'active' ? 1 : 0 }}
+        transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
+        className="absolute inset-0 bg-[#050506]"
+      />
+
       {/* SVG Liquid Goo Filter (Piven Ilya style) */}
       <svg aria-hidden="true" className="absolute h-0 w-0 pointer-events-none">
         <defs>
@@ -358,87 +366,39 @@ export function PivenIntroPreloader({ onComplete }: PivenIntroPreloaderProps) {
         </defs>
       </svg>
 
-      {/* Monochrome Particle Portrait Canvas */}
+      {/* Monochrome -> True-Color Minute Particle Portrait Canvas */}
       <canvas
         ref={canvasRef}
         aria-hidden="true"
         className="absolute inset-0 h-full w-full pointer-events-none z-10"
       />
 
-      {/* Photographic Develop Layer — pixel-aligned with HeroStage */}
-      {heroImageUrl && (
-        <motion.div
-          aria-hidden="true"
-          initial={{ opacity: 0, filter: 'grayscale(1) contrast(1.2) brightness(0.72)' }}
-          animate={
-            phase === 'developing' || phase === 'exiting'
-              ? { opacity: 1, filter: 'grayscale(0) contrast(1) brightness(1)' }
-              : { opacity: 0, filter: 'grayscale(1) contrast(1.2) brightness(0.72)' }
-          }
-          transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
-          className="absolute inset-0 p-4 md:p-6 flex flex-col pointer-events-none"
-        >
-          <div className="relative flex-1 min-h-[calc(100dvh-2rem)] md:min-h-[calc(100dvh-3rem)] border border-[rgba(250,248,245,0.14)] overflow-hidden flex flex-col justify-between">
-            <div className="relative h-[62dvh] md:absolute md:inset-0 md:h-auto overflow-hidden">
-              <img
-                src={heroImageUrl}
-                alt=""
-                className="absolute inset-0 h-full w-full object-cover object-center select-none"
-              />
-              <div
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 z-10"
-                style={{
-                  background:
-                    'linear-gradient(to top, rgba(0, 0, 0, 0.72) 0%, transparent 100%)',
-                }}
-              />
-            </div>
-          </div>
-        </motion.div>
-      )}
-
-      {/* Liquid Gooey Preloader Typography */}
+      {/* Liquid Gooey Name — positioned in the Hero headline slot for continuous handoff */}
       <div
-        className="relative z-10 h-full w-full flex flex-col justify-between p-6 md:p-12 pointer-events-none"
+        className="relative z-10 h-full w-full p-4 md:p-6 flex flex-col justify-end pointer-events-none"
         style={{ filter: 'url(#piven-goo)' }}
       >
-        <div className="flex items-center justify-between">
-          <span className="font-label text-[11px] uppercase tracking-[0.2em] text-[#c6c6c6]">
-            01 // INTRO
-          </span>
-          <span className="font-label text-[11px] uppercase tracking-[0.2em] text-[#808080]">
-            DEVELOPING
-          </span>
-        </div>
-
-        <motion.div
-          initial={{ opacity: 0, filter: 'blur(14px)' }}
-          animate={
-            phase === 'active'
-              ? { opacity: 1, filter: 'blur(0px)' }
-              : { opacity: 0, filter: 'blur(12px)' }
-          }
-          transition={{ duration: 0.85, ease: 'easeOut' }}
-          className="max-w-3xl"
-        >
-          <p className="font-display text-[clamp(3.2rem,9vw,7.25rem)] font-bold uppercase leading-[0.88] tracking-[-0.04em] text-[#ffffff]">
-            {firstName}
-            {lastName && (
-              <>
-                <br />
-                {lastName}
-              </>
-            )}
-          </p>
-        </motion.div>
-
-        <div className="flex items-center justify-between">
-          <span className="font-serif text-[14px] text-[#c6c6c6]">
-            {HERO_LOOKS[0]?.title ?? 'Editorial Showcase'}
-          </span>
-          <span className="font-label text-[10px] uppercase tracking-[0.2em] text-[#808080]">
-            CLICK OR ESC TO SKIP
-          </span>
+        <div className="p-4 md:p-6 pb-16 md:pb-20">
+          <motion.div
+            initial={{ opacity: 0, filter: 'blur(14px)' }}
+            animate={
+              phase === 'active'
+                ? { opacity: 1, filter: 'blur(0px)' }
+                : { opacity: 0, filter: 'blur(12px)' }
+            }
+            transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+            className="max-w-4xl"
+          >
+            <p className="font-display text-[clamp(3.2rem,9vw,7.25rem)] font-bold uppercase leading-[0.88] tracking-[-0.04em] text-[#ffffff]">
+              {firstName}
+              {lastName && (
+                <>
+                  <br />
+                  {lastName}
+                </>
+              )}
+            </p>
+          </motion.div>
         </div>
       </div>
 

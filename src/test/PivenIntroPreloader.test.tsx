@@ -43,6 +43,7 @@ describe('PivenIntroPreloader', () => {
     expect(screen.getByTestId('piven-crt-vignette')).toBeInTheDocument();
     expect(document.getElementById('piven-goo')).toBeInTheDocument();
     expect(screen.getByText(/Sipra/i)).toBeInTheDocument();
+    expect(screen.queryByText(/DEVELOPING/i)).not.toBeInTheDocument();
     expect(onComplete).not.toHaveBeenCalled();
 
     // Advance through particle/develop phase (2450ms) then exit fade (650ms)
