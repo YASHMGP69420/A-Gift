@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Sparkles } from 'lucide-react';
 import { useMode } from '../../context/ModeContext';
 import { useOptionalMotion } from '../../context/MotionContext';
@@ -15,6 +16,7 @@ export function TopNav() {
   const { isBirthdayMode } = useMode();
   const motionCtx = useOptionalMotion();
   const lenis = motionCtx?.lenis ?? null;
+  const prefersReducedMotion = useReducedMotion();
   const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
@@ -33,61 +35,69 @@ export function TopNav() {
     };
   }, []);
 
-  if (!isScrolled) {
-    return null;
-  }
-
   return (
-    <header
-      aria-label="Sticky navigation"
-      className="fixed top-0 inset-x-0 z-30 h-[68px] px-5 md:px-12 flex items-center justify-between bg-black/60 backdrop-blur-md shadow-[inset_0_-1px_0_0_rgba(255,255,255,0.08)] transition-opacity duration-300"
-    >
-      <a
-        href="#"
-        data-cursor="TOP"
-        onClick={(event) => {
-          if (lenis) {
-            event.preventDefault();
-            lenis.scrollTo(0);
-          }
-        }}
-        className="font-label text-xs font-semibold uppercase tracking-[0.18em] text-[#ffffff] hover:text-accent-soft transition-colors"
-      >
-        {PROFILE.brandMark}
-      </a>
-
-      <nav
-        aria-label="Sticky sections"
-        className="hidden md:flex items-center gap-6 absolute left-1/2 -translate-x-1/2"
-      >
-        {NAV_LINKS.map((item) => (
+    <AnimatePresence>
+      {isScrolled && (
+        <motion.header
+          key="sticky-top-nav"
+          aria-label="Sticky navigation"
+          initial={{ opacity: 0, y: prefersReducedMotion ? 0 : -14 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: prefersReducedMotion ? 0 : -14 }}
+          transition={{
+            duration: prefersReducedMotion ? 0 : 0.35,
+            ease: [0.22, 1, 0.36, 1],
+          }}
+          className="fixed top-0 inset-x-0 z-30 h-[68px] px-5 md:px-12 flex items-center justify-between bg-black/60 backdrop-blur-md shadow-[inset_0_-1px_0_0_rgba(255,255,255,0.08)]"
+        >
           <a
-            key={item.href}
-            href={item.href}
+            href="#"
+            data-cursor="TOP"
             onClick={(event) => {
               if (lenis) {
                 event.preventDefault();
-                lenis.scrollTo(item.href);
+                lenis.scrollTo(0);
               }
             }}
-            className="font-label text-xs font-semibold uppercase tracking-[0.18em] text-ink/80 hover:text-accent-soft transition-colors"
+            className="font-label text-xs font-semibold uppercase tracking-[0.18em] text-[#ffffff] hover:text-accent-soft transition-colors"
           >
-            {item.label}
+            {PROFILE.brandMark}
           </a>
-        ))}
-      </nav>
 
-      <span className="inline-flex items-center gap-2 font-label text-xs font-semibold uppercase tracking-[0.18em] text-ink/90 border border-accent/60 bg-black/60 backdrop-blur-md px-3 py-1.5">
-        {isBirthdayMode ? (
-          <Sparkles className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
-        ) : (
-          <span
-            aria-hidden="true"
-            className="h-1.5 w-1.5 rounded-full bg-accent"
-          />
-        )}
-        <span>{isBirthdayMode ? BIRTHDAY_DATA.editionBadge : 'REGULAR'}</span>
-      </span>
-    </header>
+          <nav
+            aria-label="Sticky sections"
+            className="hidden md:flex items-center gap-6 absolute left-1/2 -translate-x-1/2"
+          >
+            {NAV_LINKS.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={(event) => {
+                  if (lenis) {
+                    event.preventDefault();
+                    lenis.scrollTo(item.href);
+                  }
+                }}
+                className="font-label text-xs font-semibold uppercase tracking-[0.18em] text-ink/80 hover:text-accent-soft transition-colors"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
+          <span className="inline-flex items-center gap-2 font-label text-xs font-semibold uppercase tracking-[0.18em] text-ink/90 border border-accent/60 bg-black/60 backdrop-blur-md px-3 py-1.5">
+            {isBirthdayMode ? (
+              <Sparkles className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
+            ) : (
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 rounded-full bg-accent"
+              />
+            )}
+            <span>{isBirthdayMode ? BIRTHDAY_DATA.editionBadge : 'REGULAR'}</span>
+          </span>
+        </motion.header>
+      )}
+    </AnimatePresence>
   );
 }
