@@ -32,23 +32,40 @@ export function Crosshair({
       return;
     }
 
-    const onMove = (event: PointerEvent) => {
-      const rect = el.getBoundingClientRect();
-      rawX.set(event.clientX - rect.left);
-      rawY.set(event.clientY - rect.top);
+    let cachedRect = el.getBoundingClientRect();
+
+    const updateRect = () => {
+      cachedRect = el.getBoundingClientRect();
+    };
+
+    const onEnter = (event: PointerEvent) => {
+      updateRect();
+      rawX.set(event.clientX - cachedRect.left);
+      rawY.set(event.clientY - cachedRect.top);
       setVisible(true);
+    };
+
+    const onMove = (event: PointerEvent) => {
+      rawX.set(event.clientX - cachedRect.left);
+      rawY.set(event.clientY - cachedRect.top);
     };
 
     const onLeave = () => {
       setVisible(false);
     };
 
+    el.addEventListener('pointerenter', onEnter, { passive: true });
     el.addEventListener('pointermove', onMove, { passive: true });
     el.addEventListener('pointerleave', onLeave);
+    window.addEventListener('resize', updateRect, { passive: true });
+    window.addEventListener('scroll', updateRect, { passive: true });
 
     return () => {
+      el.removeEventListener('pointerenter', onEnter);
       el.removeEventListener('pointermove', onMove);
       el.removeEventListener('pointerleave', onLeave);
+      window.removeEventListener('resize', updateRect);
+      window.removeEventListener('scroll', updateRect);
     };
   }, [containerRef, prefersReducedMotion, rawX, rawY]);
 
@@ -64,11 +81,11 @@ export function Crosshair({
     >
       <motion.div
         style={{ y, backgroundColor: color }}
-        className="absolute inset-x-0 top-0 h-px"
+        className="absolute inset-x-0 top-0 h-px will-change-transform"
       />
       <motion.div
         style={{ x, backgroundColor: color }}
-        className="absolute inset-y-0 left-0 w-px"
+        className="absolute inset-y-0 left-0 w-px will-change-transform"
       />
     </div>
   );

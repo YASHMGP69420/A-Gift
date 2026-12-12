@@ -34,19 +34,38 @@ export function VariableProximity({
     }
 
     let rafId = 0;
+    let isInView = typeof IntersectionObserver === 'undefined';
+    let cachedRect: DOMRect | null = null;
+    let cachedCenters: Array<{ cx: number; cy: number }> = [];
+
+    const measure = () => {
+      const container = containerRef.current;
+      if (!container) return;
+      cachedRect = container.getBoundingClientRect();
+      cachedCenters = letterRefs.current.map((letterEl) => {
+        if (!letterEl) return { cx: 0, cy: 0 };
+        const rect = letterEl.getBoundingClientRect();
+        return {
+          cx: rect.left + rect.width / 2,
+          cy: rect.top + rect.height / 2,
+        };
+      });
+    };
 
     const handleMove = (event: PointerEvent) => {
-      if (rafId) return;
+      if (!isInView || rafId) return;
       rafId = window.requestAnimationFrame(() => {
         rafId = 0;
-        const container = containerRef.current;
-        if (!container) return;
-        const containerRect = container.getBoundingClientRect();
+        if (!cachedRect) {
+          measure();
+        }
+        if (!cachedRect) return;
+
         const outside =
-          event.clientX < containerRect.left - radius ||
-          event.clientX > containerRect.right + radius ||
-          event.clientY < containerRect.top - radius ||
-          event.clientY > containerRect.bottom + radius;
+          event.clientX < cachedRect.left - radius ||
+          event.clientX > cachedRect.right + radius ||
+          event.clientY < cachedRect.top - radius ||
+          event.clientY > cachedRect.bottom + radius;
 
         for (let i = 0; i < letterRefs.current.length; i += 1) {
           const letterEl = letterRefs.current[i];
@@ -57,10 +76,9 @@ export function VariableProximity({
             }
             continue;
           }
-          const rect = letterEl.getBoundingClientRect();
-          const cx = rect.left + rect.width / 2;
-          const cy = rect.top + rect.height / 2;
-          const dist = Math.hypot(event.clientX - cx, event.clientY - cy);
+          const center = cachedCenters[i];
+          if (!center) continue;
+          const dist = Math.hypot(event.clientX - center.cx, event.clientY - center.cy);
           const nextScale =
             dist >= radius
               ? 1
@@ -70,9 +88,33 @@ export function VariableProximity({
       });
     };
 
+    const invalidateCache = () => {
+      cachedRect = null;
+    };
+
+    let observer: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== 'undefined' && containerRef.current) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries.some((entry) => entry.isIntersecting);
+          isInView = visible;
+          if (visible) {
+            measure();
+          }
+        },
+        { threshold: 0 },
+      );
+      observer.observe(containerRef.current);
+    }
+
     window.addEventListener('pointermove', handleMove, { passive: true });
+    window.addEventListener('resize', invalidateCache, { passive: true });
+    window.addEventListener('scroll', invalidateCache, { passive: true });
     return () => {
+      observer?.disconnect();
       window.removeEventListener('pointermove', handleMove);
+      window.removeEventListener('resize', invalidateCache);
+      window.removeEventListener('scroll', invalidateCache);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, [maxScale, prefersReducedMotion, radius, text]);
