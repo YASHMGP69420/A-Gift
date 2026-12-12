@@ -43,12 +43,12 @@ export interface SpiralTreeGalleryProps {
 
 const DESKTOP_MEDIA_QUERY = '(min-width: 768px)';
 const TOTAL_HELIX_SWEEP_DEG = 420;
-const DESKTOP_HELIX_RADIUS_X = 275;
-const DESKTOP_HELIX_RADIUS_Z = 240;
-const DESKTOP_HELIX_VERTICAL_STEP = 160;
-const MOBILE_HELIX_RADIUS_X = 74;
-const MOBILE_HELIX_RADIUS_Z = 130;
-const MOBILE_HELIX_VERTICAL_STEP = 122;
+const DESKTOP_HELIX_RADIUS_X = 210;
+const DESKTOP_HELIX_RADIUS_Z = 200;
+const DESKTOP_HELIX_VERTICAL_STEP = 430;
+const MOBILE_HELIX_RADIUS_X = 64;
+const MOBILE_HELIX_RADIUS_Z = 110;
+const MOBILE_HELIX_VERTICAL_STEP = 340;
 
 function smoothstep(edge0: number, edge1: number, x: number): number {
   const t = Math.max(0, Math.min(1, (x - edge0) / Math.max(edge1 - edge0, 1e-4)));
@@ -77,25 +77,24 @@ function computeMorphCardCoords(
   const angleDeg = baseAngleDeg - helixRotationDeg;
   const rad = (angleDeg * Math.PI) / 180;
 
-  const helixX = Math.sin(rad) * radiusX * (1 + 0.16 * orbitalMix);
+  const helixX = Math.sin(rad) * radiusX * (1 + 0.12 * orbitalMix);
   const helixZ = Math.cos(rad) * radiusZ;
-  const helixY =
-    (idx - progress * maxIndex) * verticalStep +
-    Math.sin(rad) * 44 * orbitalMix;
+  const chronologicalY = (idx - progress * maxIndex) * verticalStep;
 
   const branchSign = idx % 2 === 0 ? -1 : 1;
-  const branchX = branchSign * radiusX * (0.78 + (idx % 3) * 0.12);
-  const branchY = (idx - progress * maxIndex) * (verticalStep * 0.85);
+  const branchX = branchSign * radiusX * (0.85 + (idx % 3) * 0.1);
   const branchZ = helixZ * 0.45;
 
   const x = helixX + (branchX - helixX) * branchMix;
-  const y = helixY + (branchY - helixY) * branchMix;
+  const y = chronologicalY;
   const z = helixZ + (branchZ - helixZ) * branchMix;
 
   const depthNorm = (Math.cos(rad) + 1) / 2;
-  const frontSurge = Math.pow(depthNorm, 3) * 0.08;
-  const scale = 0.72 + depthNorm * 0.36 + frontSurge;
-  const opacity = 0.18 + Math.pow(depthNorm, 1.35) * 0.82;
+  const frontSurge = Math.pow(depthNorm, 3) * 0.06;
+  const scale = 0.78 + depthNorm * 0.24 + frontSurge;
+  const distFromActive = Math.abs(idx - progress * maxIndex);
+  const verticalFade = Math.max(0.15, 1 - Math.max(0, distFromActive - 0.85) * 0.48);
+  const opacity = (0.35 + Math.pow(depthNorm, 1.2) * 0.65) * verticalFade;
   const rotateY = Math.max(
     -38,
     Math.min(38, Math.sin(rad) * 26 * (1 - 0.55 * branchMix)),
@@ -357,18 +356,8 @@ export function SpiralTreeGallery({
           style={{ perspective: '1200px', isolation: 'isolate' }}
         >
           <div className="relative grid w-full flex-1 grid-cols-1 items-center gap-8 lg:grid-cols-12">
-            {/* 3D Helical stage + central axis — GPU mask feathering softly dissolves cards at edges without hard cutoffs and keeps cards below chrome */}
-            <div
-              className="relative z-10 flex min-h-[58dvh] md:min-h-[82dvh] w-full items-center justify-center py-6 md:py-10 lg:col-span-9"
-              style={{
-                maskImage:
-                  'linear-gradient(to right, transparent 0%, black 11%, black 89%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 8%, black 90%, transparent 100%)',
-                WebkitMaskImage:
-                  'linear-gradient(to right, transparent 0%, black 11%, black 89%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 8%, black 90%, transparent 100%)',
-                maskComposite: 'intersect',
-                WebkitMaskComposite: 'source-in',
-              }}
-            >
+            {/* 3D Helical stage + central axis — unclipped and chronological so cards never cut off or overlap */}
+            <div className="relative z-10 flex min-h-[62dvh] md:min-h-[82dvh] w-full items-center justify-center overflow-visible py-8 md:py-12 lg:col-span-9">
               {/* Subtle radial axis depth glow behind the 1px hairline */}
               <div
                 ref={axisGlowRef}
@@ -455,7 +444,7 @@ export function SpiralTreeGallery({
                         opacity: Number(coords.opacity.toFixed(3)),
                         zIndex,
                       }}
-                      className="absolute w-[220px] sm:w-[270px] md:w-[340px] lg:w-[370px] will-change-[transform,opacity]"
+                      className="absolute w-[190px] sm:w-[230px] md:w-[270px] will-change-[transform,opacity]"
                     >
                       <TiltedCard
                         maxTilt={8}
