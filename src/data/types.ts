@@ -34,15 +34,33 @@ export interface ProfileData {
   socials: SocialLink[];
 }
 
+export interface ProjectGalleryImage {
+  url: string;
+  alt: string;
+  caption?: string;
+}
+
 export interface ProjectItem {
   id: string;
   index: string;
   title: string;
+  client: string;
   category: string;
   year: string;
+  aspectRatio: '4:5' | '16:10';
+  coverImage: string;
+  coverAlt: string;
   summary: string;
   role: string;
   deliverables: string[];
+  highlights: string[];
+  galleryImages: ProjectGalleryImage[];
+}
+
+export interface GallerySpatialPosition {
+  x: number;
+  y: number;
+  rotate: number;
 }
 
 export interface GalleryItem {
@@ -50,7 +68,10 @@ export interface GalleryItem {
   index: string;
   title: string;
   lookTitle: string;
+  shootDate: string;
+  caption: string;
   imageUrl: string;
   imageAlt: string;
   aspect: 'portrait' | 'landscape' | 'square';
+  spatial: GallerySpatialPosition;
 }
