@@ -112,25 +112,45 @@ function compileShader(
 
 export function SilkBackground() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const silkLayerRef = useRef<HTMLDivElement | null>(null);
+  const dotLayerRef = useRef<HTMLDivElement | null>(null);
+  const scrimLayerRef = useRef<HTMLDivElement | null>(null);
   const { activeLook, prefersReducedMotion } = useTheme();
   const [webglReady, setWebglReady] = useState(true);
-  const [scrollFactor, setScrollFactor] = useState(0);
 
   useEffect(() => {
     if (typeof window === 'undefined' || prefersReducedMotion) {
       return;
     }
 
-    const handleScroll = () => {
+    let rafPending = 0;
+
+    const applyScrollFactor = () => {
+      rafPending = 0;
       const threshold = Math.max(window.innerHeight * 0.65, 320);
-      const next = Math.min(Math.max(window.scrollY / threshold, 0), 1);
-      setScrollFactor(next);
+      const factor = Math.min(Math.max(window.scrollY / threshold, 0), 1);
+      if (silkLayerRef.current) {
+        silkLayerRef.current.style.opacity = (0.44 + factor * 0.1).toFixed(3);
+      }
+      if (dotLayerRef.current) {
+        dotLayerRef.current.style.opacity = (factor * 0.55).toFixed(3);
+      }
+      if (scrimLayerRef.current) {
+        scrimLayerRef.current.style.opacity = (factor * 0.5).toFixed(3);
+      }
     };
 
-    handleScroll();
+    const handleScroll = () => {
+      if (!rafPending) {
+        rafPending = window.requestAnimationFrame(applyScrollFactor);
+      }
+    };
+
+    applyScrollFactor();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => {
       window.removeEventListener('scroll', handleScroll);
+      if (rafPending) window.cancelAnimationFrame(rafPending);
     };
   }, [prefersReducedMotion]);
 
@@ -387,9 +407,8 @@ export function SilkBackground() {
     };
   }, [prefersReducedMotion]);
 
-  const silkOpacity = prefersReducedMotion ? 0.36 : 0.44 + scrollFactor * 0.1;
-  const silkBlurPx = prefersReducedMotion ? 24 : Math.round(scrollFactor * 40);
-  const dotOpacity = prefersReducedMotion ? 0.25 : scrollFactor * 0.55;
+  const silkOpacity = prefersReducedMotion ? 0.36 : 0.44;
+  const dotOpacity = prefersReducedMotion ? 0.25 : 0;
 
   return (
     <div
@@ -398,10 +417,10 @@ export function SilkBackground() {
       className="fixed inset-0 z-0 pointer-events-none"
     >
       <div
-        className="absolute inset-0 scale-105 transition-[opacity,filter] duration-300"
+        ref={silkLayerRef}
+        className="absolute inset-0 scale-105 will-change-[opacity]"
         style={{
           opacity: silkOpacity,
-          filter: `blur(${silkBlurPx}px)`,
           ...(webglReady
             ? undefined
             : {
@@ -413,7 +432,13 @@ export function SilkBackground() {
         <canvas ref={canvasRef} className="block h-full w-full" />
       </div>
       <div
-        className="absolute inset-0 transition-opacity duration-500"
+        ref={scrimLayerRef}
+        className="absolute inset-0 bg-black will-change-[opacity]"
+        style={{ opacity: prefersReducedMotion ? 0.35 : 0 }}
+      />
+      <div
+        ref={dotLayerRef}
+        className="absolute inset-0 will-change-[opacity]"
         style={{
           opacity: dotOpacity,
           backgroundImage:

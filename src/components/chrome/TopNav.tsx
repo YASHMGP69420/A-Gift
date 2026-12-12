@@ -13,18 +13,19 @@ import { useOptionalMotion } from '../../context/MotionContext';
 import { BIRTHDAY_DATA } from '../../data/birthday';
 import { PROFILE } from '../../data/profile';
 
-const NAV_LINKS = [
-  { href: '#projects', label: 'Works' },
-  { href: '#lookbook', label: 'Lookbook' },
-  { href: '#contact', label: 'Connect' },
-] as const;
-
 interface TopNavProps {
   introActive?: boolean;
 }
 
 export function TopNav({ introActive = false }: TopNavProps) {
   const { isBirthdayMode } = useMode();
+  const navLinks = [
+    { href: '#projects', label: 'Works' },
+    isBirthdayMode
+      ? { href: '#lookbook', label: 'Lookbook' }
+      : { href: '#practice', label: 'Practice' },
+    { href: '#contact', label: 'Connect' },
+  ] as const;
   const motionCtx = useOptionalMotion();
   const lenis = motionCtx?.lenis ?? null;
   const prefersReducedMotion = Boolean(useReducedMotion());
@@ -54,7 +55,6 @@ export function TopNav({ introActive = false }: TopNavProps) {
   );
   const height = useTransform(smooth, [0, 1], [38, 68]);
   const borderRadius = useTransform(smooth, [0, 1], [999, 0]);
-  const paddingX = useTransform(smooth, [0, 1], [20, 40]);
   const backgroundColor = useTransform(
     smooth,
     [0, 1],
@@ -89,12 +89,10 @@ export function TopNav({ introActive = false }: TopNavProps) {
           maxWidth: '100%',
           height,
           borderRadius,
-          paddingLeft: paddingX,
-          paddingRight: paddingX,
           backgroundColor,
           borderColor,
         }}
-        className="pointer-events-auto relative flex items-center justify-between border backdrop-blur-md overflow-hidden"
+        className="pointer-events-auto relative flex items-center justify-between border px-5 backdrop-blur-md overflow-hidden will-change-[width,height,border-radius] md:px-8"
       >
         <motion.div
           style={{ width: leftSlotWidth, opacity: leftSlotOpacity }}
@@ -121,7 +119,7 @@ export function TopNav({ introActive = false }: TopNavProps) {
           aria-label="Primary sections"
           className="flex items-center justify-center gap-3.5 md:gap-6 shrink-0"
         >
-          {NAV_LINKS.map((item) => (
+          {navLinks.map((item) => (
             <a
               key={item.href}
               href={item.href}

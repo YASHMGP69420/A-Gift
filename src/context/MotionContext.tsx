@@ -67,15 +67,29 @@ export function MotionProvider({ children }: MotionProviderProps) {
       return;
     }
 
-    const lenis = lenisRef.current?.lenis;
-    if (!lenis) {
-      return;
+    let attachedLenis: Lenis | null = null;
+
+    const attachLenis = (lenis: Lenis) => {
+      if (attachedLenis === lenis) {
+        return;
+      }
+      attachedLenis?.off('scroll', ScrollTrigger.update);
+      attachedLenis = lenis;
+      setLenisInstance(lenis);
+      lenis.on('scroll', ScrollTrigger.update);
+    };
+
+    const initialLenis = lenisRef.current?.lenis;
+    if (initialLenis) {
+      attachLenis(initialLenis);
     }
 
-    setLenisInstance(lenis);
-    lenis.on('scroll', ScrollTrigger.update);
-
     const update = (time: number) => {
+      const lenis = lenisRef.current?.lenis;
+      if (!lenis) {
+        return;
+      }
+      attachLenis(lenis);
       lenis.raf(time * 1000);
     };
 
@@ -83,7 +97,7 @@ export function MotionProvider({ children }: MotionProviderProps) {
     gsap.ticker.lagSmoothing(0);
 
     return () => {
-      lenis.off('scroll', ScrollTrigger.update);
+      attachedLenis?.off('scroll', ScrollTrigger.update);
       gsap.ticker.remove(update);
       setLenisInstance(null);
     };
@@ -130,7 +144,12 @@ export function MotionProvider({ children }: MotionProviderProps) {
         <ReactLenis
           ref={lenisRef}
           root
-          options={{ autoRaf: false, lerp: 0.08 }}
+          options={{
+            autoRaf: false,
+            lerp: 0.11,
+            wheelMultiplier: 1,
+            smoothWheel: true,
+          }}
         >
           {children}
         </ReactLenis>
@@ -147,4 +166,8 @@ export function useMotion(): MotionContextValue {
     throw new Error('useMotion must be used within a MotionProvider');
   }
   return ctx;
+}
+
+export function useOptionalMotion(): MotionContextValue | null {
+  return useContext(MotionContext);
 }

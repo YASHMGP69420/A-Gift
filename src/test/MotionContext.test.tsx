@@ -127,7 +127,12 @@ describe('MotionContext', () => {
     expect(screen.getByTestId('smooth-flag')).toHaveTextContent('true');
     expect(mocks.reactLenisPropsSpy).toHaveBeenCalledWith({
       root: true,
-      options: { autoRaf: false, lerp: 0.08 },
+      options: {
+        autoRaf: false,
+        lerp: 0.11,
+        wheelMultiplier: 1,
+        smoothWheel: true,
+      },
     });
     expect(mocks.tickerLagSmoothing).toHaveBeenCalledWith(0);
     expect(mocks.lenisInstance.on).toHaveBeenCalledWith(
