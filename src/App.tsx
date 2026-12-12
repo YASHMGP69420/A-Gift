@@ -92,6 +92,24 @@ function PortfolioShell() {
             icon: <Images className="h-4 w-4" aria-hidden="true" />,
             onClick: () => jumpTo('#lookbook'),
           },
+          {
+            id: 'works',
+            label: 'Works',
+            icon: <Briefcase className="h-4 w-4" aria-hidden="true" />,
+            onClick: () => jumpTo('#projects'),
+          },
+          {
+            id: 'about',
+            label: 'About',
+            icon: <User className="h-4 w-4" aria-hidden="true" />,
+            onClick: () => jumpTo('#about'),
+          },
+          {
+            id: 'practice',
+            label: 'Practice',
+            icon: <Layers className="h-4 w-4" aria-hidden="true" />,
+            onClick: () => jumpTo('#practice'),
+          },
         ]
       : [
           {
@@ -100,23 +118,19 @@ function PortfolioShell() {
             icon: <User className="h-4 w-4" aria-hidden="true" />,
             onClick: () => jumpTo('#about'),
           },
-        ]),
-    {
-      id: 'works',
-      label: 'Works',
-      icon: <Briefcase className="h-4 w-4" aria-hidden="true" />,
-      onClick: () => jumpTo('#projects'),
-    },
-    ...(!isBirthdayMode
-      ? [
+          {
+            id: 'works',
+            label: 'Works',
+            icon: <Briefcase className="h-4 w-4" aria-hidden="true" />,
+            onClick: () => jumpTo('#projects'),
+          },
           {
             id: 'practice',
             label: 'Practice',
             icon: <Layers className="h-4 w-4" aria-hidden="true" />,
             onClick: () => jumpTo('#practice'),
           },
-        ]
-      : []),
+        ]),
     {
       id: 'connect',
       label: 'Connect',
@@ -210,7 +224,8 @@ function PortfolioShell() {
           <AboutSection />
         )}
         <ProjectsShowcase />
-        {!isBirthdayMode && <PracticeShowcase />}
+        {isBirthdayMode && <AboutSection />}
+        <PracticeShowcase />
         <ContactFooter />
       </main>
     </ClickSpark>

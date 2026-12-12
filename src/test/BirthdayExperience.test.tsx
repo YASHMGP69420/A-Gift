@@ -105,9 +105,23 @@ describe('Phase 4: BirthdayExperience & CandleSurprise (BDAY-01..04, MODE-03)', 
       { timeout: 3000 },
     );
     expect(birthdaySection).toBeInTheDocument();
+    const projectsSection = screen.getByRole('region', {
+      name: 'Selected Works',
+    });
+    const aboutSection = screen.getByRole('region', { name: 'About Me' });
+    const practiceSection = screen.getByRole('region', {
+      name: 'Practice & Capabilities',
+    });
+    expect(aboutSection).toBeInTheDocument();
+    expect(practiceSection).toBeInTheDocument();
     expect(
-      screen.queryByRole('region', { name: 'Practice & Capabilities' }),
-    ).toBeNull();
+      projectsSection.compareDocumentPosition(aboutSection) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      aboutSection.compareDocumentPosition(practiceSection) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
     expect(
       screen.getByRole('heading', { name: 'Lookbook' }),
     ).toBeInTheDocument();
