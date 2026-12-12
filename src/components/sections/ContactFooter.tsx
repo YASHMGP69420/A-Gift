@@ -115,9 +115,9 @@ export function ContactFooter() {
     <footer
       id="contact"
       aria-label="Contact and Footer"
-      className="relative border-t border-[#4d4d4d] bg-black px-5 md:px-12 pt-20 pb-12"
+      className="relative border-t border-[#4d4d4d] bg-black px-5 md:px-10 lg:px-14 pt-12 pb-10 md:pt-16 md:pb-10"
     >
-      <div className="mx-auto max-w-[1344px] space-y-14">
+      <div className="mx-auto max-w-[1440px] space-y-10">
         <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-8 space-y-5">
             <p className="font-label text-xs uppercase tracking-[0.26em] text-[#c6c6c6]">
