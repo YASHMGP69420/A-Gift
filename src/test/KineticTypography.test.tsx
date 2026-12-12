@@ -105,9 +105,9 @@ describe('KineticTypography primitives', () => {
     expect(serifItems).toHaveLength(4);
     expect(groteskItems).toHaveLength(4);
 
-    expect(serifItems[0].className).toContain('font-display');
+    expect(serifItems[0].className).toContain('font-serif');
     expect(serifItems[0].className).toContain('italic');
-    expect(groteskItems[0].className).toContain('font-label');
+    expect(groteskItems[0].className).toContain('font-display');
   });
 
   it('ScrollVelocity renders a static centered divider strip under prefers-reduced-motion: reduce', () => {

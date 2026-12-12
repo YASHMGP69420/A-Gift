@@ -30,9 +30,9 @@ function wrap(min: number, max: number, value: number): number {
 
 function getItemClassName(variant: ScrollVelocityItem['variant']): string {
   if (variant === 'serif-outline') {
-    return 'font-display italic text-[clamp(28px,4.5vw,56px)] leading-none tracking-tight text-transparent [-webkit-text-stroke:1px_var(--accent-fg)]';
+    return 'font-serif italic font-normal uppercase text-[clamp(44px,6.5vw,96px)] leading-[0.9] tracking-[-0.02em] text-transparent [-webkit-text-stroke:1px_#ffffff]';
   }
-  return 'font-label text-xs md:text-sm font-semibold uppercase tracking-[0.22em] text-accent-soft';
+  return 'font-display font-bold uppercase text-[clamp(44px,6.5vw,96px)] leading-[0.9] tracking-[-0.02em] text-accent';
 }
 
 function MarqueeCopy({

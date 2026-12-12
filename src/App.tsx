@@ -1,7 +1,9 @@
 import { lazy, Suspense } from 'react';
 import { MotionConfig } from 'motion/react';
+import { FilmGrainOverlay } from './components/chrome/FilmGrainOverlay';
 import { MagneticCursor } from './components/chrome/MagneticCursor';
 import { SilkBackground } from './components/chrome/SilkBackground';
+import { TopNav } from './components/chrome/TopNav';
 import { ScrollVelocity } from './components/react-bits/ScrollVelocity';
 import { ContactFooter } from './components/sections/ContactFooter';
 import { HeroStage } from './components/sections/HeroStage';
@@ -21,12 +23,14 @@ function PortfolioShell() {
   return (
     <>
       <SilkBackground />
+      <FilmGrainOverlay />
+      <TopNav />
       <MagneticCursor />
       <main className="relative z-10">
         <HeroStage />
         <section
           aria-label="Editorial Marquee"
-          className="border-y border-[rgba(250,248,245,0.12)] bg-surface/60 backdrop-blur-xs py-6 md:py-8 space-y-4 overflow-hidden"
+          className="border-y border-[#4d4d4d] bg-black/50 backdrop-blur-[4px] py-6 md:py-8 space-y-4 overflow-hidden"
         >
           <ScrollVelocity
             baseVelocity={-24}
