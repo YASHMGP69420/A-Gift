@@ -301,7 +301,7 @@ export function HeroStage({
               <div
                 role="group"
                 aria-label="Editorial look switcher"
-                className="inline-flex flex-nowrap items-center gap-1 whitespace-nowrap rounded-[500px] border border-[#4d4d4d] bg-black/50 backdrop-blur-[4px] px-3 py-1.5"
+                className="inline-flex flex-nowrap items-center gap-1 whitespace-nowrap rounded-[500px] border border-[#4d4d4d] bg-black/70 px-3 py-1.5"
               >
                 {looks.map((look, index) => {
                   const isActive = index === activeLookIndex;

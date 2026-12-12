@@ -184,7 +184,7 @@ export function SilkBackground() {
     }
 
     const isFinePointer = window.matchMedia?.('(pointer: fine)').matches ?? false;
-    const dpr = isFinePointer ? Math.min(window.devicePixelRatio || 1, 1.5) : 1;
+    const dpr = isFinePointer ? Math.min(window.devicePixelRatio || 1, 1.0) : 0.75;
 
     let gl: WebGLRenderingContext | null = null;
     try {
@@ -338,6 +338,14 @@ export function SilkBackground() {
     let lastTime = 0;
 
     const animate = (time: number) => {
+      if (lastTime !== 0 && time - lastTime < 32) {
+        if (!document.hidden) {
+          rafId = window.requestAnimationFrame(animate);
+        } else {
+          rafId = null;
+        }
+        return;
+      }
       const dt = lastTime === 0 ? 0.016 : Math.min((time - lastTime) / 1000, 0.1);
       lastTime = time;
 

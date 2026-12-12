@@ -427,7 +427,7 @@ export function CandleSurprise() {
               {isExtinguished && (
                 <div
                   data-testid="wish-reveal"
-                  className="rounded-[12px] border border-[#4d4d4d] bg-black/50 backdrop-blur-[4px] px-[28px] py-8 text-left"
+                  className="rounded-[12px] border border-[#4d4d4d] bg-black/70 px-[28px] py-8 text-left"
                 >
                   <div className="inline-flex items-center gap-2 font-label text-[11px] font-normal uppercase tracking-[0.18em] text-[#c6c6c6]">
                     <Sparkles className="h-3.5 w-3.5 text-[#c6c6c6]" aria-hidden="true" />
@@ -469,7 +469,7 @@ export function CandleSurprise() {
             onPointerUp={handleStagePointerRelease}
             onPointerCancel={handleStagePointerRelease}
             onPointerLeave={handleStagePointerLeave}
-            className="relative touch-pan-y select-none overflow-hidden rounded-[12px] border border-[#4d4d4d] bg-black/50 backdrop-blur-[4px] px-6 sm:px-10 pt-14 pb-8 md:pt-16 md:pb-10"
+            className="relative touch-pan-y select-none overflow-hidden rounded-[12px] border border-[#4d4d4d] bg-black/70 px-6 sm:px-10 pt-14 pb-8 md:pt-16 md:pb-10"
           >
             {/* 01/07 Dusk Violet + Champagne Portal Ring Glow (Spike 002) */}
             <div

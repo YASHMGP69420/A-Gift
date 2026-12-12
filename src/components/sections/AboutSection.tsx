@@ -70,7 +70,7 @@ export function AboutSection() {
         <div className="lg:col-span-8">
           <SpotlightCard
             spotlightColor={spotlightTint}
-            className="rounded-[12px] border border-[#4d4d4d] bg-black/50 p-6 backdrop-blur-[4px] md:p-8 lg:p-10"
+            className="rounded-[12px] border border-[#4d4d4d] bg-black/50 p-6 md:p-8 lg:p-10"
           >
             <ScrollReveal
               text={ABOUT_BIO}

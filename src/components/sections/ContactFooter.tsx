@@ -171,7 +171,7 @@ export function ContactFooter() {
             {PROFILE.socials.map((social) => (
               <li key={social.label}>
                 <Magnet maxPull={6} className="block">
-                  <SpotlightCard className="rounded-[12px] border border-[#4d4d4d] bg-black/50 backdrop-blur-[4px]">
+                  <SpotlightCard className="rounded-[12px] border border-[#4d4d4d] bg-black/70">
                     <a
                       href={social.href}
                       target="_blank"
@@ -234,7 +234,7 @@ export function ContactFooter() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 right-6 z-40 inline-flex items-center gap-2.5 rounded-[500px] border border-[#4d4d4d] bg-black/80 backdrop-blur-[4px] px-5 py-3 font-label text-xs uppercase tracking-[0.16em] text-[#ffffff]"
+          className="fixed bottom-6 right-6 z-40 inline-flex items-center gap-2.5 rounded-[500px] border border-[#4d4d4d] bg-black/80 px-5 py-3 font-label text-xs uppercase tracking-[0.16em] text-[#ffffff]"
         >
           <Check className="h-4 w-4 text-[#ffffff]" aria-hidden="true" />
           <span>{toast.message}</span>

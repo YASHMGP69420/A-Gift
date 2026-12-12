@@ -215,7 +215,7 @@ export function ProjectsShowcase() {
               <div
                 role="group"
                 aria-label="Projects view mode"
-                className="inline-flex items-center rounded-[500px] border border-[#4d4d4d] bg-black/60 p-1 backdrop-blur-[4px]"
+                className="inline-flex items-center rounded-[500px] border border-[#4d4d4d] bg-black/60 p-1"
               >
                 <button
                   type="button"
@@ -297,7 +297,7 @@ export function ProjectsShowcase() {
                           onClick={(event) =>
                             handleOpenProject(project, event.currentTarget)
                           }
-                          className="group block min-h-[44px] w-full rounded-[12px] border border-[#4d4d4d] bg-black/50 px-[28px] py-5 text-left backdrop-blur-[4px] transition-[opacity,transform,border-color] duration-300 ease-out hover:-translate-y-1 hover:border-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                          className="group block min-h-[44px] w-full rounded-[12px] border border-[#4d4d4d] bg-black/50 px-[28px] py-5 text-left transition-[opacity,transform,border-color] duration-300 ease-out hover:-translate-y-1 hover:border-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                         >
                           <div
                             className={`relative max-h-[54dvh] w-full overflow-hidden rounded-[12px] border border-[#4d4d4d]/60 bg-black ${aspectClass}`}

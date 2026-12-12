@@ -44,7 +44,7 @@ export function BirthdayTribute() {
           {BIRTHDAY_DATA.memoryNotes.map((item) => (
             <SpotlightCard
               key={item.id}
-              className="rounded-[12px] border border-[#4d4d4d] bg-black/50 backdrop-blur-[4px] transition-transform duration-300 ease-out hover:-translate-y-1"
+              className="rounded-[12px] border border-[#4d4d4d] bg-black/70 transition-transform duration-300 ease-out hover:-translate-y-1"
             >
               <article className="px-[28px] py-7 flex flex-col justify-between gap-4 h-full">
                 <div className="flex items-center justify-between gap-2 font-label text-[11px] uppercase tracking-[0.16em] text-[#999999]">

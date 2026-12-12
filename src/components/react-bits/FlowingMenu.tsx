@@ -52,7 +52,7 @@ export function FlowingMenu({
                 setActiveId((prev) => (prev === item.id ? null : prev))
               }
               onClick={(event) => onSelect(item, event.currentTarget)}
-              className="group relative flex min-h-[64px] w-full items-center justify-between gap-4 overflow-hidden rounded-[12px] border border-[#4d4d4d] bg-black/50 px-5 py-4 text-left backdrop-blur-[4px] transition-colors duration-300 hover:border-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:px-7 md:py-5"
+              className="group relative flex min-h-[64px] w-full items-center justify-between gap-4 overflow-hidden rounded-[12px] border border-[#4d4d4d] bg-black/50 px-5 py-4 text-left transition-colors duration-300 hover:border-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:px-7 md:py-5"
             >
               <div className="relative z-10 flex min-w-0 items-baseline gap-4 md:gap-6">
                 <span className="shrink-0 font-label text-[11px] font-medium uppercase tracking-[0.16em] text-accent">
@@ -79,7 +79,7 @@ export function FlowingMenu({
                 <div
                   aria-hidden="true"
                   data-testid={`flowing-menu-marquee-${item.id}`}
-                  className="pointer-events-none absolute inset-0 z-20 flex items-center overflow-hidden bg-[#343755]/90 backdrop-blur-[4px]"
+                  className="pointer-events-none absolute inset-0 z-20 flex items-center overflow-hidden bg-[#343755]/90"
                 >
                   {prefersReducedMotion ? (
                     <div className="flex w-full items-center justify-center gap-5 px-6">

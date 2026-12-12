@@ -161,7 +161,7 @@ export function LookbookGallery() {
           <div
             role="group"
             aria-label="Lookbook view mode"
-            className="inline-flex w-fit items-center rounded-[500px] border border-[#4d4d4d] bg-black/50 p-1 backdrop-blur-[4px]"
+            className="inline-flex w-fit items-center rounded-[500px] border border-[#4d4d4d] bg-black/50 p-1"
           >
             <button
               type="button"
@@ -218,7 +218,7 @@ export function LookbookGallery() {
                   data-cursor-label={item.title}
                   onClick={(event) => handleOpenFrame(idx, event.currentTarget)}
                   aria-label={`Inspect ${item.title} (${item.shootDate})`}
-                  className="group relative block w-full overflow-hidden rounded-[12px] border border-[#4d4d4d] bg-black/50 backdrop-blur-[4px] text-left transition-[transform,border-color] duration-300 ease-out hover:-translate-y-1 hover:border-white/60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-primary)]"
+                  className="group relative block w-full overflow-hidden rounded-[12px] border border-[#4d4d4d] bg-black/70 text-left transition-[transform,border-color] duration-300 ease-out hover:-translate-y-1 hover:border-white/60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-primary)]"
                 >
                   <div className={`w-full overflow-hidden ${getAspectClass(item.aspect)}`}>
                     <img

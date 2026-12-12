@@ -118,7 +118,7 @@ export function PracticeShowcase() {
           </p>
         </div>
 
-        <div className="inline-flex items-center gap-2 self-start md:self-auto rounded-[500px] border border-[#4d4d4d] bg-black/50 backdrop-blur-[4px] px-4 py-2 font-label text-[11px] font-semibold uppercase tracking-[0.18em] text-[#c6c6c6]">
+        <div className="inline-flex items-center gap-2 self-start md:self-auto rounded-[500px] border border-[#4d4d4d] bg-black/70 px-4 py-2 font-label text-[11px] font-semibold uppercase tracking-[0.18em] text-[#c6c6c6]">
           <span
             aria-hidden="true"
             className="h-1.5 w-1.5 rounded-full bg-accent"
@@ -205,7 +205,7 @@ export function PracticeShowcase() {
           >
             <SpotlightCard
               spotlightColor={spotlightTint}
-              className="h-full rounded-[12px] border border-[#4d4d4d] bg-black/50 backdrop-blur-[4px]"
+              className="h-full rounded-[12px] border border-[#4d4d4d] bg-black/70"
             >
               <motion.div
                 key={activeDiscipline.id}

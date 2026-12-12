@@ -423,12 +423,12 @@ export function SpiralTreeGallery({
               onClick={() => stepToIndex(activeIndex - 1)}
               disabled={activeIndex <= 0}
               aria-label="Previous spiral frame"
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[500px] border border-[#4d4d4d] bg-black/50 px-4 text-[#ffffff] backdrop-blur-[4px] transition-colors hover:border-white disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[500px] border border-[#4d4d4d] bg-black/50 px-4 text-[#ffffff] transition-colors hover:border-white disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
 
-            <div className="flex items-center gap-3 rounded-[500px] border border-[#4d4d4d] bg-black/50 px-5 py-2 backdrop-blur-[4px]">
+            <div className="flex items-center gap-3 rounded-[500px] border border-[#4d4d4d] bg-black/50 px-5 py-2">
               <span
                 data-testid="spiral-active-indicator"
                 className="font-display text-base font-bold uppercase tracking-[0.16em] text-[#ffffff]"
@@ -442,7 +442,7 @@ export function SpiralTreeGallery({
               onClick={() => stepToIndex(activeIndex + 1)}
               disabled={activeIndex >= maxIndex}
               aria-label="Next spiral frame"
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[500px] border border-[#4d4d4d] bg-black/50 px-4 text-[#ffffff] backdrop-blur-[4px] transition-colors hover:border-white disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[500px] border border-[#4d4d4d] bg-black/50 px-4 text-[#ffffff] transition-colors hover:border-white disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -468,7 +468,7 @@ export function SpiralTreeGallery({
                 data-cursor-label={item.title}
                 onClick={(event) => handleFrameClick(item, event)}
                 aria-label={`Inspect ${item.title} (${item.shootDate})`}
-                className="group w-[78vw] max-w-[320px] shrink-0 snap-center overflow-hidden rounded-[12px] border border-[#4d4d4d] bg-black/50 backdrop-blur-[4px] text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-primary)]"
+                className="group w-[78vw] max-w-[320px] shrink-0 snap-center overflow-hidden rounded-[12px] border border-[#4d4d4d] bg-black/70 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-primary)]"
               >
                 <div className={`w-full overflow-hidden ${getAspectClass(item.aspect)}`}>
                   <img
@@ -505,12 +505,12 @@ export function SpiralTreeGallery({
               onClick={() => stepToIndex(activeIndex - 1)}
               disabled={activeIndex <= 0}
               aria-label="Previous spiral frame"
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[500px] border border-[#4d4d4d] bg-black/50 px-4 text-[#ffffff] backdrop-blur-[4px] transition-colors hover:border-white disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[500px] border border-[#4d4d4d] bg-black/50 px-4 text-[#ffffff] transition-colors hover:border-white disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
 
-            <div className="flex items-center gap-3 rounded-[500px] border border-[#4d4d4d] bg-black/50 px-5 py-2 backdrop-blur-[4px]">
+            <div className="flex items-center gap-3 rounded-[500px] border border-[#4d4d4d] bg-black/50 px-5 py-2">
               <span
                 data-testid="spiral-active-indicator"
                 className="font-display text-base font-bold uppercase tracking-[0.16em] text-[#ffffff]"
@@ -524,7 +524,7 @@ export function SpiralTreeGallery({
               onClick={() => stepToIndex(activeIndex + 1)}
               disabled={activeIndex >= maxIndex}
               aria-label="Next spiral frame"
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[500px] border border-[#4d4d4d] bg-black/50 px-4 text-[#ffffff] backdrop-blur-[4px] transition-colors hover:border-white disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[500px] border border-[#4d4d4d] bg-black/50 px-4 text-[#ffffff] transition-colors hover:border-white disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
