@@ -5,7 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowDown, Pause, Play, Sparkles } from 'lucide-react';
 import { useMode } from '../../context/ModeContext';
-import { useTheme } from '../../context/ThemeContext';
+import { getSelectionForeground, useTheme } from '../../context/ThemeContext';
 import { BIRTHDAY_DATA } from '../../data/birthday';
 import { PROFILE } from '../../data/profile';
 import { BlurText } from '../react-bits/BlurText';
@@ -295,6 +295,8 @@ export function HeroStage({
               >
                 {looks.map((look, index) => {
                   const isActive = index === activeLookIndex;
+                  const lookAccent = look.palette.accentPrimary;
+                  const lookContrastFg = getSelectionForeground(lookAccent);
                   return (
                     <Magnet key={look.id} maxPull={8}>
                       <button
@@ -303,17 +305,33 @@ export function HeroStage({
                         onClick={() => selectLook(index)}
                         aria-label={`Select look ${look.index}: ${look.title}`}
                         aria-pressed={isActive}
-                        className={`relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2 font-label text-[12px] font-bold uppercase tracking-[0.16em] transition-colors duration-200 ease-out focus-visible:outline-2 focus-visible:outline-accent-soft rounded-[500px] ${
+                        style={
                           isActive
-                            ? 'bg-[#343755] text-[#ffffff]'
-                            : 'text-[#c6c6c6] hover:text-[#ffffff]'
+                            ? {
+                                backgroundColor: lookAccent,
+                                color: lookContrastFg,
+                              }
+                            : undefined
+                        }
+                        className={`relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 px-2.5 font-label text-[12px] font-bold uppercase tracking-[0.16em] transition-all duration-300 ease-out focus-visible:outline-2 focus-visible:outline-accent-soft rounded-[500px] ${
+                          isActive
+                            ? ''
+                            : 'text-[#c6c6c6] hover:text-[#ffffff] hover:bg-white/10'
                         }`}
                       >
+                        {!isActive && (
+                          <span
+                            aria-hidden="true"
+                            style={{ backgroundColor: lookAccent }}
+                            className="h-1.5 w-1.5 rounded-full opacity-80"
+                          />
+                        )}
                         <span>{look.index}</span>
                         {isActive && (
                           <span
                             aria-hidden="true"
-                            className="absolute bottom-1.5 left-3 right-3 h-[2px] overflow-hidden bg-white/20 rounded-[500px]"
+                            style={{ backgroundColor: `${lookContrastFg}33` }}
+                            className="absolute bottom-1.5 left-3 right-3 h-[2px] overflow-hidden rounded-[500px]"
                           >
                             {isAutoAdvanceActive && !prefersReducedMotion ? (
                               <motion.span
@@ -321,11 +339,17 @@ export function HeroStage({
                                 initial={{ scaleX: 0 }}
                                 animate={{ scaleX: 1 }}
                                 transition={{ duration: 2, ease: 'linear' }}
-                                style={{ transformOrigin: 'left center' }}
-                                className="block h-full w-full bg-accent"
+                                style={{
+                                  transformOrigin: 'left center',
+                                  backgroundColor: lookContrastFg,
+                                }}
+                                className="block h-full w-full"
                               />
                             ) : (
-                              <span className="block h-full w-full bg-accent" />
+                              <span
+                                style={{ backgroundColor: lookContrastFg }}
+                                className="block h-full w-full"
+                              />
                             )}
                           </span>
                         )}

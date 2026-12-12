@@ -36,6 +36,25 @@ export interface ThemeProviderProps {
   intervalMs?: number;
 }
 
+export function getSelectionForeground(
+  accentHex: string,
+  darkFallback = '#09090A',
+  lightFallback = '#FFFFFF',
+): string {
+  const cleaned = accentHex.trim().replace(/^#/, '');
+  if (!/^[0-9a-fA-F]{6}$/.test(cleaned)) {
+    return darkFallback;
+  }
+  const r = parseInt(cleaned.slice(0, 2), 16) / 255;
+  const g = parseInt(cleaned.slice(2, 4), 16) / 255;
+  const b = parseInt(cleaned.slice(4, 6), 16) / 255;
+  const toLinear = (c: number) =>
+    c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  const luminance =
+    0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+  return luminance > 0.36 ? darkFallback : lightFallback;
+}
+
 export function ThemeProvider({
   children,
   looks = HERO_LOOKS,
@@ -103,6 +122,14 @@ export function ThemeProvider({
     root.setProperty('--accent-primary', activeLook.palette.accentPrimary);
     root.setProperty('--accent-secondary', activeLook.palette.accentSecondary);
     root.setProperty('--accent-fg', activeLook.palette.accentFg);
+    root.setProperty(
+      '--selection-fg',
+      getSelectionForeground(
+        activeLook.palette.accentPrimary,
+        activeLook.palette.surfaceTint,
+        activeLook.palette.accentFg,
+      ),
+    );
   }, [activeLook]);
 
   // Pause auto-advance when tab is backgrounded to avoid drift
