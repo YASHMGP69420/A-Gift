@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MotionConfig } from 'motion/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -77,24 +77,24 @@ describe('LookbookGallery & LookbookLightbox (SHOW-04)', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders Lookbook heading, defaults to Spatial view on desktop, and toggles to Grid view', () => {
+  it('renders Lookbook heading, defaults to Gallery (CircularGallery) view, and toggles to Grid view', () => {
     renderLookbook();
 
     expect(screen.getByRole('heading', { name: 'Lookbook' })).toBeInTheDocument();
 
-    const spatialBtn = screen.getByRole('button', { name: /Spatial/i });
-    const gridBtn = screen.getByRole('button', { name: /Grid/i });
+    const galleryBtn = screen.getByRole('button', { name: /^Gallery$/i });
+    const gridBtn = screen.getByRole('button', { name: /^Grid$/i });
 
-    expect(spatialBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(galleryBtn).toHaveAttribute('aria-pressed', 'true');
     expect(gridBtn).toHaveAttribute('aria-pressed', 'false');
-    expect(screen.getByTestId('lookbook-spatial-stage')).toBeInTheDocument();
+    expect(screen.getByTestId('lookbook-circular-stage')).toBeInTheDocument();
     expect(
-      screen.getByTestId(`spatial-frame-${GALLERY_ITEMS[0].id}`),
+      screen.getByTestId(`circular-frame-${GALLERY_ITEMS[0].id}`),
     ).toHaveAttribute('data-cursor', 'DRAG');
 
     fireEvent.click(gridBtn);
 
-    expect(spatialBtn).toHaveAttribute('aria-pressed', 'false');
+    expect(galleryBtn).toHaveAttribute('aria-pressed', 'false');
     expect(gridBtn).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByTestId('lookbook-grid')).toBeInTheDocument();
     expect(
@@ -104,12 +104,46 @@ describe('LookbookGallery & LookbookLightbox (SHOW-04)', () => {
     ).toHaveAttribute('data-cursor', 'VIEW');
   });
 
-  it('renders a touch-draggable snap deck on coarse/mobile pointers', () => {
-    mockMedia({ hoverFine: false, reducedMotion: false });
+  it('supports Next/Prev plate stepping, wheel scrolling, and suppresses accidental click after drag', () => {
     renderLookbook();
 
-    expect(screen.getByTestId('lookbook-touch-deck')).toBeInTheDocument();
-    expect(screen.queryByTestId('lookbook-spatial-stage')).not.toBeInTheDocument();
+    const indicator = screen.getByTestId('circular-active-indicator');
+    expect(indicator).toHaveTextContent(`01 / 0${GALLERY_ITEMS.length}`);
+
+    const nextPlateBtn = screen.getByRole('button', { name: 'Next gallery plate' });
+    const prevPlateBtn = screen.getByRole('button', { name: 'Previous gallery plate' });
+
+    expect(prevPlateBtn).toBeDisabled();
+    fireEvent.click(nextPlateBtn);
+    expect(indicator).toHaveTextContent(`02 / 0${GALLERY_ITEMS.length}`);
+    expect(prevPlateBtn).not.toBeDisabled();
+
+    fireEvent.click(prevPlateBtn);
+    expect(indicator).toHaveTextContent(`01 / 0${GALLERY_ITEMS.length}`);
+
+    // Wheel scroll advances active plate
+    const firstFrame = screen.getByTestId(`circular-frame-${GALLERY_ITEMS[0].id}`);
+    fireEvent.wheel(firstFrame, { deltaY: 240 });
+    expect(indicator).toHaveTextContent(`02 / 0${GALLERY_ITEMS.length}`);
+
+    // Drag > 6px suppresses click-to-open
+    fireEvent.pointerDown(firstFrame, { pointerType: 'mouse', button: 0, clientX: 300 });
+    fireEvent.pointerMove(firstFrame, { pointerType: 'mouse', clientX: 200 });
+    fireEvent.pointerUp(firstFrame, { pointerType: 'mouse', clientX: 200 });
+    fireEvent.click(firstFrame);
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('renders calm horizontal snap strip under prefers-reduced-motion: reduce', () => {
+    mockMedia({ hoverFine: true, reducedMotion: true });
+    renderLookbook();
+
+    expect(screen.getByTestId('lookbook-circular-stage')).toBeInTheDocument();
+    expect(screen.getByTestId('lookbook-circular-reduced-strip')).toBeInTheDocument();
+    expect(
+      screen.getByTestId(`circular-frame-${GALLERY_ITEMS[0].id}`),
+    ).toHaveAttribute('data-cursor', 'DRAG');
   });
 
   it('displays shoot dates and captions for frames from gallery data', () => {
@@ -133,25 +167,25 @@ describe('LookbookGallery & LookbookLightbox (SHOW-04)', () => {
     const dialog = screen.getByRole('dialog');
     expect(dialog).toHaveAttribute('aria-modal', 'true');
     expect(mocks.stopScroll).toHaveBeenCalledTimes(1);
-    expect(screen.getByText(`01 / 0${GALLERY_ITEMS.length}`)).toBeInTheDocument();
+    expect(within(dialog).getByText(`01 / 0${GALLERY_ITEMS.length}`)).toBeInTheDocument();
 
     // Next button -> frame 02
-    fireEvent.click(screen.getByRole('button', { name: 'Next lookbook frame' }));
-    expect(screen.getByText(`02 / 0${GALLERY_ITEMS.length}`)).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Next lookbook frame' }));
+    expect(within(dialog).getByText(`02 / 0${GALLERY_ITEMS.length}`)).toBeInTheDocument();
 
     // Prev button -> frame 01
-    fireEvent.click(screen.getByRole('button', { name: 'Previous lookbook frame' }));
-    expect(screen.getByText(`01 / 0${GALLERY_ITEMS.length}`)).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Previous lookbook frame' }));
+    expect(within(dialog).getByText(`01 / 0${GALLERY_ITEMS.length}`)).toBeInTheDocument();
 
     // ArrowLeft wraps to last frame (06)
     fireEvent.keyDown(window, { key: 'ArrowLeft' });
     expect(
-      screen.getByText(`0${GALLERY_ITEMS.length} / 0${GALLERY_ITEMS.length}`),
+      within(dialog).getByText(`0${GALLERY_ITEMS.length} / 0${GALLERY_ITEMS.length}`),
     ).toBeInTheDocument();
 
     // ArrowRight wraps back to first frame (01)
     fireEvent.keyDown(window, { key: 'ArrowRight' });
-    expect(screen.getByText(`01 / 0${GALLERY_ITEMS.length}`)).toBeInTheDocument();
+    expect(within(dialog).getByText(`01 / 0${GALLERY_ITEMS.length}`)).toBeInTheDocument();
 
     // Escape closes dialog, calls startScroll(), and restores focus to trigger
     fireEvent.keyDown(window, { key: 'Escape' });
