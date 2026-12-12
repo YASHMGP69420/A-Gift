@@ -3,12 +3,15 @@ import { Grid2x2, Orbit } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { GALLERY_ITEMS } from '../../data/gallery';
 import type { GalleryItem } from '../../data/types';
-import { CircularGallery } from '../react-bits/CircularGallery';
+import {
+  SpiralTreeGallery,
+  type SpiralTreeGalleryItem,
+} from '../react-bits/SpiralTreeGallery';
 import { ShinyText } from '../react-bits/ShinyText';
 import { SplitText } from '../react-bits/SplitText';
 import { LookbookLightbox } from './LookbookLightbox';
 
-type LookbookViewMode = 'gallery' | 'grid';
+type LookbookViewMode = 'spiral' | 'grid';
 
 const HOVER_FINE_QUERY = '(hover: hover) and (pointer: fine)';
 
@@ -57,7 +60,7 @@ export function LookbookGallery() {
   const { prefersReducedMotion } = useTheme();
   const isHoverFine = useIsHoverFine();
 
-  const [viewMode, setViewMode] = useState<LookbookViewMode>('gallery');
+  const [viewMode, setViewMode] = useState<LookbookViewMode>('spiral');
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
   const returnFocusRef = useRef<HTMLElement | null>(null);
@@ -65,6 +68,16 @@ export function LookbookGallery() {
   const handleOpenFrame = (index: number, triggerElement: HTMLElement) => {
     returnFocusRef.current = triggerElement;
     setActiveIndex(index);
+  };
+
+  const handleSelectSpiralFrame = (
+    frame: SpiralTreeGalleryItem,
+    triggerElement: HTMLElement,
+  ) => {
+    const matchedIndex = GALLERY_ITEMS.findIndex((item) => item.id === frame.id);
+    if (matchedIndex !== -1) {
+      handleOpenFrame(matchedIndex, triggerElement);
+    }
   };
 
   const handleCloseLightbox = () => {
@@ -78,7 +91,7 @@ export function LookbookGallery() {
       className="relative overflow-hidden px-5 py-24 md:px-12 md:py-36 text-[#ffffff]"
     >
       <div className="relative mx-auto max-w-[1344px]">
-        {/* Section header + Gallery/Grid 500px pill toggle */}
+        {/* Section header + Spiral/Grid 500px pill toggle */}
         <div className="mb-10 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between md:mb-14">
           <div>
             <span className="font-label text-[11px] font-normal uppercase tracking-[0.2em]">
@@ -100,16 +113,16 @@ export function LookbookGallery() {
           >
             <button
               type="button"
-              onClick={() => setViewMode('gallery')}
-              aria-pressed={viewMode === 'gallery'}
+              onClick={() => setViewMode('spiral')}
+              aria-pressed={viewMode === 'spiral'}
               className={`inline-flex min-h-[44px] items-center gap-2 rounded-[500px] px-[18px] py-[4px] font-label text-[14px] font-bold uppercase tracking-[0.1em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] ${
-                viewMode === 'gallery'
+                viewMode === 'spiral'
                   ? 'bg-[#343755] text-[#ffffff]'
                   : 'text-[#c6c6c6] hover:text-[#ffffff]'
               }`}
             >
               <Orbit className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Gallery</span>
+              <span>Spiral</span>
             </button>
 
             <button
@@ -128,12 +141,12 @@ export function LookbookGallery() {
           </div>
         </div>
 
-        {/* Gallery Mode (CircularGallery) OR Grid Mode */}
-        {viewMode === 'gallery' ? (
-          <CircularGallery
+        {/* Spiral Mode (SpiralTreeGallery) OR Grid Mode */}
+        {viewMode === 'spiral' ? (
+          <SpiralTreeGallery
             items={GALLERY_ITEMS}
             reducedMotion={prefersReducedMotion}
-            onSelect={handleOpenFrame}
+            onSelect={handleSelectSpiralFrame}
           />
         ) : (
           <div
