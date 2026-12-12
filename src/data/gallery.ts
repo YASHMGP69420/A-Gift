@@ -1,6 +1,6 @@
 import type { GalleryItem } from './types';
 
-export const GALLERY_ITEMS: GalleryItem[] = [
+const SEED_PLATES: readonly GalleryItem[] = [
   {
     id: 'frame-01',
     index: '01',
@@ -86,3 +86,23 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     spatial: { x: 3, y: 4, rotate: 1.2 },
   },
 ];
+
+const PLACEHOLDER_COUNT = 6;
+
+export const GALLERY_ITEMS: GalleryItem[] = Array.from(
+  { length: PLACEHOLDER_COUNT },
+  (_, idx) => {
+    const seed = SEED_PLATES[idx % SEED_PLATES.length]!;
+    if (idx < SEED_PLATES.length) {
+      return seed;
+    }
+    const num = String(idx + 1).padStart(2, '0');
+    return {
+      ...seed,
+      id: `frame-${num}`,
+      index: num,
+      title: `${seed.lookTitle} · Plate ${num}`,
+      imageAlt: `${seed.lookTitle} Plate ${num} editorial study`,
+    };
+  },
+);

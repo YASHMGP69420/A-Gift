@@ -106,7 +106,7 @@ describe('LookbookGallery & LookbookLightbox (SHOW-04)', () => {
     document.documentElement.style.cssText = '';
   });
 
-  it('renders Spiral-only Lookbook with morphing branch connectors, 01 / 06 counter, and no Stack/Grid toggles', () => {
+  it('renders Spiral-only Lookbook with morphing branch connectors, 01 / 50 counter, and no Stack/Grid toggles', () => {
     renderLookbook();
 
     expect(
@@ -117,7 +117,9 @@ describe('LookbookGallery & LookbookLightbox (SHOW-04)', () => {
     expect(spiralStage).toBeInTheDocument();
     expect(screen.getByTestId('spiral-axis-hairline')).toBeInTheDocument();
     expect(screen.getByTestId('spiral-branch-svg')).toBeInTheDocument();
-    expect(screen.getByTestId('spiral-active-indicator')).toHaveTextContent('01 / 06');
+    expect(screen.getByTestId('spiral-active-indicator')).toHaveTextContent(
+      `01 / ${String(GALLERY_ITEMS.length).padStart(2, '0')}`,
+    );
     expect(screen.queryByRole('button', { name: 'Grid' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Stack' })).toBeNull();
     expect(screen.queryByTestId('lookbook-grid')).not.toBeInTheDocument();
@@ -149,7 +151,9 @@ describe('LookbookGallery & LookbookLightbox (SHOW-04)', () => {
     const nextButton = screen.getByRole('button', { name: 'Next spiral frame' });
     fireEvent.click(nextButton);
 
-    expect(screen.getByTestId('spiral-active-indicator')).toHaveTextContent('02 / 06');
+    expect(screen.getByTestId('spiral-active-indicator')).toHaveTextContent(
+      `02 / ${String(GALLERY_ITEMS.length).padStart(2, '0')}`,
+    );
     expect(frame2.className).toContain('grayscale-0');
     expect(
       document.documentElement.style.getPropertyValue('--accent-primary'),

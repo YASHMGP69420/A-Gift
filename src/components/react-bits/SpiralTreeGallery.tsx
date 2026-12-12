@@ -42,7 +42,7 @@ export interface SpiralTreeGalleryProps {
 }
 
 const DESKTOP_MEDIA_QUERY = '(min-width: 768px)';
-const TOTAL_HELIX_SWEEP_DEG = 540;
+const DEGREES_PER_ITEM = 72;
 const DESKTOP_HELIX_RADIUS_X = 355;
 const DESKTOP_HELIX_RADIUS_Z = 220;
 const DESKTOP_HELIX_VERTICAL_STEP = 160;
@@ -76,8 +76,9 @@ function computeMorphCardCoords(
   const signedDist = idx - progress * maxIndex;
   const absDist = Math.abs(signedDist);
 
-  const baseAngleDeg = maxIndex > 0 ? (idx / maxIndex) * TOTAL_HELIX_SWEEP_DEG : 0;
-  const helixRotationDeg = progress * TOTAL_HELIX_SWEEP_DEG;
+  const totalSweepDeg = Math.max(540, maxIndex * DEGREES_PER_ITEM);
+  const baseAngleDeg = maxIndex > 0 ? (idx / maxIndex) * totalSweepDeg : 0;
+  const helixRotationDeg = progress * totalSweepDeg;
   const angleDeg = baseAngleDeg - helixRotationDeg;
   const rad = (angleDeg * Math.PI) / 180;
 
@@ -211,27 +212,35 @@ export function SpiralTreeGallery({
           Math.round(coords.depthNorm * 40) + (idx === currentActive ? 10 : 0);
 
         const el = cardRefs.current[idx];
+        const isVisible = coords.opacity > 0.02;
         if (el) {
-          el.style.transform = `translate3d(${coords.x.toFixed(2)}px, ${coords.y.toFixed(2)}px, ${coords.z.toFixed(2)}px) rotateY(${coords.rotateY.toFixed(2)}deg) rotateZ(${coords.rotateZ.toFixed(2)}deg) scale(${coords.scale.toFixed(3)})`;
-          el.style.opacity = coords.opacity.toFixed(3);
-          el.style.zIndex = String(zIndex);
+          el.style.visibility = isVisible ? 'visible' : 'hidden';
+          el.style.pointerEvents = coords.opacity > 0.05 ? 'auto' : 'none';
+          if (isVisible) {
+            el.style.transform = `translate3d(${coords.x.toFixed(2)}px, ${coords.y.toFixed(2)}px, ${coords.z.toFixed(2)}px) rotateY(${coords.rotateY.toFixed(2)}deg) rotateZ(${coords.rotateZ.toFixed(2)}deg) scale(${coords.scale.toFixed(3)})`;
+            el.style.opacity = coords.opacity.toFixed(3);
+            el.style.zIndex = String(zIndex);
+          }
         }
 
         const lineEl = branchLineRefs.current[idx];
         if (lineEl) {
-          const isCurrent = idx === currentActive;
-          const cardX = 500 + coords.x * 0.85;
-          const cardY = 300 + coords.y * 0.72;
-          const spineY = 300 + coords.y * 0.35;
-          lineEl.setAttribute('x1', '500');
-          lineEl.setAttribute('y1', spineY.toFixed(1));
-          lineEl.setAttribute('x2', cardX.toFixed(1));
-          lineEl.setAttribute('y2', cardY.toFixed(1));
-          lineEl.setAttribute(
-            'stroke-opacity',
-            isCurrent ? '0.85' : (0.18 + coords.depthNorm * 0.2).toFixed(2),
-          );
-          lineEl.setAttribute('stroke-width', isCurrent ? '1.6' : '1');
+          lineEl.style.visibility = isVisible ? 'visible' : 'hidden';
+          if (isVisible) {
+            const isCurrent = idx === currentActive;
+            const cardX = 500 + coords.x * 0.85;
+            const cardY = 300 + coords.y * 0.72;
+            const spineY = 300 + coords.y * 0.35;
+            lineEl.setAttribute('x1', '500');
+            lineEl.setAttribute('y1', spineY.toFixed(1));
+            lineEl.setAttribute('x2', cardX.toFixed(1));
+            lineEl.setAttribute('y2', cardY.toFixed(1));
+            lineEl.setAttribute(
+              'stroke-opacity',
+              isCurrent ? '0.85' : (0.18 + coords.depthNorm * 0.2).toFixed(2),
+            );
+            lineEl.setAttribute('stroke-width', isCurrent ? '1.6' : '1');
+          }
         }
       }
     },
@@ -266,7 +275,7 @@ export function SpiralTreeGallery({
         refreshPriority: 1,
         scrub: 0.65,
         start: 'top top',
-        end: () => '+=' + Math.max(window.innerHeight * 2.2, items.length * 320),
+        end: () => '+=' + Math.max(window.innerHeight * 2.2, items.length * 220),
         invalidateOnRefresh: true,
         onUpdate: (self) => {
           const progress = Math.max(0, Math.min(1, self.progress));
@@ -447,6 +456,8 @@ export function SpiralTreeGallery({
                         cardRefs.current[idx] = el;
                       }}
                       style={{
+                        visibility: coords.opacity > 0.02 ? 'visible' : 'hidden',
+                        pointerEvents: coords.opacity > 0.05 ? 'auto' : 'none',
                         transform: `translate3d(${coords.x.toFixed(2)}px, ${coords.y.toFixed(2)}px, ${coords.z.toFixed(2)}px) rotateY(${coords.rotateY.toFixed(2)}deg) rotateZ(${coords.rotateZ.toFixed(2)}deg) scale(${coords.scale.toFixed(3)})`,
                         opacity: Number(coords.opacity.toFixed(3)),
                         zIndex,
@@ -482,6 +493,7 @@ export function SpiralTreeGallery({
                             <img
                               src={item.imageUrl}
                               alt={item.imageAlt}
+                              loading={idx < 4 ? 'eager' : 'lazy'}
                               draggable={false}
                               className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                             />
