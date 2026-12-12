@@ -56,8 +56,10 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
 }
 
 function computeAxisTiltDeg(progress: number): number {
-  const actTwoMix = smoothstep(0.42, 0.88, progress);
-  return -16 * smoothstep(0.35, 0.65, progress) + 28 * actTwoMix;
+  const orbitalTilt =
+    -18 * smoothstep(0.18, 0.45, progress) * (1 - smoothstep(0.5, 0.78, progress));
+  const horizontalSweep = 90 * smoothstep(0.52, 0.96, progress);
+  return orbitalTilt + horizontalSweep;
 }
 
 function computeMorphCardCoords(
