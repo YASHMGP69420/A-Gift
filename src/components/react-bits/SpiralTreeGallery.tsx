@@ -9,6 +9,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { GalleryItem } from '../../data/types';
+import { TiltedCard } from './TiltedCard';
 
 if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger);
@@ -28,8 +29,8 @@ export interface SpiralTreeGalleryProps {
 
 const DESKTOP_MEDIA_QUERY = '(min-width: 768px)';
 const TOTAL_HELIX_SWEEP_DEG = 420;
-const HELIX_RADIUS_X = 210;
-const HELIX_RADIUS_Z = 180;
+const HELIX_RADIUS_X = 270;
+const HELIX_RADIUS_Z = 210;
 const HELIX_VERTICAL_STEP = 84;
 
 function useIsDesktop(): boolean {
@@ -197,7 +198,7 @@ export function SpiralTreeGallery({
         >
           <div className="relative grid w-full flex-1 grid-cols-1 items-center gap-8 lg:grid-cols-12">
             {/* 3D Helical stage + central axis — overflow-x-clip prevents horizontal spill into caption panel while keeping vertical orbit unclipped */}
-            <div className="relative flex min-h-[74dvh] md:min-h-[78dvh] w-full items-center justify-center overflow-x-clip overflow-y-visible py-8 lg:col-span-8">
+            <div className="relative flex min-h-[74dvh] md:min-h-[78dvh] w-full items-center justify-center overflow-x-clip overflow-y-visible py-8 lg:col-span-9">
               {/* Subtle radial axis depth glow behind the 1px hairline */}
               <div
                 data-testid="spiral-axis-glow"
@@ -253,36 +254,41 @@ export function SpiralTreeGallery({
                         opacity: Number(opacity.toFixed(3)),
                         zIndex,
                       }}
-                      className={`group absolute w-[220px] overflow-hidden rounded-[12px] border bg-black/50 text-left backdrop-blur-[4px] transition-[border-color,box-shadow] duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-primary)] md:w-[250px] lg:w-[270px] ${
-                        isFront
-                          ? 'border-[#ffffff]/60 shadow-[0_24px_60px_rgba(0,0,0,0.85)]'
-                          : 'border-[#4d4d4d]'
-                      }`}
+                      className="group absolute w-[240px] text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-primary)] md:w-[280px] lg:w-[310px]"
                     >
-                      <div className={`max-h-[34dvh] w-full overflow-hidden ${getAspectClass(item.aspect)}`}>
-                        <img
-                          src={item.imageUrl}
-                          alt={item.imageAlt}
-                          draggable={false}
-                          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                        />
-                      </div>
-                      <div className="border-t border-[#4d4d4d]/80 bg-black/75 p-4">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-sans text-[11px] uppercase tracking-[0.18em] text-[#c6c6c6]">
-                            {item.shootDate}
-                          </span>
-                          <span className="font-display text-sm font-bold uppercase tracking-[0.12em] text-[#c6c6c6]">
-                            {item.index}
-                          </span>
+                      <TiltedCard
+                        maxTilt={8}
+                        className={`w-full overflow-hidden rounded-[12px] border bg-black/50 backdrop-blur-[4px] transition-[border-color,box-shadow] duration-300 ${
+                          isFront
+                            ? 'border-[#ffffff]/60 shadow-[0_24px_60px_rgba(0,0,0,0.85)]'
+                            : 'border-[#4d4d4d]'
+                        }`}
+                      >
+                        <div className={`max-h-[38dvh] w-full overflow-hidden ${getAspectClass(item.aspect)}`}>
+                          <img
+                            src={item.imageUrl}
+                            alt={item.imageAlt}
+                            draggable={false}
+                            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                          />
                         </div>
-                        <p className="mt-1 font-display text-xl font-bold uppercase leading-[1.05] text-[#ffffff]">
-                          {item.title}
-                        </p>
-                        <p className="mt-1.5 line-clamp-2 font-sans text-[13px] leading-[1.5] text-[#c6c6c6]">
-                          {item.caption}
-                        </p>
-                      </div>
+                        <div className="border-t border-[#4d4d4d]/80 bg-black/75 p-4">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-sans text-[11px] uppercase tracking-[0.18em] text-[#c6c6c6]">
+                              {item.shootDate}
+                            </span>
+                            <span className="font-display text-sm font-bold uppercase tracking-[0.12em] text-[#c6c6c6]">
+                              {item.index}
+                            </span>
+                          </div>
+                          <p className="mt-1 font-display text-xl font-bold uppercase leading-[1.05] text-[#ffffff]">
+                            {item.title}
+                          </p>
+                          <p className="mt-1.5 line-clamp-2 font-sans text-[13px] leading-[1.5] text-[#c6c6c6]">
+                            {item.caption}
+                          </p>
+                        </div>
+                      </TiltedCard>
                     </button>
                   );
                 })}
@@ -294,7 +300,7 @@ export function SpiralTreeGallery({
               <aside
                 data-testid="spiral-active-panel"
                 aria-label="Active lookbook plate"
-                className="relative z-40 w-full shrink-0 rounded-[12px] border border-[#4d4d4d] bg-black/65 p-6 backdrop-blur-[8px] lg:col-span-4"
+                className="relative z-40 w-full shrink-0 rounded-[12px] border border-[#4d4d4d] bg-black/65 p-6 backdrop-blur-[8px] lg:col-span-3"
               >
                 <div className="flex items-center justify-between gap-3 font-label text-[11px] uppercase tracking-[0.18em] text-[#c6c6c6]">
                   <span>{activeFrame.index}</span>
