@@ -121,7 +121,9 @@ export function PracticeShowcase() {
             aria-hidden="true"
             className="h-1.5 w-1.5 rounded-full bg-accent"
           />
-          <span>04 DISCIPLINES</span>
+          <span>
+            {String(PRACTICE_DISCIPLINES.length).padStart(2, '0')} PILLARS
+          </span>
         </div>
       </header>
 
@@ -238,7 +240,7 @@ export function PracticeShowcase() {
                   <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2">
                     <div>
                       <h4 className="font-label text-[11px] font-semibold uppercase tracking-[0.2em] text-[#808080]">
-                        Key Deliverables
+                        Focus Areas
                       </h4>
                       <ul className="mt-3 space-y-2.5">
                         {activeDiscipline.deliverables.map((item) => (
@@ -258,7 +260,7 @@ export function PracticeShowcase() {
 
                     <div>
                       <h4 className="font-label text-[11px] font-semibold uppercase tracking-[0.2em] text-[#808080]">
-                        Craft & Stack
+                        Core Stack &amp; Skills
                       </h4>
                       <div className="mt-3 flex flex-wrap gap-2">
                         {activeDiscipline.tools.map((tool) => (
