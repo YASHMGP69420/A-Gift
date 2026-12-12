@@ -8,6 +8,7 @@ import { useMode } from '../../context/ModeContext';
 import { useTheme } from '../../context/ThemeContext';
 import { PROFILE } from '../../data/profile';
 import { BlurText } from '../react-bits/BlurText';
+import { Magnet } from '../react-bits/Magnet';
 import { SplitText } from '../react-bits/SplitText';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -264,37 +265,39 @@ export function HeroStage() {
                 {looks.map((look, index) => {
                   const isActive = index === activeLookIndex;
                   return (
-                    <button
-                      key={look.id}
-                      type="button"
-                      onClick={() => selectLook(index)}
-                      aria-label={`Select look ${look.index}: ${look.title}`}
-                      aria-pressed={isActive}
-                      className={`relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2 font-label text-xs font-semibold uppercase tracking-[0.18em] transition-colors focus-visible:outline-2 focus-visible:outline-accent-soft rounded-full ${
-                        isActive ? 'text-accent-soft' : 'text-ink/65 hover:text-ink'
-                      }`}
-                    >
-                      <span>{look.index}</span>
-                      {isActive && (
-                        <span
-                          aria-hidden="true"
-                          className="absolute bottom-1.5 left-2 right-2 h-[2px] overflow-hidden bg-ink/20"
-                        >
-                          {isAutoAdvanceActive && !prefersReducedMotion ? (
-                            <motion.span
-                              key={`${look.id}-progress`}
-                              initial={{ scaleX: 0 }}
-                              animate={{ scaleX: 1 }}
-                              transition={{ duration: 2, ease: 'linear' }}
-                              style={{ transformOrigin: 'left center' }}
-                              className="block h-full w-full bg-accent"
-                            />
-                          ) : (
-                            <span className="block h-full w-full bg-accent" />
-                          )}
-                        </span>
-                      )}
-                    </button>
+                    <Magnet key={look.id} maxPull={8}>
+                      <button
+                        type="button"
+                        data-cursor="VIEW"
+                        onClick={() => selectLook(index)}
+                        aria-label={`Select look ${look.index}: ${look.title}`}
+                        aria-pressed={isActive}
+                        className={`relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2 font-label text-xs font-semibold uppercase tracking-[0.18em] transition-colors focus-visible:outline-2 focus-visible:outline-accent-soft rounded-full ${
+                          isActive ? 'text-accent-soft' : 'text-ink/65 hover:text-ink'
+                        }`}
+                      >
+                        <span>{look.index}</span>
+                        {isActive && (
+                          <span
+                            aria-hidden="true"
+                            className="absolute bottom-1.5 left-2 right-2 h-[2px] overflow-hidden bg-ink/20"
+                          >
+                            {isAutoAdvanceActive && !prefersReducedMotion ? (
+                              <motion.span
+                                key={`${look.id}-progress`}
+                                initial={{ scaleX: 0 }}
+                                animate={{ scaleX: 1 }}
+                                transition={{ duration: 2, ease: 'linear' }}
+                                style={{ transformOrigin: 'left center' }}
+                                className="block h-full w-full bg-accent"
+                              />
+                            ) : (
+                              <span className="block h-full w-full bg-accent" />
+                            )}
+                          </span>
+                        )}
+                      </button>
+                    </Magnet>
                   );
                 })}
 
@@ -307,37 +310,43 @@ export function HeroStage() {
                   {activeLook.title}
                 </span>
 
-                <button
-                  type="button"
-                  onClick={togglePause}
-                  aria-label={
-                    isManuallyPaused
-                      ? 'Play look auto-advance'
-                      : 'Pause look auto-advance'
-                  }
-                  aria-pressed={isManuallyPaused}
-                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-ink/85 hover:text-ink focus-visible:outline-2 focus-visible:outline-accent-soft"
-                >
-                  {isManuallyPaused ? (
-                    <Play className="h-4 w-4" aria-hidden="true" />
-                  ) : (
-                    <Pause className="h-4 w-4" aria-hidden="true" />
-                  )}
-                </button>
+                <Magnet maxPull={8}>
+                  <button
+                    type="button"
+                    data-cursor={isManuallyPaused ? 'VIEW' : 'PAUSE'}
+                    onClick={togglePause}
+                    aria-label={
+                      isManuallyPaused
+                        ? 'Play look auto-advance'
+                        : 'Pause look auto-advance'
+                    }
+                    aria-pressed={isManuallyPaused}
+                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-ink/85 hover:text-ink focus-visible:outline-2 focus-visible:outline-accent-soft"
+                  >
+                    {isManuallyPaused ? (
+                      <Play className="h-4 w-4" aria-hidden="true" />
+                    ) : (
+                      <Pause className="h-4 w-4" aria-hidden="true" />
+                    )}
+                  </button>
+                </Magnet>
               </div>
             </div>
           </div>
 
           {/* Scroll Cue */}
           <div className="flex items-center justify-between pt-2 border-t border-[rgba(250,248,245,0.10)]">
-            <a
-              href="#lookbook"
-              aria-label="Explore Lookbook"
-              className="inline-flex items-center gap-2 font-label text-xs font-semibold uppercase tracking-[0.18em] text-ink/80 hover:text-accent-soft focus-visible:outline-2 focus-visible:outline-accent-soft py-1"
-            >
-              <ArrowDown size={14} aria-hidden="true" />
-              <span>SCROLL</span>
-            </a>
+            <Magnet maxPull={10}>
+              <a
+                href="#lookbook"
+                data-cursor="VIEW"
+                aria-label="Explore Lookbook"
+                className="inline-flex items-center gap-2 font-label text-xs font-semibold uppercase tracking-[0.18em] text-ink/80 hover:text-accent-soft focus-visible:outline-2 focus-visible:outline-accent-soft py-1"
+              >
+                <ArrowDown size={14} aria-hidden="true" />
+                <span>SCROLL</span>
+              </a>
+            </Magnet>
 
             <span className="font-label text-xs font-semibold uppercase tracking-[0.18em] text-ink/60">
               {activeLook.index} / {String(looks.length).padStart(2, '0')}

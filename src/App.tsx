@@ -1,4 +1,5 @@
 import { MotionConfig } from 'motion/react';
+import { MagneticCursor } from './components/chrome/MagneticCursor';
 import { SilkBackground } from './components/chrome/SilkBackground';
 import { ScrollVelocity } from './components/react-bits/ScrollVelocity';
 import { HeroStage } from './components/sections/HeroStage';
@@ -13,6 +14,7 @@ export default function App() {
         <ThemeProvider>
           <MotionProvider>
             <SilkBackground />
+            <MagneticCursor />
             <main className="relative z-10">
               <HeroStage />
               <section
