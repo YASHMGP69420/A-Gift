@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { MotionConfig } from 'motion/react';
 import { FilmGrainOverlay } from './components/chrome/FilmGrainOverlay';
 import { MagneticCursor } from './components/chrome/MagneticCursor';
+import { PivenIntroPreloader } from './components/chrome/PivenIntroPreloader';
 import { SilkBackground } from './components/chrome/SilkBackground';
 import { TopNav } from './components/chrome/TopNav';
 import { ScrollVelocity } from './components/react-bits/ScrollVelocity';
@@ -22,6 +23,7 @@ function PortfolioShell() {
 
   return (
     <>
+      <PivenIntroPreloader />
       <SilkBackground />
       <FilmGrainOverlay />
       <TopNav />
