@@ -43,10 +43,10 @@ export interface SpiralTreeGalleryProps {
 
 const DESKTOP_MEDIA_QUERY = '(min-width: 768px)';
 const DEGREES_PER_ITEM = 72;
-const DESKTOP_HELIX_RADIUS_X = 355;
+const DESKTOP_HELIX_RADIUS_X = 390;
 const DESKTOP_HELIX_RADIUS_Z = 220;
 const DESKTOP_HELIX_VERTICAL_STEP = 160;
-const MOBILE_HELIX_RADIUS_X = 115;
+const MOBILE_HELIX_RADIUS_X = 132;
 const MOBILE_HELIX_RADIUS_Z = 120;
 const MOBILE_HELIX_VERTICAL_STEP = 122;
 
@@ -103,7 +103,7 @@ function computeMorphCardCoords(
   const depthNorm = spinDepth + (wingDepth - spinDepth) * branchMix;
 
   const frontSurge = Math.pow(depthNorm, 3) * 0.06;
-  const scale = 0.74 + depthNorm * 0.26 + frontSurge;
+  const scale = 0.7 + depthNorm * 0.3 + frontSurge;
   const focusWindowFade = Math.max(0, 1 - Math.max(0, absDist - 0.95) * 1.55);
   const opacity = (0.35 + Math.pow(depthNorm, 1.2) * 0.65) * focusWindowFade;
   const rotateY = spinRotateY * (1 - 0.65 * branchMix);
@@ -368,12 +368,12 @@ export function SpiralTreeGallery({
         <div
           ref={stageRef}
           data-testid="lookbook-spiral-stage"
-          className="relative z-10 flex min-h-[100dvh] w-full flex-col justify-between pt-20 pb-10"
+          className="relative z-10 flex min-h-[100dvh] w-full flex-col justify-between pt-14 pb-5"
           style={{ perspective: '1200px', isolation: 'isolate' }}
         >
-          <div className="relative grid w-full flex-1 grid-cols-1 items-center gap-8 lg:grid-cols-12">
+          <div className="relative grid w-full flex-1 grid-cols-1 items-center gap-6 lg:grid-cols-12">
             {/* 3D Helical stage + central axis — unclipped and chronological so cards never cut off or overlap */}
-            <div className="relative z-10 flex min-h-[62dvh] md:min-h-[82dvh] w-full items-center justify-center overflow-visible py-8 md:py-12 lg:col-span-9">
+            <div className="relative z-10 flex min-h-[64dvh] md:min-h-[80dvh] w-full items-center justify-center overflow-visible py-4 md:py-6 lg:col-span-9">
               {/* Subtle radial axis depth glow behind the 1px hairline */}
               <div
                 ref={axisGlowRef}
@@ -462,7 +462,7 @@ export function SpiralTreeGallery({
                         opacity: Number(coords.opacity.toFixed(3)),
                         zIndex,
                       }}
-                      className="absolute w-[220px] sm:w-[270px] md:w-[340px] lg:w-[370px] will-change-[transform,opacity]"
+                      className="absolute w-[min(76vw,290px)] sm:w-[min(58vw,360px)] md:w-[min(42vw,420px)] lg:w-[min(36vw,460px)] will-change-[transform,opacity]"
                     >
                       <TiltedCard
                         maxTilt={8}
@@ -489,7 +489,7 @@ export function SpiralTreeGallery({
                               : 'border-[#4d4d4d] grayscale-[45%] brightness-90'
                           }`}
                         >
-                          <div className={`w-full overflow-hidden ${getAspectClass(item.aspect)}`}>
+                          <div className={`w-full max-h-[62dvh] overflow-hidden ${getAspectClass(item.aspect)}`}>
                             <img
                               src={item.imageUrl}
                               alt={item.imageAlt}
