@@ -8,9 +8,9 @@ export function BirthdayTribute() {
     <section
       id="birthday-tribute"
       aria-label="Birthday Tribute"
-      className="relative mx-auto max-w-6xl px-4 py-16 md:px-6 md:py-24 text-[#ffffff] border-b border-[#4d4d4d]"
+      className="relative mx-auto max-w-[1440px] px-5 py-12 md:px-10 md:py-16 lg:px-14 text-[#ffffff] border-b border-[#4d4d4d]"
     >
-      <header className="max-w-3xl">
+      <header className="max-w-4xl">
         <p className="font-label text-xs font-normal uppercase tracking-[0.18em] text-[#c6c6c6]">
           <ShinyText text={BIRTHDAY_DATA.tributeEyebrow} />
         </p>
@@ -21,8 +21,8 @@ export function BirthdayTribute() {
         />
       </header>
 
-      <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
-        <div className="lg:col-span-7 space-y-6">
+      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
+        <div className="lg:col-span-5 space-y-5">
           {BIRTHDAY_DATA.essayParagraphs.map((paragraph, idx) => (
             <p
               key={idx}
@@ -39,7 +39,7 @@ export function BirthdayTribute() {
 
         <aside
           aria-label="Birthday Memory Notes"
-          className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4"
+          className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4"
         >
           {BIRTHDAY_DATA.memoryNotes.map((item) => (
             <SpotlightCard
