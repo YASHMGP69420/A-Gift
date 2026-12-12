@@ -98,8 +98,9 @@ function samplePortraitParticles(
 
   // Match HeroStage frame geometry (p-4 = 16px on mobile, md:p-6 = 24px on desktop)
   const pad = width >= 768 ? 24 : 16;
+  const headerOffset = width >= 768 ? 0 : 68;
   const frameX = pad;
-  const frameY = pad;
+  const frameY = pad + headerOffset;
   const frameW = Math.max(1, width - pad * 2);
   const frameH = width >= 768 ? Math.max(1, height - pad * 2) : Math.max(1, height * 0.62);
 
@@ -373,23 +374,20 @@ export function PivenIntroPreloader({ onComplete }: PivenIntroPreloaderProps) {
         className="absolute inset-0 h-full w-full pointer-events-none z-10"
       />
 
-      {/* Liquid Gooey Name — positioned in the Hero headline slot for continuous handoff */}
-      <div
-        className="relative z-10 h-full w-full p-4 md:p-6 flex flex-col justify-end pointer-events-none"
-        style={{ filter: 'url(#piven-goo)' }}
-      >
-        <div className="p-4 md:p-6 pb-16 md:pb-20">
+      {/* Crisp Editorial Name Reveal — responsive, zero filter clipping */}
+      <div className="relative z-10 h-full w-full p-4 md:p-6 flex flex-col justify-end pointer-events-none">
+        <div className="p-4 md:p-6 pb-20 md:pb-24">
           <motion.div
-            initial={{ opacity: 0, filter: 'blur(14px)' }}
+            initial={{ opacity: 0, y: 12 }}
             animate={
               phase === 'active'
-                ? { opacity: 1, filter: 'blur(0px)' }
-                : { opacity: 0, filter: 'blur(12px)' }
+                ? { opacity: 1, y: 0 }
+                : { opacity: 0, y: -6 }
             }
-            transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-            className="max-w-4xl"
+            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+            className="max-w-full"
           >
-            <p className="font-display text-[clamp(3.2rem,9vw,7.25rem)] font-bold uppercase leading-[0.88] tracking-[-0.04em] text-[#ffffff]">
+            <p className="font-display text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-bold uppercase leading-[0.9] tracking-[-0.03em] text-[#ffffff]">
               {firstName}
               {lastName && (
                 <>

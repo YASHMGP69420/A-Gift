@@ -29,7 +29,7 @@ function PortfolioShell() {
       <FilmGrainOverlay />
       <TopNav />
       <MagneticCursor />
-      <main className="relative z-10">
+      <main className="relative z-10 overflow-x-clip">
         <HeroStage introActive={introActive} />
         <section
           aria-label="Editorial Marquee"
