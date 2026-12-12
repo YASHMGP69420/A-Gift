@@ -137,19 +137,25 @@ describe('Phase 4: BirthdayExperience & CandleSurprise (BDAY-01..04, MODE-03)', 
     });
     expect(refreshSpy).toHaveBeenCalled();
 
-    // BDAY-02: editorial confetti uses shapeFromPath and palette + champagne/ivory
+    // BDAY-02: editorial confetti uses shapeFromPath and active look palette + champagne/ivory
     expect(shapeFromPathMock).toHaveBeenCalled();
     expect(confettiMock).toHaveBeenCalledWith(
       expect.objectContaining({
         disableForReducedMotion: true,
-        colors: expect.arrayContaining([
-          '#F3E5AB',
-          '#FAF8F5',
-          HERO_LOOKS[0].palette.accentPrimary,
-          HERO_LOOKS[0].palette.accentSecondary,
-        ]),
+        colors: expect.arrayContaining(['#F3E5AB', '#FAF8F5']),
       }),
     );
+    const firstCallArg = (
+      confettiMock.mock.calls[0] as unknown[] | undefined
+    )?.[0] as { colors?: string[] } | undefined;
+    const firstCallColors = firstCallArg?.colors ?? [];
+    expect(
+      HERO_LOOKS.some(
+        (look) =>
+          firstCallColors.includes(look.palette.accentPrimary) &&
+          firstCallColors.includes(look.palette.accentSecondary),
+      ),
+    ).toBe(true);
 
     refreshSpy.mockClear();
 

@@ -2,11 +2,20 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   type ReactNode,
 } from 'react';
-import { detectEditorialMode, type EditorialMode } from '../services/dateMode';
+import {
+  clearStoredPreviewMode,
+  detectEditorialMode,
+  getUrlPreviewMode,
+  msUntilNextLocalMidnight,
+  readStoredPreviewMode,
+  writeStoredPreviewMode,
+  type EditorialMode,
+} from '../services/dateMode';
 
 export interface ModeContextValue {
   mode: EditorialMode;
@@ -24,7 +33,13 @@ export interface ModeProviderProps {
 
 export function ModeProvider({ children, initialMode }: ModeProviderProps) {
   const [mode, setMode] = useState<EditorialMode>(
-    () => initialMode ?? detectEditorialMode(),
+    () =>
+      initialMode ??
+      detectEditorialMode(
+        new Date(),
+        typeof window !== 'undefined' ? window.location.search : '',
+        readStoredPreviewMode(),
+      ),
   );
 
   const setPreviewMode = useCallback((nextMode: EditorialMode) => {
@@ -33,13 +48,79 @@ export function ModeProvider({ children, initialMode }: ModeProviderProps) {
     }
 
     setMode(nextMode);
+    writeStoredPreviewMode(nextMode);
 
-    if (typeof window !== 'undefined' && typeof window.history?.replaceState === 'function') {
+    if (
+      typeof window !== 'undefined' &&
+      typeof window.history?.replaceState === 'function'
+    ) {
       const url = new URL(window.location.href);
       url.searchParams.set('preview', nextMode);
       window.history.replaceState(null, '', url.toString());
     }
   }, []);
+
+  // Sync with browser Back/Forward (?preview= changes)
+  useEffect(() => {
+    if (initialMode || typeof window === 'undefined') {
+      return;
+    }
+
+    const onPopState = () => {
+      const urlPreview = getUrlPreviewMode(window.location.search);
+      if (urlPreview) {
+        writeStoredPreviewMode(urlPreview);
+        setMode(urlPreview);
+      } else {
+        clearStoredPreviewMode();
+        setMode(detectEditorialMode(new Date(), window.location.search));
+      }
+    };
+
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [initialMode]);
+
+  // Live midnight rollover + wake-from-sleep check (when no explicit preview override is active)
+  useEffect(() => {
+    if (initialMode || typeof window === 'undefined') {
+      return;
+    }
+
+    let timerId = 0;
+
+    const evaluateDateRollover = () => {
+      const hasExplicitPreview =
+        getUrlPreviewMode(window.location.search) !== null ||
+        readStoredPreviewMode() !== null;
+      if (!hasExplicitPreview) {
+        setMode(detectEditorialMode(new Date(), window.location.search));
+      }
+    };
+
+    const scheduleNextMidnight = () => {
+      timerId = window.setTimeout(() => {
+        evaluateDateRollover();
+        scheduleNextMidnight();
+      }, msUntilNextLocalMidnight());
+    };
+
+    const onVisibilityChange = () => {
+      if (!document.hidden) {
+        window.clearTimeout(timerId);
+        evaluateDateRollover();
+        scheduleNextMidnight();
+      }
+    };
+
+    scheduleNextMidnight();
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    return () => {
+      window.clearTimeout(timerId);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, [initialMode]);
 
   const value = useMemo<ModeContextValue>(
     () => ({
