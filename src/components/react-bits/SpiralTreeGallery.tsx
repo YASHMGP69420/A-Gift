@@ -489,7 +489,7 @@ export function SpiralTreeGallery({
                               : 'border-[#4d4d4d] grayscale-[45%] brightness-90'
                           }`}
                         >
-                          <div className={`w-full max-h-[62dvh] overflow-hidden ${getAspectClass(item.aspect)}`}>
+                          <div className={`w-full overflow-hidden ${getAspectClass(item.aspect)}`}>
                             <img
                               src={item.imageUrl}
                               alt={item.imageAlt}
