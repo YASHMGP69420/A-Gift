@@ -130,7 +130,9 @@ export function SilkBackground() {
       const threshold = Math.max(window.innerHeight * 0.65, 320);
       const factor = Math.min(Math.max(window.scrollY / threshold, 0), 1);
       if (silkLayerRef.current) {
+        const blurPx = Math.round(factor * 40);
         silkLayerRef.current.style.opacity = (0.44 + factor * 0.1).toFixed(3);
+        silkLayerRef.current.style.filter = `blur(${blurPx}px)`;
       }
       if (dotLayerRef.current) {
         dotLayerRef.current.style.opacity = (factor * 0.55).toFixed(3);
@@ -408,6 +410,7 @@ export function SilkBackground() {
   }, [prefersReducedMotion]);
 
   const silkOpacity = prefersReducedMotion ? 0.36 : 0.44;
+  const silkBlurPx = prefersReducedMotion ? 24 : 0;
   const dotOpacity = prefersReducedMotion ? 0.25 : 0;
 
   return (
@@ -418,9 +421,10 @@ export function SilkBackground() {
     >
       <div
         ref={silkLayerRef}
-        className="absolute inset-0 scale-105 will-change-[opacity]"
+        className="absolute inset-0 scale-105 will-change-[opacity,filter]"
         style={{
           opacity: silkOpacity,
+          filter: `blur(${silkBlurPx}px)`,
           ...(webglReady
             ? undefined
             : {

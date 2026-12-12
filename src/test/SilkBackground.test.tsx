@@ -101,6 +101,7 @@ describe('SilkBackground (Pure WebGL2 Silk Shader)', () => {
 
     const wrapper = screen.getByTestId('silk-background');
     const silkLayer = wrapper.firstElementChild as HTMLElement;
+    expect(silkLayer.style.filter).toBe('blur(0px)');
     expect(Number(silkLayer.style.opacity)).toBeCloseTo(0.44, 2);
     expect(container.querySelector('canvas')).toBeInTheDocument();
   });
