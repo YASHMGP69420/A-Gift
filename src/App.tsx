@@ -1,6 +1,7 @@
 import { MotionConfig } from 'motion/react';
 import { HeroStage } from './components/sections/HeroStage';
 import { ModeProvider } from './context/ModeContext';
+import { MotionProvider } from './context/MotionContext';
 import { ThemeProvider } from './context/ThemeContext';
 
 export default function App() {
@@ -8,9 +9,11 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <ModeProvider>
         <ThemeProvider>
-          <main>
-            <HeroStage />
-          </main>
+          <MotionProvider>
+            <main className="relative z-10">
+              <HeroStage />
+            </main>
+          </MotionProvider>
         </ThemeProvider>
       </ModeProvider>
     </MotionConfig>
