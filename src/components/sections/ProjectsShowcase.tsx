@@ -1,15 +1,131 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight } from 'lucide-react';
+import { useTheme } from '../../context/ThemeContext';
 import { PROJECTS } from '../../data/projects';
 import type { ProjectItem } from '../../data/types';
+import { FlowingMenu, type FlowingMenuItem } from '../react-bits/FlowingMenu';
 import { ShinyText } from '../react-bits/ShinyText';
 import { SplitText } from '../react-bits/SplitText';
 import { TiltedCard } from '../react-bits/TiltedCard';
 import { ProjectDrawer } from './ProjectDrawer';
 
+if (typeof window !== 'undefined') {
+  gsap.registerPlugin(ScrollTrigger);
+}
+
+const DESKTOP_MEDIA_QUERY = '(min-width: 768px)';
+
+function useIsDesktop(): boolean {
+  const [isDesktop, setIsDesktop] = useState<boolean>(() => {
+    if (
+      typeof window === 'undefined' ||
+      typeof window.matchMedia !== 'function'
+    ) {
+      return false;
+    }
+    return window.matchMedia(DESKTOP_MEDIA_QUERY).matches;
+  });
+
+  useEffect(() => {
+    if (
+      typeof window === 'undefined' ||
+      typeof window.matchMedia !== 'function'
+    ) {
+      return;
+    }
+
+    const mql = window.matchMedia(DESKTOP_MEDIA_QUERY);
+    setIsDesktop(mql.matches);
+
+    const handleChange = (event: MediaQueryListEvent) => {
+      setIsDesktop(event.matches);
+    };
+
+    mql.addEventListener?.('change', handleChange);
+    return () => {
+      mql.removeEventListener?.('change', handleChange);
+    };
+  }, []);
+
+  return isDesktop;
+}
+
 export function ProjectsShowcase() {
-  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+  const { prefersReducedMotion } = useTheme();
+  const isDesktop = useIsDesktop();
+
+  const [viewMode, setViewMode] = useState<'stage' | 'index'>('stage');
+  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(
+    null,
+  );
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [scrollProgress, setScrollProgress] = useState(0);
+
   const triggerRef = useRef<HTMLElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const trackRef = useRef<HTMLDivElement | null>(null);
+
+  const isDesktopStage =
+    isDesktop && !prefersReducedMotion && viewMode === 'stage';
+
+  useEffect(() => {
+    if (!isDesktopStage || !stageRef.current || !trackRef.current) {
+      return;
+    }
+
+    const stage = stageRef.current;
+    const track = trackRef.current;
+
+    const getDistance = () => Math.max(0, track.scrollWidth - stage.clientWidth);
+
+    const ctx = gsap.context(() => {
+      gsap.to(track, {
+        x: () => -getDistance(),
+        ease: 'none',
+        scrollTrigger: {
+          trigger: stage,
+          pin: true,
+          scrub: 0.85,
+          start: 'top top',
+          end: () => `+=${Math.max(getDistance(), window.innerHeight)}`,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            const progress = Math.max(0, Math.min(1, self.progress));
+            setScrollProgress(progress);
+            const nextIndex = Math.min(
+              PROJECTS.length - 1,
+              Math.round(progress * (PROJECTS.length - 1)),
+            );
+            setActiveIndex(nextIndex);
+          },
+        },
+      });
+    }, stageRef);
+
+    return () => {
+      ctx.revert();
+    };
+  }, [isDesktopStage]);
+
+  const handleSnapRailScroll = useCallback(() => {
+    if (isDesktopStage || !stageRef.current) {
+      return;
+    }
+    const el = stageRef.current;
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    if (maxScroll <= 0) {
+      return;
+    }
+    const progress = Math.max(0, Math.min(1, el.scrollLeft / maxScroll));
+    setScrollProgress(progress);
+    const nextIndex = Math.min(
+      PROJECTS.length - 1,
+      Math.round(progress * (PROJECTS.length - 1)),
+    );
+    setActiveIndex(nextIndex);
+  }, [isDesktopStage]);
 
   const handleOpenProject = useCallback(
     (project: ProjectItem, triggerElement: HTMLElement) => {
@@ -23,14 +139,41 @@ export function ProjectsShowcase() {
     setSelectedProject(null);
   }, []);
 
+  const flowingItems: FlowingMenuItem[] = useMemo(
+    () =>
+      PROJECTS.map((project) => ({
+        id: project.id,
+        index: project.index,
+        title: project.title,
+        category: project.category,
+        year: project.year,
+        image: project.coverImage,
+        imageAlt: project.coverAlt,
+      })),
+    [],
+  );
+
+  const handleSelectFlowingItem = useCallback(
+    (item: FlowingMenuItem, triggerElement: HTMLElement) => {
+      const matched = PROJECTS.find((p) => p.id === item.id);
+      if (matched) {
+        handleOpenProject(matched, triggerElement);
+      }
+    },
+    [handleOpenProject],
+  );
+
+  const formattedCurrent = String(activeIndex + 1).padStart(2, '0');
+  const formattedTotal = String(PROJECTS.length).padStart(2, '0');
+
   return (
     <section
       id="projects"
       aria-label="Selected Works"
-      className="relative overflow-hidden px-4 py-28 md:px-10 md:py-36 text-[#ffffff]"
+      className="relative overflow-hidden px-4 py-24 text-[#ffffff] md:px-10 md:py-32"
     >
       <div className="relative mx-auto max-w-7xl">
-        <header className="mb-16 flex flex-col gap-4 border-b border-[#4d4d4d] pb-8 md:flex-row md:items-end md:justify-between">
+        <header className="mb-10 flex flex-col gap-6 border-b border-[#4d4d4d] pb-8 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="font-label text-[11px] font-normal uppercase tracking-[0.2em]">
               <ShinyText text="01 — CASE STUDIES" />
@@ -38,72 +181,163 @@ export function ProjectsShowcase() {
             <SplitText
               as="h2"
               text="Selected Works"
-              className="mt-3 font-display text-[clamp(44px,7vw,112px)] font-bold uppercase tracking-[-0.03em] text-[#ffffff] leading-[0.9]"
+              className="mt-3 font-display text-[clamp(44px,7vw,112px)] font-bold uppercase leading-[0.9] tracking-[-0.03em] text-[#ffffff]"
             />
           </div>
-          <p className="max-w-sm font-serif text-[16px] leading-[1.88] text-[#c6c6c6]">
-            Editorial campaigns, runway films, and chromatic portrait studies
-            calibrated to each commission&apos;s visual language.
-          </p>
+
+          <div className="flex flex-col items-start gap-4 md:items-end">
+            <p className="max-w-sm font-serif text-[16px] leading-[1.88] text-[#c6c6c6] md:text-right">
+              Editorial campaigns, runway films, and chromatic portrait studies
+              calibrated to each commission&apos;s visual language.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-4">
+              <span
+                data-testid="projects-counter"
+                className="font-label text-[11px] font-normal uppercase tracking-[0.18em] text-[#c6c6c6]"
+              >
+                {formattedCurrent} / {formattedTotal}
+              </span>
+
+              <div
+                role="group"
+                aria-label="Projects view mode"
+                className="inline-flex items-center rounded-[500px] border border-[#4d4d4d] bg-black/60 p-1 backdrop-blur-[4px]"
+              >
+                <button
+                  type="button"
+                  aria-pressed={viewMode === 'stage'}
+                  onClick={() => setViewMode('stage')}
+                  className={`min-h-[36px] rounded-[500px] px-4 py-1.5 font-label text-[11px] font-normal uppercase tracking-[0.16em] transition-colors ${
+                    viewMode === 'stage'
+                      ? 'bg-[#343755] text-[#ffffff]'
+                      : 'text-[#c6c6c6] hover:text-[#ffffff]'
+                  }`}
+                >
+                  Scroll Stage
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={viewMode === 'index'}
+                  onClick={() => setViewMode('index')}
+                  className={`min-h-[36px] rounded-[500px] px-4 py-1.5 font-label text-[11px] font-normal uppercase tracking-[0.16em] transition-colors ${
+                    viewMode === 'index'
+                      ? 'bg-[#343755] text-[#ffffff]'
+                      : 'text-[#c6c6c6] hover:text-[#ffffff]'
+                  }`}
+                >
+                  Flowing Index
+                </button>
+              </div>
+            </div>
+          </div>
         </header>
 
-        <div className="grid grid-cols-1 gap-14 md:grid-cols-2 md:gap-x-14 md:gap-y-20">
-          {PROJECTS.map((project, idx) => {
-            const aspectClass =
-              project.aspectRatio === '4:5' ? 'aspect-[4/5]' : 'aspect-[16/10]';
-            const staggerClass = idx % 2 === 1 ? 'md:mt-16 md:pt-10' : '';
+        {viewMode === 'stage' ? (
+          <>
+            <div className="mb-6 h-[1px] w-full overflow-hidden bg-[#4d4d4d]/50">
+              <div
+                data-testid="projects-progress-hairline"
+                style={{
+                  transform: `scaleX(${Math.max(0.08, scrollProgress)})`,
+                  transformOrigin: 'left',
+                }}
+                className="h-full w-full bg-accent transition-transform duration-150 ease-out"
+              />
+            </div>
 
-            return (
-              <article key={project.id} className={staggerClass}>
-                <TiltedCard
-                  data-cursor={project.title}
-                  className="overflow-visible rounded-[12px]"
-                >
-                  <button
-                    type="button"
-                    onClick={(event) =>
-                      handleOpenProject(project, event.currentTarget)
-                    }
-                    className="group block w-full min-h-[44px] rounded-[12px] border border-[#4d4d4d] bg-black/50 backdrop-blur-[4px] px-[28px] py-6 text-left transition-[opacity,transform,border-color] duration-300 ease-out hover:-translate-y-1 hover:border-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                  >
-                    <div
-                      className={`relative w-full overflow-hidden rounded-[12px] border border-[#4d4d4d]/60 bg-black ${aspectClass}`}
+            <div
+              ref={stageRef}
+              data-testid="projects-scroll-stage"
+              onScroll={handleSnapRailScroll}
+              className={
+                isDesktopStage
+                  ? 'flex min-h-[100dvh] flex-col justify-center overflow-hidden'
+                  : 'flex overflow-x-auto snap-x snap-mandatory pb-6'
+              }
+            >
+              <div
+                ref={trackRef}
+                className="flex w-max items-center gap-6 md:gap-10"
+              >
+                {PROJECTS.map((project) => {
+                  const isPortrait = project.aspectRatio === '4:5';
+                  const aspectClass = isPortrait
+                    ? 'aspect-[4/5]'
+                    : 'aspect-[16/10]';
+                  const widthClass = isPortrait
+                    ? 'w-[82vw] sm:w-[68vw] md:w-[44vw] lg:w-[36vw]'
+                    : 'w-[88vw] sm:w-[76vw] md:w-[54vw] lg:w-[46vw]';
+
+                  return (
+                    <article
+                      key={project.id}
+                      className={`snap-center shrink-0 ${widthClass}`}
                     >
-                      <img
-                        src={project.coverImage}
-                        alt={project.coverAlt}
-                        loading="lazy"
-                        className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                      />
-                    </div>
+                      <TiltedCard
+                        data-cursor={project.title}
+                        className="overflow-visible rounded-[12px]"
+                      >
+                        <button
+                          type="button"
+                          onClick={(event) =>
+                            handleOpenProject(project, event.currentTarget)
+                          }
+                          className="group block min-h-[44px] w-full rounded-[12px] border border-[#4d4d4d] bg-black/50 px-[28px] py-6 text-left backdrop-blur-[4px] transition-[opacity,transform,border-color] duration-300 ease-out hover:-translate-y-1 hover:border-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                        >
+                          <div
+                            className={`relative w-full overflow-hidden rounded-[12px] border border-[#4d4d4d]/60 bg-black ${aspectClass}`}
+                          >
+                            <img
+                              src={project.coverImage}
+                              alt={project.coverAlt}
+                              loading="lazy"
+                              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                            />
+                          </div>
 
-                    <div className="mt-5 flex items-baseline justify-between gap-4">
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-3 font-label text-[11px] font-normal uppercase tracking-[0.14em] text-[#c6c6c6]">
-                          <span className="text-accent font-medium">{project.index}</span>
-                          <span aria-hidden="true">·</span>
-                          <span className="truncate">{project.category}</span>
-                        </div>
-                        <h3 className="mt-1.5 truncate font-display text-2xl md:text-4xl font-bold uppercase tracking-[-0.01em] leading-[0.95] text-[#ffffff] group-hover:text-accent transition-colors">
-                          {project.title}
-                        </h3>
-                      </div>
+                          <div className="mt-5 flex items-baseline justify-between gap-4">
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-3 font-label text-[11px] font-normal uppercase tracking-[0.14em] text-[#c6c6c6]">
+                                <span className="font-medium text-accent">
+                                  {project.index}
+                                </span>
+                                <span aria-hidden="true">·</span>
+                                <span className="truncate">
+                                  {project.category}
+                                </span>
+                              </div>
+                              <h3 className="mt-1.5 truncate font-display text-2xl font-bold uppercase leading-[0.95] tracking-[-0.01em] text-[#ffffff] transition-colors group-hover:text-accent md:text-4xl">
+                                {project.title}
+                              </h3>
+                            </div>
 
-                      <div className="flex shrink-0 items-center gap-3">
-                        <span className="font-label text-[11px] font-normal uppercase tracking-[0.14em] text-[#c6c6c6]">
-                          {project.year}
-                        </span>
-                        <span className="inline-flex items-center justify-center rounded-[500px] bg-[#343755] group-hover:bg-accent text-[#ffffff] px-3 py-1.5 transition-colors duration-300">
-                          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                        </span>
-                      </div>
-                    </div>
-                  </button>
-                </TiltedCard>
-              </article>
-            );
-          })}
-        </div>
+                            <div className="flex shrink-0 items-center gap-3">
+                              <span className="font-label text-[11px] font-normal uppercase tracking-[0.14em] text-[#c6c6c6]">
+                                {project.year}
+                              </span>
+                              <span className="inline-flex items-center justify-center rounded-[500px] bg-[#343755] px-3 py-1.5 text-[#ffffff] transition-colors duration-300 group-hover:bg-accent">
+                                <ArrowUpRight
+                                  className="h-4 w-4"
+                                  aria-hidden="true"
+                                />
+                              </span>
+                            </div>
+                          </div>
+                        </button>
+                      </TiltedCard>
+                    </article>
+                  );
+                })}
+              </div>
+            </div>
+          </>
+        ) : (
+          <FlowingMenu
+            items={flowingItems}
+            onSelect={handleSelectFlowingItem}
+          />
+        )}
       </div>
 
       <ProjectDrawer
