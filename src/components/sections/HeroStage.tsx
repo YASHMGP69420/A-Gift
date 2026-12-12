@@ -1,0 +1,336 @@
+import { useEffect, useState, type FocusEvent } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { ArrowDown, Pause, Play, Sparkles } from 'lucide-react';
+import { useMode } from '../../context/ModeContext';
+import { useTheme } from '../../context/ThemeContext';
+import { PROFILE } from '../../data/profile';
+
+const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+export function HeroStage() {
+  const { isBirthdayMode } = useMode();
+  const {
+    looks,
+    activeLook,
+    activeLookIndex,
+    isManuallyPaused,
+    isAutoAdvanceActive,
+    selectLook,
+    togglePause,
+    setHoverPaused,
+    setFocusPaused,
+  } = useTheme();
+
+  const prefersReducedMotion = Boolean(useReducedMotion());
+  const [fontsReady, setFontsReady] = useState(false);
+  const [failedLookIds, setFailedLookIds] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    let active = true;
+    const fontsApi = typeof document !== 'undefined' ? document.fonts : undefined;
+
+    if (!fontsApi?.ready) {
+      setFontsReady(true);
+      return;
+    }
+
+    fontsApi.ready
+      .then(() => {
+        if (active) {
+          setFontsReady(true);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setFontsReady(true);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleBlurCapture = (event: FocusEvent<HTMLElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget)) {
+      setFocusPaused(false);
+    }
+  };
+
+  const handleImageError = (lookId: string) => {
+    setFailedLookIds((prev) => ({ ...prev, [lookId]: true }));
+  };
+
+  const headline = isBirthdayMode
+    ? `Happy Birthday, ${PROFILE.name}!`
+    : PROFILE.name;
+
+  if (!activeLook) {
+    return (
+      <section
+        aria-label="Hero Stage"
+        className="min-h-dvh bg-surface text-ink p-4 md:p-6 flex flex-col"
+      >
+        <div className="relative flex-1 border border-[rgba(250,248,245,0.14)] flex flex-col justify-between p-4 md:p-6">
+          <header className="flex items-center justify-between">
+            <span className="font-label text-xs font-semibold uppercase tracking-[0.18em] text-ink">
+              {PROFILE.brandMark}
+            </span>
+            <span className="font-label text-xs font-semibold uppercase tracking-[0.18em] text-ink/80 border border-accent/50 px-2 py-1">
+              {isBirthdayMode ? '01/07 EDITION' : 'REGULAR'}
+            </span>
+          </header>
+
+          <div className="my-auto max-w-lg">
+            <h1 className="font-display text-[clamp(36px,6vw,72px)] leading-none font-normal text-ink">
+              No looks configured
+            </h1>
+            <p className="mt-4 font-sans text-base text-ink/80 leading-relaxed">
+              Add at least one look entry in src/data/looks.ts to render the Hero Stage.
+            </p>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  const hasImageError = Boolean(failedLookIds[activeLook.id]);
+
+  return (
+    <section
+      aria-label="Hero Stage"
+      onMouseEnter={() => setHoverPaused(true)}
+      onMouseLeave={() => setHoverPaused(false)}
+      onFocusCapture={() => setFocusPaused(true)}
+      onBlurCapture={handleBlurCapture}
+      className="min-h-dvh bg-surface text-ink p-4 md:p-6 flex flex-col overflow-x-clip"
+    >
+      <div className="relative flex-1 min-h-[calc(100dvh-2rem)] md:min-h-[calc(100dvh-3rem)] border border-[rgba(250,248,245,0.14)] flex flex-col justify-between overflow-hidden">
+        {/* Corner architectural hairlines */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 left-0 h-4 w-4 border-t border-l border-accent/30 z-20"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 right-0 h-4 w-4 border-t border-r border-accent/30 z-20"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-0 left-0 h-4 w-4 border-b border-l border-accent/30 z-20"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-0 right-0 h-4 w-4 border-b border-r border-accent/30 z-20"
+        />
+
+        {/* Edge-pinned 2-column header */}
+        <header className="relative z-20 flex items-center justify-between p-4 md:p-6">
+          <span className="font-label text-xs font-semibold uppercase tracking-[0.18em] text-ink">
+            {PROFILE.brandMark}
+          </span>
+
+          <span className="inline-flex items-center gap-2 font-label text-xs font-semibold uppercase tracking-[0.18em] text-ink/90 border border-accent/60 bg-glass/75 backdrop-blur-md px-3 py-1.5">
+            {isBirthdayMode ? (
+              <Sparkles className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
+            ) : (
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 rounded-full bg-accent"
+              />
+            )}
+            <span>{isBirthdayMode ? '01/07 EDITION' : 'REGULAR'}</span>
+          </span>
+        </header>
+
+        {/* Portrait Canvas: mobile 62dvh portrait-first, desktop full-bleed backdrop */}
+        <div className="relative h-[62dvh] md:absolute md:inset-0 md:h-auto overflow-hidden">
+          <AnimatePresence mode="sync">
+            {hasImageError ? (
+              <motion.div
+                key={`${activeLook.id}-fallback`}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{
+                  duration: prefersReducedMotion ? 0 : 0.8,
+                  ease: EDITORIAL_EASE,
+                }}
+                className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center"
+                style={{
+                  background:
+                    'radial-gradient(circle at 50% 35%, var(--accent-primary) 0%, var(--surface-tint) 70%)',
+                }}
+              >
+                <span className="font-display text-6xl md:text-8xl tracking-widest text-ink/90">
+                  {PROFILE.brandMark}
+                </span>
+                <span className="mt-2 font-label text-xs uppercase tracking-[0.18em] text-accent-soft">
+                  {activeLook.title}
+                </span>
+                <p
+                  role="status"
+                  className="mt-4 max-w-md border border-[#EF4444]/70 bg-glass/80 px-3 py-2 font-sans text-xs text-ink/90"
+                >
+                  Portrait failed to load — displaying curated fallback frame and palette. Check image URL in src/data/looks.ts.
+                </p>
+              </motion.div>
+            ) : (
+              <motion.img
+                key={activeLook.id}
+                src={activeLook.imageUrl}
+                alt={activeLook.imageAlt}
+                onError={() => handleImageError(activeLook.id)}
+                initial={{
+                  opacity: 0,
+                  scale: prefersReducedMotion ? 1 : 1.03,
+                }}
+                animate={{
+                  opacity: 1,
+                  scale: 1,
+                }}
+                exit={{ opacity: 0 }}
+                transition={{
+                  duration: prefersReducedMotion ? 0 : 0.8,
+                  ease: EDITORIAL_EASE,
+                }}
+                className="absolute inset-0 h-full w-full object-cover object-center select-none"
+              />
+            )}
+          </AnimatePresence>
+
+          {/* Bottom gradient scrim for razor-sharp typography over any dress color */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 z-10"
+            style={{
+              background:
+                'linear-gradient(to top, var(--surface-tint) 0%, transparent 100%)',
+            }}
+          />
+        </div>
+
+        {/* Bottom Editorial Overlay */}
+        <div className="relative z-20 mt-auto flex flex-col gap-6 p-4 md:p-6 -mt-12 md:mt-auto">
+          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            {/* Headline & Subtitle */}
+            <motion.div
+              initial={false}
+              animate={{
+                opacity: fontsReady ? 1 : 0.92,
+                y: prefersReducedMotion || fontsReady ? 0 : 8,
+              }}
+              transition={{
+                duration: prefersReducedMotion ? 0 : 0.6,
+                ease: EDITORIAL_EASE,
+              }}
+              className="max-w-4xl"
+            >
+              <h1 className="font-display text-[clamp(48px,8.5vw,128px)] leading-none font-normal text-ink tracking-tight">
+                {headline}
+              </h1>
+              <p className="mt-3 font-sans text-base text-ink/85">
+                {PROFILE.subtitle} · {PROFILE.city} · {PROFILE.availability}
+              </p>
+            </motion.div>
+
+            {/* Right Metadata & Liquid-Glass Look Switcher Pill */}
+            <div className="flex flex-col items-start md:items-end gap-3">
+              <div className="hidden md:flex items-center gap-3 font-label text-xs font-semibold uppercase tracking-[0.18em] text-ink/75">
+                <span>{PROFILE.role}</span>
+                <span aria-hidden="true">·</span>
+                <span>{activeLook.dressColorName}</span>
+              </div>
+
+              <div
+                role="group"
+                aria-label="Editorial look switcher"
+                className="inline-flex flex-wrap items-center gap-1 rounded-full border border-[rgba(250,248,245,0.16)] bg-glass/75 backdrop-blur-md px-2 py-1"
+              >
+                {looks.map((look, index) => {
+                  const isActive = index === activeLookIndex;
+                  return (
+                    <button
+                      key={look.id}
+                      type="button"
+                      onClick={() => selectLook(index)}
+                      aria-label={`Select look ${look.index}: ${look.title}`}
+                      aria-pressed={isActive}
+                      className={`relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2 font-label text-xs font-semibold uppercase tracking-[0.18em] transition-colors focus-visible:outline-2 focus-visible:outline-accent-soft rounded-full ${
+                        isActive ? 'text-accent-soft' : 'text-ink/65 hover:text-ink'
+                      }`}
+                    >
+                      <span>{look.index}</span>
+                      {isActive && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute bottom-1.5 left-2 right-2 h-[2px] overflow-hidden bg-ink/20"
+                        >
+                          {isAutoAdvanceActive && !prefersReducedMotion ? (
+                            <motion.span
+                              key={`${look.id}-progress`}
+                              initial={{ scaleX: 0 }}
+                              animate={{ scaleX: 1 }}
+                              transition={{ duration: 2, ease: 'linear' }}
+                              style={{ transformOrigin: 'left center' }}
+                              className="block h-full w-full bg-accent"
+                            />
+                          ) : (
+                            <span className="block h-full w-full bg-accent" />
+                          )}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+
+                <span
+                  aria-hidden="true"
+                  className="mx-1 h-4 w-px bg-[rgba(250,248,245,0.18)]"
+                />
+
+                <span className="hidden sm:inline-block px-2 font-label text-xs font-semibold uppercase tracking-[0.18em] text-accent-soft">
+                  {activeLook.title}
+                </span>
+
+                <button
+                  type="button"
+                  onClick={togglePause}
+                  aria-label={
+                    isManuallyPaused
+                      ? 'Play look auto-advance'
+                      : 'Pause look auto-advance'
+                  }
+                  aria-pressed={isManuallyPaused}
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-ink/85 hover:text-ink focus-visible:outline-2 focus-visible:outline-accent-soft"
+                >
+                  {isManuallyPaused ? (
+                    <Play className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <Pause className="h-4 w-4" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Scroll Cue */}
+          <div className="flex items-center justify-between pt-2 border-t border-[rgba(250,248,245,0.10)]">
+            <a
+              href="#lookbook"
+              aria-label="Explore Lookbook"
+              className="inline-flex items-center gap-2 font-label text-xs font-semibold uppercase tracking-[0.18em] text-ink/80 hover:text-accent-soft focus-visible:outline-2 focus-visible:outline-accent-soft py-1"
+            >
+              <ArrowDown size={14} aria-hidden="true" />
+              <span>SCROLL</span>
+            </a>
+
+            <span className="font-label text-xs font-semibold uppercase tracking-[0.18em] text-ink/60">
+              {activeLook.index} / {String(looks.length).padStart(2, '0')}
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
