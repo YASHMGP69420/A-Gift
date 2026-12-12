@@ -40,36 +40,73 @@ export function fireEditorialConfetti(
   }
 
   const shapes = getEditorialShapes();
-  const particleCount = intensity === 'wish' ? 44 : 32;
-  const spread = intensity === 'wish' ? 68 : 54;
-  const originY = intensity === 'wish' ? 0.62 : 0.24;
+  const colors = [
+    '#F3E5AB',
+    '#FAF8F5',
+    palette.accentPrimary,
+    palette.accentSecondary,
+  ];
 
-  try {
-    const maybePromise = confetti({
-      particleCount,
-      spread,
-      origin: { x: 0.5, y: originY },
-      colors: [
-        '#F3E5AB',
-        '#FAF8F5',
-        palette.accentPrimary,
-        palette.accentSecondary,
-      ],
-      shapes,
+  const fire = (opts: confetti.Options) => {
+    try {
+      const maybePromise = confetti({
+        colors,
+        shapes,
+        disableForReducedMotion: true,
+        ...opts,
+      });
+      if (maybePromise && typeof maybePromise.catch === 'function') {
+        maybePromise.catch(() => {
+          // Ignore headless / jsdom canvas errors
+        });
+      }
+    } catch {
+      // Ignore environments without 2D canvas support
+    }
+  };
+
+  if (intensity === 'wish') {
+    fire({
+      particleCount: 44,
+      spread: 68,
+      origin: { x: 0.5, y: 0.62 },
       gravity: 0.78,
       scalar: 0.85,
       ticks: 220,
-      disableForReducedMotion: true,
     });
-
-    if (maybePromise && typeof maybePromise.catch === 'function') {
-      maybePromise.catch(() => {
-        // Ignore headless / jsdom canvas errors
-      });
-    }
-  } catch {
-    // Ignore environments without 2D canvas support
+    return;
   }
+
+  // Entry celebration: center hero shower + dual side cannons
+  fire({
+    particleCount: 48,
+    spread: 78,
+    origin: { x: 0.5, y: 0.24 },
+    startVelocity: 36,
+    gravity: 0.72,
+    scalar: 0.9,
+    ticks: 260,
+  });
+  fire({
+    particleCount: 28,
+    angle: 60,
+    spread: 60,
+    origin: { x: 0.08, y: 0.68 },
+    startVelocity: 48,
+    gravity: 0.76,
+    scalar: 0.88,
+    ticks: 260,
+  });
+  fire({
+    particleCount: 28,
+    angle: 120,
+    spread: 60,
+    origin: { x: 0.92, y: 0.68 },
+    startVelocity: 48,
+    gravity: 0.76,
+    scalar: 0.88,
+    ticks: 260,
+  });
 }
 
 export function resetEditorialConfetti(): void {

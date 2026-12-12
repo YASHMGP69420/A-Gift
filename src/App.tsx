@@ -218,7 +218,7 @@ function PortfolioShell() {
         </section>
         {isBirthdayMode ? (
           <Suspense fallback={null}>
-            <BirthdayExperience />
+            <BirthdayExperience introActive={introActive} />
           </Suspense>
         ) : (
           <AboutSection />

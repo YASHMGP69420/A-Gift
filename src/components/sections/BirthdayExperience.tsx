@@ -14,7 +14,13 @@ import { LookbookGallery } from './LookbookGallery';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export default function BirthdayExperience() {
+export interface BirthdayExperienceProps {
+  introActive?: boolean;
+}
+
+export default function BirthdayExperience({
+  introActive = false,
+}: BirthdayExperienceProps) {
   const { activeLook, prefersReducedMotion } = useTheme();
   const hasFiredEntryRef = useRef(false);
   const activeLookRef = useRef(activeLook);
@@ -24,15 +30,7 @@ export default function BirthdayExperience() {
   reducedMotionRef.current = prefersReducedMotion;
 
   useEffect(() => {
-    const refreshTriggers = () => {
-      ScrollTrigger.sort();
-      ScrollTrigger.refresh();
-    };
-
-    const mountRafId = requestAnimationFrame(refreshTriggers);
-    const settleTimerId = window.setTimeout(refreshTriggers, 120);
-
-    if (!hasFiredEntryRef.current && activeLookRef.current) {
+    if (!introActive && !hasFiredEntryRef.current && activeLookRef.current) {
       hasFiredEntryRef.current = true;
       fireEditorialConfetti(
         activeLookRef.current.palette,
@@ -40,6 +38,16 @@ export default function BirthdayExperience() {
         'entry',
       );
     }
+  }, [introActive]);
+
+  useEffect(() => {
+    const refreshTriggers = () => {
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
+    };
+
+    const mountRafId = requestAnimationFrame(refreshTriggers);
+    const settleTimerId = window.setTimeout(refreshTriggers, 120);
 
     return () => {
       cancelAnimationFrame(mountRafId);

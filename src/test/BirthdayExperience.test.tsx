@@ -67,6 +67,7 @@ describe('Phase 4: BirthdayExperience & CandleSurprise (BDAY-01..04, MODE-03)', 
   beforeEach(() => {
     mockMatchMedia(false);
     window.history.replaceState(null, '', '/');
+    window.sessionStorage.setItem('sip_piven_intro_seen', '1');
     confettiMock.mockClear();
     shapeFromPathMock.mockClear();
     resetMock.mockClear();
@@ -74,6 +75,7 @@ describe('Phase 4: BirthdayExperience & CandleSurprise (BDAY-01..04, MODE-03)', 
   });
 
   afterEach(() => {
+    window.sessionStorage.removeItem('sip_piven_intro_seen');
     cleanup();
     vi.useRealTimers();
   });
