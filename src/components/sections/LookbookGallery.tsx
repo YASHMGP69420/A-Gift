@@ -4,6 +4,7 @@ import { Grid2x2, Move } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { GALLERY_ITEMS } from '../../data/gallery';
 import type { GalleryItem } from '../../data/types';
+import { ShinyText } from '../react-bits/ShinyText';
 import { SplitText } from '../react-bits/SplitText';
 import { LookbookLightbox } from './LookbookLightbox';
 
@@ -106,20 +107,20 @@ export function LookbookGallery() {
     <section
       id="lookbook"
       aria-labelledby="lookbook-heading"
-      className="relative px-4 py-20 md:px-10 md:py-28 text-ink"
+      className="relative overflow-hidden px-5 py-24 md:px-12 md:py-36 text-[#ffffff]"
     >
-      <div className="mx-auto max-w-7xl">
+      <div className="relative mx-auto max-w-[1344px]">
         {/* Section header + Spatial/Grid toggle pill */}
         <div className="mb-10 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between md:mb-14">
           <div>
-            <span className="font-mono text-xs uppercase tracking-[0.22em] text-[var(--accent-primary)]">
-              Editorial Plates
+            <span className="font-label text-[11px] font-normal uppercase tracking-[0.2em]">
+              <ShinyText text="Editorial Plates" />
             </span>
             <h2 id="lookbook-heading" className="mt-2">
               <SplitText
                 text="Lookbook"
                 as="span"
-                className="block font-display text-[clamp(36px,5.5vw,68px)] font-normal leading-[0.95] tracking-[-0.02em] text-ink"
+                className="block font-display text-[clamp(44px,7vw,112px)] font-bold uppercase leading-[0.9] tracking-[-0.03em] text-[#ffffff]"
               />
             </h2>
           </div>
@@ -127,16 +128,16 @@ export function LookbookGallery() {
           <div
             role="group"
             aria-label="Lookbook view mode"
-            className="inline-flex w-fit items-center rounded-full border border-[rgba(250,248,245,0.16)] bg-[var(--surface-glass)] p-1 backdrop-blur-md"
+            className="inline-flex w-fit items-center rounded-[500px] border border-[#4d4d4d] bg-black/50 p-1 backdrop-blur-[4px]"
           >
             <button
               type="button"
               onClick={() => setViewMode('spatial')}
               aria-pressed={viewMode === 'spatial'}
-              className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-xs font-label font-semibold uppercase tracking-[0.14em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] ${
+              className={`inline-flex min-h-[44px] items-center gap-2 rounded-[500px] px-[18px] py-[4px] font-label text-[14px] font-bold uppercase tracking-[0.1em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] ${
                 viewMode === 'spatial'
-                  ? 'bg-[var(--accent-primary)] text-[var(--accent-fg)]'
-                  : 'text-ink/80 hover:text-ink'
+                  ? 'bg-[#343755] text-[#ffffff]'
+                  : 'text-[#c6c6c6] hover:text-[#ffffff]'
               }`}
             >
               <Move className="h-3.5 w-3.5" aria-hidden="true" />
@@ -147,10 +148,10 @@ export function LookbookGallery() {
               type="button"
               onClick={() => setViewMode('grid')}
               aria-pressed={viewMode === 'grid'}
-              className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-xs font-label font-semibold uppercase tracking-[0.14em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] ${
+              className={`inline-flex min-h-[44px] items-center gap-2 rounded-[500px] px-[18px] py-[4px] font-label text-[14px] font-bold uppercase tracking-[0.1em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] ${
                 viewMode === 'grid'
-                  ? 'bg-[var(--accent-primary)] text-[var(--accent-fg)]'
-                  : 'text-ink/80 hover:text-ink'
+                  ? 'bg-[#343755] text-[#ffffff]'
+                  : 'text-[#c6c6c6] hover:text-[#ffffff]'
               }`}
             >
               <Grid2x2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -165,9 +166,9 @@ export function LookbookGallery() {
             <div
               ref={constraintsRef}
               data-testid="lookbook-spatial-stage"
-              className="relative overflow-hidden rounded-sm border border-[rgba(250,248,245,0.12)] bg-black/20 p-8 lg:p-12"
+              className="relative overflow-hidden rounded-[12px] border border-[#4d4d4d] bg-black/50 backdrop-blur-[4px] px-[28px] py-8 lg:py-12"
             >
-              <div className="mb-6 flex items-center justify-between text-xs font-mono uppercase tracking-[0.18em] text-ink/55">
+              <div className="mb-6 flex items-center justify-between font-label text-[11px] uppercase tracking-[0.18em] text-[#c6c6c6]">
                 <span>Drag frames to arrange · Click to inspect</span>
                 <span>{GALLERY_ITEMS.length} Plates</span>
               </div>
@@ -199,7 +200,7 @@ export function LookbookGallery() {
                       type="button"
                       onClick={(event) => handleOpenFrame(idx, event)}
                       aria-label={`Inspect ${item.title} (${item.shootDate})`}
-                      className="relative block w-full overflow-hidden rounded-sm border border-[rgba(250,248,245,0.16)] bg-black/40 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-primary)]"
+                      className="relative block w-full overflow-hidden rounded-[12px] border border-[#4d4d4d] bg-black/50 backdrop-blur-[4px] text-left transition-transform duration-300 ease-out group-hover:-translate-y-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-primary)]"
                     >
                       <div className={`w-full overflow-hidden ${getAspectClass(item.aspect)}`}>
                         <img
@@ -212,17 +213,17 @@ export function LookbookGallery() {
 
                       <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/50 to-transparent p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--accent-primary)]">
+                          <span className="font-label text-[11px] uppercase tracking-[0.18em] text-[#c6c6c6]">
                             {item.shootDate}
                           </span>
-                          <span className="font-mono text-[11px] text-ink/70">
+                          <span className="font-label text-[11px] uppercase tracking-[0.18em] text-[#c6c6c6]">
                             {item.index}
                           </span>
                         </div>
-                        <p className="mt-1 font-display text-lg text-ink">
+                        <p className="mt-1 font-display text-lg font-bold uppercase text-[#ffffff]">
                           {item.title}
                         </p>
-                        <p className="mt-1 line-clamp-2 font-sans text-xs text-ink/80">
+                        <p className="mt-1 line-clamp-2 font-serif text-[16px] leading-[1.88] text-[#c6c6c6]">
                           {item.caption}
                         </p>
                       </div>
@@ -245,7 +246,7 @@ export function LookbookGallery() {
                     type="button"
                     onClick={(event) => handleOpenFrame(idx, event)}
                     aria-label={`Inspect ${item.title} (${item.shootDate})`}
-                    className="group relative block w-full overflow-hidden rounded-sm border border-[rgba(250,248,245,0.16)] bg-black/40 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
+                    className="group relative block w-full overflow-hidden rounded-[12px] border border-[#4d4d4d] bg-black/50 backdrop-blur-[4px] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
                   >
                     <div className={`w-full overflow-hidden ${getAspectClass(item.aspect)}`}>
                       <img
@@ -258,17 +259,17 @@ export function LookbookGallery() {
 
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-4 opacity-100">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--accent-primary)]">
+                        <span className="font-label text-[11px] uppercase tracking-[0.18em] text-[#c6c6c6]">
                           {item.shootDate}
                         </span>
-                        <span className="font-mono text-[11px] text-ink/70">
+                        <span className="font-label text-[11px] uppercase tracking-[0.18em] text-[#c6c6c6]">
                           {item.index}
                         </span>
                       </div>
-                      <p className="mt-1 font-display text-lg text-ink">
+                      <p className="mt-1 font-display text-lg font-bold uppercase text-[#ffffff]">
                         {item.title}
                       </p>
-                      <p className="mt-1 line-clamp-2 font-sans text-xs text-ink/80">
+                      <p className="mt-1 line-clamp-2 font-serif text-[16px] leading-[1.88] text-[#c6c6c6]">
                         {item.caption}
                       </p>
                     </div>
@@ -288,9 +289,10 @@ export function LookbookGallery() {
                 key={item.id}
                 type="button"
                 data-cursor="VIEW"
+                data-cursor-label={item.title}
                 onClick={(event) => handleOpenFrame(idx, event)}
                 aria-label={`Inspect ${item.title} (${item.shootDate})`}
-                className="group relative block w-full overflow-hidden rounded-sm border border-[rgba(250,248,245,0.14)] bg-black/30 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-primary)]"
+                className="group relative block w-full overflow-hidden rounded-[12px] border border-[#4d4d4d] bg-black/50 backdrop-blur-[4px] text-left transition-transform duration-300 ease-out hover:-translate-y-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-primary)]"
               >
                 <div className={`w-full overflow-hidden ${getAspectClass(item.aspect)}`}>
                   <img
@@ -309,17 +311,17 @@ export function LookbookGallery() {
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--accent-primary)]">
+                    <span className="font-label text-[11px] uppercase tracking-[0.18em] text-[#c6c6c6]">
                       {item.shootDate}
                     </span>
-                    <span className="font-mono text-[11px] text-ink/70">
+                    <span className="font-label text-[11px] uppercase tracking-[0.18em] text-[#c6c6c6]">
                       {item.index}
                     </span>
                   </div>
-                  <p className="mt-1 font-display text-lg text-ink">
+                  <p className="mt-1 font-display text-lg font-bold uppercase text-[#ffffff]">
                     {item.title}
                   </p>
-                  <p className="mt-1 line-clamp-2 font-sans text-xs text-ink/80">
+                  <p className="mt-1 line-clamp-2 font-serif text-[16px] leading-[1.88] text-[#c6c6c6]">
                     {item.caption}
                   </p>
                 </div>

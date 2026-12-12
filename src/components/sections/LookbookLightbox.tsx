@@ -191,17 +191,17 @@ export function LookbookLightbox({
           animate={{ opacity: 1 }}
           exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0 }}
           transition={{ duration: prefersReducedMotion ? 0 : 0.25, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-0 z-40 flex items-center justify-center bg-black/88 backdrop-blur-md p-4 md:p-8"
+          className="fixed inset-0 z-40 flex items-center justify-center bg-black/90 backdrop-blur-[4px] p-4 md:p-8"
         >
           <div className="relative flex w-full max-w-5xl flex-col gap-4 md:gap-6">
             {/* Top bar: index + lookTitle + close button */}
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <span className="font-mono text-xs tracking-[0.2em] uppercase text-[var(--accent-primary)]">
+                <span className="font-label text-[11px] tracking-[0.18em] uppercase text-[#c6c6c6]">
                   {activeItem.index} / {String(items.length).padStart(2, '0')}
                 </span>
-                <span className="h-3 w-px bg-[rgba(250,248,245,0.2)]" aria-hidden="true" />
-                <span className="font-label text-xs uppercase tracking-[0.16em] text-ink/80">
+                <span className="h-3 w-px bg-[#4d4d4d]" aria-hidden="true" />
+                <span className="font-label text-[11px] uppercase tracking-[0.18em] text-[#c6c6c6]">
                   {activeItem.lookTitle}
                 </span>
               </div>
@@ -211,7 +211,7 @@ export function LookbookLightbox({
                 type="button"
                 onClick={onClose}
                 aria-label="Close lightbox"
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[rgba(250,248,245,0.18)] bg-[var(--surface-glass)] text-ink transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[5px] border-2 border-white/60 bg-black/50 text-[#ffffff] transition-colors hover:border-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -222,13 +222,13 @@ export function LookbookLightbox({
               onPointerDown={handleStagePointerDown}
               onPointerUp={handleStagePointerUp}
               onPointerCancel={handleStagePointerCancel}
-              className="relative flex items-center justify-center overflow-hidden rounded-sm border border-[rgba(250,248,245,0.14)] bg-black/40 touch-pan-y select-none"
+              className="relative flex items-center justify-center overflow-hidden rounded-[12px] border border-[#4d4d4d] bg-black/50 touch-pan-y select-none"
             >
               <button
                 type="button"
                 onClick={goPrev}
                 aria-label="Previous lookbook frame"
-                className="absolute left-3 z-10 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[rgba(250,248,245,0.18)] bg-black/55 backdrop-blur-md text-ink transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
+                className="absolute left-3 z-10 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[5px] border-2 border-white/60 bg-black/50 text-[#ffffff] transition-colors hover:border-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
               >
                 <ChevronLeft className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -252,23 +252,23 @@ export function LookbookLightbox({
                 type="button"
                 onClick={goNext}
                 aria-label="Next lookbook frame"
-                className="absolute right-3 z-10 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[rgba(250,248,245,0.18)] bg-black/55 backdrop-blur-md text-ink transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
+                className="absolute right-3 z-10 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[5px] border-2 border-white/60 bg-black/50 text-[#ffffff] transition-colors hover:border-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
               >
                 <ChevronRight className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
 
             {/* Metadata footer: title, shootDate, caption */}
-            <div className="flex flex-col gap-1 border-t border-[rgba(250,248,245,0.12)] pt-3 md:flex-row md:items-baseline md:justify-between">
+            <div className="flex flex-col gap-1 border-t border-[#4d4d4d] pt-3 md:flex-row md:items-baseline md:justify-between">
               <div>
-                <h3 className="font-display text-2xl font-normal text-ink">
+                <h3 className="font-display text-2xl font-bold uppercase text-[#ffffff]">
                   {activeItem.title}
                 </h3>
-                <p className="mt-1 font-sans text-sm text-ink/75">
+                <p className="mt-1 font-serif text-[16px] leading-[1.88] text-[#c6c6c6]">
                   {activeItem.caption}
                 </p>
               </div>
-              <span className="font-mono text-xs uppercase tracking-[0.18em] text-[var(--accent-primary)] shrink-0">
+              <span className="font-label text-[11px] uppercase tracking-[0.18em] text-[#c6c6c6] shrink-0">
                 {activeItem.shootDate}
               </span>
             </div>
