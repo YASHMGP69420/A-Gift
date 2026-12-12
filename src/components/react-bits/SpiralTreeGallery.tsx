@@ -42,13 +42,13 @@ export interface SpiralTreeGalleryProps {
 }
 
 const DESKTOP_MEDIA_QUERY = '(min-width: 768px)';
-const TOTAL_HELIX_SWEEP_DEG = 420;
-const DESKTOP_HELIX_RADIUS_X = 210;
-const DESKTOP_HELIX_RADIUS_Z = 200;
-const DESKTOP_HELIX_VERTICAL_STEP = 430;
-const MOBILE_HELIX_RADIUS_X = 64;
-const MOBILE_HELIX_RADIUS_Z = 110;
-const MOBILE_HELIX_VERTICAL_STEP = 340;
+const TOTAL_HELIX_SWEEP_DEG = 540;
+const DESKTOP_HELIX_RADIUS_X = 355;
+const DESKTOP_HELIX_RADIUS_Z = 220;
+const DESKTOP_HELIX_VERTICAL_STEP = 160;
+const MOBILE_HELIX_RADIUS_X = 115;
+const MOBILE_HELIX_RADIUS_Z = 120;
+const MOBILE_HELIX_VERTICAL_STEP = 122;
 
 function smoothstep(edge0: number, edge1: number, x: number): number {
   const t = Math.max(0, Math.min(1, (x - edge0) / Math.max(edge1 - edge0, 1e-4)));
@@ -72,34 +72,39 @@ function computeMorphCardCoords(
   const orbitalMix = smoothstep(0.18, 0.52, progress);
   const branchMix = smoothstep(0.55, 0.92, progress);
 
+  const signedDist = idx - progress * maxIndex;
+  const absDist = Math.abs(signedDist);
+  const wingSign = idx % 2 === 0 ? -1 : 1;
+  const wingSpread = Math.sin(Math.min(1, absDist) * (Math.PI / 2));
+
   const baseAngleDeg = maxIndex > 0 ? (idx / maxIndex) * TOTAL_HELIX_SWEEP_DEG : 0;
   const helixRotationDeg = progress * TOTAL_HELIX_SWEEP_DEG;
   const angleDeg = baseAngleDeg - helixRotationDeg;
   const rad = (angleDeg * Math.PI) / 180;
 
-  const helixX = Math.sin(rad) * radiusX * (1 + 0.12 * orbitalMix);
-  const helixZ = Math.cos(rad) * radiusZ;
-  const chronologicalY = (idx - progress * maxIndex) * verticalStep;
+  const helixX =
+    wingSign * radiusX * wingSpread * (1 + 0.08 * orbitalMix) +
+    Math.sin(rad) * (radiusX * 0.12) * (1 - branchMix);
+  const helixZ = (1 - Math.min(1, absDist)) * radiusZ - Math.min(1.5, absDist) * (radiusZ * 0.65);
+  const chronologicalY = signedDist * verticalStep;
 
-  const branchSign = idx % 2 === 0 ? -1 : 1;
-  const branchX = branchSign * radiusX * (0.85 + (idx % 3) * 0.1);
-  const branchZ = helixZ * 0.45;
+  const branchX = wingSign * radiusX * (0.95 + (idx % 3) * 0.08) * Math.min(1, absDist + 0.35);
+  const branchZ = helixZ * 0.5;
 
   const x = helixX + (branchX - helixX) * branchMix;
   const y = chronologicalY;
   const z = helixZ + (branchZ - helixZ) * branchMix;
 
-  const depthNorm = (Math.cos(rad) + 1) / 2;
+  const depthNorm = Math.max(0, 1 - Math.min(1, absDist * 0.65));
   const frontSurge = Math.pow(depthNorm, 3) * 0.06;
-  const scale = 0.78 + depthNorm * 0.24 + frontSurge;
-  const distFromActive = Math.abs(idx - progress * maxIndex);
-  const verticalFade = Math.max(0.15, 1 - Math.max(0, distFromActive - 0.85) * 0.48);
-  const opacity = (0.35 + Math.pow(depthNorm, 1.2) * 0.65) * verticalFade;
+  const scale = 0.74 + depthNorm * 0.26 + frontSurge;
+  const focusWindowFade = Math.max(0, 1 - Math.max(0, absDist - 0.9) * 1.65);
+  const opacity = (0.35 + Math.pow(depthNorm, 1.2) * 0.65) * focusWindowFade;
   const rotateY = Math.max(
     -38,
     Math.min(38, Math.sin(rad) * 26 * (1 - 0.55 * branchMix)),
   );
-  const rotateZ = branchSign * 4.5 * branchMix - 3 * orbitalMix * (1 - branchMix);
+  const rotateZ = wingSign * 4.5 * branchMix - 3 * orbitalMix * (1 - branchMix);
 
   return { x, y, z, depthNorm, scale, opacity, rotateY, rotateZ };
 }
@@ -444,7 +449,7 @@ export function SpiralTreeGallery({
                         opacity: Number(coords.opacity.toFixed(3)),
                         zIndex,
                       }}
-                      className="absolute w-[190px] sm:w-[230px] md:w-[270px] will-change-[transform,opacity]"
+                      className="absolute w-[220px] sm:w-[270px] md:w-[340px] lg:w-[370px] will-change-[transform,opacity]"
                     >
                       <TiltedCard
                         maxTilt={8}
