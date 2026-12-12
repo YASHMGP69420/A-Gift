@@ -5,6 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowDown, Pause, Play, Sparkles } from 'lucide-react';
 import { useMode } from '../../context/ModeContext';
+import { useOptionalMotion } from '../../context/MotionContext';
 import { useTheme } from '../../context/ThemeContext';
 import { BIRTHDAY_DATA } from '../../data/birthday';
 import { PROFILE } from '../../data/profile';
@@ -26,6 +27,8 @@ export function HeroStage({
   introColorized = true,
 }: HeroStageProps) {
   const { isBirthdayMode } = useMode();
+  const motionCtx = useOptionalMotion();
+  const lenis = motionCtx?.lenis ?? null;
   const {
     looks,
     activeLook,
@@ -165,7 +168,7 @@ export function HeroStage({
 
         {/* Edge-pinned 2-column header */}
         <header
-          className={`relative z-20 flex items-center justify-between p-4 md:p-6 transition-opacity duration-700 ease-out ${
+          className={`relative z-20 flex items-center justify-between gap-3 p-4 md:p-6 transition-opacity duration-700 ease-out ${
             introActive ? 'opacity-0' : 'opacity-100'
           }`}
         >
@@ -173,17 +176,39 @@ export function HeroStage({
             {PROFILE.brandMark}
           </span>
 
-          <span className="inline-flex items-center gap-2 font-label text-xs font-semibold uppercase tracking-[0.18em] text-ink/90 border border-accent/60 bg-black/60 backdrop-blur-md px-3 py-1.5">
-            {isBirthdayMode ? (
-              <Sparkles className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
-            ) : (
-              <span
-                aria-hidden="true"
-                className="h-1.5 w-1.5 rounded-full bg-accent"
-              />
+          <div className="flex items-center gap-2.5">
+            <nav
+              aria-label="Hero sections"
+              className="inline-flex items-center gap-3 md:gap-4 rounded-[500px] border border-white/15 bg-black/45 backdrop-blur-md px-3.5 py-1.5"
+            >
+              {[
+                { href: '#projects', label: 'Works' },
+                { href: '#lookbook', label: 'Lookbook' },
+                { href: '#contact', label: 'Connect' },
+              ].map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  onClick={(event) => {
+                    if (lenis) {
+                      event.preventDefault();
+                      lenis.scrollTo(item.href);
+                    }
+                  }}
+                  className="font-label text-[11px] font-normal uppercase tracking-[0.16em] text-[#c6c6c6] hover:text-[#ffffff] transition-colors duration-200"
+                >
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+
+            {isBirthdayMode && (
+              <span className="inline-flex items-center gap-1.5 rounded-[500px] border border-accent/60 bg-black/50 backdrop-blur-md px-3 py-1.5 font-label text-[11px] font-semibold uppercase tracking-[0.16em] text-ink/90">
+                <Sparkles className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
+                <span>{BIRTHDAY_DATA.editionBadge}</span>
+              </span>
             )}
-            <span>{isBirthdayMode ? BIRTHDAY_DATA.editionBadge : 'REGULAR'}</span>
-          </span>
+          </div>
         </header>
 
         {/* Portrait Canvas: mobile 62dvh portrait-first, desktop full-bleed backdrop */}

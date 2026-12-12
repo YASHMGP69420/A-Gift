@@ -51,7 +51,7 @@ describe('HeroStage & Dress-Palette Engine', () => {
     window.history.pushState({}, '', '/');
   });
 
-  it('renders Regular Mode headline, subtitle, header mark, REGULAR badge, and SCROLL cue (SHOW-01)', () => {
+  it('renders Regular Mode headline, subtitle, header mark, glass nav pill, and SCROLL cue (SHOW-01)', () => {
     render(<App />);
 
     expect(
@@ -59,7 +59,9 @@ describe('HeroStage & Dress-Palette Engine', () => {
     ).toBeInTheDocument();
     expect(screen.getByText(new RegExp(PROFILE.subtitle))).toBeInTheDocument();
     expect(screen.getByText('SM')).toBeInTheDocument();
-    expect(screen.getByText('REGULAR')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Works' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Lookbook' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Connect' })).toBeInTheDocument();
     expect(screen.getByText('SCROLL')).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: 'Explore Lookbook' }),
@@ -81,7 +83,7 @@ describe('HeroStage & Dress-Palette Engine', () => {
 
     expect(
       document.documentElement.style.getPropertyValue('--surface-tint'),
-    ).toBe('#1A060A');
+    ).toBe('#0D0608');
 
     act(() => {
       vi.advanceTimersByTime(2000);
@@ -89,10 +91,10 @@ describe('HeroStage & Dress-Palette Engine', () => {
 
     expect(
       document.documentElement.style.getPropertyValue('--surface-tint'),
-    ).toBe('#041611');
+    ).toBe('#060C0A');
     expect(
       document.documentElement.style.getPropertyValue('--accent-primary'),
-    ).toBe('#10B981');
+    ).toBe('#D0FA3F');
     expect(screen.getByText('Midnight Emerald')).toBeInTheDocument();
   });
 
@@ -106,7 +108,7 @@ describe('HeroStage & Dress-Palette Engine', () => {
 
     expect(
       document.documentElement.style.getPropertyValue('--surface-tint'),
-    ).toBe('#060D24');
+    ).toBe('#070A12');
     expect(
       document.documentElement.style.getPropertyValue('--accent-primary'),
     ).toBe('#3B82F6');
@@ -125,7 +127,7 @@ describe('HeroStage & Dress-Palette Engine', () => {
     });
     expect(
       document.documentElement.style.getPropertyValue('--surface-tint'),
-    ).toBe('#1A060A');
+    ).toBe('#0D0608');
 
     // Leaving resumes auto-advance
     fireEvent.mouseLeave(heroSection);
@@ -134,7 +136,7 @@ describe('HeroStage & Dress-Palette Engine', () => {
     });
     expect(
       document.documentElement.style.getPropertyValue('--surface-tint'),
-    ).toBe('#041611');
+    ).toBe('#060C0A');
 
     // Focus inside pauses auto-advance
     const look02Button = screen.getByRole('button', {
@@ -146,7 +148,7 @@ describe('HeroStage & Dress-Palette Engine', () => {
     });
     expect(
       document.documentElement.style.getPropertyValue('--surface-tint'),
-    ).toBe('#041611');
+    ).toBe('#060C0A');
 
     // Blur outside resumes auto-advance
     fireEvent.blur(look02Button, { relatedTarget: null });
@@ -166,7 +168,7 @@ describe('HeroStage & Dress-Palette Engine', () => {
     });
     expect(
       document.documentElement.style.getPropertyValue('--surface-tint'),
-    ).toBe('#041611');
+    ).toBe('#060C0A');
   });
 
   it('enforces >= 44px touch targets on look index buttons and Pause/Play button (UI-SPEC)', () => {
@@ -196,7 +198,7 @@ describe('HeroStage & Dress-Palette Engine', () => {
     // Still Look 01
     expect(
       document.documentElement.style.getPropertyValue('--surface-tint'),
-    ).toBe('#1A060A');
+    ).toBe('#0D0608');
 
     // Manual selection still works
     fireEvent.click(
@@ -204,7 +206,7 @@ describe('HeroStage & Dress-Palette Engine', () => {
     );
     expect(
       document.documentElement.style.getPropertyValue('--surface-tint'),
-    ).toBe('#191408');
+    ).toBe('#0C0A07');
     expect(
       document.documentElement.style.getPropertyValue('--accent-primary'),
     ).toBe('#D4AF37');
