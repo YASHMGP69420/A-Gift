@@ -34,7 +34,7 @@ function PortfolioShell() {
       />
       <SilkBackground />
       <FilmGrainOverlay />
-      <TopNav />
+      <TopNav introActive={introActive} />
       <MagneticCursor />
       <main className="relative z-10 overflow-x-clip">
         <HeroStage introActive={introActive} introColorized={introColorized} />
