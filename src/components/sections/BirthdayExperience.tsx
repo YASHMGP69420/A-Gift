@@ -30,14 +30,23 @@ export default function BirthdayExperience({
   reducedMotionRef.current = prefersReducedMotion;
 
   useEffect(() => {
-    if (!introActive && !hasFiredEntryRef.current && activeLookRef.current) {
+    if (introActive || hasFiredEntryRef.current || !activeLookRef.current) {
+      return;
+    }
+
+    const burstTimerId = window.setTimeout(() => {
+      if (hasFiredEntryRef.current || !activeLookRef.current) return;
       hasFiredEntryRef.current = true;
       fireEditorialConfetti(
         activeLookRef.current.palette,
         reducedMotionRef.current,
         'entry',
       );
-    }
+    }, 16);
+
+    return () => {
+      window.clearTimeout(burstTimerId);
+    };
   }, [introActive]);
 
   useEffect(() => {
@@ -52,6 +61,7 @@ export default function BirthdayExperience({
     return () => {
       cancelAnimationFrame(mountRafId);
       window.clearTimeout(settleTimerId);
+      hasFiredEntryRef.current = false;
       resetEditorialConfetti();
       requestAnimationFrame(() => {
         ScrollTrigger.sort();

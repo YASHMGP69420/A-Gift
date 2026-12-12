@@ -52,6 +52,7 @@ export function fireEditorialConfetti(
       const maybePromise = confetti({
         colors,
         shapes,
+        zIndex: 120,
         disableForReducedMotion: true,
         ...opts,
       });
