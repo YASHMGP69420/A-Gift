@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useReducedMotion } from 'motion/react';
 
 export interface VariableProximityProps {
@@ -17,15 +17,8 @@ export function VariableProximity({
   const containerRef = useRef<HTMLSpanElement | null>(null);
   const letterRefs = useRef<Array<HTMLSpanElement | null>>([]);
   const prefersReducedMotion = Boolean(useReducedMotion());
-  const [scales, setScales] = useState<number[]>(() =>
-    Array.from({ length: text.length }, () => 1),
-  );
 
   const chars = useMemo(() => text.split(''), [text]);
-
-  useEffect(() => {
-    setScales(Array.from({ length: text.length }, () => 1));
-  }, [text]);
 
   useEffect(() => {
     if (prefersReducedMotion || typeof window === 'undefined') {
@@ -49,28 +42,31 @@ export function VariableProximity({
         const container = containerRef.current;
         if (!container) return;
         const containerRect = container.getBoundingClientRect();
-        if (
+        const outside =
           event.clientX < containerRect.left - radius ||
           event.clientX > containerRect.right + radius ||
           event.clientY < containerRect.top - radius ||
-          event.clientY > containerRect.bottom + radius
-        ) {
-          setScales((prev) => (prev.some((v) => v !== 1) ? prev.map(() => 1) : prev));
-          return;
-        }
+          event.clientY > containerRect.bottom + radius;
 
-        const next = letterRefs.current.map((letterEl) => {
-          if (!letterEl) return 1;
+        for (let i = 0; i < letterRefs.current.length; i += 1) {
+          const letterEl = letterRefs.current[i];
+          if (!letterEl) continue;
+          if (outside) {
+            if (letterEl.style.transform !== 'scale(1)') {
+              letterEl.style.transform = 'scale(1)';
+            }
+            continue;
+          }
           const rect = letterEl.getBoundingClientRect();
           const cx = rect.left + rect.width / 2;
           const cy = rect.top + rect.height / 2;
           const dist = Math.hypot(event.clientX - cx, event.clientY - cy);
-          if (dist >= radius) return 1;
-          const falloff = 1 - dist / radius;
-          return Number((1 + (maxScale - 1) * falloff).toFixed(3));
-        });
-
-        setScales(next);
+          const nextScale =
+            dist >= radius
+              ? 1
+              : Number((1 + (maxScale - 1) * (1 - dist / radius)).toFixed(3));
+          letterEl.style.transform = `scale(${nextScale})`;
+        }
       });
     };
 
@@ -92,7 +88,7 @@ export function VariableProximity({
           aria-hidden="true"
           style={{
             display: 'inline-block',
-            transform: `scale(${scales[idx] ?? 1})`,
+            transform: 'scale(1)',
             transition: 'transform 160ms ease-out',
             transformOrigin: 'bottom center',
           }}

@@ -98,17 +98,52 @@ export function SpiralTreeGallery({
       ? { stiffness: 1000, damping: 100 }
       : { stiffness: 110, damping: 24, mass: 0.75 },
   );
-  const [scrollProgress, setScrollProgress] = useState(0);
-
-  useMotionValueEvent(dampedProgress, 'change', (latest) => {
-    setScrollProgress(latest);
-  });
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const snapRailRef = useRef<HTMLDivElement | null>(null);
+  const cardRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const fallbackItemRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const maxIndex = Math.max(0, items.length - 1);
+
+  const applyHelixTransforms = useCallback(
+    (progress: number, currentActive: number) => {
+      for (let idx = 0; idx < items.length; idx += 1) {
+        const el = cardRefs.current[idx];
+        if (!el) continue;
+        const baseAngleDeg =
+          maxIndex > 0 ? (idx / maxIndex) * TOTAL_HELIX_SWEEP_DEG : 0;
+        const helixRotationDeg = progress * TOTAL_HELIX_SWEEP_DEG;
+        const angleDeg = baseAngleDeg - helixRotationDeg;
+        const rad = (angleDeg * Math.PI) / 180;
+
+        const x = Math.sin(rad) * HELIX_RADIUS_X;
+        const z = Math.cos(rad) * HELIX_RADIUS_Z;
+        const y = (idx - progress * maxIndex) * HELIX_VERTICAL_STEP;
+
+        const depthNorm = (Math.cos(rad) + 1) / 2;
+        const scale = 0.72 + depthNorm * 0.38;
+        const opacity = 0.28 + depthNorm * 0.72;
+        const zIndex = Math.round(depthNorm * 40) + (idx === currentActive ? 10 : 0);
+        const rotateY = Math.max(-38, Math.min(38, Math.sin(rad) * 26));
+
+        el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, ${z.toFixed(2)}px) rotateY(${rotateY.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+        el.style.opacity = opacity.toFixed(3);
+        el.style.zIndex = String(zIndex);
+      }
+    },
+    [items.length, maxIndex],
+  );
+
+  useMotionValueEvent(dampedProgress, 'change', (latest) => {
+    applyHelixTransforms(latest, activeIndex);
+  });
+
+  useEffect(() => {
+    if (isDesktopSpiral) {
+      applyHelixTransforms(dampedProgress.get(), activeIndex);
+    }
+  }, [activeIndex, applyHelixTransforms, dampedProgress, isDesktopSpiral]);
 
   useEffect(() => {
     if (activeIndex > maxIndex) {
@@ -141,7 +176,7 @@ export function SpiralTreeGallery({
             maxIndex,
             Math.round(progress * maxIndex),
           );
-          setActiveIndex(nextIndex);
+          setActiveIndex((prev) => (prev === nextIndex ? prev : nextIndex));
         },
       });
     }, stageRef);
@@ -237,13 +272,12 @@ export function SpiralTreeGallery({
                 {items.map((item, idx) => {
                   const baseAngleDeg =
                     maxIndex > 0 ? (idx / maxIndex) * TOTAL_HELIX_SWEEP_DEG : 0;
-                  const helixRotationDeg = scrollProgress * TOTAL_HELIX_SWEEP_DEG;
-                  const angleDeg = baseAngleDeg - helixRotationDeg;
+                  const angleDeg = baseAngleDeg;
                   const rad = (angleDeg * Math.PI) / 180;
 
                   const x = Math.sin(rad) * HELIX_RADIUS_X;
                   const z = Math.cos(rad) * HELIX_RADIUS_Z;
-                  const y = (idx - scrollProgress * maxIndex) * HELIX_VERTICAL_STEP;
+                  const y = idx * HELIX_VERTICAL_STEP;
 
                   const depthNorm = (Math.cos(rad) + 1) / 2;
                   const scale = 0.72 + depthNorm * 0.38;
@@ -255,6 +289,9 @@ export function SpiralTreeGallery({
                   return (
                     <button
                       key={item.id}
+                      ref={(el) => {
+                        cardRefs.current[idx] = el;
+                      }}
                       type="button"
                       data-testid={`spiral-frame-${item.id}`}
                       data-cursor="VIEW"

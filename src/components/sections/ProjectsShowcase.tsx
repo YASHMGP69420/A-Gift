@@ -62,11 +62,11 @@ export function ProjectsShowcase() {
     null,
   );
   const [activeIndex, setActiveIndex] = useState(0);
-  const [scrollProgress, setScrollProgress] = useState(0);
 
   const triggerRef = useRef<HTMLElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
 
   const isDesktopStage =
     isDesktop && !prefersReducedMotion && viewMode === 'stage';
@@ -97,12 +97,14 @@ export function ProjectsShowcase() {
           invalidateOnRefresh: true,
           onUpdate: (self) => {
             const progress = Math.max(0, Math.min(1, self.progress));
-            setScrollProgress(progress);
+            if (progressBarRef.current) {
+              progressBarRef.current.style.transform = `scaleX(${Math.max(0.08, progress)})`;
+            }
             const nextIndex = Math.min(
               PROJECTS.length - 1,
               Math.round(progress * (PROJECTS.length - 1)),
             );
-            setActiveIndex(nextIndex);
+            setActiveIndex((prev) => (prev === nextIndex ? prev : nextIndex));
           },
         },
       });
@@ -128,12 +130,14 @@ export function ProjectsShowcase() {
       return;
     }
     const progress = Math.max(0, Math.min(1, el.scrollLeft / maxScroll));
-    setScrollProgress(progress);
+    if (progressBarRef.current) {
+      progressBarRef.current.style.transform = `scaleX(${Math.max(0.08, progress)})`;
+    }
     const nextIndex = Math.min(
       PROJECTS.length - 1,
       Math.round(progress * (PROJECTS.length - 1)),
     );
-    setActiveIndex(nextIndex);
+    setActiveIndex((prev) => (prev === nextIndex ? prev : nextIndex));
   }, [isDesktopStage]);
 
   const handleOpenProject = useCallback(
@@ -246,9 +250,10 @@ export function ProjectsShowcase() {
           <>
             <div className="mb-6 h-[1px] w-full overflow-hidden bg-[#4d4d4d]/50">
               <div
+                ref={progressBarRef}
                 data-testid="projects-progress-hairline"
                 style={{
-                  transform: `scaleX(${Math.max(0.08, scrollProgress)})`,
+                  transform: 'scaleX(0.08)',
                   transformOrigin: 'left',
                 }}
                 className="h-full w-full bg-accent transition-transform duration-150 ease-out"

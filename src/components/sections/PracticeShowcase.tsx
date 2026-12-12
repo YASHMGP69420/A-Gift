@@ -27,8 +27,8 @@ export function PracticeShowcase() {
   const { activeLook } = useTheme();
   const prefersReducedMotion = Boolean(useReducedMotion());
   const sectionRef = useRef<HTMLElement | null>(null);
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
   const manualOverrideRef = useRef(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [activeId, setActiveId] = useState<string>(
     PRACTICE_DISCIPLINES[0]?.id ?? '',
   );
@@ -59,7 +59,9 @@ export function PracticeShowcase() {
         invalidateOnRefresh: true,
         onUpdate: (self) => {
           const progress = Math.max(0, Math.min(1, self.progress));
-          setScrollProgress(progress);
+          if (progressBarRef.current) {
+            progressBarRef.current.style.transform = `scaleX(${Math.max(0.12, progress)})`;
+          }
           if (manualOverrideRef.current) return;
           const idx = Math.min(
             PRACTICE_DISCIPLINES.length - 1,
@@ -67,7 +69,7 @@ export function PracticeShowcase() {
           );
           const next = PRACTICE_DISCIPLINES[idx];
           if (next) {
-            setActiveId(next.id);
+            setActiveId((prev) => (prev === next.id ? prev : next.id));
           }
         },
       });
@@ -129,9 +131,10 @@ export function PracticeShowcase() {
 
       <div className="mb-6 h-[1px] w-full overflow-hidden bg-[#4d4d4d]/50">
         <div
+          ref={progressBarRef}
           data-testid="practice-progress-hairline"
           style={{
-            transform: `scaleX(${Math.max(0.12, scrollProgress)})`,
+            transform: 'scaleX(0.12)',
             transformOrigin: 'left',
           }}
           className="h-full w-full bg-accent transition-transform duration-150 ease-out"

@@ -21,10 +21,10 @@ export interface ClickSparkProps {
 export function ClickSpark({
   children,
   sparkColor = '#ffffff',
-  sparkSize = 10,
-  sparkRadius = 22,
-  sparkCount = 8,
-  duration = 420,
+  sparkSize = 14,
+  sparkRadius = 48,
+  sparkCount = 10,
+  duration = 480,
 }: ClickSparkProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const sparksRef = useRef<Spark[]>([]);
@@ -74,7 +74,8 @@ export function ClickSpark({
 
         ctx.strokeStyle = spark.color;
         ctx.globalAlpha = Math.max(0, 1 - eased);
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(x1, y1);
         ctx.lineTo(x2, y2);
@@ -123,7 +124,7 @@ export function ClickSpark({
           ref={canvasRef}
           aria-hidden="true"
           data-testid="click-spark-canvas"
-          className="pointer-events-none fixed inset-0 z-50 h-full w-full"
+          className="pointer-events-none fixed inset-0 z-[70] h-full w-full"
         />
       )}
       {children}
