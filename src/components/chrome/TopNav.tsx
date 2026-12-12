@@ -44,9 +44,14 @@ export function TopNav({ introActive = false }: TopNavProps) {
     setShowSideChrome((prev) => (prev === shouldShow ? prev : shouldShow));
   });
 
+  const baseWidth = isBirthdayMode ? 428 : 288;
+  const clampedBase = `min(calc(100vw - 32px), ${baseWidth}px)`;
   const marginTop = useTransform(smooth, [0, 1], [28, 0]);
   const marginRight = useTransform(smooth, [0, 1], [28, 0]);
-  const width = useTransform(smooth, (v) => `calc(288px + (100% - 288px) * ${v.toFixed(4)})`);
+  const width = useTransform(
+    smooth,
+    (v) => `calc(${clampedBase} + (100% - ${clampedBase}) * ${v.toFixed(4)})`,
+  );
   const height = useTransform(smooth, [0, 1], [38, 68]);
   const borderRadius = useTransform(smooth, [0, 1], [999, 0]);
   const paddingX = useTransform(smooth, [0, 1], [20, 40]);
@@ -60,8 +65,13 @@ export function TopNav({ introActive = false }: TopNavProps) {
     [0, 1],
     ['rgba(255, 255, 255, 0.16)', 'rgba(255, 255, 255, 0.08)'],
   );
-  const sideSlotWidth = useTransform(smooth, [0, 1], [0, 120]);
-  const sideSlotOpacity = useTransform(smooth, [0.25, 0.85], [0, 1]);
+  const leftSlotWidth = useTransform(smooth, [0, 1], [0, 120]);
+  const leftSlotOpacity = useTransform(smooth, [0.25, 0.85], [0, 1]);
+  const rightSlotWidth = useTransform(
+    smooth,
+    [0, 1],
+    [isBirthdayMode ? 128 : 0, 140],
+  );
 
   return (
     <div
@@ -75,7 +85,7 @@ export function TopNav({ introActive = false }: TopNavProps) {
           marginTop,
           marginRight,
           width,
-          minWidth: '288px',
+          minWidth: clampedBase,
           maxWidth: '100%',
           height,
           borderRadius,
@@ -87,7 +97,7 @@ export function TopNav({ introActive = false }: TopNavProps) {
         className="pointer-events-auto relative flex items-center justify-between border backdrop-blur-md overflow-hidden"
       >
         <motion.div
-          style={{ width: sideSlotWidth, opacity: sideSlotOpacity }}
+          style={{ width: leftSlotWidth, opacity: leftSlotOpacity }}
           className="flex items-center overflow-hidden shrink-0"
         >
           {showSideChrome && (
@@ -129,12 +139,12 @@ export function TopNav({ introActive = false }: TopNavProps) {
         </nav>
 
         <motion.div
-          style={{ width: sideSlotWidth, opacity: sideSlotOpacity }}
+          style={{ width: rightSlotWidth }}
           className="flex items-center justify-end overflow-hidden shrink-0"
         >
-          {showSideChrome && isBirthdayMode && (
-            <span className="hidden sm:inline-flex items-center gap-1.5 rounded-[500px] border border-accent/60 bg-black/50 backdrop-blur-md px-3 py-1 font-label text-[11px] font-semibold uppercase tracking-[0.16em] text-ink/90 whitespace-nowrap">
-              <Sparkles className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
+          {isBirthdayMode && (
+            <span className="inline-flex items-center gap-1.5 rounded-[500px] border border-accent/60 bg-black/45 px-2.5 py-0.5 font-label text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/95 whitespace-nowrap">
+              <Sparkles className="h-3 w-3 text-accent-soft" aria-hidden="true" />
               <span>{BIRTHDAY_DATA.editionBadge}</span>
             </span>
           )}

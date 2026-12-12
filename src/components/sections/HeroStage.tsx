@@ -3,7 +3,7 @@ import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { ArrowDown, Pause, Play, Sparkles } from 'lucide-react';
+import { ArrowDown, Pause, Play } from 'lucide-react';
 import { useMode } from '../../context/ModeContext';
 import { getSelectionForeground, useTheme } from '../../context/ThemeContext';
 import { BIRTHDAY_DATA } from '../../data/birthday';
@@ -163,7 +163,7 @@ export function HeroStage({
           className="pointer-events-none absolute bottom-0 right-0 h-4 w-4 border-b border-r border-accent/30 z-20"
         />
 
-        {/* Edge-pinned 2-column header (top-right pill is rendered continuously by TopNav) */}
+        {/* Edge-pinned header (top-right pill & 01/07 badge are rendered continuously by TopNav) */}
         <header
           className={`relative z-20 flex items-center justify-between gap-3 p-4 md:p-6 transition-opacity duration-700 ease-out ${
             introActive ? 'opacity-0' : 'opacity-100'
@@ -172,15 +172,7 @@ export function HeroStage({
           <span className="font-label text-xs font-semibold uppercase tracking-[0.18em] text-[#ffffff]">
             {PROFILE.brandMark}
           </span>
-
-          {isBirthdayMode ? (
-            <span className="inline-flex items-center gap-1.5 rounded-[500px] border border-accent/60 bg-black/50 backdrop-blur-md px-3 py-1.5 font-label text-[11px] font-semibold uppercase tracking-[0.16em] text-ink/90">
-              <Sparkles className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
-              <span>{BIRTHDAY_DATA.editionBadge}</span>
-            </span>
-          ) : (
-            <span className="h-8" aria-hidden="true" />
-          )}
+          <span className="h-8" aria-hidden="true" />
         </header>
 
         {/* Portrait Canvas: mobile 62dvh portrait-first, desktop full-bleed backdrop */}
