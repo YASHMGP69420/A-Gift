@@ -18,12 +18,21 @@ if (typeof window !== 'undefined') {
 
 export type SpiralTreeGalleryItem = Pick<
   GalleryItem,
-  'id' | 'index' | 'title' | 'shootDate' | 'caption' | 'imageUrl' | 'imageAlt' | 'aspect'
+  | 'id'
+  | 'index'
+  | 'title'
+  | 'shootDate'
+  | 'caption'
+  | 'imageUrl'
+  | 'imageAlt'
+  | 'accentColor'
+  | 'aspect'
 >;
 
 export interface SpiralTreeGalleryProps {
   items: ReadonlyArray<SpiralTreeGalleryItem>;
   onSelect: (frame: SpiralTreeGalleryItem, triggerElement: HTMLElement) => void;
+  onActiveFrameChange?: (frame: SpiralTreeGalleryItem) => void;
   reducedMotion?: boolean;
   className?: string;
 }
@@ -84,6 +93,7 @@ function getAspectClass(aspect: SpiralTreeGalleryItem['aspect']): string {
 export function SpiralTreeGallery({
   items,
   onSelect,
+  onActiveFrameChange,
   reducedMotion = false,
   className = '',
 }: SpiralTreeGalleryProps) {
@@ -234,6 +244,14 @@ export function SpiralTreeGallery({
   const formattedTotal = String(items.length).padStart(2, '0');
   const activeFrame = items[activeIndex];
 
+  useEffect(() => {
+    if (activeFrame) {
+      onActiveFrameChange?.(activeFrame);
+    }
+  }, [activeFrame, onActiveFrameChange]);
+
+  const activeAccent = activeFrame?.accentColor ?? 'var(--accent-primary)';
+
   return (
     <div className={`relative ${className}`}>
       {isDesktopSpiral ? (
@@ -250,10 +268,9 @@ export function SpiralTreeGallery({
               <div
                 data-testid="spiral-axis-glow"
                 aria-hidden="true"
-                className="pointer-events-none absolute left-1/2 top-1/2 h-[68dvh] w-[360px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-30 blur-3xl md:w-[540px]"
+                className="pointer-events-none absolute left-1/2 top-1/2 h-[68dvh] w-[360px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-35 blur-3xl transition-colors duration-500 md:w-[540px]"
                 style={{
-                  background:
-                    'radial-gradient(circle, var(--accent-primary) 0%, transparent 72%)',
+                  background: `radial-gradient(circle, ${activeAccent} 0%, transparent 72%)`,
                 }}
               />
 
@@ -310,10 +327,18 @@ export function SpiralTreeGallery({
                           data-cursor-label={item.title}
                           onClick={(event) => handleFrameClick(item, event)}
                           aria-label={`Inspect ${item.title} (${item.shootDate})`}
-                          className={`group block w-full overflow-hidden rounded-[12px] border bg-black/50 text-left backdrop-blur-[4px] transition-[border-color,box-shadow] duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-primary)] ${
+                          style={
                             isFront
-                              ? 'border-[#ffffff]/60 shadow-[0_24px_60px_rgba(0,0,0,0.85)]'
-                              : 'border-[#4d4d4d]'
+                              ? {
+                                  borderColor: item.accentColor,
+                                  boxShadow: `0 24px 64px -12px ${item.accentColor}55`,
+                                }
+                              : undefined
+                          }
+                          className={`group block w-full overflow-hidden rounded-[12px] border bg-black/50 text-left backdrop-blur-[4px] transition-[border-color,box-shadow,filter] duration-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-primary)] ${
+                            isFront
+                              ? 'grayscale-0 brightness-100'
+                              : 'border-[#4d4d4d] grayscale-[45%] brightness-90'
                           }`}
                         >
                           <div className={`w-full overflow-hidden ${getAspectClass(item.aspect)}`}>
@@ -353,7 +378,8 @@ export function SpiralTreeGallery({
               <aside
                 data-testid="spiral-active-panel"
                 aria-label="Active lookbook plate"
-                className="relative z-40 w-full shrink-0 rounded-[12px] border border-[#4d4d4d] bg-black/65 p-6 backdrop-blur-[8px] lg:col-span-3"
+                style={{ borderTopColor: activeAccent }}
+                className="relative z-40 w-full shrink-0 rounded-[12px] border border-[#4d4d4d] border-t-2 bg-black/65 p-6 backdrop-blur-[8px] transition-colors duration-500 lg:col-span-3"
               >
                 <motion.div
                   key={activeFrame.id}

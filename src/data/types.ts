@@ -72,6 +72,7 @@ export interface GalleryItem {
   caption: string;
   imageUrl: string;
   imageAlt: string;
+  accentColor: string;
   aspect: 'portrait' | 'landscape' | 'square';
   spatial: GallerySpatialPosition;
 }
@@ -96,4 +97,18 @@ export interface BirthdayData {
   wishTitle: string;
   wishMessage: string;
   relightLabel: string;
+}
+
+export interface PracticeDiscipline {
+  id: string;
+  index: string;
+  title: string;
+  tagline: string;
+  summary: string;
+  deliverables: string[];
+  tools: string[];
+  metric: {
+    label: string;
+    value: string;
+  };
 }

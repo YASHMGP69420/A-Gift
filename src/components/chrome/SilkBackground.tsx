@@ -115,7 +115,7 @@ export function SilkBackground() {
   const silkLayerRef = useRef<HTMLDivElement | null>(null);
   const dotLayerRef = useRef<HTMLDivElement | null>(null);
   const scrimLayerRef = useRef<HTMLDivElement | null>(null);
-  const { activeLook, prefersReducedMotion } = useTheme();
+  const { activeLook, accentOverride, prefersReducedMotion } = useTheme();
   const [webglReady, setWebglReady] = useState(true);
 
   useEffect(() => {
@@ -180,10 +180,10 @@ export function SilkBackground() {
     if (!activeLook) return;
     targetColorsRef.current = {
       bg: hexToRgbNormalized(activeLook.palette.surfaceTint),
-      primary: hexToRgbNormalized(activeLook.palette.accentPrimary),
+      primary: hexToRgbNormalized(accentOverride ?? activeLook.palette.accentPrimary),
       secondary: hexToRgbNormalized(activeLook.palette.accentSecondary),
     };
-  }, [activeLook]);
+  }, [activeLook, accentOverride]);
 
   useEffect(() => {
     const canvas = canvasRef.current;

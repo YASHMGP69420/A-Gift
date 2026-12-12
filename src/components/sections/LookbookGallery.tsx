@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Grid2x2, Orbit } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
@@ -59,15 +59,56 @@ function getAspectClass(aspect: GalleryItem['aspect']): string {
 }
 
 export function LookbookGallery() {
-  const { prefersReducedMotion } = useTheme();
+  const { prefersReducedMotion, setAccentOverride } = useTheme();
   const isHoverFine = useIsHoverFine();
 
   const [viewMode, setViewMode] = useState<LookbookViewMode>('spiral');
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [isInView, setIsInView] = useState(false);
+  const [activeSpiralAccent, setActiveSpiralAccent] = useState<string>(
+    GALLERY_ITEMS[0]?.accentColor ?? '#E11D48',
+  );
+
+  const sectionRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
+    ScrollTrigger.sort();
     ScrollTrigger.refresh();
   }, [viewMode]);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        setIsInView(Boolean(entry?.isIntersecting));
+      },
+      { threshold: 0.15 },
+    );
+
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (isInView && viewMode === 'spiral') {
+      setAccentOverride(activeSpiralAccent);
+    } else {
+      setAccentOverride(null);
+    }
+  }, [activeSpiralAccent, isInView, setAccentOverride, viewMode]);
+
+  useEffect(() => {
+    return () => {
+      setAccentOverride(null);
+    };
+  }, [setAccentOverride]);
 
   const returnFocusRef = useRef<HTMLElement | null>(null);
 
@@ -76,7 +117,7 @@ export function LookbookGallery() {
     setActiveIndex(index);
   };
 
-  const handleSelectSpiralFrame = (
+  const handleSelectFrame = (
     frame: SpiralTreeGalleryItem,
     triggerElement: HTMLElement,
   ) => {
@@ -86,12 +127,17 @@ export function LookbookGallery() {
     }
   };
 
+  const handleActiveFrameChange = useCallback((frame: SpiralTreeGalleryItem) => {
+    setActiveSpiralAccent(frame.accentColor);
+  }, []);
+
   const handleCloseLightbox = () => {
     setActiveIndex(null);
   };
 
   return (
     <section
+      ref={sectionRef}
       id="lookbook"
       aria-labelledby="lookbook-heading"
       className="relative overflow-x-clip px-4 py-10 md:px-8 md:py-12 lg:px-10 text-[#ffffff]"
@@ -152,7 +198,8 @@ export function LookbookGallery() {
           <SpiralTreeGallery
             items={GALLERY_ITEMS}
             reducedMotion={prefersReducedMotion}
-            onSelect={handleSelectSpiralFrame}
+            onSelect={handleSelectFrame}
+            onActiveFrameChange={handleActiveFrameChange}
           />
         ) : (
           <div

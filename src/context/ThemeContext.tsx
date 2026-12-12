@@ -22,10 +22,12 @@ export interface ThemeContextValue {
   isTabHidden: boolean;
   prefersReducedMotion: boolean;
   isAutoAdvanceActive: boolean;
+  accentOverride: string | null;
   selectLook: (index: number) => void;
   togglePause: () => void;
   setHoverPaused: (paused: boolean) => void;
   setFocusPaused: (paused: boolean) => void;
+  setAccentOverride: (hex: string | null) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -95,6 +97,7 @@ export function ThemeProvider({
   }, []);
 
   const prefersReducedMotion = motionReduced || mediaReduced;
+  const [accentOverride, setAccentOverride] = useState<string | null>(null);
 
   const safeIndex = looks.length > 0 ? activeLookIndex % looks.length : -1;
   const activeLook = safeIndex >= 0 ? looks[safeIndex] : null;
@@ -117,20 +120,21 @@ export function ThemeProvider({
     }
 
     const root = document.documentElement.style;
+    const resolvedAccent = accentOverride ?? activeLook.palette.accentPrimary;
     root.setProperty('--surface-tint', activeLook.palette.surfaceTint);
     root.setProperty('--surface-glass', activeLook.palette.surfaceGlass);
-    root.setProperty('--accent-primary', activeLook.palette.accentPrimary);
+    root.setProperty('--accent-primary', resolvedAccent);
     root.setProperty('--accent-secondary', activeLook.palette.accentSecondary);
     root.setProperty('--accent-fg', activeLook.palette.accentFg);
     root.setProperty(
       '--selection-fg',
       getSelectionForeground(
-        activeLook.palette.accentPrimary,
+        resolvedAccent,
         activeLook.palette.surfaceTint,
         activeLook.palette.accentFg,
       ),
     );
-  }, [activeLook]);
+  }, [activeLook, accentOverride]);
 
   // Pause auto-advance when tab is backgrounded to avoid drift
   useEffect(() => {
@@ -189,10 +193,12 @@ export function ThemeProvider({
       isTabHidden,
       prefersReducedMotion,
       isAutoAdvanceActive,
+      accentOverride,
       selectLook,
       togglePause,
       setHoverPaused: setIsHoverPaused,
       setFocusPaused: setIsFocusPaused,
+      setAccentOverride,
     }),
     [
       looks,
@@ -204,6 +210,7 @@ export function ThemeProvider({
       isTabHidden,
       prefersReducedMotion,
       isAutoAdvanceActive,
+      accentOverride,
       selectLook,
       togglePause,
     ],
