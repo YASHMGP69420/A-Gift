@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant hover-fine (@media (hover: hover) and (pointer: fine));
+
 @property --surface-tint {
   syntax: "<color>";
   inherits: true;
@@ -71,5 +73,12 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html.has-custom-cursor,
+  html.has-custom-cursor * {
+    cursor: none !important;
   }
 }
