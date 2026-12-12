@@ -25,9 +25,11 @@ vi.mock('../context/MotionContext', () => ({
 function mockMedia({
   hoverFine = true,
   reducedMotion = false,
+  desktop = true,
 }: {
   hoverFine?: boolean;
   reducedMotion?: boolean;
+  desktop?: boolean;
 }) {
   Object.defineProperty(window, 'matchMedia', {
     writable: true,
@@ -37,6 +39,8 @@ function mockMedia({
         matches = hoverFine;
       } else if (query.includes('prefers-reduced-motion: reduce')) {
         matches = reducedMotion;
+      } else if (query.includes('min-width: 768px')) {
+        matches = desktop;
       }
 
       return {
@@ -69,7 +73,7 @@ describe('LookbookGallery & LookbookLightbox (SHOW-04)', () => {
   beforeEach(() => {
     mocks.stopScroll.mockClear();
     mocks.startScroll.mockClear();
-    mockMedia({ hoverFine: true, reducedMotion: false });
+    mockMedia({ hoverFine: true, reducedMotion: false, desktop: true });
   });
 
   afterEach(() => {
@@ -77,24 +81,25 @@ describe('LookbookGallery & LookbookLightbox (SHOW-04)', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders Lookbook heading, defaults to Gallery (CircularGallery) view, and toggles to Grid view', () => {
+  it('renders Lookbook heading, defaults to Spiral (SpiralTreeGallery) view with 1px axis hairline, and toggles to Grid view', () => {
     renderLookbook();
 
     expect(screen.getByRole('heading', { name: 'Lookbook' })).toBeInTheDocument();
 
-    const galleryBtn = screen.getByRole('button', { name: /^Gallery$/i });
+    const spiralBtn = screen.getByRole('button', { name: /^Spiral$/i });
     const gridBtn = screen.getByRole('button', { name: /^Grid$/i });
 
-    expect(galleryBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(spiralBtn).toHaveAttribute('aria-pressed', 'true');
     expect(gridBtn).toHaveAttribute('aria-pressed', 'false');
-    expect(screen.getByTestId('lookbook-circular-stage')).toBeInTheDocument();
+    expect(screen.getByTestId('lookbook-spiral-stage')).toBeInTheDocument();
+    expect(screen.getByTestId('spiral-axis-hairline')).toBeInTheDocument();
     expect(
-      screen.getByTestId(`circular-frame-${GALLERY_ITEMS[0].id}`),
-    ).toHaveAttribute('data-cursor', 'DRAG');
+      screen.getByTestId(`spiral-frame-${GALLERY_ITEMS[0].id}`),
+    ).toHaveAttribute('data-cursor', 'VIEW');
 
     fireEvent.click(gridBtn);
 
-    expect(galleryBtn).toHaveAttribute('aria-pressed', 'false');
+    expect(spiralBtn).toHaveAttribute('aria-pressed', 'false');
     expect(gridBtn).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByTestId('lookbook-grid')).toBeInTheDocument();
     expect(
@@ -104,46 +109,43 @@ describe('LookbookGallery & LookbookLightbox (SHOW-04)', () => {
     ).toHaveAttribute('data-cursor', 'VIEW');
   });
 
-  it('supports Next/Prev plate stepping, wheel scrolling, and suppresses accidental click after drag', () => {
+  it('supports Prev/Next spiral frame stepping with live 01 / 06 counter', () => {
     renderLookbook();
 
-    const indicator = screen.getByTestId('circular-active-indicator');
+    const indicator = screen.getByTestId('spiral-active-indicator');
     expect(indicator).toHaveTextContent(`01 / 0${GALLERY_ITEMS.length}`);
 
-    const nextPlateBtn = screen.getByRole('button', { name: 'Next gallery plate' });
-    const prevPlateBtn = screen.getByRole('button', { name: 'Previous gallery plate' });
+    const nextFrameBtn = screen.getByRole('button', { name: 'Next spiral frame' });
+    const prevFrameBtn = screen.getByRole('button', { name: 'Previous spiral frame' });
 
-    expect(prevPlateBtn).toBeDisabled();
-    fireEvent.click(nextPlateBtn);
+    expect(prevFrameBtn).toBeDisabled();
+    fireEvent.click(nextFrameBtn);
     expect(indicator).toHaveTextContent(`02 / 0${GALLERY_ITEMS.length}`);
-    expect(prevPlateBtn).not.toBeDisabled();
+    expect(prevFrameBtn).not.toBeDisabled();
 
-    fireEvent.click(prevPlateBtn);
+    fireEvent.click(prevFrameBtn);
     expect(indicator).toHaveTextContent(`01 / 0${GALLERY_ITEMS.length}`);
-
-    // Wheel scroll advances active plate
-    const firstFrame = screen.getByTestId(`circular-frame-${GALLERY_ITEMS[0].id}`);
-    fireEvent.wheel(firstFrame, { deltaY: 240 });
-    expect(indicator).toHaveTextContent(`02 / 0${GALLERY_ITEMS.length}`);
-
-    // Drag > 6px suppresses click-to-open
-    fireEvent.pointerDown(firstFrame, { pointerType: 'mouse', button: 0, clientX: 300 });
-    fireEvent.pointerMove(firstFrame, { pointerType: 'mouse', clientX: 200 });
-    fireEvent.pointerUp(firstFrame, { pointerType: 'mouse', clientX: 200 });
-    fireEvent.click(firstFrame);
-
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(prevFrameBtn).toBeDisabled();
   });
 
-  it('renders calm horizontal snap strip under prefers-reduced-motion: reduce', () => {
-    mockMedia({ hoverFine: true, reducedMotion: true });
+  it('renders touch-scrollable snap fallback on < 768px and under prefers-reduced-motion: reduce without ScrollTrigger pinning', () => {
+    mockMedia({ hoverFine: false, reducedMotion: false, desktop: false });
+    const { unmount } = renderLookbook();
+
+    const mobileFallback = screen.getByTestId('lookbook-spiral-snap-fallback');
+    expect(mobileFallback).toBeInTheDocument();
+    expect(mobileFallback).toHaveClass('overflow-x-auto', 'snap-x');
+    expect(screen.queryByTestId('lookbook-spiral-stage')).not.toBeInTheDocument();
+
+    unmount();
+
+    mockMedia({ hoverFine: true, reducedMotion: true, desktop: true });
     renderLookbook();
 
-    expect(screen.getByTestId('lookbook-circular-stage')).toBeInTheDocument();
-    expect(screen.getByTestId('lookbook-circular-reduced-strip')).toBeInTheDocument();
-    expect(
-      screen.getByTestId(`circular-frame-${GALLERY_ITEMS[0].id}`),
-    ).toHaveAttribute('data-cursor', 'DRAG');
+    const reducedFallback = screen.getByTestId('lookbook-spiral-snap-fallback');
+    expect(reducedFallback).toBeInTheDocument();
+    expect(reducedFallback).toHaveClass('overflow-x-auto', 'snap-x');
+    expect(screen.queryByTestId('lookbook-spiral-stage')).not.toBeInTheDocument();
   });
 
   it('displays shoot dates and captions for frames from gallery data', () => {
@@ -156,6 +158,7 @@ describe('LookbookGallery & LookbookLightbox (SHOW-04)', () => {
   });
 
   it('opens LookbookLightbox on frame click, locks Lenis scroll, supports Next/Prev & Arrow keys, and restores focus on Escape', async () => {
+    mockMedia({ hoverFine: true, reducedMotion: true, desktop: true });
     renderLookbook();
 
     const firstTrigger = screen.getByRole('button', {
