@@ -259,10 +259,15 @@ export function HeroStage({
             {/* Headline & Subtitle */}
             <div className="max-w-4xl">
               <SplitText
+                key={isBirthdayMode ? 'birthday-head' : 'regular-head'}
                 as="h1"
                 text={headline}
                 scrollTrigger={false}
-                className="font-display text-[clamp(36px,6.5vw,88px)] font-bold uppercase tracking-[-0.03em] leading-[0.95] text-[#ffffff]"
+                className={`font-display font-black uppercase leading-[0.86] tracking-[-0.02em] text-[#ffffff] ${
+                  isBirthdayMode
+                    ? 'text-[clamp(44px,8.5vw,122px)]'
+                    : 'text-[clamp(56px,11vw,156px)]'
+                }`}
               />
               <BlurText
                 key={isBirthdayMode ? 'birthday-sub' : 'regular-sub'}

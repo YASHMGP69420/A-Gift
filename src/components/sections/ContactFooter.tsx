@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Check, Copy, Sparkles } from 'lucide-react';
 import { useMode } from '../../context/ModeContext';
+import { useOptionalMotion } from '../../context/MotionContext';
 import { PROFILE } from '../../data/profile';
 import { Magnet } from '../react-bits/Magnet';
 import { ShinyText } from '../react-bits/ShinyText';
@@ -54,6 +55,8 @@ async function copyToClipboard(text: string): Promise<boolean> {
 
 export function ContactFooter() {
   const { isBirthdayMode, setPreviewMode } = useMode();
+  const motionCtx = useOptionalMotion();
+  const lenis = motionCtx?.lenis ?? null;
   const [toast, setToast] = useState<ToastState | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -90,13 +93,20 @@ export function ContactFooter() {
   const handleTogglePreview = useCallback(() => {
     const nextMode = isBirthdayMode ? 'regular' : 'birthday';
     setPreviewMode(nextMode);
+    if (nextMode === 'birthday' && typeof window !== 'undefined') {
+      if (lenis) {
+        lenis.scrollTo(0);
+      } else if (typeof window.scrollTo === 'function') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
     showToast(
       nextMode === 'birthday'
         ? '01/07 Birthday Preview active'
         : 'Regular Mode active',
       'preview',
     );
-  }, [isBirthdayMode, setPreviewMode, showToast]);
+  }, [isBirthdayMode, lenis, setPreviewMode, showToast]);
 
   const isEmailCopied = toast?.kind === 'email';
   const currentYear = new Date().getFullYear();
