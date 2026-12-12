@@ -28,9 +28,11 @@ vi.mock('../context/MotionContext', () => ({
 function mockMedia({
   hoverFine,
   reducedMotion,
+  desktop = true,
 }: {
   hoverFine: boolean;
   reducedMotion: boolean;
+  desktop?: boolean;
 }) {
   Object.defineProperty(window, 'matchMedia', {
     writable: true,
@@ -40,6 +42,8 @@ function mockMedia({
         matches = hoverFine;
       } else if (query.includes('prefers-reduced-motion: reduce')) {
         matches = reducedMotion;
+      } else if (query.includes('min-width: 768px')) {
+        matches = desktop;
       }
 
       return {
@@ -68,11 +72,11 @@ function renderShowcase() {
   );
 }
 
-describe('ProjectsShowcase & ProjectDrawer (SHOW-02, SHOW-03)', () => {
+describe('ProjectsShowcase & ProjectDrawer (SHOW-02, SHOW-03, MOTN-05)', () => {
   beforeEach(() => {
     stopScrollSpy.mockClear();
     startScrollSpy.mockClear();
-    mockMedia({ hoverFine: true, reducedMotion: false });
+    mockMedia({ hoverFine: true, reducedMotion: false, desktop: true });
   });
 
   afterEach(() => {
@@ -80,13 +84,23 @@ describe('ProjectsShowcase & ProjectDrawer (SHOW-02, SHOW-03)', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders all 4 placeholder projects with 4:5 and 16:10 aspect ratios in an asymmetric 2-col grid', () => {
-    const { container } = renderShowcase();
+  it('renders all 4 placeholder projects in Scroll Stage with 4:5 and 16:10 aspect ratios, counter, and snap rail fallback', () => {
+    const { container, unmount } = renderShowcase();
 
     expect(
       screen.getByRole('heading', { name: 'Selected Works' }),
     ).toBeInTheDocument();
     expect(screen.getByText('01 — CASE STUDIES')).toBeInTheDocument();
+    expect(screen.getByTestId('projects-counter')).toHaveTextContent(
+      '01 / 04',
+    );
+    expect(
+      screen.getByTestId('projects-progress-hairline'),
+    ).toBeInTheDocument();
+
+    const desktopStage = screen.getByTestId('projects-scroll-stage');
+    expect(desktopStage).toBeInTheDocument();
+    expect(desktopStage.className).toContain('min-h-[100dvh]');
 
     for (const project of PROJECTS) {
       expect(screen.getByText(project.title)).toBeInTheDocument();
@@ -95,7 +109,75 @@ describe('ProjectsShowcase & ProjectDrawer (SHOW-02, SHOW-03)', () => {
 
     expect(container.querySelectorAll('.aspect-\\[4\\/5\\]').length).toBe(2);
     expect(container.querySelectorAll('.aspect-\\[16\\/10\\]').length).toBe(2);
-    expect(container.querySelectorAll('.md\\:mt-16').length).toBe(2);
+    unmount();
+
+    mockMedia({ hoverFine: false, reducedMotion: false, desktop: false });
+    renderShowcase();
+    const mobileStage = screen.getByTestId('projects-scroll-stage');
+    expect(mobileStage.className).toContain('overflow-x-auto');
+    expect(mobileStage.className).toContain('snap-x');
+    expect(mobileStage.className).toContain('snap-mandatory');
+  });
+
+  it('renders snap rail when prefers-reduced-motion is enabled on desktop', () => {
+    mockMedia({ hoverFine: true, reducedMotion: true, desktop: true });
+    renderShowcase();
+
+    const reducedStage = screen.getByTestId('projects-scroll-stage');
+    expect(reducedStage.className).toContain('overflow-x-auto');
+    expect(reducedStage.className).toContain('snap-x');
+    expect(reducedStage.className).toContain('snap-mandatory');
+  });
+
+  it('switches to Flowing Index via 500px pill toggle, reveals marquee on hover/focus, and opens ProjectDrawer', async () => {
+    mockMedia({ hoverFine: true, reducedMotion: true, desktop: true });
+    renderShowcase();
+
+    const indexToggle = screen.getByRole('button', { name: 'Flowing Index' });
+    fireEvent.click(indexToggle);
+
+    const flowingMenu = screen.getByTestId('flowing-menu');
+    expect(flowingMenu).toBeInTheDocument();
+    expect(
+      screen.queryByTestId('projects-scroll-stage'),
+    ).not.toBeInTheDocument();
+
+    const targetProject = PROJECTS[2];
+    const rowButton = within(flowingMenu)
+      .getByText(targetProject.title)
+      .closest('button') as HTMLButtonElement;
+
+    expect(
+      screen.queryByTestId(`flowing-menu-marquee-${targetProject.id}`),
+    ).not.toBeInTheDocument();
+
+    fireEvent.mouseEnter(rowButton);
+    expect(
+      screen.getByTestId(`flowing-menu-marquee-${targetProject.id}`),
+    ).toBeInTheDocument();
+
+    fireEvent.mouseLeave(rowButton);
+    expect(
+      screen.queryByTestId(`flowing-menu-marquee-${targetProject.id}`),
+    ).not.toBeInTheDocument();
+
+    fireEvent.focus(rowButton);
+    expect(
+      screen.getByTestId(`flowing-menu-marquee-${targetProject.id}`),
+    ).toBeInTheDocument();
+
+    fireEvent.click(rowButton);
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toBeInTheDocument();
+    expect(within(dialog).getByText(targetProject.client)).toBeInTheDocument();
+    expect(stopScrollSpy).toHaveBeenCalledTimes(1);
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    expect(startScrollSpy).toHaveBeenCalledTimes(1);
+    expect(rowButton).toHaveFocus();
   });
 
   it('activates TiltedCard on desktop fine pointer and disables it on touch or reduced motion', () => {
@@ -104,17 +186,19 @@ describe('ProjectsShowcase & ProjectDrawer (SHOW-02, SHOW-03)', () => {
     expect(activeCards.length).toBe(4);
     unmount();
 
-    mockMedia({ hoverFine: false, reducedMotion: false });
+    mockMedia({ hoverFine: false, reducedMotion: false, desktop: false });
     const touchRender = renderShowcase();
     expect(
-      touchRender.container.querySelectorAll('[data-tilt-active="false"]').length,
+      touchRender.container.querySelectorAll('[data-tilt-active="false"]')
+        .length,
     ).toBe(4);
     touchRender.unmount();
 
-    mockMedia({ hoverFine: true, reducedMotion: true });
+    mockMedia({ hoverFine: true, reducedMotion: true, desktop: true });
     const reducedRender = renderShowcase();
     expect(
-      reducedRender.container.querySelectorAll('[data-tilt-active="false"]').length,
+      reducedRender.container.querySelectorAll('[data-tilt-active="false"]')
+        .length,
     ).toBe(4);
   });
 
@@ -143,7 +227,7 @@ describe('ProjectsShowcase & ProjectDrawer (SHOW-02, SHOW-03)', () => {
   });
 
   it('closes on Escape, backdrop click, or close button, calls startScroll(), and restores focus to trigger', async () => {
-    mockMedia({ hoverFine: true, reducedMotion: true });
+    mockMedia({ hoverFine: true, reducedMotion: true, desktop: true });
     renderShowcase();
 
     const secondProject = PROJECTS[1];
@@ -185,7 +269,7 @@ describe('ProjectsShowcase & ProjectDrawer (SHOW-02, SHOW-03)', () => {
   });
 
   it('traps Tab and Shift+Tab focus inside ProjectDrawer', () => {
-    mockMedia({ hoverFine: true, reducedMotion: true });
+    mockMedia({ hoverFine: true, reducedMotion: true, desktop: true });
     renderShowcase();
 
     const triggerButton = screen
