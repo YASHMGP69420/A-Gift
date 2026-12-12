@@ -106,7 +106,7 @@ export function TopNav({ introActive = false }: TopNavProps) {
               onClick={(event) => {
                 if (lenis) {
                   event.preventDefault();
-                  lenis.scrollTo(0);
+                  lenis.scrollTo(0, { duration: 1.15 });
                 }
               }}
               className="font-label text-xs font-semibold uppercase tracking-[0.18em] text-[#ffffff] hover:text-accent-soft transition-colors whitespace-nowrap"
@@ -127,7 +127,7 @@ export function TopNav({ introActive = false }: TopNavProps) {
               onClick={(event) => {
                 if (lenis) {
                   event.preventDefault();
-                  lenis.scrollTo(item.href);
+                  lenis.scrollTo(item.href, { duration: 1.15 });
                 }
               }}
               className="font-label text-[11px] md:text-xs font-normal md:font-medium uppercase tracking-[0.16em] text-[#c6c6c6] hover:text-[#ffffff] transition-colors whitespace-nowrap"

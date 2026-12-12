@@ -88,7 +88,8 @@ export function Dock({ items, className = '' }: DockProps) {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const onScroll = () => {
-      setVisible(window.scrollY > 140);
+      const next = window.scrollY > 140;
+      setVisible((prev) => (prev === next ? prev : next));
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });

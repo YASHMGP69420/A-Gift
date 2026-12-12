@@ -104,7 +104,7 @@ export function Magnet({
       data-magnet-active={isEnabled ? 'true' : 'false'}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className={className}
+      className={`will-change-transform ${className}`.trim()}
     >
       {children}
     </div>
