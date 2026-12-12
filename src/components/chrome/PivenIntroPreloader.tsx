@@ -10,9 +10,13 @@ interface Particle {
   y0: number;
   tx: number;
   ty: number;
+  r: number;
+  g: number;
+  b: number;
   size: number;
   alpha: number;
   delay: number;
+  phase: number;
 }
 
 interface PivenIntroPreloaderProps {
@@ -64,9 +68,13 @@ function buildFallbackParticles(width: number, height: number): Particle[] {
       y0: ty + Math.cos(i * 1.7) * height * 0.18,
       tx,
       ty,
-      size: 1 + (i % 2) * 0.7,
+      r: 225,
+      g: 195,
+      b: 185,
+      size: 0.75 + (i % 3) * 0.22,
       alpha: 0.35 + ((i * 17) % 65) / 100,
       delay: (tx / Math.max(width, 1)) * 0.32,
+      phase: i * 0.37,
     });
   }
 
@@ -79,8 +87,8 @@ function samplePortraitParticles(
   height: number,
 ): Particle[] {
   const offscreen = document.createElement('canvas');
-  const sampleW = 140;
-  const sampleH = 140;
+  const sampleW = 240;
+  const sampleH = 240;
   offscreen.width = sampleW;
   offscreen.height = sampleH;
   const offCtx = offscreen.getContext('2d');
@@ -128,22 +136,29 @@ function samplePortraitParticles(
       const g = data[idx + 1] ?? 0;
       const b = data[idx + 2] ?? 0;
       const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-      if (lum < 0.12) continue;
+      if (lum < 0.08) continue;
 
       const nx = sx / sampleW;
       const ny = sy / sampleH;
-      const tx = frameX + nx * frameW;
-      const ty = frameY + ny * frameH;
       const seed = sx * 37 + sy * 91;
+      // Subtle jitter avoids rigid grid banding so particles feel organic & minute
+      const jitterX = Math.sin(seed * 1.13) * 1.4;
+      const jitterY = Math.cos(seed * 0.79) * 1.4;
+      const tx = frameX + nx * frameW + jitterX;
+      const ty = frameY + ny * frameH + jitterY;
 
       particles.push({
-        x0: tx - width * 0.18 - (1 - nx) * width * 0.22,
-        y0: ty + Math.sin(seed) * height * 0.18,
+        x0: tx - width * 0.16 - (1 - nx) * width * 0.2,
+        y0: ty + Math.sin(seed) * height * 0.16,
         tx,
         ty,
-        size: 1.0 + lum * 1.4,
-        alpha: Math.min(1, 0.22 + lum * 0.72),
-        delay: nx * 0.32,
+        r,
+        g,
+        b,
+        size: 0.65 + lum * 0.75,
+        alpha: Math.min(1, 0.28 + lum * 0.68),
+        delay: nx * 0.34,
+        phase: (seed % 628) / 100,
       });
     }
   }
@@ -260,21 +275,36 @@ export function PivenIntroPreloader({ onComplete }: PivenIntroPreloaderProps) {
       const elapsed = now - start;
       ctx.clearRect(0, 0, width, height);
 
-      for (let i = 0; i < particles.length; i += 1) {
-        const p = particles[i];
-        const localT = Math.max(
-          0,
-          Math.min(1, (elapsed / assembleDuration - p.delay) / (1 - p.delay)),
-        );
-        const eased = 1 - Math.pow(1 - localT, 3);
-        const x = p.x0 + (p.tx - p.x0) * eased;
-        const y = p.y0 + (p.ty - p.y0) * eased;
+      // Colorize particles progressively as the photograph develops (1.0s -> 2.1s)
+      const colorMix = Math.max(0, Math.min(1, (elapsed - 950) / 1050));
+      // Gently dissolve micro-particles once the full-res portrait has developed (2.0s -> 2.85s)
+      const dissolve = Math.max(0, Math.min(1, (elapsed - 1950) / 900));
+      const masterAlpha = 1 - dissolve;
 
-        ctx.fillStyle = `rgba(255, 255, 255, ${p.alpha * (0.25 + 0.75 * eased)})`;
-        ctx.fillRect(x, y, p.size, p.size);
+      if (masterAlpha > 0.01) {
+        for (let i = 0; i < particles.length; i += 1) {
+          const p = particles[i];
+          const localT = Math.max(
+            0,
+            Math.min(1, (elapsed / assembleDuration - p.delay) / (1 - p.delay)),
+          );
+          const eased = 1 - Math.pow(1 - localT, 3);
+          const drift = (1 - eased) * Math.sin(elapsed * 0.004 + p.phase) * 6;
+          const x = p.x0 + (p.tx - p.x0) * eased;
+          const y = p.y0 + (p.ty - p.y0) * eased + drift;
+
+          // Silver-halide warm ivory (245, 240, 234) -> true photo RGB
+          const cr = Math.round(245 + (p.r - 245) * colorMix);
+          const cg = Math.round(240 + (p.g - 240) * colorMix);
+          const cb = Math.round(234 + (p.b - 234) * colorMix);
+          const alpha = p.alpha * (0.28 + 0.72 * eased) * masterAlpha;
+
+          ctx.fillStyle = `rgba(${cr}, ${cg}, ${cb}, ${alpha.toFixed(3)})`;
+          ctx.fillRect(x, y, p.size, p.size);
+        }
       }
 
-      if (elapsed < 2900) {
+      if (elapsed < 3050) {
         rafId = window.requestAnimationFrame(render);
       }
     };
