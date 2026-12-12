@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import {
   motion,
   useAnimationFrame,
@@ -79,8 +79,24 @@ function AnimatedVelocityTrack({
 
   const x = useTransform(baseX, (v) => `${wrap(-25, 0, v)}%`);
   const directionFactor = useRef<number>(1);
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const isInViewRef = useRef(true);
+
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        isInViewRef.current = entries.some((entry) => entry.isIntersecting);
+      },
+      { threshold: 0 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   useAnimationFrame((_t, delta) => {
+    if (!isInViewRef.current) return;
     const vf = velocityFactor.get();
     if (vf < 0) {
       directionFactor.current = -1;
@@ -95,6 +111,7 @@ function AnimatedVelocityTrack({
 
   return (
     <motion.div
+      ref={trackRef}
       style={{ x }}
       data-testid="scroll-velocity-track"
       className="flex w-max whitespace-nowrap will-change-transform"

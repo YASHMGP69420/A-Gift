@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useReducedMotion } from 'motion/react';
+import { useTheme } from '../../context/ThemeContext';
 
 interface Spark {
   x: number;
@@ -20,18 +21,21 @@ export interface ClickSparkProps {
 
 export function ClickSpark({
   children,
-  sparkColor = '#ffffff',
+  sparkColor,
   sparkSize = 14,
   sparkRadius = 48,
   sparkCount = 10,
   duration = 480,
 }: ClickSparkProps) {
+  const { activeLook, accentOverride } = useTheme();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const sparksRef = useRef<Spark[]>([]);
-  const colorRef = useRef(sparkColor);
+  const resolvedColor =
+    sparkColor ?? accentOverride ?? activeLook?.palette.accentPrimary ?? '#E11D48';
+  const colorRef = useRef(resolvedColor);
   const prefersReducedMotion = Boolean(useReducedMotion());
 
-  colorRef.current = sparkColor;
+  colorRef.current = resolvedColor;
 
   useEffect(() => {
     if (prefersReducedMotion || typeof window === 'undefined') {

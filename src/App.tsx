@@ -24,7 +24,7 @@ import { PracticeShowcase } from './components/sections/PracticeShowcase';
 import { ProjectsShowcase } from './components/sections/ProjectsShowcase';
 import { ModeProvider, useMode } from './context/ModeContext';
 import { MotionProvider, useOptionalMotion } from './context/MotionContext';
-import { ThemeProvider, useTheme } from './context/ThemeContext';
+import { ThemeProvider } from './context/ThemeContext';
 
 const BirthdayExperience = lazy(
   () => import('./components/sections/BirthdayExperience'),
@@ -32,7 +32,6 @@ const BirthdayExperience = lazy(
 
 function PortfolioShell() {
   const { isBirthdayMode, setPreviewMode } = useMode();
-  const { activeLook } = useTheme();
   const motionCtx = useOptionalMotion();
   const lenis = motionCtx?.lenis ?? null;
   const [introActive, setIntroActive] = useState(true);
@@ -40,7 +39,7 @@ function PortfolioShell() {
 
   const jumpTo = (target: string | number) => {
     if (lenis) {
-      lenis.scrollTo(target);
+      lenis.scrollTo(target, { duration: 1.15 });
       return;
     }
     if (typeof target === 'number') {
@@ -110,7 +109,7 @@ function PortfolioShell() {
   ];
 
   return (
-    <ClickSpark sparkColor={activeLook?.palette.accentPrimary ?? '#E11D48'}>
+    <ClickSpark>
       <PivenIntroPreloader
         onDeveloping={() => setIntroColorized(true)}
         onComplete={() => {

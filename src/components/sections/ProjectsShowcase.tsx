@@ -256,7 +256,7 @@ export function ProjectsShowcase() {
                   transform: 'scaleX(0.08)',
                   transformOrigin: 'left',
                 }}
-                className="h-full w-full bg-accent transition-transform duration-150 ease-out"
+                className="h-full w-full bg-accent will-change-transform"
               />
             </div>
 

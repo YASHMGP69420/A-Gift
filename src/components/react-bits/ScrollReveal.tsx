@@ -73,7 +73,7 @@ export function ScrollReveal({
             data-scroll-word=""
             aria-hidden="true"
             style={{ opacity: prefersReducedMotion ? 1 : baseOpacity }}
-            className="inline-block transition-opacity duration-200"
+            className="inline-block"
           >
             {token}
           </span>
