@@ -425,7 +425,7 @@ function FloatingSocialPill({
         width="fit-content"
         height="auto"
         borderRadius={999}
-        refraction={false}
+        borderWidth={0.07}
         blur={10}
         opacity={0.92}
         displace={0.45}
@@ -678,7 +678,7 @@ export function ContactFooter() {
                   width="fit-content"
                   height="auto"
                   borderRadius={999}
-                  refraction={false}
+                  borderWidth={0.07}
                   blur={10}
                   opacity={0.92}
                   displace={0.45}
@@ -721,7 +721,7 @@ export function ContactFooter() {
                   width="fit-content"
                   height="auto"
                   borderRadius={999}
-                  refraction={false}
+                  borderWidth={0.07}
                   blur={10}
                   opacity={0.92}
                   displace={0.45}
@@ -756,7 +756,7 @@ export function ContactFooter() {
                   width="fit-content"
                   height="auto"
                   borderRadius={999}
-                  refraction={false}
+                  borderWidth={0.07}
                   blur={10}
                   opacity={0.92}
                   displace={0.45}
