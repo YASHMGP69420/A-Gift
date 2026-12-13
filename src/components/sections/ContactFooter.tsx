@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import {
   ArrowUp,
   ArrowUpRight,
@@ -23,7 +23,6 @@ import { useOptionalMotion } from '../../context/MotionContext';
 import { PROFILE } from '../../data/profile';
 import { DecryptedText } from '../react-bits/DecryptedText';
 import GlassSurface from '../react-bits/GlassSurface';
-import { Magnet } from '../react-bits/Magnet';
 import { ShinyText } from '../react-bits/ShinyText';
 import { VariableProximity } from '../react-bits/VariableProximity';
 
@@ -100,22 +99,26 @@ async function copyToClipboard(text: string): Promise<boolean> {
   return copied;
 }
 
-interface FloatingSocialPillProps {
-  social: (typeof PROFILE.socials)[number];
+interface ZeroGravityPillProps {
   idx: number;
   scrollVelocity: MotionValue<number>;
   prefersReducedMotion: boolean;
   constraintsRef: RefObject<HTMLElement | null>;
+  as?: 'div' | 'li';
+  className?: string;
+  children: ReactNode;
 }
 
-function FloatingSocialPill({
-  social,
+function ZeroGravityPill({
   idx,
   scrollVelocity,
   prefersReducedMotion,
   constraintsRef,
-}: FloatingSocialPillProps) {
-  const pillRef = useRef<HTMLLIElement | null>(null);
+  as = 'div',
+  className = '',
+  children,
+}: ZeroGravityPillProps) {
+  const pillRef = useRef<HTMLElement | null>(null);
   const wasDraggedRef = useRef(false);
   const [isGrabbed, setIsGrabbed] = useState(false);
 
@@ -223,7 +226,7 @@ function FloatingSocialPill({
       const s = physicsRef.current;
       if (s.dragging || !visible) return;
       const dir = idx % 2 === 0 ? 1 : -1;
-      const impulseY = Math.max(-2.6, Math.min(2.6, vel * 0.0014)) * (0.6 + idx * 0.25);
+      const impulseY = Math.max(-2.6, Math.min(2.6, vel * 0.0014)) * (0.6 + (idx % 3) * 0.25);
       const impulseX = Math.max(-1.6, Math.min(1.6, vel * 0.0008)) * dir;
       s.vy = Math.max(-18, Math.min(18, s.vy + impulseY * 0.16));
       s.vx = Math.max(-18, Math.min(18, s.vx + impulseX * 0.16));
@@ -275,7 +278,7 @@ function FloatingSocialPill({
     ];
   };
 
-  const handlePointerDown = (e: React.PointerEvent<HTMLLIElement>) => {
+  const handlePointerDown = (e: React.PointerEvent<HTMLElement>) => {
     if (prefersReducedMotion || (e.pointerType === 'mouse' && e.button !== 0)) {
       return;
     }
@@ -296,7 +299,7 @@ function FloatingSocialPill({
     pill.setPointerCapture?.(e.pointerId);
   };
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLLIElement>) => {
+  const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
     const s = physicsRef.current;
     const pill = pillRef.current;
     if (!s.dragging || e.pointerId !== s.pointerId || !pill) return;
@@ -315,7 +318,7 @@ function FloatingSocialPill({
     if (s.samples.length > 6) s.samples.shift();
   };
 
-  const handlePointerUp = (e: React.PointerEvent<HTMLLIElement>) => {
+  const handlePointerUp = (e: React.PointerEvent<HTMLElement>) => {
     const s = physicsRef.current;
     const pill = pillRef.current;
     if (!s.dragging || e.pointerId !== s.pointerId) return;
@@ -346,19 +349,57 @@ function FloatingSocialPill({
     }
   };
 
+  const handleClickCapture = (e: React.MouseEvent<HTMLElement>) => {
+    if (wasDraggedRef.current) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  };
+
+  const Tag = as;
+
   return (
-    <li
-      ref={pillRef}
+    <Tag
+      ref={pillRef as never}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
+      onClickCapture={handleClickCapture}
       style={{ zIndex: isGrabbed ? 30 : 10, willChange: 'transform' }}
-      className={
+      className={`${
         prefersReducedMotion
           ? ''
           : 'relative cursor-grab active:cursor-grabbing touch-none select-none'
-      }
+      } ${className}`.trim()}
+    >
+      {children}
+    </Tag>
+  );
+}
+
+interface FloatingSocialPillProps {
+  social: (typeof PROFILE.socials)[number];
+  idx: number;
+  scrollVelocity: MotionValue<number>;
+  prefersReducedMotion: boolean;
+  constraintsRef: RefObject<HTMLElement | null>;
+}
+
+function FloatingSocialPill({
+  social,
+  idx,
+  scrollVelocity,
+  prefersReducedMotion,
+  constraintsRef,
+}: FloatingSocialPillProps) {
+  return (
+    <ZeroGravityPill
+      as="li"
+      idx={idx}
+      scrollVelocity={scrollVelocity}
+      prefersReducedMotion={prefersReducedMotion}
+      constraintsRef={constraintsRef}
     >
       <GlassSurface
         width="fit-content"
@@ -382,11 +423,6 @@ function FloatingSocialPill({
           rel="noopener noreferrer"
           draggable={false}
           data-cursor={social.label}
-          onClick={(e) => {
-            if (wasDraggedRef.current) {
-              e.preventDefault();
-            }
-          }}
           className="group inline-flex min-h-[42px] select-none items-center gap-2 rounded-[500px] px-3.5 py-1.5 no-underline text-[#c6c6c6] hover:text-[#ffffff] transition-colors focus-visible:outline-2 focus-visible:outline-accent"
         >
           <span className="text-accent-soft transition-transform duration-200 group-hover:scale-110">
@@ -406,7 +442,7 @@ function FloatingSocialPill({
           />
         </a>
       </GlassSurface>
-    </li>
+    </ZeroGravityPill>
   );
 }
 
@@ -563,7 +599,12 @@ export function ContactFooter() {
 
           <div className="lg:col-span-6 flex flex-col items-stretch sm:items-start lg:items-end gap-3">
             <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center lg:justify-end gap-2.5 w-full">
-              <Magnet maxPull={8}>
+              <ZeroGravityPill
+                idx={3}
+                scrollVelocity={scrollVelocity}
+                prefersReducedMotion={prefersReducedMotion}
+                constraintsRef={footerRef}
+              >
                 <button
                   type="button"
                   data-cursor="COPY EMAIL"
@@ -582,11 +623,17 @@ export function ContactFooter() {
                     )}
                   </span>
                 </button>
-              </Magnet>
+              </ZeroGravityPill>
 
-              <Magnet maxPull={6}>
+              <ZeroGravityPill
+                idx={4}
+                scrollVelocity={scrollVelocity}
+                prefersReducedMotion={prefersReducedMotion}
+                constraintsRef={footerRef}
+              >
                 <a
                   href={`mailto:${PROFILE.bookingEmail}`}
+                  draggable={false}
                   data-cursor="MAIL"
                   aria-label={`Open mail client for ${PROFILE.bookingEmail}`}
                   className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-[500px] border border-[#4d4d4d] bg-black/75 px-4 py-2 font-label text-[11px] font-semibold uppercase tracking-[0.16em] text-[#e5e5e5] hover:border-accent/80 hover:text-[#ffffff] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
@@ -594,9 +641,14 @@ export function ContactFooter() {
                   <Mail className="h-4 w-4 text-accent-soft" aria-hidden="true" />
                   <span>Send Email</span>
                 </a>
-              </Magnet>
+              </ZeroGravityPill>
 
-              <Magnet maxPull={6}>
+              <ZeroGravityPill
+                idx={5}
+                scrollVelocity={scrollVelocity}
+                prefersReducedMotion={prefersReducedMotion}
+                constraintsRef={footerRef}
+              >
                 <button
                   type="button"
                   onClick={() => setComposerOpen((prev) => !prev)}
@@ -614,7 +666,7 @@ export function ContactFooter() {
                   )}
                   <span>{composerOpen ? 'Close Note' : 'Write a Note'}</span>
                 </button>
-              </Magnet>
+              </ZeroGravityPill>
             </div>
 
             <ul
