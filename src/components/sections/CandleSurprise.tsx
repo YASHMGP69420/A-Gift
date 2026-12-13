@@ -183,6 +183,10 @@ export function CandleSurprise() {
   }, [isExtinguished, clearBreathTimer]);
 
   const handleStagePointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    const targetEl = event.target as HTMLElement | null;
+    if (targetEl?.closest('button, a, input, [role="button"]')) {
+      return;
+    }
     if (isExtinguished) {
       return;
     }
@@ -572,7 +576,7 @@ export function CandleSurprise() {
 
           {/* 4 Candles Sitting Directly on Top of the 2-Tier Cake */}
           <div className="relative z-10 flex flex-col items-center">
-            <div className="-mb-2 flex items-end justify-center gap-5 sm:gap-8 md:gap-10">
+            <div className="-mb-1.5 flex items-end justify-center gap-5 sm:gap-8 md:gap-10">
               {TAPERS.map((taper, idx) => {
                 const isLit = !isExtinguished && breathProgress < taper.threshold;
                 const candleH = Math.round(taper.height * 0.62);
@@ -726,7 +730,7 @@ export function CandleSurprise() {
 
             {/* 2-Tier Editorial Birthday Cake */}
             <svg
-              viewBox="0 0 420 190"
+              viewBox="0 14 420 176"
               className="w-full max-w-[380px] h-auto drop-shadow-[0_18px_36px_rgba(0,0,0,0.65)]"
               role="img"
               aria-label="Two-tier birthday cake with frosting and candles"
@@ -808,7 +812,10 @@ export function CandleSurprise() {
           </div>
 
           {/* Interactive Controls */}
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <div
+            onPointerDown={(e) => e.stopPropagation()}
+            className="relative z-30 mt-6 flex flex-wrap items-center justify-center gap-3"
+          >
             {!isExtinguished ? (
               <>
                 <button
