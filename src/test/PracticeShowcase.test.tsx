@@ -95,16 +95,27 @@ describe('PracticeShowcase (#practice)', () => {
     for (const tool of third.tools) {
       expect(screen.getAllByText(tool).length).toBeGreaterThanOrEqual(1);
     }
-    expect(screen.getByText(third.metric.label)).toBeInTheDocument();
-    expect(screen.getByText(third.metric.value)).toBeInTheDocument();
+    expect(screen.getAllByText(third.metric.label).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(third.metric.value).length).toBeGreaterThanOrEqual(1);
   });
 
-  it('renders 6 always-visible Certifications & Training cards without a pin button', () => {
+  it('renders Certifications & Training in 3D Arc Deck by default and switches to Grid view', () => {
     renderPracticeShowcase();
 
     expect(
       screen.getByRole('heading', { name: /Certifications & Training/i }),
     ).toBeInTheDocument();
+
+    expect(screen.getByTestId('cert-arc-deck')).toBeInTheDocument();
+    expect(screen.getByText('01 / 06')).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Next certification' }),
+    );
+    expect(screen.getByText('02 / 06')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Grid' }));
+    expect(screen.queryByTestId('cert-arc-deck')).not.toBeInTheDocument();
 
     for (const cert of CERTIFICATIONS) {
       expect(screen.getByText(cert.title)).toBeInTheDocument();

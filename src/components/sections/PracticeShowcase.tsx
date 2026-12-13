@@ -10,6 +10,7 @@ import {
   PRACTICE_INTRO,
   PRACTICE_TITLE,
 } from '../../data/practice';
+import { CertificationArcDeck } from '../react-bits/CertificationArcDeck';
 import { DecryptedText } from '../react-bits/DecryptedText';
 import { Magnet } from '../react-bits/Magnet';
 import { ShinyText } from '../react-bits/ShinyText';
@@ -33,7 +34,16 @@ export function PracticeShowcase() {
   const [activeId, setActiveId] = useState<string>(
     PRACTICE_DISCIPLINES[0]?.id ?? '',
   );
+  const [certViewMode, setCertViewMode] = useState<'arc' | 'grid'>('arc');
   const [hoveredCertId, setHoveredCertId] = useState<string>('');
+
+  useEffect(() => {
+    const rafId = requestAnimationFrame(() => {
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
+    });
+    return () => cancelAnimationFrame(rafId);
+  }, [certViewMode]);
 
   const handleCertGridPointerMove = (
     event: PointerEvent<HTMLDivElement>,
@@ -341,12 +351,58 @@ export function PracticeShowcase() {
               Certifications &amp; Training
             </h3>
           </div>
-          <DecryptedText
-            text={`${String(CERTIFICATIONS.length).padStart(2, '0')} CREDENTIALS`}
-            className="font-label text-[11px] font-semibold uppercase tracking-[0.18em] text-[#c6c6c6]"
-          />
+          <div className="flex flex-wrap items-center gap-3">
+            <DecryptedText
+              text={`${String(CERTIFICATIONS.length).padStart(2, '0')} CREDENTIALS`}
+              className="font-label text-[11px] font-semibold uppercase tracking-[0.18em] text-[#c6c6c6]"
+            />
+            <div
+              role="group"
+              aria-label="Certifications view mode"
+              className="inline-flex items-center rounded-[500px] border border-[#4d4d4d] bg-black/60 p-1"
+            >
+              {(
+                [
+                  { id: 'arc', label: 'Arc Deck' },
+                  { id: 'grid', label: 'Grid' },
+                ] as const
+              ).map((tab) => {
+                const isSelected = certViewMode === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => setCertViewMode(tab.id)}
+                    className={`relative min-h-[34px] rounded-[500px] px-4 py-1 font-label text-[11px] font-medium uppercase tracking-[0.16em] transition-colors ${
+                      isSelected
+                        ? 'text-[#ffffff]'
+                        : 'text-[#c6c6c6] hover:text-[#ffffff]'
+                    }`}
+                  >
+                    {isSelected && (
+                      <motion.span
+                        layoutId="cert-view-pill"
+                        transition={
+                          prefersReducedMotion
+                            ? { duration: 0 }
+                            : { type: 'spring', stiffness: 360, damping: 30 }
+                        }
+                        aria-hidden="true"
+                        className="absolute inset-0 rounded-[500px] bg-[#343755]"
+                      />
+                    )}
+                    <span className="relative z-10">{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
 
+        {certViewMode === 'arc' ? (
+          <CertificationArcDeck items={CERTIFICATIONS} />
+        ) : (
         <div
           ref={certGridRef}
           onPointerMove={handleCertGridPointerMove}
@@ -434,6 +490,7 @@ export function PracticeShowcase() {
             );
           })}
         </div>
+        )}
       </div>
     </section>
   );
