@@ -1,4 +1,4 @@
-import type { PracticeDiscipline } from './types';
+import type { CertificationItem, PracticeDiscipline } from './types';
 
 export const PRACTICE_EYEBROW = 'Engineering & Cloud Stack';
 export const PRACTICE_TITLE = 'Practice & Capabilities';
@@ -137,5 +137,68 @@ export const PRACTICE_DISCIPLINES: PracticeDiscipline[] = [
       label: 'Verified Credentials',
       value: '06+ Certs',
     },
+  },
+];
+
+export const CERTIFICATIONS: CertificationItem[] = [
+  {
+    id: 'thiranex-internship',
+    index: '01',
+    title: 'Web Development Internship',
+    issuer: 'Thiranex',
+    badge: 'Letter of Recommendation',
+    summary:
+      'Completed an industry Web Development Internship delivering responsive UI components and RESTful API integrations, earning a formal Letter of Recommendation.',
+    skills: ['HTML5', 'CSS3', 'JavaScript', 'React.js', 'REST APIs'],
+  },
+  {
+    id: 'aws-s3-ec2-basics',
+    index: '02',
+    title: 'AWS S3 & Amazon EC2 Basics',
+    issuer: 'Coursera · Amazon Web Services',
+    badge: 'Cloud Foundations',
+    summary:
+      'Completed foundational AWS training covering S3 object storage, bucket access concepts, and Amazon EC2 virtual compute provisioning.',
+    skills: ['Amazon S3', 'Amazon EC2', 'Cloud Fundamentals'],
+  },
+  {
+    id: 'forage-genai-simulation',
+    index: '03',
+    title: 'Generative AI Data Simulation',
+    issuer: 'Forage',
+    badge: 'Job Simulation',
+    summary:
+      'Applied generative AI workflows to real-world business data simulation tasks, translating analytical findings into structured recommendations.',
+    skills: ['Generative AI', 'Data Analysis', 'Business Insights'],
+  },
+  {
+    id: 'kpmg-virtual-training',
+    index: '04',
+    title: 'KPMG Virtual Training Program',
+    issuer: 'KPMG',
+    badge: 'Virtual Program',
+    summary:
+      'Completed KPMG virtual training focused on structured problem-solving, data quality assessment, and clear stakeholder communication.',
+    skills: ['Data Quality', 'Analytical Thinking', 'Communication'],
+  },
+  {
+    id: 'hackerrank-verified',
+    index: '05',
+    title: 'SQL, Python, Java, HTML & CSS',
+    issuer: 'HackerRank',
+    badge: 'Skill Assessments',
+    summary:
+      'Verified core programming and query proficiency across SQL, Python, Java, HTML, and CSS through timed coding assessments.',
+    skills: ['SQL', 'Python', 'Java', 'HTML', 'CSS'],
+  },
+  {
+    id: 'infosys-python',
+    index: '06',
+    title: 'Python Certification',
+    issuer: 'Infosys',
+    badge: 'Verified Credential',
+    summary:
+      'Earned Infosys Python certification covering core syntax, data structures, functions, and object-oriented scripting.',
+    skills: ['Python', 'OOP', 'Problem Solving'],
   },
 ];

@@ -114,3 +114,13 @@ export interface PracticeDiscipline {
     value: string;
   };
 }
+
+export interface CertificationItem {
+  id: string;
+  index: string;
+  title: string;
+  issuer: string;
+  badge: string;
+  summary: string;
+  skills: string[];
+}
