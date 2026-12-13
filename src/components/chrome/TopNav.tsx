@@ -135,9 +135,6 @@ export function TopNav({ introActive = false }: TopNavProps) {
           frame={false}
           activeIndex={activeNavIndex}
           onChange={(idx) => setActiveNavIndex(idx)}
-          color="#f4f4f5"
-          activeTextColor="#141314"
-          colors={['#f4f4f5', '#9396C9', '#E11D48']}
           particleCount={12}
           spread={44}
           animationTime={540}

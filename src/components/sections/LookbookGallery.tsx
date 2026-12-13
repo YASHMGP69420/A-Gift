@@ -218,9 +218,6 @@ export function LookbookGallery({
                   const chosen = PRESET_OPTIONS[idx];
                   if (chosen) setPreset(chosen.id);
                 }}
-                color="#f4f4f5"
-                activeTextColor="#141314"
-                colors={['#f4f4f5', '#9396C9', '#E11D48']}
                 particleCount={12}
                 spread={42}
                 animationTime={520}

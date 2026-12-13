@@ -6,7 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowDown, Pause, Play } from 'lucide-react';
 import { useMode } from '../../context/ModeContext';
 import { useOptionalMotion } from '../../context/MotionContext';
-import { getSelectionForeground, useTheme } from '../../context/ThemeContext';
+import { useTheme } from '../../context/ThemeContext';
 import { BIRTHDAY_DATA } from '../../data/birthday';
 import { PROFILE } from '../../data/profile';
 import { BlurText } from '../react-bits/BlurText';
@@ -333,15 +333,6 @@ export function HeroStage({
                     frame={false}
                     activeIndex={activeLookIndex}
                     onChange={(idx) => selectLook(idx)}
-                    color={activeLook.palette.accentPrimary}
-                    activeTextColor={getSelectionForeground(
-                      activeLook.palette.accentPrimary,
-                    )}
-                    colors={[
-                      activeLook.palette.accentPrimary,
-                      activeLook.palette.accentSecondary,
-                      '#f4f4f5',
-                    ]}
                     particleCount={12}
                     spread={40}
                     animationTime={520}

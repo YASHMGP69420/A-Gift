@@ -6,6 +6,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react';
+import { useOptionalTheme } from '../../context/ThemeContext';
 import './GooeyNav.css';
 
 const useIsomorphicLayoutEffect =
@@ -347,9 +348,20 @@ export const GooeyNav = ({
     .join('|');
   const indexRef = useRef(current);
   indexRef.current = current;
+  const themeCtx = useOptionalTheme();
   const palette = theme === 'light' ? 'light' : 'dark';
   const pillColor = color || PILLS[palette].color;
   const pillRgb = parse(pillColor);
+  const resolvedColors =
+    colors && colors.length > 0
+      ? colors
+      : themeCtx?.activeLook
+        ? [
+            pillColor,
+            themeCtx.activeLook.palette.accentPrimary,
+            themeCtx.activeLook.palette.accentSecondary,
+          ]
+        : [pillColor];
   const settings = {
     animationTime,
     particleCount,
@@ -359,7 +371,7 @@ export const GooeyNav = ({
     wobble,
     hoverEffect,
     pillRgb,
-    tints: colors.map(parse),
+    tints: resolvedColors.map(parse),
     hoverRgb: parse(PILLS[palette].hover),
     shadow: PILLS[palette].shadow,
   };
