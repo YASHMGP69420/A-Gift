@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import {
-  ArrowUp,
   ArrowUpRight,
   Check,
   Copy,
@@ -19,11 +18,9 @@ import {
   type MotionValue,
 } from 'motion/react';
 import { useMode } from '../../context/ModeContext';
-import { useOptionalMotion } from '../../context/MotionContext';
 import { PROFILE } from '../../data/profile';
 import { DecryptedText } from '../react-bits/DecryptedText';
 import GlassSurface from '../react-bits/GlassSurface';
-import GooeyNav from '../react-bits/GooeyNav';
 import { ShinyText } from '../react-bits/ShinyText';
 import { VariableProximity } from '../react-bits/VariableProximity';
 
@@ -449,7 +446,6 @@ function FloatingSocialPill({
 
 export function ContactFooter() {
   const { isBirthdayMode, setPreviewMode } = useMode();
-  const lenis = useOptionalMotion()?.lenis ?? null;
   const prefersReducedMotion = Boolean(useReducedMotion());
   const { scrollY } = useScroll();
   const scrollVelocity = useVelocity(scrollY);
@@ -459,21 +455,6 @@ export function ContactFooter() {
   const [noteBody, setNoteBody] = useState('');
   const footerRef = useRef<HTMLElement | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const jumpTo = useCallback(
-    (target: string | number) => {
-      if (lenis) {
-        lenis.scrollTo(target, { duration: 1.0 });
-        return;
-      }
-      if (typeof target === 'number') {
-        window.scrollTo({ top: target, behavior: 'smooth' });
-      } else {
-        document.querySelector(target)?.scrollIntoView({ behavior: 'smooth' });
-      }
-    },
-    [lenis],
-  );
 
   const clearToastTimer = useCallback(() => {
     if (toastTimerRef.current !== null) {
@@ -539,13 +520,6 @@ export function ContactFooter() {
 
   const isEmailCopied = toast?.kind === 'email';
   const currentYear = new Date().getFullYear();
-
-  const footerNavLinks = [
-    ...(isBirthdayMode ? [{ label: 'Lookbook', target: '#lookbook' }] : []),
-    { label: 'About', target: '#about' },
-    { label: 'Works', target: '#projects' },
-    { label: 'Practice', target: '#practice' },
-  ];
 
   return (
     <footer
@@ -739,54 +713,10 @@ export function ContactFooter() {
           )}
         </AnimatePresence>
 
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-t border-[#4d4d4d] pt-5 text-xs text-[#c6c6c6]">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-t border-[#4d4d4d] pt-5 text-xs text-[#c6c6c6]">
           <p className="font-label text-[12px] text-[#c6c6c6]">
             &copy; {currentYear} {PROFILE.name}. All rights reserved.
           </p>
-
-          <GlassSurface
-            width="fit-content"
-            height="auto"
-            borderRadius={999}
-            borderWidth={0.07}
-            blur={10}
-            opacity={0.92}
-            displace={0.45}
-            backgroundOpacity={0.36}
-            saturation={1.25}
-            distortionScale={-110}
-            redOffset={0}
-            greenOffset={8}
-            blueOffset={16}
-            className="border border-white/15 px-1 py-0.5 shadow-[0_6px_18px_rgba(0,0,0,0.4)]"
-          >
-            <GooeyNav
-              ariaLabel="Footer section links"
-              theme="dark"
-              size="sm"
-              frame={false}
-              initialActiveIndex={footerNavLinks.length}
-              color="#f4f4f5"
-              activeTextColor="#141314"
-              colors={['#f4f4f5', '#9396C9', '#E11D48']}
-              particleCount={10}
-              spread={38}
-              animationTime={500}
-              className="font-label text-[11px] uppercase tracking-[0.15em]"
-              itemClassName="!px-3 !py-1.5"
-              items={[
-                ...footerNavLinks.map((link) => ({
-                  label: link.label,
-                  onClick: () => jumpTo(link.target),
-                })),
-                {
-                  label: 'Top',
-                  icon: <ArrowUp className="h-3 w-3" aria-hidden="true" />,
-                  onClick: () => jumpTo(0),
-                },
-              ]}
-            />
-          </GlassSurface>
 
           <button
             type="button"

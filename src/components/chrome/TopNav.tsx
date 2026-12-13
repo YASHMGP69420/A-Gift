@@ -44,11 +44,11 @@ export function TopNav({ introActive = false }: TopNavProps) {
     typeof window !== 'undefined' && window.innerWidth < 768;
   const baseWidth = isBirthdayMode
     ? isMobileViewport
-      ? 336
-      : 428
+      ? 356
+      : 472
     : isMobileViewport
-      ? 248
-      : 288;
+      ? 286
+      : 344;
   const clampedBase = `min(calc(100vw - 24px), ${baseWidth}px)`;
   const pillInset = isMobileViewport ? 12 : 28;
   const translateY = useTransform(smooth, [0, 1], [pillInset, 0]);
@@ -100,7 +100,7 @@ export function TopNav({ introActive = false }: TopNavProps) {
           borderColor,
           contain: 'layout style',
         }}
-        className="pointer-events-auto relative flex items-center justify-between border px-5 backdrop-blur-md overflow-hidden will-change-[transform,width,height,border-radius] transition-[min-width] duration-300 ease-out md:px-8"
+        className="pointer-events-auto relative flex items-center justify-between border px-3.5 backdrop-blur-md overflow-hidden will-change-[transform,width,height,border-radius] transition-[min-width] duration-300 ease-out md:px-6"
       >
         <motion.div
           style={{ width: leftSlotWidth, opacity: leftSlotOpacity }}
@@ -141,8 +141,8 @@ export function TopNav({ introActive = false }: TopNavProps) {
           particleCount={12}
           spread={44}
           animationTime={540}
-          className="font-label text-[11px] md:text-xs font-normal md:font-medium uppercase tracking-[0.14em]"
-          itemClassName="!px-2.5 !py-1.5 md:!px-3.5"
+          className="font-label text-[11px] md:text-xs font-normal md:font-medium uppercase tracking-[0.14em] [&_.gooey-nav__list]:flex-nowrap"
+          itemClassName="!px-2.5 !py-1 md:!px-3.5"
           items={navLinks.map((item) => ({
             label: item.label,
             href: item.href,

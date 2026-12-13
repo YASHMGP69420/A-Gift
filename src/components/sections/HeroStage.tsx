@@ -12,6 +12,8 @@ import { PROFILE } from '../../data/profile';
 import { BlurText } from '../react-bits/BlurText';
 import { CircularText } from '../react-bits/CircularText';
 import { Crosshair } from '../react-bits/Crosshair';
+import GlassSurface from '../react-bits/GlassSurface';
+import GooeyNav from '../react-bits/GooeyNav';
 import { Magnet } from '../react-bits/Magnet';
 import { SplitText } from '../react-bits/SplitText';
 
@@ -35,7 +37,6 @@ export function HeroStage({
     activeLook,
     activeLookIndex,
     isManuallyPaused,
-    isAutoAdvanceActive,
     selectLook,
     togglePause,
     setHoverPaused,
@@ -304,99 +305,88 @@ export function HeroStage({
                 <span>{activeLook.dressColorName}</span>
               </div>
 
-              <div
-                role="group"
-                aria-label="Editorial look switcher"
-                className="inline-flex flex-nowrap items-center gap-1 whitespace-nowrap rounded-[500px] border border-[#4d4d4d] bg-black/70 px-3 py-1.5"
+              <GlassSurface
+                width="fit-content"
+                height="auto"
+                borderRadius={999}
+                borderWidth={0.07}
+                blur={10}
+                opacity={0.92}
+                displace={0.5}
+                backgroundOpacity={0.44}
+                saturation={1.25}
+                distortionScale={-120}
+                redOffset={0}
+                greenOffset={8}
+                blueOffset={16}
+                className="border border-white/20 px-2 py-0.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
               >
-                {looks.map((look, index) => {
-                  const isActive = index === activeLookIndex;
-                  const lookAccent = look.palette.accentPrimary;
-                  const lookContrastFg = getSelectionForeground(lookAccent);
-                  return (
-                    <Magnet key={look.id} maxPull={8}>
-                      <button
-                        type="button"
-                        data-cursor={look.title}
-                        onClick={() => selectLook(index)}
-                        aria-label={`Select look ${look.index}: ${look.title}`}
-                        aria-pressed={isActive}
-                        style={
-                          isActive
-                            ? {
-                                backgroundColor: lookAccent,
-                                color: lookContrastFg,
-                              }
-                            : undefined
-                        }
-                        className={`relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2.5 font-label text-[12px] font-bold uppercase tracking-[0.16em] transition-all duration-300 ease-out focus-visible:outline-2 focus-visible:outline-accent-soft rounded-[500px] ${
-                          isActive
-                            ? ''
-                            : 'text-[#c6c6c6] hover:text-[#ffffff] hover:bg-white/10'
-                        }`}
-                      >
-                        <span>{look.index}</span>
-                        {isActive && (
-                          <span
-                            aria-hidden="true"
-                            style={{ backgroundColor: `${lookContrastFg}33` }}
-                            className="absolute bottom-1.5 left-3 right-3 h-[2px] overflow-hidden rounded-[500px]"
-                          >
-                            {isAutoAdvanceActive && !prefersReducedMotion ? (
-                              <motion.span
-                                key={`${look.id}-progress`}
-                                initial={{ scaleX: 0 }}
-                                animate={{ scaleX: 1 }}
-                                transition={{ duration: 2, ease: 'linear' }}
-                                style={{
-                                  transformOrigin: 'left center',
-                                  backgroundColor: lookContrastFg,
-                                }}
-                                className="block h-full w-full"
-                              />
-                            ) : (
-                              <span
-                                style={{ backgroundColor: lookContrastFg }}
-                                className="block h-full w-full"
-                              />
-                            )}
-                          </span>
-                        )}
-                      </button>
-                    </Magnet>
-                  );
-                })}
-
-                <span
-                  aria-hidden="true"
-                  className="mx-1 h-4 w-px bg-[#4d4d4d]"
-                />
-
-                <span className="hidden sm:inline-block px-2 font-label text-[11px] font-normal uppercase tracking-[0.18em] text-[#c6c6c6]">
-                  {activeLook.title}
-                </span>
-
-                <Magnet maxPull={8}>
-                  <button
-                    type="button"
-                    data-cursor={isManuallyPaused ? 'PLAY' : 'PAUSE'}
-                    onClick={togglePause}
-                    aria-label={
-                      isManuallyPaused
-                        ? 'Play look auto-advance'
-                        : 'Pause look auto-advance'
-                    }
-                    aria-pressed={isManuallyPaused}
-                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[500px] text-[#c6c6c6] hover:text-[#ffffff] transition-colors duration-200 ease-out focus-visible:outline-2 focus-visible:outline-accent-soft"
-                  >
-                    {isManuallyPaused ? (
-                      <Play className="h-4 w-4" aria-hidden="true" />
-                    ) : (
-                      <Pause className="h-4 w-4" aria-hidden="true" />
+                <div
+                  role="group"
+                  aria-label="Editorial look switcher"
+                  className="inline-flex flex-nowrap items-center gap-1 whitespace-nowrap"
+                >
+                  <GooeyNav
+                    ariaLabel="Look selector"
+                    theme="dark"
+                    size="sm"
+                    frame={false}
+                    activeIndex={activeLookIndex}
+                    onChange={(idx) => selectLook(idx)}
+                    color={activeLook.palette.accentPrimary}
+                    activeTextColor={getSelectionForeground(
+                      activeLook.palette.accentPrimary,
                     )}
-                  </button>
-                </Magnet>
-              </div>
+                    colors={[
+                      activeLook.palette.accentPrimary,
+                      activeLook.palette.accentSecondary,
+                      '#f4f4f5',
+                    ]}
+                    particleCount={12}
+                    spread={40}
+                    animationTime={520}
+                    gooeyness={0.55}
+                    wobble={0.5}
+                    className="[&_.gooey-nav__list]:flex-nowrap"
+                    itemClassName="min-h-[44px] min-w-[44px] justify-center !px-2.5 !py-0 font-label text-[12px] font-bold uppercase tracking-[0.16em]"
+                    items={looks.map((look) => ({
+                      label: look.index,
+                      ariaLabel: `Select look ${look.index}: ${look.title}`,
+                      dataCursor: look.title,
+                    }))}
+                  />
+
+                  <span
+                    aria-hidden="true"
+                    className="mx-1 h-4 w-px bg-[#4d4d4d]"
+                  />
+
+                  <span className="hidden sm:inline-block px-2 font-label text-[11px] font-normal uppercase tracking-[0.18em] text-[#c6c6c6]">
+                    {activeLook.title}
+                  </span>
+
+                  <Magnet maxPull={8}>
+                    <button
+                      type="button"
+                      data-cursor={isManuallyPaused ? 'PLAY' : 'PAUSE'}
+                      onClick={togglePause}
+                      aria-label={
+                        isManuallyPaused
+                          ? 'Play look auto-advance'
+                          : 'Pause look auto-advance'
+                      }
+                      aria-pressed={isManuallyPaused}
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[500px] text-[#c6c6c6] hover:text-[#ffffff] transition-colors duration-200 ease-out focus-visible:outline-2 focus-visible:outline-accent-soft"
+                    >
+                      {isManuallyPaused ? (
+                        <Play className="h-4 w-4" aria-hidden="true" />
+                      ) : (
+                        <Pause className="h-4 w-4" aria-hidden="true" />
+                      )}
+                    </button>
+                  </Magnet>
+                </div>
+              </GlassSurface>
             </div>
           </div>
 
