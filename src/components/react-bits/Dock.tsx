@@ -8,6 +8,7 @@ import {
   useTransform,
   type MotionValue,
 } from 'motion/react';
+import GlassSurface from './GlassSurface';
 
 export interface DockItem {
   id: string;
@@ -68,10 +69,10 @@ function DockIconButton({
         onFocus={() => setHovered(true)}
         onBlur={() => setHovered(false)}
         style={{ width: size, height: size }}
-        className={`flex items-center justify-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-accent-soft ${
+        className={`flex items-center justify-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-accent-soft ${
           item.isActive
-            ? 'border-accent/80 bg-[#343755] text-[#ffffff]'
-            : 'border-[#4d4d4d] bg-black/70 text-[#c6c6c6] hover:border-white/50 hover:text-[#ffffff]'
+            ? 'bg-white/20 text-[#ffffff] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.28)]'
+            : 'bg-transparent text-white/80 hover:bg-white/10 hover:text-[#ffffff]'
         }`}
       >
         {item.icon}
@@ -108,16 +109,36 @@ export function Dock({ items, className = '' }: DockProps) {
           transition={{ duration: prefersReducedMotion ? 0 : 0.3, ease: [0.22, 1, 0.36, 1] }}
           onMouseMove={(e) => mouseX.set(e.clientX)}
           onMouseLeave={() => mouseX.set(Infinity)}
-          className={`fixed bottom-3 left-1/2 z-30 flex max-w-[calc(100vw-24px)] -translate-x-1/2 items-end gap-1.5 rounded-[500px] border border-[#4d4d4d] bg-black/65 px-2.5 py-1.5 backdrop-blur-md md:bottom-4 md:gap-2.5 md:px-3 md:py-2 ${className}`}
+          className={`fixed bottom-3 left-1/2 z-30 max-w-[calc(100vw-24px)] -translate-x-1/2 md:bottom-4 ${className}`}
         >
-          {items.map((item) => (
-            <DockIconButton
-              key={item.id}
-              item={item}
-              mouseX={mouseX}
-              reducedMotion={prefersReducedMotion}
-            />
-          ))}
+          <GlassSurface
+            width="fit-content"
+            height="auto"
+            borderRadius={38}
+            borderWidth={0.07}
+            blur={11}
+            opacity={0.93}
+            displace={0.5}
+            backgroundOpacity={0.08}
+            saturation={1.25}
+            distortionScale={-180}
+            redOffset={0}
+            greenOffset={10}
+            blueOffset={20}
+            style={{ overflow: 'visible' }}
+            className="px-1.5 py-0.5 md:px-2.5 md:py-1"
+          >
+            <div className="flex items-end gap-1.5 md:gap-2.5">
+              {items.map((item) => (
+                <DockIconButton
+                  key={item.id}
+                  item={item}
+                  mouseX={mouseX}
+                  reducedMotion={prefersReducedMotion}
+                />
+              ))}
+            </div>
+          </GlassSurface>
         </motion.nav>
       )}
     </AnimatePresence>
