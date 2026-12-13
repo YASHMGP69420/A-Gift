@@ -655,24 +655,41 @@ export function ContactFooter() {
                 prefersReducedMotion={prefersReducedMotion}
                 constraintsRef={footerRef}
               >
-                <button
-                  type="button"
-                  data-cursor="COPY EMAIL"
-                  onClick={handleCopyEmail}
-                  aria-label={`Copy booking email ${PROFILE.bookingEmail}`}
-                  className="group inline-flex min-h-[44px] w-full sm:w-auto items-center justify-between gap-3 rounded-[500px] border border-white/25 bg-[#343755]/80 hover:bg-accent/85 backdrop-blur-md shadow-[0_8px_28px_rgba(0,0,0,0.45)] text-[#ffffff] px-4 py-2 font-label text-[13px] font-bold transition-colors duration-300 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                <GlassSurface
+                  width="fit-content"
+                  height="auto"
+                  borderRadius={999}
+                  borderWidth={0.07}
+                  blur={10}
+                  opacity={0.92}
+                  displace={0.45}
+                  backgroundOpacity={0.4}
+                  saturation={1.25}
+                  distortionScale={-110}
+                  redOffset={0}
+                  greenOffset={8}
+                  blueOffset={16}
+                  className="w-full sm:w-auto border border-white/25 bg-[#343755]/35 px-1 py-0.5 shadow-[0_8px_28px_rgba(0,0,0,0.45)] transition-colors hover:border-accent/75 hover:bg-accent/25"
                 >
-                  <span className="font-label text-[13px] font-bold tracking-normal text-[#ffffff]">
-                    {PROFILE.bookingEmail}
-                  </span>
-                  <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/10 text-[#ffffff]">
-                    {isEmailCopied ? (
-                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                    ) : (
-                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                    )}
-                  </span>
-                </button>
+                  <button
+                    type="button"
+                    data-cursor="COPY EMAIL"
+                    onClick={handleCopyEmail}
+                    aria-label={`Copy booking email ${PROFILE.bookingEmail}`}
+                    className="group inline-flex min-h-[42px] w-full sm:w-auto items-center justify-between gap-3 rounded-[500px] px-3.5 py-1.5 font-label text-[13px] font-bold text-[#ffffff] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  >
+                    <span className="font-label text-[13px] font-bold tracking-normal text-[#ffffff]">
+                      {PROFILE.bookingEmail}
+                    </span>
+                    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/15 text-[#ffffff]">
+                      {isEmailCopied ? (
+                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                      )}
+                    </span>
+                  </button>
+                </GlassSurface>
               </ZeroGravityPill>
 
               <ZeroGravityPill
@@ -681,16 +698,33 @@ export function ContactFooter() {
                 prefersReducedMotion={prefersReducedMotion}
                 constraintsRef={footerRef}
               >
-                <a
-                  href={`mailto:${PROFILE.bookingEmail}`}
-                  draggable={false}
-                  data-cursor="MAIL"
-                  aria-label={`Open mail client for ${PROFILE.bookingEmail}`}
-                  className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-[500px] border border-white/20 bg-white/[0.08] backdrop-blur-md shadow-[0_8px_24px_rgba(0,0,0,0.45)] px-4 py-2 font-label text-[11px] font-semibold uppercase tracking-[0.16em] text-[#e5e5e5] hover:border-accent/80 hover:bg-white/[0.14] hover:text-[#ffffff] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                <GlassSurface
+                  width="fit-content"
+                  height="auto"
+                  borderRadius={999}
+                  borderWidth={0.07}
+                  blur={10}
+                  opacity={0.92}
+                  displace={0.45}
+                  backgroundOpacity={0.4}
+                  saturation={1.25}
+                  distortionScale={-110}
+                  redOffset={0}
+                  greenOffset={8}
+                  blueOffset={16}
+                  className="w-full sm:w-auto border border-white/20 px-1 py-0.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)] transition-colors hover:border-accent/65"
                 >
-                  <Mail className="h-4 w-4 text-accent-soft" aria-hidden="true" />
-                  <span>Send Email</span>
-                </a>
+                  <a
+                    href={`mailto:${PROFILE.bookingEmail}`}
+                    draggable={false}
+                    data-cursor="MAIL"
+                    aria-label={`Open mail client for ${PROFILE.bookingEmail}`}
+                    className="inline-flex min-h-[42px] w-full sm:w-auto items-center justify-center gap-2 rounded-[500px] px-3.5 py-1.5 font-label text-[11px] font-semibold uppercase tracking-[0.16em] text-[#e5e5e5] hover:text-[#ffffff] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  >
+                    <Mail className="h-4 w-4 text-accent-soft" aria-hidden="true" />
+                    <span>Send Email</span>
+                  </a>
+                </GlassSurface>
               </ZeroGravityPill>
 
               <ZeroGravityPill
@@ -699,23 +733,44 @@ export function ContactFooter() {
                 prefersReducedMotion={prefersReducedMotion}
                 constraintsRef={footerRef}
               >
-                <button
-                  type="button"
-                  onClick={() => setComposerOpen((prev) => !prev)}
-                  aria-expanded={composerOpen}
-                  className={`inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-[500px] border backdrop-blur-md shadow-[0_8px_24px_rgba(0,0,0,0.45)] px-4 py-2 font-label text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                <GlassSurface
+                  width="fit-content"
+                  height="auto"
+                  borderRadius={999}
+                  borderWidth={0.07}
+                  blur={10}
+                  opacity={0.92}
+                  displace={0.45}
+                  backgroundOpacity={0.4}
+                  saturation={1.25}
+                  distortionScale={-110}
+                  redOffset={0}
+                  greenOffset={8}
+                  blueOffset={16}
+                  className={`w-full sm:w-auto border px-1 py-0.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)] transition-colors ${
                     composerOpen
-                      ? 'border-accent bg-accent/25 text-[#ffffff]'
-                      : 'border-white/20 bg-white/[0.08] text-[#e5e5e5] hover:border-accent/80 hover:bg-white/[0.14] hover:text-[#ffffff]'
+                      ? 'border-accent bg-accent/20'
+                      : 'border-white/20 hover:border-accent/65'
                   }`}
                 >
-                  {composerOpen ? (
-                    <X className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
-                  ) : (
-                    <MessageSquare className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
-                  )}
-                  <span>{composerOpen ? 'Close Note' : 'Write a Note'}</span>
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => setComposerOpen((prev) => !prev)}
+                    aria-expanded={composerOpen}
+                    className={`inline-flex min-h-[42px] w-full sm:w-auto items-center justify-center gap-2 rounded-[500px] px-3.5 py-1.5 font-label text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                      composerOpen
+                        ? 'text-[#ffffff]'
+                        : 'text-[#e5e5e5] hover:text-[#ffffff]'
+                    }`}
+                  >
+                    {composerOpen ? (
+                      <X className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
+                    ) : (
+                      <MessageSquare className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
+                    )}
+                    <span>{composerOpen ? 'Close Note' : 'Write a Note'}</span>
+                  </button>
+                </GlassSurface>
               </ZeroGravityPill>
             </div>
 
