@@ -3,10 +3,9 @@ import { ArrowUpRight, Check, Copy, Mail, Sparkles } from 'lucide-react';
 import { useMode } from '../../context/ModeContext';
 import { PROFILE } from '../../data/profile';
 import { DecryptedText } from '../react-bits/DecryptedText';
+import GlassSurface from '../react-bits/GlassSurface';
 import { Magnet } from '../react-bits/Magnet';
 import { ShinyText } from '../react-bits/ShinyText';
-import { SpotlightCard } from '../react-bits/SpotlightCard';
-import { TiltedCard } from '../react-bits/TiltedCard';
 import { VariableProximity } from '../react-bits/VariableProximity';
 
 interface ToastState {
@@ -108,21 +107,21 @@ export function ContactFooter() {
       id="contact"
       aria-label="Contact and Footer"
       style={{ contain: 'layout style' }}
-      className="relative overflow-hidden border-t border-[#4d4d4d] bg-black px-5 md:px-10 lg:px-14 pt-14 pb-10 md:pt-20 md:pb-12"
+      className="relative overflow-hidden border-t border-[#4d4d4d] bg-black px-5 md:px-10 lg:px-14 pt-10 pb-8 md:pt-12 md:pb-10"
     >
       {/* Subtle GPU-only radial editorial aura */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-1/2 h-72 w-[min(920px,95vw)] -translate-x-1/2 rounded-full opacity-25"
+        className="pointer-events-none absolute -top-20 left-1/2 h-56 w-[min(920px,95vw)] -translate-x-1/2 rounded-full opacity-25"
         style={{
           background:
             'radial-gradient(ellipse at center, color-mix(in srgb, var(--accent-primary) 26%, #343755 74%) 0%, transparent 70%)',
         }}
       />
 
-      <div className="relative z-10 mx-auto max-w-[1440px] space-y-12">
-        <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-7 space-y-5">
+      <div className="relative z-10 mx-auto max-w-[1440px] space-y-7">
+        <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-6 space-y-3">
             <div className="inline-flex items-center gap-2.5">
               <span
                 aria-hidden="true"
@@ -132,10 +131,10 @@ export function ContactFooter() {
                 <ShinyText text="Connect & Collaborate" />
               </p>
             </div>
-            <h2 className="font-display text-[clamp(56px,9vw,148px)] font-bold uppercase tracking-[-0.03em] text-[#ffffff] leading-[0.9]">
+            <h2 className="font-display text-[clamp(38px,5.5vw,76px)] font-bold uppercase tracking-[-0.03em] text-[#ffffff] leading-[0.9]">
               <VariableProximity text="Let's Connect" />
             </h2>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 font-label text-xs uppercase tracking-[0.16em] text-[#c6c6c6]">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 font-label text-xs uppercase tracking-[0.16em] text-[#c6c6c6]">
               <span>{PROFILE.role}</span>
               <span aria-hidden="true" className="text-[#808080]">
                 /
@@ -153,91 +152,89 @@ export function ContactFooter() {
             </div>
           </div>
 
-          <div className="lg:col-span-5 flex flex-col sm:flex-row lg:flex-col xl:flex-row items-stretch sm:items-center lg:items-end justify-end gap-3">
-            <Magnet maxPull={8}>
-              <button
-                type="button"
-                data-cursor="COPY EMAIL"
-                onClick={handleCopyEmail}
-                aria-label={`Copy booking email ${PROFILE.bookingEmail}`}
-                className="group inline-flex min-h-[46px] w-full sm:w-auto items-center justify-between gap-4 rounded-[500px] bg-[#343755] hover:bg-accent text-[#ffffff] px-5 py-2.5 font-label text-[14px] font-bold transition-colors duration-300 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              >
-                <span className="font-label text-[14px] font-bold tracking-normal text-[#ffffff]">
-                  {PROFILE.bookingEmail}
-                </span>
-                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-[#ffffff]">
-                  {isEmailCopied ? (
-                    <Check className="h-4 w-4" aria-hidden="true" />
-                  ) : (
-                    <Copy className="h-4 w-4" aria-hidden="true" />
-                  )}
-                </span>
-              </button>
-            </Magnet>
+          <div className="lg:col-span-6 flex flex-col items-stretch sm:items-start lg:items-end gap-3">
+            <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center lg:justify-end gap-2.5 w-full">
+              <Magnet maxPull={8}>
+                <button
+                  type="button"
+                  data-cursor="COPY EMAIL"
+                  onClick={handleCopyEmail}
+                  aria-label={`Copy booking email ${PROFILE.bookingEmail}`}
+                  className="group inline-flex min-h-[44px] w-full sm:w-auto items-center justify-between gap-3 rounded-[500px] bg-[#343755] hover:bg-accent text-[#ffffff] px-4 py-2 font-label text-[13px] font-bold transition-colors duration-300 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  <span className="font-label text-[13px] font-bold tracking-normal text-[#ffffff]">
+                    {PROFILE.bookingEmail}
+                  </span>
+                  <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/10 text-[#ffffff]">
+                    {isEmailCopied ? (
+                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                    ) : (
+                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                  </span>
+                </button>
+              </Magnet>
 
-            <Magnet maxPull={6}>
-              <a
-                href={`mailto:${PROFILE.bookingEmail}`}
-                data-cursor="MAIL"
-                aria-label={`Open mail client for ${PROFILE.bookingEmail}`}
-                className="inline-flex min-h-[46px] w-full sm:w-auto items-center justify-center gap-2.5 rounded-[500px] border border-[#4d4d4d] bg-black/75 px-5 py-2.5 font-label text-[12px] font-semibold uppercase tracking-[0.16em] text-[#e5e5e5] hover:border-accent/80 hover:text-[#ffffff] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              >
-                <Mail className="h-4 w-4 text-accent-soft" aria-hidden="true" />
-                <span>Send Email</span>
-              </a>
-            </Magnet>
-          </div>
-        </div>
+              <Magnet maxPull={6}>
+                <a
+                  href={`mailto:${PROFILE.bookingEmail}`}
+                  data-cursor="MAIL"
+                  aria-label={`Open mail client for ${PROFILE.bookingEmail}`}
+                  className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-[500px] border border-[#4d4d4d] bg-black/75 px-4 py-2 font-label text-[11px] font-semibold uppercase tracking-[0.16em] text-[#e5e5e5] hover:border-accent/80 hover:text-[#ffffff] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  <Mail className="h-4 w-4 text-accent-soft" aria-hidden="true" />
+                  <span>Send Email</span>
+                </a>
+              </Magnet>
+            </div>
 
-        <div className="border-t border-[#4d4d4d] pt-10">
-          <div className="mb-5 flex items-center justify-between">
-            <p className="font-label text-xs uppercase tracking-[0.22em] text-[#c6c6c6]">
-              Representation &amp; Socials
-            </p>
-            <span className="font-label text-[11px] uppercase tracking-[0.18em] text-[#808080]">
-              {String(PROFILE.socials.length).padStart(2, '0')} CHANNELS
-            </span>
-          </div>
-          <ul className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {PROFILE.socials.map((social, idx) => (
-              <li key={social.label}>
-                <TiltedCard maxTilt={5} className="h-full rounded-[12px]">
-                  <SpotlightCard className="h-full rounded-[12px] border border-[#4d4d4d] bg-black/75 transition-colors duration-200 hover:border-accent/65">
+            <GlassSurface
+              width="fit-content"
+              height="auto"
+              borderRadius={999}
+              borderWidth={0.07}
+              blur={10}
+              opacity={0.92}
+              displace={0.45}
+              backgroundOpacity={0.38}
+              saturation={1.25}
+              distortionScale={-120}
+              redOffset={0}
+              greenOffset={8}
+              blueOffset={16}
+              className="max-w-full border border-white/20 px-1.5 py-0.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
+            >
+              <ul className="flex flex-wrap items-center gap-1">
+                {PROFILE.socials.map((social) => (
+                  <li key={social.label}>
                     <a
                       href={social.href}
                       target="_blank"
                       rel="noopener noreferrer"
                       data-cursor={social.label}
-                      className="group flex min-h-[44px] h-full flex-col justify-between gap-6 px-[28px] py-7 no-underline text-[#c6c6c6] hover:text-[#ffffff] focus-visible:outline-2 focus-visible:outline-accent"
+                      className="group inline-flex min-h-[40px] items-center gap-2 rounded-[500px] px-3.5 py-1.5 no-underline text-[#c6c6c6] hover:bg-white/10 hover:text-[#ffffff] transition-colors focus-visible:outline-2 focus-visible:outline-accent"
                     >
-                      <div className="flex items-center justify-between">
-                        <span className="font-label text-[11px] font-bold uppercase tracking-[0.2em] text-[#808080] group-hover:text-accent-soft transition-colors">
-                          {String(idx + 1).padStart(2, '0')}
+                      <span className="font-label text-[11px] font-semibold uppercase tracking-[0.15em] text-[#ffffff] group-hover:text-accent-soft transition-colors">
+                        {social.label}
+                      </span>
+                      {social.handle ? (
+                        <span className="hidden sm:inline font-label text-[11px] text-[#9a9a9a] group-hover:text-[#d4d4d4]">
+                          {social.handle}
                         </span>
-                        <ArrowUpRight
-                          className="h-5 w-5 text-[#c6c6c6] group-hover:text-[#ffffff] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                          aria-hidden="true"
-                        />
-                      </div>
-                      <div>
-                        <span className="block font-display text-2xl md:text-[28px] font-bold uppercase tracking-[0.02em] text-[#ffffff] group-hover:text-accent transition-colors">
-                          {social.label}
-                        </span>
-                        {social.handle ? (
-                          <span className="block font-label text-[12px] text-[#c6c6c6] mt-1.5">
-                            {social.handle}
-                          </span>
-                        ) : null}
-                      </div>
+                      ) : null}
+                      <ArrowUpRight
+                        className="h-3.5 w-3.5 text-[#9a9a9a] group-hover:text-[#ffffff] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        aria-hidden="true"
+                      />
                     </a>
-                  </SpotlightCard>
-                </TiltedCard>
-              </li>
-            ))}
-          </ul>
+                  </li>
+                ))}
+              </ul>
+            </GlassSurface>
+          </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-t border-[#4d4d4d] pt-6 text-xs text-[#c6c6c6]">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-t border-[#4d4d4d] pt-5 text-xs text-[#c6c6c6]">
           <p className="font-label text-[12px] text-[#c6c6c6]">
             &copy; {currentYear} {PROFILE.name}. All rights reserved.
           </p>
