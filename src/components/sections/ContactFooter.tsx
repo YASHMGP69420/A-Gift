@@ -15,8 +15,6 @@ import {
   motion,
   useReducedMotion,
   useScroll,
-  useSpring,
-  useTransform,
   useVelocity,
   type MotionValue,
 } from 'motion/react';
@@ -33,12 +31,6 @@ interface ToastState {
   message: string;
   kind: 'email' | 'preview';
 }
-
-const FLOAT_PRESETS = [
-  { x: [-3, 4, -2], y: [-5, 4, -4], rotate: [-1.4, 1.2, -0.8], duration: 4.8 },
-  { x: [4, -3, 3], y: [4, -6, 3], rotate: [1.2, -1.5, 0.9], duration: 5.7 },
-  { x: [-4, 3, -3], y: [-3, 5, -5], rotate: [-0.9, 1.6, -1.1], duration: 5.2 },
-] as const;
 
 function SocialIcon({ label }: { label: string }) {
   const key = label.toLowerCase();
@@ -111,7 +103,7 @@ async function copyToClipboard(text: string): Promise<boolean> {
 interface FloatingSocialPillProps {
   social: (typeof PROFILE.socials)[number];
   idx: number;
-  smoothVelocity: MotionValue<number>;
+  scrollVelocity: MotionValue<number>;
   prefersReducedMotion: boolean;
   constraintsRef: RefObject<HTMLElement | null>;
 }
@@ -119,148 +111,302 @@ interface FloatingSocialPillProps {
 function FloatingSocialPill({
   social,
   idx,
-  smoothVelocity,
+  scrollVelocity,
   prefersReducedMotion,
   constraintsRef,
 }: FloatingSocialPillProps) {
-  const isDraggingRef = useRef(false);
-  const floatPreset = FLOAT_PRESETS[idx % FLOAT_PRESETS.length]!;
-  const dir = idx % 2 === 0 ? 1 : -1;
-  const depthFactor = (idx + 1) * 0.45;
+  const pillRef = useRef<HTMLLIElement | null>(null);
+  const wasDraggedRef = useRef(false);
+  const [isGrabbed, setIsGrabbed] = useState(false);
 
-  const scrollYOffset = useTransform(
-    smoothVelocity,
-    [-1800, 0, 1800],
-    [-16 * depthFactor, 0, 16 * depthFactor],
-  );
-  const scrollXOffset = useTransform(
-    smoothVelocity,
-    [-1800, 0, 1800],
-    [-9 * dir, 0, 9 * dir],
-  );
-  const scrollTilt = useTransform(
-    smoothVelocity,
-    [-1800, 0, 1800],
-    [-7 * dir, 0, 7 * dir],
-  );
+  const physicsRef = useRef({
+    x: 0,
+    y: 0,
+    vx: Math.cos(idx * 2.1 + 0.7) * 0.34,
+    vy: Math.sin(idx * 2.1 + 0.7) * 0.34,
+    rot: 0,
+    dragging: false,
+    pointerId: -1,
+    startClientX: 0,
+    startClientY: 0,
+    startX: 0,
+    startY: 0,
+    samples: [] as Array<{ x: number; y: number; t: number }>,
+  });
+
+  useEffect(() => {
+    if (prefersReducedMotion || typeof window === 'undefined') {
+      return undefined;
+    }
+
+    const pill = pillRef.current;
+    const boundsEl = constraintsRef.current;
+    if (!pill || !boundsEl) return undefined;
+
+    let raf = 0;
+    let last = performance.now();
+    let visible = true;
+    const pad = 12;
+
+    const getBounds = () => {
+      const s = physicsRef.current;
+      const b = boundsEl.getBoundingClientRect();
+      const r = pill.getBoundingClientRect();
+      if (!b.width || !b.height || !r.width || !r.height) {
+        return null;
+      }
+      const restLeft = r.left - s.x;
+      const restTop = r.top - s.y;
+      const minX = b.left + pad - restLeft;
+      const maxX = Math.max(minX, b.right - pad - r.width - restLeft);
+      const minY = b.top + pad - restTop;
+      const maxY = Math.max(minY, b.bottom - pad - r.height - restTop);
+      return { minX, maxX, minY, maxY };
+    };
+
+    const applyTransform = () => {
+      const s = physicsRef.current;
+      pill.style.transform = `translate3d(${s.x.toFixed(2)}px, ${s.y.toFixed(2)}px, 0) rotate(${s.rot.toFixed(2)}deg)`;
+    };
+
+    const step = (now: number) => {
+      raf = 0;
+      if (!visible) return;
+      const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+      last = now;
+      const dt60 = dt * 60;
+      const s = physicsRef.current;
+
+      if (!s.dragging) {
+        s.x += s.vx * dt60;
+        s.y += s.vy * dt60;
+
+        // Ultra-low zero-gravity drag while keeping a gentle weightless drift
+        const speed = Math.hypot(s.vx, s.vy);
+        if (speed > 0.38) {
+          const damp = Math.pow(0.988, dt60);
+          s.vx *= damp;
+          s.vy *= damp;
+        } else if (speed < 0.22 && speed > 0.001) {
+          const boost = 0.24 / speed;
+          s.vx *= 1 + (boost - 1) * 0.04 * dt60;
+          s.vy *= 1 + (boost - 1) * 0.04 * dt60;
+        }
+
+        const lim = getBounds();
+        if (lim) {
+          if (s.x < lim.minX) {
+            s.x = lim.minX;
+            s.vx = Math.abs(s.vx) * 0.82;
+          } else if (s.x > lim.maxX) {
+            s.x = lim.maxX;
+            s.vx = -Math.abs(s.vx) * 0.82;
+          }
+          if (s.y < lim.minY) {
+            s.y = lim.minY;
+            s.vy = Math.abs(s.vy) * 0.82;
+          } else if (s.y > lim.maxY) {
+            s.y = lim.maxY;
+            s.vy = -Math.abs(s.vy) * 0.82;
+          }
+        }
+
+        const targetRot = Math.max(-10, Math.min(10, s.vx * 1.4));
+        s.rot += (targetRot - s.rot) * Math.min(1, 0.12 * dt60);
+      }
+
+      applyTransform();
+      raf = requestAnimationFrame(step);
+    };
+
+    const unsubVelocity = scrollVelocity.on('change', (vel) => {
+      const s = physicsRef.current;
+      if (s.dragging || !visible) return;
+      const dir = idx % 2 === 0 ? 1 : -1;
+      const impulseY = Math.max(-2.6, Math.min(2.6, vel * 0.0014)) * (0.6 + idx * 0.25);
+      const impulseX = Math.max(-1.6, Math.min(1.6, vel * 0.0008)) * dir;
+      s.vy = Math.max(-18, Math.min(18, s.vy + impulseY * 0.16));
+      s.vx = Math.max(-18, Math.min(18, s.vx + impulseX * 0.16));
+    });
+
+    const io =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver((entries) => {
+            const nextVisible = entries.some((entry) => entry.isIntersecting);
+            if (nextVisible && !visible) {
+              visible = true;
+              last = performance.now();
+              if (!raf) raf = requestAnimationFrame(step);
+            } else if (!nextVisible) {
+              visible = false;
+            }
+          })
+        : null;
+    io?.observe(boundsEl);
+
+    raf = requestAnimationFrame(step);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      unsubVelocity();
+      io?.disconnect();
+      pill.style.transform = '';
+    };
+  }, [constraintsRef, idx, prefersReducedMotion, scrollVelocity]);
+
+  const clampPosition = (x: number, y: number): [number, number] => {
+    const pill = pillRef.current;
+    const boundsEl = constraintsRef.current;
+    const s = physicsRef.current;
+    if (!pill || !boundsEl) return [x, y];
+    const b = boundsEl.getBoundingClientRect();
+    const r = pill.getBoundingClientRect();
+    if (!b.width || !b.height || !r.width || !r.height) return [x, y];
+    const pad = 12;
+    const restLeft = r.left - s.x;
+    const restTop = r.top - s.y;
+    const minX = b.left + pad - restLeft;
+    const maxX = Math.max(minX, b.right - pad - r.width - restLeft);
+    const minY = b.top + pad - restTop;
+    const maxY = Math.max(minY, b.bottom - pad - r.height - restTop);
+    return [
+      Math.max(minX, Math.min(maxX, x)),
+      Math.max(minY, Math.min(maxY, y)),
+    ];
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLLIElement>) => {
+    if (prefersReducedMotion || (e.pointerType === 'mouse' && e.button !== 0)) {
+      return;
+    }
+    const pill = pillRef.current;
+    if (!pill) return;
+    const s = physicsRef.current;
+    s.dragging = true;
+    s.pointerId = e.pointerId;
+    s.startClientX = e.clientX;
+    s.startClientY = e.clientY;
+    s.startX = s.x;
+    s.startY = s.y;
+    s.vx = 0;
+    s.vy = 0;
+    s.samples = [{ x: e.clientX, y: e.clientY, t: performance.now() }];
+    wasDraggedRef.current = false;
+    setIsGrabbed(true);
+    pill.setPointerCapture?.(e.pointerId);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLLIElement>) => {
+    const s = physicsRef.current;
+    const pill = pillRef.current;
+    if (!s.dragging || e.pointerId !== s.pointerId || !pill) return;
+    const dx = e.clientX - s.startClientX;
+    const dy = e.clientY - s.startClientY;
+    if (Math.hypot(dx, dy) > 6) {
+      wasDraggedRef.current = true;
+    }
+    const [cx, cy] = clampPosition(s.startX + dx, s.startY + dy);
+    s.x = cx;
+    s.y = cy;
+    s.rot = Math.max(-8, Math.min(8, dx * 0.04));
+    pill.style.transform = `translate3d(${s.x.toFixed(2)}px, ${s.y.toFixed(2)}px, 0) rotate(${s.rot.toFixed(2)}deg) scale(1.06)`;
+    const now = performance.now();
+    s.samples.push({ x: e.clientX, y: e.clientY, t: now });
+    if (s.samples.length > 6) s.samples.shift();
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLLIElement>) => {
+    const s = physicsRef.current;
+    const pill = pillRef.current;
+    if (!s.dragging || e.pointerId !== s.pointerId) return;
+    s.dragging = false;
+    s.pointerId = -1;
+    setIsGrabbed(false);
+    pill?.releasePointerCapture?.(e.pointerId);
+
+    const now = performance.now();
+    const first =
+      s.samples.find((sample) => now - sample.t <= 90) ?? s.samples[0];
+    const lastSample = s.samples[s.samples.length - 1];
+    if (first && lastSample && lastSample.t > first.t) {
+      const dtFrames = Math.max(0.5, ((lastSample.t - first.t) / 1000) * 60);
+      const throwVx = (lastSample.x - first.x) / dtFrames;
+      const throwVy = (lastSample.y - first.y) / dtFrames;
+      s.vx = Math.max(-26, Math.min(26, throwVx));
+      s.vy = Math.max(-26, Math.min(26, throwVy));
+    } else {
+      s.vx = Math.cos(idx * 2.1 + 0.7) * 0.34;
+      s.vy = Math.sin(idx * 2.1 + 0.7) * 0.34;
+    }
+
+    if (wasDraggedRef.current) {
+      window.setTimeout(() => {
+        wasDraggedRef.current = false;
+      }, 90);
+    }
+  };
 
   return (
-    <motion.li
-      style={
+    <li
+      ref={pillRef}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerUp}
+      style={{ zIndex: isGrabbed ? 30 : 10, willChange: 'transform' }}
+      className={
         prefersReducedMotion
-          ? undefined
-          : {
-              x: scrollXOffset,
-              y: scrollYOffset,
-              rotate: scrollTilt,
-            }
-      }
-      animate={
-        prefersReducedMotion
-          ? undefined
-          : {
-              x: [...floatPreset.x],
-              y: [...floatPreset.y],
-              rotate: [...floatPreset.rotate],
-            }
-      }
-      transition={
-        prefersReducedMotion
-          ? undefined
-          : {
-              duration: floatPreset.duration,
-              repeat: Infinity,
-              repeatType: 'mirror',
-              ease: 'easeInOut',
-            }
+          ? ''
+          : 'relative cursor-grab active:cursor-grabbing touch-none select-none'
       }
     >
-      <motion.div
-        drag={!prefersReducedMotion}
-        dragConstraints={constraintsRef}
-        dragMomentum
-        dragElastic={0.25}
-        dragTransition={{
-          bounceStiffness: 260,
-          bounceDamping: 18,
-          power: 0.45,
-          timeConstant: 240,
-        }}
-        whileHover={
-          prefersReducedMotion
-            ? undefined
-            : { scale: 1.07, y: -4, transition: { duration: 0.2 } }
-        }
-        whileDrag={
-          prefersReducedMotion
-            ? undefined
-            : { scale: 1.1, zIndex: 30 }
-        }
-        whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
-        onDragStart={() => {
-          isDraggingRef.current = true;
-        }}
-        onDragEnd={() => {
-          window.setTimeout(() => {
-            isDraggingRef.current = false;
-          }, 80);
-        }}
-        className={
-          prefersReducedMotion
-            ? ''
-            : 'relative cursor-grab active:cursor-grabbing touch-none'
-        }
+      <GlassSurface
+        width="fit-content"
+        height="auto"
+        borderRadius={999}
+        borderWidth={0.07}
+        blur={10}
+        opacity={0.92}
+        displace={0.45}
+        backgroundOpacity={0.4}
+        saturation={1.25}
+        distortionScale={-110}
+        redOffset={0}
+        greenOffset={8}
+        blueOffset={16}
+        className="border border-white/20 px-1 py-0.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)] transition-colors hover:border-accent/65"
       >
-        <Magnet maxPull={10}>
-          <GlassSurface
-            width="fit-content"
-            height="auto"
-            borderRadius={999}
-            borderWidth={0.07}
-            blur={10}
-            opacity={0.92}
-            displace={0.45}
-            backgroundOpacity={0.4}
-            saturation={1.25}
-            distortionScale={-110}
-            redOffset={0}
-            greenOffset={8}
-            blueOffset={16}
-            className="border border-white/20 px-1 py-0.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)] transition-colors hover:border-accent/65"
-          >
-            <a
-              href={social.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              draggable={false}
-              data-cursor={social.label}
-              onClick={(e) => {
-                if (isDraggingRef.current) {
-                  e.preventDefault();
-                }
-              }}
-              className="group inline-flex min-h-[42px] select-none items-center gap-2 rounded-[500px] px-3.5 py-1.5 no-underline text-[#c6c6c6] hover:text-[#ffffff] transition-colors focus-visible:outline-2 focus-visible:outline-accent"
-            >
-              <span className="text-accent-soft transition-transform duration-200 group-hover:scale-110">
-                <SocialIcon label={social.label} />
-              </span>
-              <span className="font-label text-[11px] font-semibold uppercase tracking-[0.15em] text-[#ffffff] group-hover:text-accent-soft transition-colors">
-                {social.label}
-              </span>
-              {social.handle ? (
-                <span className="hidden sm:inline-block max-w-0 overflow-hidden whitespace-nowrap font-label text-[11px] text-[#9a9a9a] opacity-0 transition-all duration-300 group-hover:max-w-[140px] group-hover:opacity-100">
-                  {social.handle}
-                </span>
-              ) : null}
-              <ArrowUpRight
-                className="h-3.5 w-3.5 text-[#9a9a9a] group-hover:text-[#ffffff] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                aria-hidden="true"
-              />
-            </a>
-          </GlassSurface>
-        </Magnet>
-      </motion.div>
-    </motion.li>
+        <a
+          href={social.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          draggable={false}
+          data-cursor={social.label}
+          onClick={(e) => {
+            if (wasDraggedRef.current) {
+              e.preventDefault();
+            }
+          }}
+          className="group inline-flex min-h-[42px] select-none items-center gap-2 rounded-[500px] px-3.5 py-1.5 no-underline text-[#c6c6c6] hover:text-[#ffffff] transition-colors focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          <span className="text-accent-soft transition-transform duration-200 group-hover:scale-110">
+            <SocialIcon label={social.label} />
+          </span>
+          <span className="font-label text-[11px] font-semibold uppercase tracking-[0.15em] text-[#ffffff] group-hover:text-accent-soft transition-colors">
+            {social.label}
+          </span>
+          {social.handle ? (
+            <span className="hidden sm:inline-block max-w-0 overflow-hidden whitespace-nowrap font-label text-[11px] text-[#9a9a9a] opacity-0 transition-all duration-300 group-hover:max-w-[140px] group-hover:opacity-100">
+              {social.handle}
+            </span>
+          ) : null}
+          <ArrowUpRight
+            className="h-3.5 w-3.5 text-[#9a9a9a] group-hover:text-[#ffffff] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            aria-hidden="true"
+          />
+        </a>
+      </GlassSurface>
+    </li>
   );
 }
 
@@ -270,11 +416,6 @@ export function ContactFooter() {
   const prefersReducedMotion = Boolean(useReducedMotion());
   const { scrollY } = useScroll();
   const scrollVelocity = useVelocity(scrollY);
-  const smoothVelocity = useSpring(scrollVelocity, {
-    damping: 32,
-    stiffness: 220,
-    mass: 0.6,
-  });
   const [toast, setToast] = useState<ToastState | null>(null);
   const [composerOpen, setComposerOpen] = useState(false);
   const [noteSender, setNoteSender] = useState('');
@@ -485,7 +626,7 @@ export function ContactFooter() {
                   key={social.label}
                   social={social}
                   idx={idx}
-                  smoothVelocity={smoothVelocity}
+                  scrollVelocity={scrollVelocity}
                   prefersReducedMotion={prefersReducedMotion}
                   constraintsRef={footerRef}
                 />
