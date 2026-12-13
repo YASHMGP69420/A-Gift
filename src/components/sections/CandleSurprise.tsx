@@ -13,18 +13,11 @@ import {
   MicOff,
   RotateCcw,
   Sparkles,
-  Volume2,
-  VolumeX,
   Wind,
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { BIRTHDAY_DATA } from '../../data/birthday';
 import type { LookPalette } from '../../data/types';
-import {
-  playTaperExtinguishChime,
-  playWishChord,
-  unlockBirthdayAudio,
-} from '../../services/birthdayAudio';
 import { fireEditorialConfetti } from '../../services/editorialConfetti';
 import { DecryptedText } from '../react-bits/DecryptedText';
 import { Magnet } from '../react-bits/Magnet';
@@ -70,7 +63,6 @@ export function CandleSurprise() {
   const [isExtinguished, setIsExtinguished] = useState(false);
   const [isHolding, setIsHolding] = useState(false);
   const [pointerOffset, setPointerOffset] = useState(0);
-  const [soundEnabled, setSoundEnabled] = useState(false);
   const [micActive, setMicActive] = useState(false);
   const [micStatus, setMicStatus] = useState<string | null>(null);
   const [isInView, setIsInView] = useState(true);
@@ -131,9 +123,6 @@ export function CandleSurprise() {
 
       if (!hasFiredWishRef.current) {
         hasFiredWishRef.current = true;
-        if (soundEnabled) {
-          playWishChord();
-        }
         fireEditorialConfetti(
           activeLook?.palette ?? DEFAULT_PALETTE,
           prefersReducedMotion,
@@ -148,7 +137,6 @@ export function CandleSurprise() {
     stopMic,
     activeLook,
     prefersReducedMotion,
-    soundEnabled,
   ]);
 
   const startHoldTimer = useCallback(() => {
@@ -317,15 +305,6 @@ export function CandleSurprise() {
     }
   };
 
-  const handleToggleSound = () => {
-    const next = !soundEnabled;
-    setSoundEnabled(next);
-    if (next) {
-      unlockBirthdayAudio();
-      playTaperExtinguishChime(2);
-    }
-  };
-
   const litStates = TAPERS.map(
     (taper) => !isExtinguished && breathProgress < taper.threshold,
   );
@@ -345,9 +324,6 @@ export function CandleSurprise() {
     litStates.forEach((isLit, idx) => {
       if (prevLitRef.current[idx] && !isLit) {
         spawned = true;
-        if (soundEnabled) {
-          playTaperExtinguishChime(idx);
-        }
         const x = width * (0.24 + idx * 0.173);
         const y = Math.max(48, height - 180);
         for (let i = 0; i < 16; i += 1) {
@@ -382,7 +358,7 @@ export function CandleSurprise() {
     }
 
     prevLitRef.current = litStates;
-  }, [litStates, prefersReducedMotion, soundEnabled]);
+  }, [litStates, prefersReducedMotion]);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -554,33 +530,48 @@ export function CandleSurprise() {
             }}
           />
 
-          {/* Celebratory Pop-up Banner on Blowout */}
+          {/* Grand Celebratory Pop-up Banner on Blowout */}
           {isExtinguished && (
             <motion.div
               data-testid="birthday-popup"
-              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.86, y: -12 }}
+              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.82, y: -16 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               transition={{
                 type: 'spring',
-                stiffness: 260,
-                damping: 20,
+                stiffness: 240,
+                damping: 18,
                 duration: prefersReducedMotion ? 0 : undefined,
               }}
-              className="relative z-30 mx-auto mb-6 max-w-xl rounded-[500px] border border-[#F3E5AB]/55 bg-gradient-to-r from-[#343755]/85 via-black/80 to-[#FDA4AF]/25 px-6 py-3 text-center shadow-[0_16px_48px_rgba(253,164,175,0.25)] backdrop-blur-md"
+              className="relative z-30 mx-auto mb-8 max-w-2xl overflow-hidden rounded-[20px] border border-[#F3E5AB]/70 bg-gradient-to-br from-[#343755]/90 via-black/85 to-[#FDA4AF]/30 px-6 py-6 md:px-10 md:py-8 text-center shadow-[0_20px_70px_rgba(253,164,175,0.35),inset_0_1px_0_rgba(243,229,171,0.45)] backdrop-blur-md"
             >
-              <p className="font-display text-[clamp(26px,4vw,44px)] font-black uppercase tracking-[0.02em] text-[#ffffff]">
-                Happy Birthday, Sipra !!
-              </p>
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 opacity-45"
+                style={{
+                  background:
+                    'radial-gradient(ellipse 70% 60% at 50% 45%, rgba(243,229,171,0.32) 0%, rgba(253,164,175,0.16) 50%, transparent 78%)',
+                }}
+              />
+              <div className="relative z-10">
+                <div className="inline-flex items-center gap-2 rounded-[500px] border border-[#F3E5AB]/40 bg-black/50 px-3.5 py-1 font-label text-[10px] font-bold uppercase tracking-[0.24em] text-[#F3E5AB]">
+                  <Sparkles className="h-3.5 w-3.5 text-[#FDA4AF]" aria-hidden="true" />
+                  <span>01 / 07 · Celebration</span>
+                  <Sparkles className="h-3.5 w-3.5 text-[#FDA4AF]" aria-hidden="true" />
+                </div>
+                <p className="mt-3 font-display text-[clamp(36px,6vw,72px)] font-black uppercase leading-[0.95] tracking-[0.02em] text-[#ffffff] drop-shadow-[0_4px_24px_rgba(253,164,175,0.45)]">
+                  Happy Birthday, Sipra !!
+                </p>
+              </div>
             </motion.div>
           )}
 
-          {/* 4 Candles Sitting Directly on Top of the 2-Tier Cake */}
+          {/* 4 Candles Sitting Flush on Top of the Cake's Top Tier */}
           <div className="relative z-10 flex flex-col items-center">
-            <div className="-mb-1.5 flex items-end justify-center gap-5 sm:gap-8 md:gap-10">
+            <div className="-mb-[3px] flex items-end justify-center gap-2.5 sm:gap-4">
               {TAPERS.map((taper, idx) => {
                 const isLit = !isExtinguished && breathProgress < taper.threshold;
                 const candleH = Math.round(taper.height * 0.62);
-                const svgHeight = candleH + 70;
+                const svgHeight = candleH + 62;
 
                 return (
                   <div
@@ -859,21 +850,6 @@ export function CandleSurprise() {
                 </button>
               </Magnet>
             )}
-
-            <button
-              type="button"
-              onClick={handleToggleSound}
-              aria-pressed={soundEnabled}
-              aria-label={soundEnabled ? 'Mute birthday chime' : 'Enable birthday chime'}
-              className="min-h-[44px] inline-flex items-center gap-2 rounded-[500px] border border-[#4d4d4d] bg-black/50 px-4 py-2 font-label text-[11px] font-normal uppercase tracking-[0.14em] text-[#c6c6c6] hover:border-accent hover:text-[#ffffff] transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-            >
-              {soundEnabled ? (
-                <Volume2 className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
-              ) : (
-                <VolumeX className="h-3.5 w-3.5 text-[#c6c6c6]" aria-hidden="true" />
-              )}
-              <span>{soundEnabled ? 'Chime: On' : 'Chime: Off'}</span>
-            </button>
           </div>
 
           {micStatus && (
