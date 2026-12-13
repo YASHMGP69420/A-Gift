@@ -116,7 +116,7 @@ export function ProjectsShowcase() {
           pinSpacing: true,
           anticipatePin: 1,
           refreshPriority: 0,
-          scrub: 0.85,
+          scrub: true,
           start: 'top top',
           end: () => `+=${Math.max(getDistance(), window.innerHeight * 0.9)}`,
           invalidateOnRefresh: true,

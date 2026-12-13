@@ -146,6 +146,22 @@ export function SilkBackground() {
 
   useEffect(() => {
     syncScrollOverlays();
+    if (typeof window === 'undefined' || prefersReducedMotion) {
+      return undefined;
+    }
+    let scrollRaf = 0;
+    const onScroll = () => {
+      if (scrollRaf) return;
+      scrollRaf = window.requestAnimationFrame(() => {
+        scrollRaf = 0;
+        syncScrollOverlays();
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      if (scrollRaf) window.cancelAnimationFrame(scrollRaf);
+      window.removeEventListener('scroll', onScroll);
+    };
   }, [prefersReducedMotion]);
 
   const initialBg = activeLook
@@ -366,7 +382,6 @@ export function SilkBackground() {
         currentMouse[1] += (targetMouse[1] - currentMouse[1]) * mouseLerp;
       }
 
-      syncScrollOverlays();
       const blurLerp = 1 - Math.exp(-dt * 8.0);
       currentBlur += (targetBlurRef.current - currentBlur) * blurLerp;
 

@@ -100,7 +100,7 @@ export function TopNav({ introActive = false }: TopNavProps) {
           borderColor,
           contain: 'layout style',
         }}
-        className="pointer-events-auto relative flex items-center justify-between border px-3.5 backdrop-blur-md overflow-visible will-change-[transform,width,height,border-radius] transition-[min-width] duration-300 ease-out md:px-6"
+        className="pointer-events-auto relative flex items-center justify-between border px-3.5 backdrop-blur-md overflow-visible will-change-[transform,width,height,border-radius] md:px-6"
       >
         <motion.div
           style={{ width: leftSlotWidth, opacity: leftSlotOpacity }}
