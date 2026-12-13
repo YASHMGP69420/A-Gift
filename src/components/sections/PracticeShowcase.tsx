@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { motion, useReducedMotion } from 'motion/react';
+import { LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import { ArrowUpRight, Award } from 'lucide-react';
 import {
   CERTIFICATIONS,
@@ -400,6 +400,7 @@ export function PracticeShowcase() {
           </div>
         </div>
 
+        <LayoutGroup id="certifications-layout">
         {certViewMode === 'arc' ? (
           <CertificationArcDeck items={CERTIFICATIONS} />
         ) : (
@@ -429,13 +430,22 @@ export function PracticeShowcase() {
             const isActive = cert.id === hoveredCertId;
             const hasActiveCert = Boolean(hoveredCertId);
             return (
-              <TiltedCard
+              <motion.div
                 key={cert.id}
-                maxTilt={7}
-                className={`h-full rounded-[12px] transition-opacity duration-300 ${
-                  hasActiveCert && !isActive ? 'opacity-75' : 'opacity-100'
-                }`}
+                layoutId={`cert-card-${cert.id}`}
+                transition={
+                  prefersReducedMotion
+                    ? { duration: 0 }
+                    : { type: 'spring', stiffness: 260, damping: 28, mass: 0.85 }
+                }
+                className="h-full"
               >
+                <TiltedCard
+                  maxTilt={7}
+                  className={`h-full rounded-[12px] transition-opacity duration-300 ${
+                    hasActiveCert && !isActive ? 'opacity-75' : 'opacity-100'
+                  }`}
+                >
                 <SpotlightCard
                   className={`h-full rounded-[12px] border bg-black/60 transition-colors duration-300 ${
                     isActive
@@ -487,10 +497,12 @@ export function PracticeShowcase() {
                   </article>
                 </SpotlightCard>
               </TiltedCard>
+              </motion.div>
             );
           })}
         </div>
         )}
+        </LayoutGroup>
       </div>
     </section>
   );
