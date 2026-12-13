@@ -357,15 +357,15 @@ export function PracticeShowcase() {
           {!prefersReducedMotion && (
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -inset-16 transition-opacity duration-300"
+              className="pointer-events-none absolute -inset-24 transition-opacity duration-300"
               style={{
                 opacity: 'var(--grid-active, 0)',
                 background:
-                  'radial-gradient(380px circle at calc(var(--grid-mx, -999px) + 64px) calc(var(--grid-my, -999px) + 64px), color-mix(in srgb, var(--accent-primary) 18%, transparent), transparent 68%)',
+                  'radial-gradient(220px circle at calc(var(--grid-mx, -999px) + 96px) calc(var(--grid-my, -999px) + 96px), color-mix(in srgb, var(--accent-primary) 18%, transparent), transparent 72%)',
                 maskImage:
-                  'radial-gradient(ellipse 88% 85% at 50% 50%, black 55%, transparent 100%)',
+                  'radial-gradient(closest-side at 50% 50%, black 48%, transparent 98%)',
                 WebkitMaskImage:
-                  'radial-gradient(ellipse 88% 85% at 50% 50%, black 55%, transparent 100%)',
+                  'radial-gradient(closest-side at 50% 50%, black 48%, transparent 98%)',
               }}
             />
           )}
