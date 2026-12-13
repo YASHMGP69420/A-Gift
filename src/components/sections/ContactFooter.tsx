@@ -122,12 +122,6 @@ function ZeroGravityPill({
   const pillRef = useRef<HTMLElement | null>(null);
   const wasDraggedRef = useRef(false);
   const [isGrabbed, setIsGrabbed] = useState(false);
-  const cachedBoundsRef = useRef<{
-    minX: number;
-    maxX: number;
-    minY: number;
-    maxY: number;
-  } | null>(null);
 
   const physicsRef = useRef({
     x: 0,
@@ -144,28 +138,6 @@ function ZeroGravityPill({
     samples: [] as Array<{ x: number; y: number; t: number }>,
   });
 
-  const measureBounds = useCallback(() => {
-    const pill = pillRef.current;
-    const boundsEl = constraintsRef.current;
-    if (!pill || !boundsEl) return null;
-    const s = physicsRef.current;
-    const b = boundsEl.getBoundingClientRect();
-    const r = pill.getBoundingClientRect();
-    if (!b.width || !b.height || !r.width || !r.height) {
-      return null;
-    }
-    const pad = 12;
-    const restLeft = r.left - s.x;
-    const restTop = r.top - s.y;
-    const minX = b.left + pad - restLeft;
-    const maxX = Math.max(minX, b.right - pad - r.width - restLeft);
-    const minY = b.top + pad - restTop;
-    const maxY = Math.max(minY, b.bottom - pad - r.height - restTop);
-    const next = { minX, maxX, minY, maxY };
-    cachedBoundsRef.current = next;
-    return next;
-  }, [constraintsRef]);
-
   useEffect(() => {
     if (prefersReducedMotion || typeof window === 'undefined') {
       return undefined;
@@ -178,22 +150,23 @@ function ZeroGravityPill({
     let raf = 0;
     let last = performance.now();
     let visible = true;
+    const pad = 12;
 
-    measureBounds();
-
-    const ro =
-      typeof ResizeObserver !== 'undefined'
-        ? new ResizeObserver(() => {
-            measureBounds();
-          })
-        : null;
-    ro?.observe(boundsEl);
-    ro?.observe(pill);
-
-    const handleResize = () => {
-      measureBounds();
+    const getBounds = () => {
+      const s = physicsRef.current;
+      const b = boundsEl.getBoundingClientRect();
+      const r = pill.getBoundingClientRect();
+      if (!b.width || !b.height || !r.width || !r.height) {
+        return null;
+      }
+      const restLeft = r.left - s.x;
+      const restTop = r.top - s.y;
+      const minX = b.left + pad - restLeft;
+      const maxX = Math.max(minX, b.right - pad - r.width - restLeft);
+      const minY = b.top + pad - restTop;
+      const maxY = Math.max(minY, b.bottom - pad - r.height - restTop);
+      return { minX, maxX, minY, maxY };
     };
-    window.addEventListener('resize', handleResize, { passive: true });
 
     const applyTransform = () => {
       const s = physicsRef.current;
@@ -224,7 +197,7 @@ function ZeroGravityPill({
           s.vy *= 1 + (boost - 1) * 0.04 * dt60;
         }
 
-        const lim = cachedBoundsRef.current;
+        const lim = getBounds();
         if (lim) {
           if (s.x < lim.minX) {
             s.x = lim.minX;
@@ -266,7 +239,6 @@ function ZeroGravityPill({
             const nextVisible = entries.some((entry) => entry.isIntersecting);
             if (nextVisible && !visible) {
               visible = true;
-              measureBounds();
               last = performance.now();
               if (!raf) raf = requestAnimationFrame(step);
             } else if (!nextVisible) {
@@ -282,18 +254,28 @@ function ZeroGravityPill({
       cancelAnimationFrame(raf);
       unsubVelocity();
       io?.disconnect();
-      ro?.disconnect();
-      window.removeEventListener('resize', handleResize);
       pill.style.transform = '';
     };
-  }, [constraintsRef, idx, measureBounds, prefersReducedMotion, scrollVelocity]);
+  }, [constraintsRef, idx, prefersReducedMotion, scrollVelocity]);
 
   const clampPosition = (x: number, y: number): [number, number] => {
-    const lim = cachedBoundsRef.current;
-    if (!lim) return [x, y];
+    const pill = pillRef.current;
+    const boundsEl = constraintsRef.current;
+    const s = physicsRef.current;
+    if (!pill || !boundsEl) return [x, y];
+    const b = boundsEl.getBoundingClientRect();
+    const r = pill.getBoundingClientRect();
+    if (!b.width || !b.height || !r.width || !r.height) return [x, y];
+    const pad = 12;
+    const restLeft = r.left - s.x;
+    const restTop = r.top - s.y;
+    const minX = b.left + pad - restLeft;
+    const maxX = Math.max(minX, b.right - pad - r.width - restLeft);
+    const minY = b.top + pad - restTop;
+    const maxY = Math.max(minY, b.bottom - pad - r.height - restTop);
     return [
-      Math.max(lim.minX, Math.min(lim.maxX, x)),
-      Math.max(lim.minY, Math.min(lim.maxY, y)),
+      Math.max(minX, Math.min(maxX, x)),
+      Math.max(minY, Math.min(maxY, y)),
     ];
   };
 
@@ -303,7 +285,6 @@ function ZeroGravityPill({
     }
     const pill = pillRef.current;
     if (!pill) return;
-    measureBounds();
     const s = physicsRef.current;
     s.dragging = true;
     s.pointerId = e.pointerId;
