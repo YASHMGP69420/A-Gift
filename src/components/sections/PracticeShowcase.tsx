@@ -12,6 +12,7 @@ import {
 } from '../../data/practice';
 import { DecryptedText } from '../react-bits/DecryptedText';
 import { Magnet } from '../react-bits/Magnet';
+import { OptionWheel } from '../react-bits/OptionWheel';
 import { ShinyText } from '../react-bits/ShinyText';
 import { SplitText } from '../react-bits/SplitText';
 import { SpotlightCard } from '../react-bits/SpotlightCard';
@@ -130,6 +131,15 @@ export function PracticeShowcase() {
     return null;
   }
 
+  const activeIndex = Math.max(
+    0,
+    PRACTICE_DISCIPLINES.findIndex((item) => item.id === activeDiscipline.id),
+  );
+
+  const wheelItems = PRACTICE_DISCIPLINES.map(
+    (discipline) => `${discipline.index} · ${discipline.title}`,
+  );
+
   return (
     <section
       ref={sectionRef}
@@ -178,59 +188,44 @@ export function PracticeShowcase() {
       </div>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
-        <div
-          role="group"
-          aria-label="Creative disciplines"
-          className="lg:col-span-5 flex flex-col gap-3"
-        >
-          {PRACTICE_DISCIPLINES.map((discipline) => {
-            const isActive = discipline.id === activeDiscipline.id;
-            return (
-              <button
-                key={discipline.id}
-                type="button"
-                aria-pressed={isActive}
-                data-cursor="VIEW"
-                onClick={() => handleSelectDiscipline(discipline.id)}
-                onMouseEnter={() => handleSelectDiscipline(discipline.id)}
-                className={`group w-full min-h-[44px] rounded-[12px] border px-5 py-4 text-left transition-colors duration-200 ease-out focus-visible:outline-2 focus-visible:outline-accent-soft ${
-                  isActive
-                    ? 'border-accent/80 bg-white/[0.06] text-[#ffffff]'
-                    : 'border-[#4d4d4d] bg-black/40 text-[#c6c6c6] hover:border-white/40 hover:text-[#ffffff]'
-                }`}
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex items-baseline gap-3.5">
-                    <span
-                      className={`font-label text-xs font-bold uppercase tracking-[0.18em] transition-colors ${
-                        isActive ? 'text-accent-soft' : 'text-[#808080]'
-                      }`}
-                    >
-                      {discipline.index}
-                    </span>
-                    <div>
-                      <span className="block font-display text-2xl md:text-[28px] font-bold uppercase leading-[1.05] tracking-[-0.01em]">
-                        {discipline.title}
-                      </span>
-                      <span className="mt-1.5 block font-sans text-sm leading-snug text-[#a3a3a3]">
-                        {discipline.tagline}
-                      </span>
-                    </div>
-                  </div>
-
-                  <span
-                    className={`mt-1 inline-flex shrink-0 items-center gap-1 rounded-[500px] border px-2.5 py-0.5 font-label text-[10px] font-semibold uppercase tracking-[0.16em] transition-colors ${
-                      isActive
-                        ? 'border-accent/70 bg-accent/15 text-accent-soft'
-                        : 'border-[#4d4d4d] bg-black/40 text-[#808080] group-hover:border-white/30 group-hover:text-[#c6c6c6]'
-                    }`}
-                  >
-                    {isActive ? 'ACTIVE' : 'SELECT'}
-                  </span>
-                </div>
-              </button>
-            );
-          })}
+        <div className="lg:col-span-5 relative flex flex-col justify-between rounded-[12px] border border-white/12 bg-black/35 overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 h-14 border-y border-accent/25 bg-accent/[0.06]"
+          />
+          <div className="relative h-[320px] sm:h-[360px] lg:h-[420px] w-full">
+            <OptionWheel
+              ariaLabel="Creative disciplines"
+              items={wheelItems}
+              defaultSelected={0}
+              selectedIndex={activeIndex}
+              onChange={(idx) => {
+                const chosen = PRACTICE_DISCIPLINES[idx];
+                if (chosen) handleSelectDiscipline(chosen.id);
+              }}
+              textColor="#8c8c8c"
+              activeColor="#ffffff"
+              side="left"
+              fontSize={2.35}
+              spacing={1.55}
+              curve={1}
+              tilt={7}
+              blur={1.6}
+              fade={0.28}
+              minOpacity={0.14}
+              smoothing={200}
+              inset={32}
+              loop={false}
+              draggable
+              itemClassName="font-display uppercase tracking-[-0.01em]"
+            />
+          </div>
+          <div className="relative z-10 flex items-center justify-between border-t border-white/10 px-5 py-3 font-label text-[10px] uppercase tracking-[0.18em] text-[#9a9a9a]">
+            <span>Scroll, drag, or click to spin</span>
+            <span className="text-accent-soft">
+              {activeDiscipline.index} / {String(PRACTICE_DISCIPLINES.length).padStart(2, '0')}
+            </span>
+          </div>
         </div>
 
         <div className="lg:col-span-7">

@@ -48,7 +48,7 @@ describe('PracticeShowcase (#practice)', () => {
     cleanup();
   });
 
-  it('renders #practice heading, 4 interactive disciplines (01..04) with >=44px touch targets, and default active discipline panel', () => {
+  it('renders #practice heading, 4 interactive OptionWheel disciplines (01..04), and default active discipline panel', () => {
     renderPracticeShowcase();
 
     const section = screen.getByRole('region', {
@@ -59,19 +59,22 @@ describe('PracticeShowcase (#practice)', () => {
       screen.getByRole('heading', { name: PRACTICE_TITLE }),
     ).toBeInTheDocument();
 
+    expect(
+      screen.getByRole('listbox', { name: 'Creative disciplines' }),
+    ).toBeInTheDocument();
+
     for (const discipline of PRACTICE_DISCIPLINES) {
-      const button = screen.getByRole('button', {
+      const option = screen.getByRole('option', {
         name: new RegExp(`${discipline.index}.*${discipline.title}`, 'i'),
       });
-      expect(button).toBeInTheDocument();
-      expect(button.className).toContain('min-h-[44px]');
+      expect(option).toBeInTheDocument();
     }
 
     const first = PRACTICE_DISCIPLINES[0];
-    const firstButton = screen.getByRole('button', {
+    const firstOption = screen.getByRole('option', {
       name: new RegExp(`${first.index}.*${first.title}`, 'i'),
     });
-    expect(firstButton).toHaveAttribute('aria-pressed', 'true');
+    expect(firstOption).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByText(first.summary)).toBeInTheDocument();
     expect(screen.getByText(first.metric.label)).toBeInTheDocument();
     expect(screen.getByText(first.metric.value)).toBeInTheDocument();
@@ -81,13 +84,13 @@ describe('PracticeShowcase (#practice)', () => {
     renderPracticeShowcase();
 
     const third = PRACTICE_DISCIPLINES[2];
-    const thirdButton = screen.getByRole('button', {
+    const thirdOption = screen.getByRole('option', {
       name: new RegExp(`${third.index}.*${third.title}`, 'i'),
     });
 
-    fireEvent.click(thirdButton);
+    fireEvent.click(thirdOption);
 
-    expect(thirdButton).toHaveAttribute('aria-pressed', 'true');
+    expect(thirdOption).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByText(third.summary)).toBeInTheDocument();
     for (const deliverable of third.deliverables) {
       expect(screen.getByText(deliverable)).toBeInTheDocument();
