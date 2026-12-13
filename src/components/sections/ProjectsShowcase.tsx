@@ -85,6 +85,7 @@ export function ProjectsShowcase() {
   }, [activeCategory]);
 
   const triggerRef = useRef<HTMLElement | null>(null);
+  const stickyWrapperRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
@@ -92,34 +93,45 @@ export function ProjectsShowcase() {
   const isDesktopStage = isDesktop && !prefersReducedMotion;
 
   useEffect(() => {
-    if (
-      !isDesktopStage ||
-      filteredProjects.length <= 1 ||
-      !stageRef.current ||
-      !trackRef.current
-    ) {
-      return;
-    }
-
+    const wrapper = stickyWrapperRef.current;
     const stage = stageRef.current;
     const track = trackRef.current;
 
+    if (
+      !isDesktopStage ||
+      filteredProjects.length <= 1 ||
+      !wrapper ||
+      !stage ||
+      !track
+    ) {
+      if (wrapper) {
+        wrapper.style.height = '';
+      }
+      return;
+    }
+
     const getDistance = () => Math.max(0, track.scrollWidth - stage.clientWidth);
+
+    const syncWrapperHeight = () => {
+      const span = Math.max(getDistance(), window.innerHeight * 0.9);
+      const stageHeight = stage.offsetHeight || window.innerHeight;
+      wrapper.style.height = `${Math.round(stageHeight + span)}px`;
+    };
+
+    syncWrapperHeight();
 
     const ctx = gsap.context(() => {
       gsap.to(track, {
         x: () => -getDistance(),
         ease: 'none',
         scrollTrigger: {
-          trigger: stage,
-          pin: true,
-          pinSpacing: true,
-          fastScrollEnd: true,
+          trigger: wrapper,
           refreshPriority: 0,
           scrub: true,
           start: 'top top',
-          end: () => `+=${Math.max(getDistance(), window.innerHeight * 0.9)}`,
+          end: 'bottom bottom',
           invalidateOnRefresh: true,
+          onRefresh: syncWrapperHeight,
           onUpdate: (self) => {
             const progress = Math.max(0, Math.min(1, self.progress));
             if (progressBarRef.current) {
@@ -134,10 +146,18 @@ export function ProjectsShowcase() {
           },
         },
       });
-    }, stageRef);
+    }, wrapper);
+
+    const handleResize = () => {
+      syncWrapperHeight();
+      ScrollTrigger.refresh();
+    };
+    window.addEventListener('resize', handleResize, { passive: true });
 
     return () => {
+      window.removeEventListener('resize', handleResize);
       ctx.revert();
+      wrapper.style.height = '';
       ScrollTrigger.refresh();
     };
   }, [activeCategory, filteredProjects.length, isDesktopStage]);
@@ -274,16 +294,17 @@ export function ProjectsShowcase() {
               />
             </div>
 
-            <div
-              ref={stageRef}
-              data-testid="projects-scroll-stage"
-              onScroll={handleSnapRailScroll}
-              className={
-                isDesktopStage
-                  ? 'flex min-h-[100dvh] flex-col justify-center overflow-hidden bg-black pt-20 pb-8'
-                  : 'flex overflow-x-auto snap-x snap-mandatory pb-6'
-              }
-            >
+            <div ref={stickyWrapperRef} className="relative">
+              <div
+                ref={stageRef}
+                data-testid="projects-scroll-stage"
+                onScroll={handleSnapRailScroll}
+                className={
+                  isDesktopStage
+                    ? 'sticky top-0 flex min-h-[100dvh] flex-col justify-center overflow-hidden bg-black pt-20 pb-8'
+                    : 'flex overflow-x-auto snap-x snap-mandatory pb-6'
+                }
+              >
               <div
                 ref={trackRef}
                 className="flex w-max items-center gap-6 md:gap-10 will-change-transform"
@@ -372,6 +393,7 @@ export function ProjectsShowcase() {
                     </article>
                   );
                 })}
+              </div>
               </div>
             </div>
       </div>

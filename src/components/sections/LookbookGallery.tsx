@@ -30,7 +30,7 @@ export interface LookbookGalleryProps {
 export function LookbookGallery({
   suppressEffects = false,
 }: LookbookGalleryProps = {}) {
-  const { prefersReducedMotion, setAccentOverride } = useTheme();
+  const { setAccentOverride } = useTheme();
   const motionCtx = useOptionalMotion();
   const lenis = motionCtx?.lenis ?? null;
 
@@ -41,8 +41,6 @@ export function LookbookGallery({
   );
 
   const sectionRef = useRef<HTMLElement | null>(null);
-  const hasSnappedRef = useRef(false);
-  const skipSnapRef = useRef(false);
 
   const flexItems: FlexCarouselItem[] = useMemo(
     () =>
@@ -96,62 +94,7 @@ export function LookbookGallery({
     }
   }, []);
 
-  // Smoothly align the Lookbook section when scrolling pauses while partially in view
-  useEffect(() => {
-    if (prefersReducedMotion || suppressEffects || typeof window === 'undefined') {
-      return;
-    }
-
-    let snapTimer = 0;
-
-    const checkSnap = () => {
-      const el = sectionRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const vh = window.innerHeight || 1;
-
-      if (rect.bottom <= 0 || rect.top >= vh) {
-        hasSnappedRef.current = false;
-        skipSnapRef.current = false;
-        return;
-      }
-
-      if (skipSnapRef.current || hasSnappedRef.current) {
-        return;
-      }
-
-      // Only gently align Lookbook when entering from above; never yank the
-      // user back up once they are scrolling down toward Selected Works.
-      const enteringFromAbove =
-        rect.top > 18 &&
-        rect.top < vh * 0.48 &&
-        rect.bottom > vh * 0.45;
-
-      if (enteringFromAbove) {
-        hasSnappedRef.current = true;
-        if (lenis) {
-          lenis.scrollTo(el, { offset: 0, duration: 0.65 });
-        } else {
-          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      }
-    };
-
-    const onScroll = () => {
-      window.clearTimeout(snapTimer);
-      snapTimer = window.setTimeout(checkSnap, 170);
-    };
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      window.clearTimeout(snapTimer);
-      window.removeEventListener('scroll', onScroll);
-    };
-  }, [lenis, prefersReducedMotion, suppressEffects]);
-
   const handleScrollPastLookbook = useCallback(() => {
-    skipSnapRef.current = true;
-    hasSnappedRef.current = true;
     const nextTarget =
       document.getElementById('projects') ??
       (sectionRef.current?.nextElementSibling as HTMLElement | null);
