@@ -200,10 +200,10 @@ export function PracticeShowcase() {
           {/* Subtle accent radial glow behind the active wheel row */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 h-64 w-full rounded-full opacity-40"
+            className="pointer-events-none absolute -left-24 -right-12 top-1/2 -translate-y-1/2 h-[460px] opacity-40"
             style={{
               background:
-                'radial-gradient(ellipse 75% 55% at 34% 50%, color-mix(in srgb, var(--accent-primary) 28%, transparent) 0%, transparent 72%)',
+                'radial-gradient(ellipse 46% 44% at 48% 50%, color-mix(in srgb, var(--accent-primary) 26%, transparent) 0%, transparent 65%)',
             }}
           />
           <div
