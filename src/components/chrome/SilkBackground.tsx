@@ -442,12 +442,11 @@ export function SilkBackground() {
     >
       <div
         ref={silkLayerRef}
-        className="absolute top-0 left-0 h-[25%] w-[25%] origin-top-left will-change-[opacity]"
+        className="absolute inset-0 scale-105 will-change-[opacity]"
         style={{
           opacity: silkOpacity,
-          filter: 'blur(6px)',
-          transform: 'translateZ(0) scale(4.2)',
-          contain: 'strict',
+          filter: 'blur(24px)',
+          transform: 'translateZ(0)',
           ...(webglReady
             ? undefined
             : {
