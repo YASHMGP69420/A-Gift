@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import {
   ArrowUp,
   ArrowUpRight,
@@ -113,6 +113,7 @@ interface FloatingSocialPillProps {
   idx: number;
   smoothVelocity: MotionValue<number>;
   prefersReducedMotion: boolean;
+  constraintsRef: RefObject<HTMLElement | null>;
 }
 
 function FloatingSocialPill({
@@ -120,6 +121,7 @@ function FloatingSocialPill({
   idx,
   smoothVelocity,
   prefersReducedMotion,
+  constraintsRef,
 }: FloatingSocialPillProps) {
   const isDraggingRef = useRef(false);
   const floatPreset = FLOAT_PRESETS[idx % FLOAT_PRESETS.length]!;
@@ -175,9 +177,15 @@ function FloatingSocialPill({
     >
       <motion.div
         drag={!prefersReducedMotion}
-        dragSnapToOrigin
-        dragElastic={0.45}
-        dragTransition={{ bounceStiffness: 420, bounceDamping: 22 }}
+        dragConstraints={constraintsRef}
+        dragMomentum
+        dragElastic={0.25}
+        dragTransition={{
+          bounceStiffness: 260,
+          bounceDamping: 18,
+          power: 0.45,
+          timeConstant: 240,
+        }}
         whileHover={
           prefersReducedMotion
             ? undefined
@@ -271,6 +279,7 @@ export function ContactFooter() {
   const [composerOpen, setComposerOpen] = useState(false);
   const [noteSender, setNoteSender] = useState('');
   const [noteBody, setNoteBody] = useState('');
+  const footerRef = useRef<HTMLElement | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const jumpTo = useCallback(
@@ -362,6 +371,7 @@ export function ContactFooter() {
 
   return (
     <footer
+      ref={footerRef}
       id="contact"
       aria-label="Contact and Footer"
       style={{ contain: 'layout style' }}
@@ -477,6 +487,7 @@ export function ContactFooter() {
                   idx={idx}
                   smoothVelocity={smoothVelocity}
                   prefersReducedMotion={prefersReducedMotion}
+                  constraintsRef={footerRef}
                 />
               ))}
             </ul>
