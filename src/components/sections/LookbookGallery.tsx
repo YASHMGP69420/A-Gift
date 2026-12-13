@@ -120,12 +120,14 @@ export function LookbookGallery({
         return;
       }
 
-      const inSnapBand =
-        rect.top > -rect.height * 0.42 &&
-        rect.top < vh * 0.56 &&
-        rect.bottom > vh * 0.36;
+      // Only gently align Lookbook when entering from above; never yank the
+      // user back up once they are scrolling down toward Selected Works.
+      const enteringFromAbove =
+        rect.top > 18 &&
+        rect.top < vh * 0.48 &&
+        rect.bottom > vh * 0.45;
 
-      if (inSnapBand && Math.abs(rect.top) > 18) {
+      if (enteringFromAbove) {
         hasSnappedRef.current = true;
         if (lenis) {
           lenis.scrollTo(el, { offset: 0, duration: 0.65 });
@@ -149,6 +151,7 @@ export function LookbookGallery({
 
   const handleScrollPastLookbook = useCallback(() => {
     skipSnapRef.current = true;
+    hasSnappedRef.current = true;
     const nextTarget =
       document.getElementById('projects') ??
       (sectionRef.current?.nextElementSibling as HTMLElement | null);
@@ -166,7 +169,7 @@ export function LookbookGallery({
       ref={sectionRef}
       id="lookbook"
       aria-labelledby="lookbook-heading"
-      className="relative overflow-x-clip pt-4 pb-12 md:pt-5 md:pb-16 text-[#ffffff]"
+      className="relative z-10 overflow-x-clip pt-4 pb-12 md:pt-5 md:pb-16 text-[#ffffff]"
     >
       {/* Dimmed theater backdrop across the entire Lookbook section */}
       <div

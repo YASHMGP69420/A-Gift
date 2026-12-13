@@ -114,6 +114,7 @@ export function ProjectsShowcase() {
           trigger: stage,
           pin: true,
           pinSpacing: true,
+          fastScrollEnd: true,
           refreshPriority: 0,
           scrub: true,
           start: 'top top',
