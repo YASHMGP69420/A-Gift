@@ -113,8 +113,10 @@ describe('PracticeShowcase (#practice)', () => {
       name: new RegExp(secondCert.title, 'i'),
     });
     expect(certButton).toHaveAttribute('aria-pressed', 'false');
+    expect(certButton).toHaveAttribute('data-cursor', 'PIN');
 
     fireEvent.click(certButton);
     expect(certButton).toHaveAttribute('aria-pressed', 'true');
+    expect(certButton).toHaveAttribute('data-cursor', 'PINNED');
   });
 });

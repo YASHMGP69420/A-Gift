@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { motion, useReducedMotion } from 'motion/react';
@@ -27,12 +27,49 @@ export function PracticeShowcase() {
   const prefersReducedMotion = Boolean(useReducedMotion());
   const sectionRef = useRef<HTMLElement | null>(null);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
+  const certGridRef = useRef<HTMLDivElement | null>(null);
+  const certGridRafRef = useRef<number>(0);
   const manualOverrideRef = useRef(false);
   const [activeId, setActiveId] = useState<string>(
     PRACTICE_DISCIPLINES[0]?.id ?? '',
   );
   const [selectedCertId, setSelectedCertId] = useState<string>('');
   const [hoveredCertId, setHoveredCertId] = useState<string>('');
+
+  const handleCertGridPointerMove = (
+    event: PointerEvent<HTMLDivElement>,
+  ) => {
+    if (prefersReducedMotion || !certGridRef.current) return;
+    const { clientX, clientY } = event;
+    if (certGridRafRef.current) return;
+    certGridRafRef.current = requestAnimationFrame(() => {
+      certGridRafRef.current = 0;
+      const el = certGridRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      el.style.setProperty('--grid-mx', `${(clientX - rect.left).toFixed(1)}px`);
+      el.style.setProperty('--grid-my', `${(clientY - rect.top).toFixed(1)}px`);
+      el.style.setProperty('--grid-active', '1');
+    });
+  };
+
+  const handleCertGridPointerLeave = () => {
+    if (certGridRafRef.current) {
+      cancelAnimationFrame(certGridRafRef.current);
+      certGridRafRef.current = 0;
+    }
+    if (certGridRef.current) {
+      certGridRef.current.style.setProperty('--grid-active', '0');
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      if (certGridRafRef.current) {
+        cancelAnimationFrame(certGridRafRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (
@@ -311,26 +348,47 @@ export function PracticeShowcase() {
           />
         </div>
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div
+          ref={certGridRef}
+          onPointerMove={handleCertGridPointerMove}
+          onPointerLeave={handleCertGridPointerLeave}
+          className="relative grid grid-cols-1 gap-5 rounded-[16px] sm:grid-cols-2 lg:grid-cols-3"
+        >
+          {/* Shared grid proximity aura bleeding across neighboring card borders */}
+          {!prefersReducedMotion && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-3 rounded-[20px] transition-opacity duration-300"
+              style={{
+                opacity: 'var(--grid-active, 0)',
+                background:
+                  'radial-gradient(420px circle at var(--grid-mx, -999px) var(--grid-my, -999px), color-mix(in srgb, var(--accent-primary) 16%, transparent), transparent 70%)',
+              }}
+            />
+          )}
           {CERTIFICATIONS.map((cert) => {
             const isSelected = cert.id === selectedCertId;
             const isActive = isSelected || cert.id === hoveredCertId;
+            const hasActiveCert = Boolean(hoveredCertId || selectedCertId);
             return (
               <TiltedCard
                 key={cert.id}
                 maxTilt={7}
-                data-cursor="INSPECT"
-                className="h-full rounded-[12px]"
+                data-cursor={isSelected ? 'PINNED' : 'PIN'}
+                className={`h-full rounded-[12px] transition-opacity duration-300 ${
+                  hasActiveCert && !isActive ? 'opacity-75' : 'opacity-100'
+                }`}
               >
                 <SpotlightCard
                   className={`h-full rounded-[12px] border bg-black/60 transition-colors duration-300 ${
                     isActive
-                      ? 'border-accent/80 bg-[#343755]/25'
+                      ? 'border-accent/80 bg-[#343755]/25 shadow-[0_12px_36px_-12px_color-mix(in_srgb,var(--accent-primary)_35%,transparent)]'
                       : 'border-[#4d4d4d] hover:border-white/45'
                   }`}
                 >
                   <button
                     type="button"
+                    data-cursor={isSelected ? 'PINNED' : 'PIN'}
                     aria-pressed={isSelected}
                     onMouseEnter={() => setHoveredCertId(cert.id)}
                     onMouseLeave={() =>
