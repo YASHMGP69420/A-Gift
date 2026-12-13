@@ -227,15 +227,15 @@ export function PracticeShowcase() {
               textColor="#808080"
               activeColor="#ffffff"
               side="left"
-              fontSize={3.65}
-              spacing={1.42}
-              curve={1.05}
-              tilt={8}
+              fontSize={4.25}
+              spacing={1.38}
+              curve={1.15}
+              tilt={8.5}
               blur={2}
               fade={0.32}
               minOpacity={0.12}
               smoothing={200}
-              inset={44}
+              inset={56}
               loop={false}
               draggable
               className="!overflow-visible"
