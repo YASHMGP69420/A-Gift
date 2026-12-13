@@ -38,7 +38,10 @@ export function MotionProvider({ children }: MotionProviderProps) {
     if (typeof window === 'undefined' || !window.matchMedia) {
       return false;
     }
-    return window.matchMedia('(pointer: fine)').matches;
+    return (
+      window.matchMedia('(pointer: fine)').matches ||
+      window.matchMedia('(any-pointer: fine)').matches
+    );
   });
 
   useEffect(() => {
@@ -46,16 +49,18 @@ export function MotionProvider({ children }: MotionProviderProps) {
       return;
     }
 
-    const mql = window.matchMedia('(pointer: fine)');
-    setIsFinePointer(mql.matches);
-
-    const handleChange = (event: MediaQueryListEvent) => {
-      setIsFinePointer(event.matches);
+    const mqlPrimary = window.matchMedia('(pointer: fine)');
+    const mqlAny = window.matchMedia('(any-pointer: fine)');
+    const syncPointer = () => {
+      setIsFinePointer(mqlPrimary.matches || mqlAny.matches);
     };
+    syncPointer();
 
-    mql.addEventListener?.('change', handleChange);
+    mqlPrimary.addEventListener?.('change', syncPointer);
+    mqlAny.addEventListener?.('change', syncPointer);
     return () => {
-      mql.removeEventListener?.('change', handleChange);
+      mqlPrimary.removeEventListener?.('change', syncPointer);
+      mqlAny.removeEventListener?.('change', syncPointer);
     };
   }, []);
 

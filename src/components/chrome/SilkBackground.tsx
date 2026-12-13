@@ -184,7 +184,7 @@ export function SilkBackground() {
     }
 
     const isFinePointer = window.matchMedia?.('(pointer: fine)').matches ?? false;
-    const dpr = isFinePointer ? Math.min(window.devicePixelRatio || 1, 1.0) : 0.75;
+    const dpr = isFinePointer ? 0.35 : 0.25;
 
     let gl: WebGLRenderingContext | null = null;
     try {
@@ -431,6 +431,8 @@ export function SilkBackground() {
         style={{
           opacity: silkOpacity,
           filter: 'blur(24px)',
+          transform: 'translateZ(0)',
+          contain: 'strict',
           ...(webglReady
             ? undefined
             : {

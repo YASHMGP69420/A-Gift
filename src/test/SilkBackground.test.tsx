@@ -112,7 +112,7 @@ describe('SilkBackground (Pure WebGL2 Silk Shader)', () => {
     expect(hexToRgbNormalized('invalid')).toEqual([0.5, 0.5, 0.5]);
   });
 
-  it('caps DPR at 1.0 on desktop and 0.75 on mobile', () => {
+  it('uses low-DPR blurred buffer (0.35 on desktop, 0.25 on mobile) for fast 24px global blur', () => {
     const gl = createMockWebGLContext();
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
       gl as unknown as RenderingContext,
@@ -128,7 +128,7 @@ describe('SilkBackground (Pure WebGL2 Silk Shader)', () => {
         <SilkBackground />
       </ThemeProvider>,
     );
-    expect(gl.viewport).toHaveBeenCalledWith(0, 0, 1000, 800);
+    expect(gl.viewport).toHaveBeenCalledWith(0, 0, 350, 280);
     unmount();
 
     mockMatchMedia({ finePointer: false, reducedMotion: false });
@@ -137,7 +137,7 @@ describe('SilkBackground (Pure WebGL2 Silk Shader)', () => {
         <SilkBackground />
       </ThemeProvider>,
     );
-    expect(gl.viewport).toHaveBeenCalledWith(0, 0, 750, 600);
+    expect(gl.viewport).toHaveBeenCalledWith(0, 0, 250, 200);
   });
 
   it('pauses RAF on visibilitychange when document.hidden is true and resumes when visible', () => {
