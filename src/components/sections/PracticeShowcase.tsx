@@ -320,7 +320,6 @@ export function PracticeShowcase() {
                 key={cert.id}
                 maxTilt={7}
                 data-cursor="INSPECT"
-                data-cursor-variant="lens"
                 className="h-full rounded-[12px]"
               >
                 <SpotlightCard

@@ -304,7 +304,6 @@ export function ProjectsShowcase() {
                     >
                       <TiltedCard
                         data-cursor={project.title}
-                        data-cursor-variant="lens"
                         className="overflow-visible rounded-[12px]"
                       >
                         <button

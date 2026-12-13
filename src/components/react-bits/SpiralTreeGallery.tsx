@@ -483,7 +483,6 @@ export function SpiralTreeGallery({
                           type="button"
                           data-testid={`spiral-frame-${item.id}`}
                           data-cursor="VIEW"
-                          data-cursor-variant="lens"
                           data-cursor-label={item.title}
                           onClick={(event) => handleFrameClick(item, event)}
                           aria-label={`Inspect ${item.title} (${item.shootDate})`}
@@ -622,7 +621,6 @@ export function SpiralTreeGallery({
                 type="button"
                 data-testid={`spiral-frame-${item.id}`}
                 data-cursor="VIEW"
-                data-cursor-variant="lens"
                 data-cursor-label={item.title}
                 onClick={(event) => handleFrameClick(item, event)}
                 aria-label={`Inspect ${item.title} (${item.shootDate})`}

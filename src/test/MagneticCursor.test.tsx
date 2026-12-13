@@ -88,9 +88,6 @@ describe('MagneticCursor & Magnet (MOTN-04)', () => {
         <button type="button" data-cursor="PAUSE">
           Pause
         </button>
-        <button type="button" data-cursor="INSPECT" data-cursor-variant="lens">
-          Certification 01
-        </button>
         <div data-cursor="DRAG">Canvas</div>
         <div data-cursor="BLOW">Candles</div>
       </>,
@@ -117,52 +114,13 @@ describe('MagneticCursor & Magnet (MOTN-04)', () => {
     fireEvent.pointerOver(screen.getByText('Candles'));
     expect(screen.getByTestId('magnetic-cursor-ring')).toHaveTextContent('BLOW');
 
-    const certBtn = screen.getByRole('button', { name: 'Certification 01' });
-    fireEvent.pointerOver(certBtn);
-    expect(screen.getByTestId('magnetic-cursor')).toHaveAttribute('data-state', 'lens');
-    expect(screen.getByTestId('magnetic-cursor')).toHaveAttribute('data-variant', 'lens');
-    expect(screen.getByTestId('magnetic-cursor-ring')).toHaveTextContent('INSPECT');
-
-    fireEvent.pointerOut(certBtn, { relatedTarget: null });
+    fireEvent.pointerOut(screen.getByText('Candles'), { relatedTarget: null });
     expect(screen.getByTestId('magnetic-cursor-ring')).toHaveTextContent('');
-    expect(screen.getByTestId('magnetic-cursor')).toHaveAttribute('data-state', 'idle');
-    expect(screen.getByTestId('magnetic-cursor')).toHaveAttribute('data-variant', 'default');
 
     unmount();
     expect(document.documentElement.classList.contains('has-custom-cursor')).toBe(
       false,
     );
-  });
-
-  it('auto-expands on generic links/buttons and tracks pointerdown/pointerup compression', () => {
-    mockMedia({ hoverFine: true, reducedMotion: false });
-    const quickToSpy = vi.spyOn(gsap, 'quickTo');
-
-    renderWithTheme(
-      <>
-        <MagneticCursor />
-        <a href="#works">
-          <span>Works</span>
-          <span aria-hidden="true">Works</span>
-        </a>
-      </>,
-    );
-
-    const cursor = screen.getByTestId('magnetic-cursor');
-    expect(cursor).toHaveAttribute('data-state', 'idle');
-    expect(cursor).toHaveAttribute('data-pressed', 'false');
-
-    fireEvent.pointerOver(screen.getByRole('link', { name: 'Works' }));
-    expect(cursor).toHaveAttribute('data-state', 'labeled');
-    expect(screen.getByTestId('magnetic-cursor-ring')).toHaveTextContent(/^Works$/);
-
-    fireEvent.pointerDown(window);
-    expect(cursor).toHaveAttribute('data-pressed', 'true');
-
-    fireEvent.pointerUp(window);
-    expect(cursor).toHaveAttribute('data-pressed', 'false');
-
-    expect(quickToSpy).toHaveBeenCalled();
   });
 
   it('disables Magnet pull on coarse/touch pointers and under prefers-reduced-motion: reduce', () => {

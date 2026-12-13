@@ -192,8 +192,6 @@ export function HeroStage({
         {/* Portrait Canvas: mobile 62dvh portrait-first, desktop full-bleed backdrop */}
         <div
           ref={portraitContainerRef}
-          data-cursor="INSPECT"
-          data-cursor-variant="lens"
           className="relative h-[62dvh] md:absolute md:inset-0 md:h-auto overflow-hidden"
         >
           <AnimatePresence mode="sync">
