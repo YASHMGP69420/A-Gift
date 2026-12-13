@@ -404,15 +404,21 @@ export function HeroStage({
           <div className="flex items-center justify-between pt-2 border-t border-[#4d4d4d]">
             <Magnet maxPull={10}>
               <a
-                href={isBirthdayMode ? '#lookbook' : '#practice'}
+                href={isBirthdayMode ? '#lookbook' : '#about'}
                 onClick={(event) => {
-                  const target = isBirthdayMode ? '#lookbook' : '#practice';
+                  const target = isBirthdayMode ? '#lookbook' : '#about';
+                  event.preventDefault();
                   if (lenis) {
-                    event.preventDefault();
                     lenis.scrollTo(target, { duration: 1.15 });
+                  } else {
+                    document.querySelector(target)?.scrollIntoView({
+                      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+                    });
                   }
                 }}
-                aria-label={isBirthdayMode ? 'Explore Lookbook' : 'Explore Practice'}
+                aria-label={
+                  isBirthdayMode ? 'Explore Lookbook' : 'Explore About Me'
+                }
                 className="inline-flex items-center gap-2 font-label text-[11px] font-normal uppercase tracking-[0.18em] text-[#c6c6c6] hover:text-[#ffffff] transition-colors duration-200 ease-out focus-visible:outline-2 focus-visible:outline-accent-soft py-1"
               >
                 <ArrowDown size={14} aria-hidden="true" />

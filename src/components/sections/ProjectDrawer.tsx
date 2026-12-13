@@ -1,7 +1,7 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { X } from 'lucide-react';
+import { ExternalLink, X } from 'lucide-react';
 import { useMotion } from '../../context/MotionContext';
 import { useTheme } from '../../context/ThemeContext';
 import type { ProjectItem } from '../../data/types';
@@ -231,6 +231,33 @@ export function ProjectDrawer({
                   ))}
                 </ul>
               </div>
+
+              {(project.repoUrl || project.liveUrl) && (
+                <div className="flex flex-wrap gap-3 pt-1">
+                  {project.repoUrl && (
+                    <a
+                      href={project.repoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-[500px] border border-[#4d4d4d] bg-black/70 px-5 py-2 font-label text-[11px] font-semibold uppercase tracking-[0.16em] text-[#ffffff] transition-colors hover:border-accent"
+                    >
+                      <span>Source Repository</span>
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  )}
+                  {project.liveUrl && (
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-[500px] bg-[#343755] px-5 py-2 font-label text-[11px] font-semibold uppercase tracking-[0.16em] text-[#ffffff] transition-colors hover:bg-accent"
+                    >
+                      <span>Live Demo</span>
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  )}
+                </div>
+              )}
 
               <div className="space-y-6 pt-2">
                 <h3 className="font-label text-[11px] font-normal uppercase tracking-[0.18em] text-[#999999]">

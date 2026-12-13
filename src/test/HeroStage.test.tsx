@@ -60,12 +60,15 @@ describe('HeroStage & Dress-Palette Engine', () => {
     expect(screen.getByText(new RegExp(PROFILE.subtitle))).toBeInTheDocument();
     expect(screen.getByText('SM')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Works' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Lookbook' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Practice' })).toHaveAttribute(
+      'href',
+      '#practice',
+    );
     expect(screen.getByRole('link', { name: 'Connect' })).toBeInTheDocument();
     expect(screen.getByText('SCROLL')).toBeInTheDocument();
     expect(
-      screen.getByRole('link', { name: 'Explore Lookbook' }),
-    ).toBeInTheDocument();
+      screen.getByRole('link', { name: 'Explore About Me' }),
+    ).toHaveAttribute('href', '#about');
   });
 
   it('renders Birthday Mode headline and 01/07 EDITION badge when ?preview=birthday is set (MODE-01)', () => {
@@ -76,6 +79,13 @@ describe('HeroStage & Dress-Palette Engine', () => {
       screen.getByRole('heading', { name: 'Happy Birthday, Sipra Mohanty!' }),
     ).toBeInTheDocument();
     expect(screen.getByText('01/07 EDITION')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Lookbook' })).toHaveAttribute(
+      'href',
+      '#lookbook',
+    );
+    expect(
+      screen.getByRole('link', { name: 'Explore Lookbook' }),
+    ).toHaveAttribute('href', '#lookbook');
   });
 
   it('auto-advances every 2000ms and syncs :root dress-palette CSS variables (MODE-04, MODE-05)', () => {

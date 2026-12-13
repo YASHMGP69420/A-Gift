@@ -81,7 +81,10 @@ export function ProjectsShowcase() {
 
   useEffect(() => {
     setActiveIndex(0);
-  }, [activeCategory]);
+    if (progressBarRef.current) {
+      progressBarRef.current.style.transform = 'scaleX(0.08)';
+    }
+  }, [activeCategory, viewMode]);
 
   const triggerRef = useRef<HTMLElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -92,7 +95,12 @@ export function ProjectsShowcase() {
     isDesktop && !prefersReducedMotion && viewMode === 'stage';
 
   useEffect(() => {
-    if (!isDesktopStage || !stageRef.current || !trackRef.current) {
+    if (
+      !isDesktopStage ||
+      filteredProjects.length <= 1 ||
+      !stageRef.current ||
+      !trackRef.current
+    ) {
       return;
     }
 
@@ -135,10 +143,14 @@ export function ProjectsShowcase() {
       ctx.revert();
       ScrollTrigger.refresh();
     };
-  }, [filteredProjects.length, isDesktopStage]);
+  }, [activeCategory, filteredProjects.length, isDesktopStage]);
 
   useEffect(() => {
-    ScrollTrigger.refresh();
+    const rafId = requestAnimationFrame(() => {
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
+    });
+    return () => cancelAnimationFrame(rafId);
   }, [activeCategory, viewMode]);
 
   const handleSnapRailScroll = useCallback(() => {

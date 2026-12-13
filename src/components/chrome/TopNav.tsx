@@ -109,9 +109,14 @@ export function TopNav({ introActive = false }: TopNavProps) {
               href="#"
               data-cursor="TOP"
               onClick={(event) => {
+                event.preventDefault();
                 if (lenis) {
-                  event.preventDefault();
                   lenis.scrollTo(0, { duration: 1.15 });
+                } else {
+                  window.scrollTo({
+                    top: 0,
+                    behavior: prefersReducedMotion ? 'auto' : 'smooth',
+                  });
                 }
               }}
               className="font-label text-xs font-semibold uppercase tracking-[0.18em] text-[#ffffff] hover:text-accent-soft transition-colors whitespace-nowrap"
@@ -130,9 +135,13 @@ export function TopNav({ introActive = false }: TopNavProps) {
               key={item.href}
               href={item.href}
               onClick={(event) => {
+                event.preventDefault();
                 if (lenis) {
-                  event.preventDefault();
                   lenis.scrollTo(item.href, { duration: 1.15 });
+                } else {
+                  document.querySelector(item.href)?.scrollIntoView({
+                    behavior: prefersReducedMotion ? 'auto' : 'smooth',
+                  });
                 }
               }}
               className="font-label text-[11px] md:text-xs font-normal md:font-medium uppercase tracking-[0.16em] text-[#c6c6c6] hover:text-[#ffffff] transition-colors whitespace-nowrap"

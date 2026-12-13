@@ -179,6 +179,7 @@ export function SpiralTreeGallery({
   const activeIndexRef = useRef(0);
   activeIndexRef.current = activeIndex;
 
+  const scrollTriggerRef = useRef<ScrollTrigger | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const snapRailRef = useRef<HTMLDivElement | null>(null);
   const axisHairlineRef = useRef<HTMLDivElement | null>(null);
@@ -267,7 +268,7 @@ export function SpiralTreeGallery({
     const stage = stageRef.current;
 
     const ctx = gsap.context(() => {
-      ScrollTrigger.create({
+      scrollTriggerRef.current = ScrollTrigger.create({
         trigger: stage,
         pin: true,
         pinSpacing: true,
@@ -295,6 +296,7 @@ export function SpiralTreeGallery({
     ScrollTrigger.refresh();
 
     return () => {
+      scrollTriggerRef.current = null;
       ctx.revert();
       ScrollTrigger.refresh();
     };
@@ -307,6 +309,15 @@ export function SpiralTreeGallery({
       const nextProgress = maxIndex > 0 ? clamped / maxIndex : 0;
 
       if (isDesktopSpiral) {
+        const st = scrollTriggerRef.current;
+        if (st && st.end > st.start) {
+          const targetY = st.start + (st.end - st.start) * nextProgress;
+          window.scrollTo({
+            top: targetY,
+            behavior: reducedMotion ? 'auto' : 'smooth',
+          });
+          return;
+        }
         gsap.to(progressRef.current, {
           value: nextProgress,
           duration: reducedMotion ? 0 : 0.5,

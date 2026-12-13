@@ -54,6 +54,8 @@ export interface ProjectItem {
   role: string;
   deliverables: string[];
   highlights: string[];
+  repoUrl?: string;
+  liveUrl?: string;
   galleryImages: ProjectGalleryImage[];
 }
 
