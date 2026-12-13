@@ -430,7 +430,7 @@ export function SilkBackground() {
         className="absolute inset-0 scale-105 will-change-[opacity]"
         style={{
           opacity: silkOpacity,
-          filter: prefersReducedMotion ? 'blur(24px)' : 'blur(0px)',
+          filter: 'blur(24px)',
           ...(webglReady
             ? undefined
             : {
