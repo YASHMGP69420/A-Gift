@@ -166,7 +166,7 @@ export function LookbookGallery({
       ref={sectionRef}
       id="lookbook"
       aria-labelledby="lookbook-heading"
-      className="relative overflow-x-clip pt-8 pb-12 md:pt-10 md:pb-14 text-[#ffffff]"
+      className="relative overflow-x-clip py-12 md:py-16 text-[#ffffff]"
     >
       <div className="relative w-full">
         <div className="relative z-20 mb-4 flex flex-col gap-4 px-4 sm:flex-row sm:items-end sm:justify-between md:mb-6 md:px-8 lg:px-10">
@@ -233,7 +233,7 @@ export function LookbookGallery({
         </div>
 
         <div
-          className="relative h-[76dvh] min-h-[480px] w-full"
+          className="relative h-[80dvh] min-h-[520px] w-full"
           style={{
             WebkitMaskImage:
               'linear-gradient(to bottom, transparent 0%, black 7%, black 93%, transparent 100%)',
