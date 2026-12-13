@@ -33,7 +33,6 @@ export function PracticeShowcase() {
   const [activeId, setActiveId] = useState<string>(
     PRACTICE_DISCIPLINES[0]?.id ?? '',
   );
-  const [selectedCertId, setSelectedCertId] = useState<string>('');
   const [hoveredCertId, setHoveredCertId] = useState<string>('');
 
   const handleCertGridPointerMove = (
@@ -354,27 +353,29 @@ export function PracticeShowcase() {
           onPointerLeave={handleCertGridPointerLeave}
           className="relative grid grid-cols-1 gap-5 rounded-[16px] sm:grid-cols-2 lg:grid-cols-3"
         >
-          {/* Shared grid proximity aura bleeding across neighboring card borders */}
+          {/* Shared grid proximity aura bleeding softly across neighboring card borders with zero edge cutoff */}
           {!prefersReducedMotion && (
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -inset-3 rounded-[20px] transition-opacity duration-300"
+              className="pointer-events-none absolute -inset-16 transition-opacity duration-300"
               style={{
                 opacity: 'var(--grid-active, 0)',
                 background:
-                  'radial-gradient(420px circle at var(--grid-mx, -999px) var(--grid-my, -999px), color-mix(in srgb, var(--accent-primary) 16%, transparent), transparent 70%)',
+                  'radial-gradient(380px circle at calc(var(--grid-mx, -999px) + 64px) calc(var(--grid-my, -999px) + 64px), color-mix(in srgb, var(--accent-primary) 18%, transparent), transparent 68%)',
+                maskImage:
+                  'radial-gradient(ellipse 88% 85% at 50% 50%, black 55%, transparent 100%)',
+                WebkitMaskImage:
+                  'radial-gradient(ellipse 88% 85% at 50% 50%, black 55%, transparent 100%)',
               }}
             />
           )}
           {CERTIFICATIONS.map((cert) => {
-            const isSelected = cert.id === selectedCertId;
-            const isActive = isSelected || cert.id === hoveredCertId;
-            const hasActiveCert = Boolean(hoveredCertId || selectedCertId);
+            const isActive = cert.id === hoveredCertId;
+            const hasActiveCert = Boolean(hoveredCertId);
             return (
               <TiltedCard
                 key={cert.id}
                 maxTilt={7}
-                data-cursor={isSelected ? 'PINNED' : 'PIN'}
                 className={`h-full rounded-[12px] transition-opacity duration-300 ${
                   hasActiveCert && !isActive ? 'opacity-75' : 'opacity-100'
                 }`}
@@ -386,24 +387,12 @@ export function PracticeShowcase() {
                       : 'border-[#4d4d4d] hover:border-white/45'
                   }`}
                 >
-                  <button
-                    type="button"
-                    data-cursor={isSelected ? 'PINNED' : 'PIN'}
-                    aria-pressed={isSelected}
+                  <article
                     onMouseEnter={() => setHoveredCertId(cert.id)}
                     onMouseLeave={() =>
                       setHoveredCertId((prev) => (prev === cert.id ? '' : prev))
                     }
-                    onFocus={() => setHoveredCertId(cert.id)}
-                    onBlur={() =>
-                      setHoveredCertId((prev) => (prev === cert.id ? '' : prev))
-                    }
-                    onClick={() =>
-                      setSelectedCertId((prev) =>
-                        prev === cert.id ? '' : cert.id,
-                      )
-                    }
-                    className="flex h-full min-h-[44px] w-full flex-col justify-between p-5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:p-6"
+                    className="flex h-full w-full flex-col justify-between p-5 text-left md:p-6"
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2">
@@ -439,7 +428,7 @@ export function PracticeShowcase() {
                         </Magnet>
                       ))}
                     </div>
-                  </button>
+                  </article>
                 </SpotlightCard>
               </TiltedCard>
             );
