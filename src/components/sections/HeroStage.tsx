@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FocusEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -40,7 +40,6 @@ export function HeroStage({
     selectLook,
     togglePause,
     setHoverPaused,
-    setFocusPaused,
   } = useTheme();
 
   useEffect(() => {
@@ -91,12 +90,6 @@ export function HeroStage({
     { scope: sectionRef, dependencies: [prefersReducedMotion] },
   );
 
-  const handleBlurCapture = (event: FocusEvent<HTMLElement>) => {
-    if (!event.currentTarget.contains(event.relatedTarget)) {
-      setFocusPaused(false);
-    }
-  };
-
   const handleImageError = (lookId: string) => {
     setFailedLookIds((prev) => ({ ...prev, [lookId]: true }));
   };
@@ -144,10 +137,6 @@ export function HeroStage({
     <section
       ref={sectionRef}
       aria-label="Hero Stage"
-      onMouseEnter={() => setHoverPaused(true)}
-      onMouseLeave={() => setHoverPaused(false)}
-      onFocusCapture={() => setFocusPaused(true)}
-      onBlurCapture={handleBlurCapture}
       className="min-h-dvh text-ink p-4 md:p-6 flex flex-col overflow-x-clip"
     >
       <div

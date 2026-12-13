@@ -125,22 +125,13 @@ describe('HeroStage & Dress-Palette Engine', () => {
     expect(screen.getByText('Electric Cobalt')).toBeInTheDocument();
   });
 
-  it('pauses 2000ms auto-advance on hover, focus, and manual Pause/Play toggle (MODE-04)', () => {
+  it('continues 2000ms auto-advance on hover/focus and pauses only via the Pause/Play toggle (MODE-04)', () => {
     renderHeroStage();
 
     const heroSection = screen.getByRole('region', { name: 'Hero Stage' });
 
-    // Hover pauses auto-advance
+    // Hover does not silently pause auto-advance
     fireEvent.mouseEnter(heroSection);
-    act(() => {
-      vi.advanceTimersByTime(4000);
-    });
-    expect(
-      document.documentElement.style.getPropertyValue('--surface-tint'),
-    ).toBe('#0D0608');
-
-    // Leaving resumes auto-advance
-    fireEvent.mouseLeave(heroSection);
     act(() => {
       vi.advanceTimersByTime(2000);
     });
@@ -148,20 +139,17 @@ describe('HeroStage & Dress-Palette Engine', () => {
       document.documentElement.style.getPropertyValue('--surface-tint'),
     ).toBe('#060C0A');
 
-    // Focus inside pauses auto-advance
+    // Focus inside does not silently pause auto-advance
     const look02Button = screen.getByRole('button', {
       name: /Select look 02: Midnight Emerald/i,
     });
     fireEvent.focus(look02Button);
     act(() => {
-      vi.advanceTimersByTime(4000);
+      vi.advanceTimersByTime(2000);
     });
     expect(
       document.documentElement.style.getPropertyValue('--surface-tint'),
-    ).toBe('#060C0A');
-
-    // Blur outside resumes auto-advance
-    fireEvent.blur(look02Button, { relatedTarget: null });
+    ).toBe('#070A12');
 
     // Manual Pause button freezes auto-advance and updates aria-label
     const pauseButton = screen.getByRole('button', {
@@ -178,7 +166,7 @@ describe('HeroStage & Dress-Palette Engine', () => {
     });
     expect(
       document.documentElement.style.getPropertyValue('--surface-tint'),
-    ).toBe('#060C0A');
+    ).toBe('#070A12');
   });
 
   it('enforces >= 44px touch targets on look index buttons and Pause/Play button (UI-SPEC)', () => {
