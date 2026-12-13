@@ -379,6 +379,32 @@ export function FlexCarousel({
   const [revealed, setRevealed] = useState(false);
   const [focusOpen, setFocusOpen] = useState(false);
   const [webglUnavailable, setWebglUnavailable] = useState(false);
+  const [nearViewport, setNearViewport] = useState(() => {
+    if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') {
+      return true;
+    }
+    return /jsdom/i.test(window.navigator?.userAgent ?? '');
+  });
+
+  useEffect(() => {
+    if (nearViewport) return undefined;
+    const container = containerRef.current;
+    if (!container || typeof IntersectionObserver === 'undefined') {
+      setNearViewport(true);
+      return undefined;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setNearViewport(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: '600px 0px' },
+    );
+    io.observe(container);
+    return () => io.disconnect();
+  }, [nearViewport]);
 
   const base = BEND_PRESETS[preset] || BEND_PRESETS.liquid;
   const pick = <K extends keyof PresetConfig>(
@@ -422,7 +448,7 @@ export function FlexCarousel({
 
   useEffect(() => {
     const container = containerRef.current;
-    if (!container || typeof window === 'undefined') return undefined;
+    if (!container || typeof window === 'undefined' || !nearViewport) return undefined;
 
     let renderer: Renderer;
     try {
@@ -1482,7 +1508,7 @@ export function FlexCarousel({
       gl.getExtension('WEBGL_lose_context')?.loseContext();
       if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
     };
-  }, []);
+  }, [nearViewport]);
 
   const current = items[active] || items[0];
   const label = current ? current.title || current.alt || `Image ${active + 1}` : '';

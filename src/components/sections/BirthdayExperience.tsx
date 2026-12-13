@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { motion } from 'motion/react';
@@ -22,6 +22,7 @@ export default function BirthdayExperience({
   introActive = false,
 }: BirthdayExperienceProps) {
   const { activeLook, prefersReducedMotion } = useTheme();
+  const [particlesReady, setParticlesReady] = useState(false);
   const hasFiredEntryRef = useRef(false);
   const activeLookRef = useRef(activeLook);
   const reducedMotionRef = useRef(prefersReducedMotion);
@@ -30,11 +31,12 @@ export default function BirthdayExperience({
   reducedMotionRef.current = prefersReducedMotion;
 
   useEffect(() => {
-    if (introActive || hasFiredEntryRef.current || !activeLookRef.current) {
+    if (introActive) {
       return;
     }
 
     const burstTimerId = window.setTimeout(() => {
+      setParticlesReady(true);
       if (hasFiredEntryRef.current || !activeLookRef.current) return;
       hasFiredEntryRef.current = true;
       fireEditorialConfetti(
@@ -42,7 +44,7 @@ export default function BirthdayExperience({
         reducedMotionRef.current,
         'entry',
       );
-    }, 16);
+    }, 180);
 
     return () => {
       window.clearTimeout(burstTimerId);
@@ -55,12 +57,11 @@ export default function BirthdayExperience({
       ScrollTrigger.refresh();
     };
 
-    const mountRafId = requestAnimationFrame(refreshTriggers);
-    const settleTimerId = window.setTimeout(refreshTriggers, 120);
+    const settleTimerId = window.setTimeout(refreshTriggers, 180);
 
     return () => {
-      cancelAnimationFrame(mountRafId);
       window.clearTimeout(settleTimerId);
+      setParticlesReady(false);
       hasFiredEntryRef.current = false;
       resetEditorialConfetti();
       requestAnimationFrame(() => {
@@ -78,7 +79,7 @@ export default function BirthdayExperience({
       transition={{ duration: prefersReducedMotion ? 0 : 0.42, ease: [0.22, 1, 0.36, 1] }}
       className="relative"
     >
-      <BirthdayParticles />
+      {particlesReady && <BirthdayParticles />}
       <BirthdayTribute />
       <CandleSurprise />
       <LookbookGallery />

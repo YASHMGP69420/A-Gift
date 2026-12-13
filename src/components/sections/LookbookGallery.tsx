@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { motion } from 'motion/react';
 import { Sparkles } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
@@ -44,11 +43,6 @@ export function LookbookGallery() {
       })),
     [],
   );
-
-  useEffect(() => {
-    ScrollTrigger.sort();
-    ScrollTrigger.refresh();
-  }, []);
 
   useEffect(() => {
     const el = sectionRef.current;

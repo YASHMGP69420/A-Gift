@@ -55,6 +55,25 @@ function PortfolioShell() {
   };
 
   useEffect(() => {
+    if (isBirthdayMode || typeof window === 'undefined') {
+      return;
+    }
+    const prefetch = () => {
+      void loadBirthdayExperience();
+    };
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof w.requestIdleCallback === 'function') {
+      const idleId = w.requestIdleCallback(prefetch, { timeout: 1500 });
+      return () => w.cancelIdleCallback?.(idleId);
+    }
+    const timerId = window.setTimeout(prefetch, 900);
+    return () => window.clearTimeout(timerId);
+  }, [isBirthdayMode]);
+
+  useEffect(() => {
     if (prevBirthdayRef.current === isBirthdayMode) {
       return;
     }
@@ -62,18 +81,13 @@ function PortfolioShell() {
     setTransitionPulse((c) => c + 1);
     jumpTo(0, 0.9);
 
-    const t1 = window.setTimeout(() => {
+    const settleTimer = window.setTimeout(() => {
       ScrollTrigger.sort();
       ScrollTrigger.refresh();
-    }, 120);
-    const t2 = window.setTimeout(() => {
-      ScrollTrigger.sort();
-      ScrollTrigger.refresh();
-    }, 450);
+    }, 480);
 
     return () => {
-      window.clearTimeout(t1);
-      window.clearTimeout(t2);
+      window.clearTimeout(settleTimer);
     };
   }, [isBirthdayMode]);
 

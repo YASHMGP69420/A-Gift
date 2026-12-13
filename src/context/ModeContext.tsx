@@ -1,5 +1,6 @@
 import {
   createContext,
+  startTransition,
   useCallback,
   useContext,
   useEffect,
@@ -47,7 +48,9 @@ export function ModeProvider({ children, initialMode }: ModeProviderProps) {
       return;
     }
 
-    setMode(nextMode);
+    startTransition(() => {
+      setMode(nextMode);
+    });
     writeStoredPreviewMode(nextMode);
 
     if (
