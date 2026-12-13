@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { LayoutGroup, motion, useReducedMotion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { ArrowUpRight, Award } from 'lucide-react';
 import {
   CERTIFICATIONS,
@@ -400,7 +400,6 @@ export function PracticeShowcase() {
           </div>
         </div>
 
-        <LayoutGroup id="certifications-layout">
         {certViewMode === 'arc' ? (
           <CertificationArcDeck items={CERTIFICATIONS} />
         ) : (
@@ -426,17 +425,27 @@ export function PracticeShowcase() {
               }}
             />
           )}
-          {CERTIFICATIONS.map((cert) => {
+          {CERTIFICATIONS.map((cert, idx) => {
             const isActive = cert.id === hoveredCertId;
             const hasActiveCert = Boolean(hoveredCertId);
             return (
               <motion.div
                 key={cert.id}
-                layoutId={`cert-card-${cert.id}`}
+                initial={
+                  prefersReducedMotion
+                    ? false
+                    : { opacity: 0, y: 28, scale: 0.92 }
+                }
+                animate={{ opacity: 1, y: 0, scale: 1 }}
                 transition={
                   prefersReducedMotion
                     ? { duration: 0 }
-                    : { type: 'spring', stiffness: 260, damping: 28, mass: 0.85 }
+                    : {
+                        type: 'spring',
+                        stiffness: 260,
+                        damping: 26,
+                        delay: idx * 0.04,
+                      }
                 }
                 className="h-full"
               >
@@ -502,7 +511,6 @@ export function PracticeShowcase() {
           })}
         </div>
         )}
-        </LayoutGroup>
       </div>
     </section>
   );

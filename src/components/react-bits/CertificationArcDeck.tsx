@@ -33,13 +33,6 @@ const ARC_SPRING = {
   mass: 0.8,
 };
 
-const LAYOUT_SPRING = {
-  type: 'spring' as const,
-  stiffness: 260,
-  damping: 28,
-  mass: 0.85,
-};
-
 function getSignedOffset(index: number, activeIndex: number, total: number): number {
   let diff = index - activeIndex;
   const half = total / 2;
@@ -98,7 +91,7 @@ export function CertificationArcDeck({
         pin: true,
         pinSpacing: true,
         anticipatePin: 1,
-        refreshPriority: 0,
+        refreshPriority: -1,
         scrub: 0.65,
         start: 'top top',
         end: () => '+=' + Math.max(window.innerHeight * 1.8, total * 220),
@@ -198,8 +191,9 @@ export function CertificationArcDeck({
         {items.map((cert) => (
           <motion.article
             key={cert.id}
-            layoutId={`cert-card-${cert.id}`}
-            transition={LAYOUT_SPRING}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25 }}
             className="w-[84vw] max-w-[360px] shrink-0 snap-center rounded-[12px] border border-[#4d4d4d] bg-black/60 p-5"
           >
             <div className="flex items-center justify-between gap-2">
@@ -252,8 +246,8 @@ export function CertificationArcDeck({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerEnd}
         onPointerCancel={handlePointerEnd}
-        style={{ perspective: '1400px', transformStyle: 'preserve-3d' }}
-        className="relative flex min-h-[500px] w-full touch-pan-y cursor-grab items-center justify-center overflow-hidden rounded-[16px] border border-[#4d4d4d]/60 bg-black/35 px-4 py-8 active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-accent md:min-h-[580px] lg:min-h-[620px]"
+        style={{ perspective: '1400px' }}
+        className="relative flex min-h-[500px] w-full touch-pan-y cursor-grab items-center justify-center overflow-visible rounded-[16px] border border-[#4d4d4d]/60 bg-black/35 px-4 py-8 active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-accent md:min-h-[580px] lg:min-h-[620px]"
       >
         {/* Subtle center radial glow behind active card */}
         <div
@@ -281,9 +275,12 @@ export function CertificationArcDeck({
           return (
             <motion.div
               key={cert.id}
-              initial={false}
-              animate={{ x, z, rotateY, scale, opacity }}
-              transition={ARC_SPRING}
+              initial={{ opacity: 0, y: 36, scale: 0.86 }}
+              animate={{ x, y: 0, z, rotateY, scale, opacity }}
+              transition={{
+                ...ARC_SPRING,
+                delay: idx * 0.03,
+              }}
               style={{
                 zIndex,
                 pointerEvents: absRel > 2.1 ? 'none' : 'auto',
@@ -297,10 +294,7 @@ export function CertificationArcDeck({
                 isCenter ? '' : 'cursor-pointer'
               }`}
             >
-              <motion.div
-                layoutId={`cert-card-${cert.id}`}
-                transition={LAYOUT_SPRING}
-              >
+              <div>
                 <TiltedCard maxTilt={isCenter ? 7 : 0} className="rounded-[12px]">
                   <SpotlightCard
                     className={`rounded-[12px] border bg-black/80 transition-colors duration-300 ${
@@ -350,7 +344,7 @@ export function CertificationArcDeck({
                     </article>
                   </SpotlightCard>
                 </TiltedCard>
-              </motion.div>
+              </div>
             </motion.div>
           );
         })}
