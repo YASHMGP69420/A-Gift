@@ -169,7 +169,7 @@ export function LookbookGallery({
       className="relative overflow-x-clip pt-8 pb-12 md:pt-10 md:pb-14 text-[#ffffff]"
     >
       <div className="relative w-full">
-        <div className="relative z-20 mb-0 flex flex-col gap-4 px-4 sm:flex-row sm:items-end sm:justify-between md:px-8 lg:px-10">
+        <div className="relative z-20 mb-4 flex flex-col gap-4 px-4 sm:flex-row sm:items-end sm:justify-between md:mb-6 md:px-8 lg:px-10">
           <div>
             <span className="font-label text-[11px] font-normal uppercase tracking-[0.2em]">
               <ShinyText text="Editorial Plates" />
@@ -233,7 +233,7 @@ export function LookbookGallery({
         </div>
 
         <div
-          className="relative -mt-4 md:-mt-10 h-[76dvh] min-h-[480px] w-full"
+          className="relative h-[76dvh] min-h-[480px] w-full"
           style={{
             WebkitMaskImage:
               'linear-gradient(to bottom, transparent 0%, black 7%, black 93%, transparent 100%)',
