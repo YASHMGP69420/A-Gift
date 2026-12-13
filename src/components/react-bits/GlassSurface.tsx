@@ -191,6 +191,7 @@ const readEngine = (): EngineInfo => {
     backdrop = probe.style.backdropFilter !== '';
   }
   const mirror =
+    !/jsdom/i.test(agent) &&
     typeof CSSStyleSheet === 'function' &&
     'replaceSync' in CSSStyleSheet.prototype &&
     'adoptedStyleSheets' in document &&

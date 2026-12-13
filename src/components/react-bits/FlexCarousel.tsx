@@ -1368,6 +1368,7 @@ export function FlexCarousel({
       const horizontal = Math.abs(dx) > Math.abs(dy);
       if (!horizontal && !s.captureWheel) return;
       e.preventDefault();
+      e.stopPropagation();
       skipIntro();
       interactedAt = performance.now();
       if (closeFocus()) return;
@@ -1491,6 +1492,7 @@ export function FlexCarousel({
       ref={containerRef}
       data-testid="flex-carousel"
       data-preset={preset}
+      data-lenis-prevent-wheel={captureWheel ? '' : undefined}
       className={`flex-carousel ${className}`.trim()}
       style={
         {
