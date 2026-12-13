@@ -201,7 +201,7 @@ function PortfolioShell() {
                   ]
                 : [
                     { text: 'SIPRA MOHANTY', variant: 'serif-outline' },
-                    { text: 'EDITORIAL', variant: 'grotesk-solid' },
+                    { text: 'FULLSTACK DEV', variant: 'grotesk-solid' },
                   ]
             }
           />
@@ -219,9 +219,9 @@ function PortfolioShell() {
                     { text: '01/07', variant: 'serif-outline' },
                   ]
                 : [
-                    { text: 'PRACTICE', variant: 'grotesk-solid' },
+                    { text: 'SYSTEMS', variant: 'grotesk-solid' },
                     { text: 'PROJECTS', variant: 'serif-outline' },
-                    { text: 'STUDIO', variant: 'grotesk-solid' },
+                    { text: 'CLOUD', variant: 'grotesk-solid' },
                   ]
             }
           />

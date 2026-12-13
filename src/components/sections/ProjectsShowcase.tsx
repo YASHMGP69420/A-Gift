@@ -222,8 +222,8 @@ export function ProjectsShowcase() {
 
           <div className="flex flex-col items-start gap-4 md:items-end">
             <p className="max-w-sm font-serif text-[16px] leading-[1.88] text-[#c6c6c6] md:text-right">
-              Editorial campaigns, runway films, and chromatic portrait studies
-              calibrated to each commission&apos;s visual language.
+              Full-stack systems, RESTful APIs, and cloud-hosted web applications
+              built for reliability and clean user experience.
             </p>
 
             <div className="flex flex-wrap items-center justify-end gap-3">

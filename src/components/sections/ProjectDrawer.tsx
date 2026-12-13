@@ -234,7 +234,7 @@ export function ProjectDrawer({
 
               <div className="space-y-6 pt-2">
                 <h3 className="font-label text-[11px] font-normal uppercase tracking-[0.18em] text-[#999999]">
-                  Editorial Plates
+                  System Previews
                 </h3>
                 <div className="grid grid-cols-1 gap-6">
                   {project.galleryImages.map((plate) => (

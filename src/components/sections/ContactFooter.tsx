@@ -129,7 +129,7 @@ export function ContactFooter() {
                 className="h-1.5 w-1.5 rounded-full bg-accent"
               />
               <p className="font-label text-xs uppercase tracking-[0.26em] text-[#c6c6c6]">
-                <ShinyText text="Bookings & Inquiries" />
+                <ShinyText text="Connect & Collaborate" />
               </p>
             </div>
             <h2 className="font-display text-[clamp(56px,9vw,148px)] font-bold uppercase tracking-[-0.03em] text-[#ffffff] leading-[0.9]">
