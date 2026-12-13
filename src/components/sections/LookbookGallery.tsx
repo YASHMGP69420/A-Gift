@@ -23,7 +23,13 @@ const PRESET_OPTIONS: ReadonlyArray<{
   { id: 'arch', label: 'Arch' },
 ];
 
-export function LookbookGallery() {
+export interface LookbookGalleryProps {
+  suppressEffects?: boolean;
+}
+
+export function LookbookGallery({
+  suppressEffects = false,
+}: LookbookGalleryProps = {}) {
   const { prefersReducedMotion, setAccentOverride } = useTheme();
   const motionCtx = useOptionalMotion();
   const lenis = motionCtx?.lenis ?? null;
@@ -70,12 +76,12 @@ export function LookbookGallery() {
   }, []);
 
   useEffect(() => {
-    if (isInView) {
+    if (isInView && !suppressEffects) {
       setAccentOverride(activeAccent);
     } else {
       setAccentOverride(null);
     }
-  }, [activeAccent, isInView, setAccentOverride]);
+  }, [activeAccent, isInView, setAccentOverride, suppressEffects]);
 
   useEffect(() => {
     return () => {
@@ -92,7 +98,7 @@ export function LookbookGallery() {
 
   // Smoothly align the Lookbook section when scrolling pauses while partially in view
   useEffect(() => {
-    if (prefersReducedMotion || typeof window === 'undefined') {
+    if (prefersReducedMotion || suppressEffects || typeof window === 'undefined') {
       return;
     }
 
@@ -139,7 +145,7 @@ export function LookbookGallery() {
       window.clearTimeout(snapTimer);
       window.removeEventListener('scroll', onScroll);
     };
-  }, [lenis, prefersReducedMotion]);
+  }, [lenis, prefersReducedMotion, suppressEffects]);
 
   const handleScrollPastLookbook = useCallback(() => {
     skipSnapRef.current = true;
@@ -266,6 +272,7 @@ export function LookbookGallery() {
             focusOnClick
             captions
             captureWheel
+            pauseInit={suppressEffects}
             onChange={handleCarouselChange}
           />
         </div>

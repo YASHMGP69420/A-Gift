@@ -46,6 +46,7 @@ export interface FlexCarouselProps {
   interval?: number;
   captions?: boolean;
   captureWheel?: boolean;
+  pauseInit?: boolean;
   onChange?: (index: number, item: FlexCarouselItem) => void;
   onSelect?: (index: number, item: FlexCarouselItem) => void;
   className?: string;
@@ -362,6 +363,7 @@ export function FlexCarousel({
   interval = 4,
   captions = true,
   captureWheel = true,
+  pauseInit = false,
   onChange,
   onSelect,
   className = '',
@@ -387,7 +389,7 @@ export function FlexCarousel({
   });
 
   useEffect(() => {
-    if (nearViewport) return undefined;
+    if (nearViewport || pauseInit) return undefined;
     const container = containerRef.current;
     if (!container || typeof IntersectionObserver === 'undefined') {
       setNearViewport(true);
@@ -404,7 +406,7 @@ export function FlexCarousel({
     );
     io.observe(container);
     return () => io.disconnect();
-  }, [nearViewport]);
+  }, [nearViewport, pauseInit]);
 
   const base = BEND_PRESETS[preset] || BEND_PRESETS.liquid;
   const pick = <K extends keyof PresetConfig>(

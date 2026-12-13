@@ -40,6 +40,7 @@ function PortfolioShell() {
   const [introActive, setIntroActive] = useState(true);
   const [introColorized, setIntroColorized] = useState(false);
   const [transitionPulse, setTransitionPulse] = useState(0);
+  const [isModeTransitioning, setIsModeTransitioning] = useState(false);
   const prevBirthdayRef = useRef(isBirthdayMode);
 
   const jumpTo = (target: string | number, duration = 1.15) => {
@@ -79,15 +80,23 @@ function PortfolioShell() {
     }
     prevBirthdayRef.current = isBirthdayMode;
     setTransitionPulse((c) => c + 1);
-    jumpTo(0, 0.9);
 
+    const scrolledDown = typeof window !== 'undefined' && window.scrollY > 120;
+    if (scrolledDown) {
+      setIsModeTransitioning(true);
+      jumpTo(0, 0.9);
+    }
+
+    const settleDelay = scrolledDown ? 960 : 180;
     const settleTimer = window.setTimeout(() => {
+      setIsModeTransitioning(false);
       ScrollTrigger.sort();
       ScrollTrigger.refresh();
-    }, 480);
+    }, settleDelay);
 
     return () => {
       window.clearTimeout(settleTimer);
+      setIsModeTransitioning(false);
     };
   }, [isBirthdayMode]);
 
@@ -242,7 +251,10 @@ function PortfolioShell() {
         </section>
         {isBirthdayMode ? (
           <Suspense fallback={null}>
-            <BirthdayExperience introActive={introActive} />
+            <BirthdayExperience
+              introActive={introActive}
+              transitioning={isModeTransitioning}
+            />
           </Suspense>
         ) : (
           <AboutSection />

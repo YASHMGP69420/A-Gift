@@ -16,10 +16,12 @@ gsap.registerPlugin(ScrollTrigger);
 
 export interface BirthdayExperienceProps {
   introActive?: boolean;
+  transitioning?: boolean;
 }
 
 export default function BirthdayExperience({
   introActive = false,
+  transitioning = false,
 }: BirthdayExperienceProps) {
   const { activeLook, prefersReducedMotion } = useTheme();
   const [particlesReady, setParticlesReady] = useState(false);
@@ -57,7 +59,10 @@ export default function BirthdayExperience({
       ScrollTrigger.refresh();
     };
 
-    const settleTimerId = window.setTimeout(refreshTriggers, 180);
+    const settleTimerId = window.setTimeout(
+      refreshTriggers,
+      transitioning ? 980 : 180,
+    );
 
     return () => {
       window.clearTimeout(settleTimerId);
@@ -82,7 +87,7 @@ export default function BirthdayExperience({
       {particlesReady && <BirthdayParticles />}
       <BirthdayTribute />
       <CandleSurprise />
-      <LookbookGallery />
+      <LookbookGallery suppressEffects={transitioning} />
     </motion.div>
   );
 }
