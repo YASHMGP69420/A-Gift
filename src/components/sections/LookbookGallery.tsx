@@ -168,7 +168,16 @@ export function LookbookGallery({
       aria-labelledby="lookbook-heading"
       className="relative overflow-x-clip pt-4 pb-12 md:pt-5 md:pb-16 text-[#ffffff]"
     >
-      <div className="relative w-full">
+      {/* Dimmed theater backdrop across the entire Lookbook section */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.72) 12%, rgba(0, 0, 0, 0.72) 88%, transparent 100%)',
+        }}
+      />
+      <div className="relative z-10 w-full">
         <div className="relative z-20 mb-0 flex flex-col gap-4 px-4 sm:flex-row sm:items-end sm:justify-between md:px-8 lg:px-10">
           <div className="translate-y-4 md:translate-y-6">
             <span className="font-label text-[11px] font-normal uppercase tracking-[0.2em]">
@@ -241,14 +250,6 @@ export function LookbookGallery({
               'linear-gradient(to bottom, transparent 0%, black 7%, black 93%, transparent 100%)',
           }}
         >
-          {/* Dimmed theater backdrop to spotlight the glowing carousel cards */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -inset-y-12 inset-x-0 transition-all duration-700"
-            style={{
-              background: `radial-gradient(ellipse 78% 66% at 50% 50%, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.45) 56%, transparent 100%)`,
-            }}
-          />
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -inset-y-12 inset-x-0 transition-all duration-700"
