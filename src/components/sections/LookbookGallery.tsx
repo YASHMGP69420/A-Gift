@@ -166,10 +166,10 @@ export function LookbookGallery({
       ref={sectionRef}
       id="lookbook"
       aria-labelledby="lookbook-heading"
-      className="relative overflow-x-clip pt-4 pb-12 md:pt-5 md:pb-16 text-[#ffffff]"
+      className="relative flex min-h-dvh md:h-dvh flex-col justify-between overflow-x-clip pt-16 pb-16 md:pt-20 md:pb-16 text-[#ffffff]"
     >
-      <div className="relative w-full">
-        <div className="relative z-20 mb-0 flex flex-col gap-4 px-4 sm:flex-row sm:items-end sm:justify-between md:px-8 lg:px-10">
+      <div className="relative flex flex-1 min-h-0 w-full flex-col">
+        <div className="relative z-20 shrink-0 mb-1 flex flex-col gap-4 px-4 sm:flex-row sm:items-end sm:justify-between md:mb-2 md:px-8 lg:px-10">
           <div>
             <span className="font-label text-[11px] font-normal uppercase tracking-[0.2em]">
               <ShinyText text="Editorial Plates" />
@@ -233,7 +233,7 @@ export function LookbookGallery({
         </div>
 
         <div
-          className="relative -mt-4 md:-mt-8 h-[80dvh] min-h-[520px] w-full"
+          className="relative flex-1 min-h-[380px] w-full"
           style={{
             WebkitMaskImage:
               'linear-gradient(to bottom, transparent 0%, black 7%, black 93%, transparent 100%)',
@@ -252,7 +252,7 @@ export function LookbookGallery({
             items={flexItems}
             preset={preset}
             intro="rise"
-            cardHeight={0.56}
+            cardHeight={0.58}
             gap={18}
             radius={10}
             squeeze={0.2}
@@ -264,7 +264,7 @@ export function LookbookGallery({
           />
         </div>
 
-        <div className="pointer-events-none relative z-20 -mt-12 flex justify-end px-4 pb-2 md:-mt-14 md:px-8 lg:px-10">
+        <div className="pointer-events-none relative z-20 shrink-0 -mt-10 flex justify-end px-4 pb-2 md:-mt-12 md:px-8 lg:px-10">
           <div className="pointer-events-auto">
             <GlassSurface
               width="fit-content"
