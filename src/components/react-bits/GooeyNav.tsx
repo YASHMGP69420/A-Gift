@@ -337,7 +337,14 @@ export const GooeyNav = ({
   const engineRef = useRef<{
     go: (index: number) => void;
     refresh: () => void;
+    remeasure: () => void;
   } | null>(null);
+  const itemsKey = items
+    .map(
+      (item) =>
+        `${item.label ?? ''}:${item.href ?? ''}:${item.ariaLabel ?? ''}`,
+    )
+    .join('|');
   const indexRef = useRef(current);
   indexRef.current = current;
   const palette = theme === 'light' ? 'light' : 'dark';
@@ -927,13 +934,16 @@ export const GooeyNav = ({
       wake();
     };
 
+    const remeasure = () => {
+      if (disposed) return;
+      measure();
+      if (!drops.length) settle(target < 0 ? indexRef.current : target);
+      else render();
+    };
+
     const resizeObserver =
       typeof ResizeObserver !== 'undefined'
-        ? new ResizeObserver(() => {
-            measure();
-            if (!drops.length) settle(target < 0 ? indexRef.current : target);
-            else render();
-          })
+        ? new ResizeObserver(remeasure)
         : null;
     resizeObserver?.observe(stage);
     resizeObserver?.observe(list);
@@ -943,11 +953,10 @@ export const GooeyNav = ({
 
     measure();
     settle(indexRef.current);
-    document.fonts?.ready?.then(() => {
-      if (disposed) return;
-      measure();
-      if (!drops.length) settle(target);
-    });
+    document.fonts?.ready?.then(remeasure);
+
+    const t1 = window.setTimeout(remeasure, 140);
+    const t2 = window.setTimeout(remeasure, 460);
 
     engineRef.current = {
       go: (index: number) => go(index, true),
@@ -955,11 +964,14 @@ export const GooeyNav = ({
         render();
         wake();
       },
+      remeasure,
     };
 
     return () => {
       disposed = true;
       cancelAnimationFrame(raf);
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
       resizeObserver?.disconnect();
       list.removeEventListener('pointerover', onOver);
       list.removeEventListener('pointerleave', onLeave);
@@ -967,9 +979,14 @@ export const GooeyNav = ({
         gl.deleteBuffer(pipeline.buffer);
         gl.deleteProgram(pipeline.program);
       }
+      gl?.getExtension('WEBGL_lose_context')?.loseContext();
       engineRef.current = null;
     };
   }, [items.length]);
+
+  useIsomorphicLayoutEffect(() => {
+    engineRef.current?.remeasure();
+  }, [itemsKey]);
 
   useEffect(() => {
     engineRef.current?.go(current);
