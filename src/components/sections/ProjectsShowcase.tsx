@@ -114,7 +114,6 @@ export function ProjectsShowcase() {
           trigger: stage,
           pin: true,
           pinSpacing: true,
-          anticipatePin: 1,
           refreshPriority: 0,
           scrub: true,
           start: 'top top',
@@ -190,7 +189,7 @@ export function ProjectsShowcase() {
     <section
       id="projects"
       aria-label="Selected Works"
-      className="relative z-10 overflow-hidden border-t border-[#4d4d4d] bg-black px-5 py-12 text-[#ffffff] md:px-10 md:py-16 lg:px-14"
+      className="relative z-10 overflow-x-clip border-t border-[#4d4d4d] bg-black px-5 py-12 text-[#ffffff] md:px-10 md:py-16 lg:px-14"
     >
       <div className="relative mx-auto max-w-[1440px]">
         <header className="mb-6 flex flex-col gap-6 border-b border-[#4d4d4d] pb-6 md:mb-8 md:flex-row md:items-end md:justify-between">
@@ -280,7 +279,7 @@ export function ProjectsShowcase() {
               onScroll={handleSnapRailScroll}
               className={
                 isDesktopStage
-                  ? 'flex min-h-[100dvh] flex-col justify-center overflow-hidden pt-20 pb-8'
+                  ? 'flex min-h-[100dvh] flex-col justify-center overflow-hidden bg-black pt-20 pb-8'
                   : 'flex overflow-x-auto snap-x snap-mandatory pb-6'
               }
             >

@@ -42,6 +42,7 @@ function PortfolioShell() {
   const [transitionPulse, setTransitionPulse] = useState(0);
   const [isModeTransitioning, setIsModeTransitioning] = useState(false);
   const prevBirthdayRef = useRef(isBirthdayMode);
+  const mainRef = useRef<HTMLElement | null>(null);
 
   const jumpTo = (target: string | number, duration = 1.15) => {
     if (lenis) {
@@ -99,6 +100,35 @@ function PortfolioShell() {
       setIsModeTransitioning(false);
     };
   }, [isBirthdayMode]);
+
+  useEffect(() => {
+    const el = mainRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') {
+      return;
+    }
+
+    let lastHeight = el.getBoundingClientRect().height;
+    let rafTimer = 0;
+
+    const observer = new ResizeObserver((entries) => {
+      const nextHeight = entries[0]?.contentRect.height ?? el.getBoundingClientRect().height;
+      if (Math.abs(nextHeight - lastHeight) < 2) {
+        return;
+      }
+      lastHeight = nextHeight;
+      window.clearTimeout(rafTimer);
+      rafTimer = window.setTimeout(() => {
+        ScrollTrigger.sort();
+        ScrollTrigger.refresh();
+      }, 120);
+    });
+
+    observer.observe(el);
+    return () => {
+      window.clearTimeout(rafTimer);
+      observer.disconnect();
+    };
+  }, []);
 
   const dockItems: DockItem[] = [
     {
@@ -207,7 +237,7 @@ function PortfolioShell() {
           />
         )}
       </AnimatePresence>
-      <main className="relative z-10 overflow-x-clip">
+      <main ref={mainRef} className="relative z-10 overflow-x-clip">
         <HeroStage introActive={introActive} introColorized={introColorized} />
         <section
           aria-label="Editorial Marquee"
