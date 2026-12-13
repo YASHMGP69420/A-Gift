@@ -65,14 +65,14 @@ describe('PracticeShowcase (#practice)', () => {
 
     for (const discipline of PRACTICE_DISCIPLINES) {
       const option = screen.getByRole('option', {
-        name: new RegExp(`${discipline.index}.*${discipline.title}`, 'i'),
+        name: new RegExp(`^${discipline.index}\\b`, 'i'),
       });
       expect(option).toBeInTheDocument();
     }
 
     const first = PRACTICE_DISCIPLINES[0];
     const firstOption = screen.getByRole('option', {
-      name: new RegExp(`${first.index}.*${first.title}`, 'i'),
+      name: new RegExp(`^${first.index}\\b`, 'i'),
     });
     expect(firstOption).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByText(first.summary)).toBeInTheDocument();
@@ -85,7 +85,7 @@ describe('PracticeShowcase (#practice)', () => {
 
     const third = PRACTICE_DISCIPLINES[2];
     const thirdOption = screen.getByRole('option', {
-      name: new RegExp(`${third.index}.*${third.title}`, 'i'),
+      name: new RegExp(`^${third.index}\\b`, 'i'),
     });
 
     fireEvent.click(thirdOption);

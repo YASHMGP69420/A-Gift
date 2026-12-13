@@ -22,6 +22,13 @@ if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger);
 }
 
+const WHEEL_SHORT_TITLES: Record<string, string> = {
+  'core-cs': 'Core CS',
+  languages: 'Languages',
+  'backend-databases': 'Backend & DB',
+  'frontend-cloud': 'Frontend & Cloud',
+};
+
 const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export function PracticeShowcase() {
@@ -137,7 +144,8 @@ export function PracticeShowcase() {
   );
 
   const wheelItems = PRACTICE_DISCIPLINES.map(
-    (discipline) => `${discipline.index} · ${discipline.title}`,
+    (discipline) =>
+      `${discipline.index} ${WHEEL_SHORT_TITLES[discipline.id] ?? discipline.title}`,
   );
 
   return (
@@ -188,23 +196,23 @@ export function PracticeShowcase() {
       </div>
 
       <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12 lg:gap-10">
-        <div className="lg:col-span-5 relative min-h-[380px] sm:min-h-[420px] lg:min-h-[520px] flex items-center">
+        <div className="lg:col-span-6 relative min-h-[420px] sm:min-h-[480px] lg:min-h-[580px] flex items-center">
           {/* Subtle accent radial glow behind the active wheel row */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 h-52 w-full rounded-full opacity-35"
+            className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 h-64 w-full rounded-full opacity-40"
             style={{
               background:
-                'radial-gradient(ellipse 75% 55% at 28% 50%, color-mix(in srgb, var(--accent-primary) 26%, transparent) 0%, transparent 72%)',
+                'radial-gradient(ellipse 75% 55% at 30% 50%, color-mix(in srgb, var(--accent-primary) 28%, transparent) 0%, transparent 72%)',
             }}
           />
           <div
-            className="relative h-[380px] sm:h-[420px] lg:h-[520px] w-full"
+            className="relative h-[420px] sm:h-[480px] lg:h-[580px] w-full"
             style={{
               WebkitMaskImage:
-                'linear-gradient(to bottom, transparent 0%, black 16%, black 84%, transparent 100%)',
+                'linear-gradient(to bottom, transparent 0%, black 14%, black 86%, transparent 100%)',
               maskImage:
-                'linear-gradient(to bottom, transparent 0%, black 16%, black 84%, transparent 100%)',
+                'linear-gradient(to bottom, transparent 0%, black 14%, black 86%, transparent 100%)',
             }}
           >
             <OptionWheel
@@ -219,24 +227,24 @@ export function PracticeShowcase() {
               textColor="#808080"
               activeColor="#ffffff"
               side="left"
-              fontSize={2.75}
-              spacing={1.55}
-              curve={1.15}
-              tilt={7.5}
-              blur={1.8}
-              fade={0.3}
+              fontSize={4.5}
+              spacing={1.35}
+              curve={1.45}
+              tilt={10}
+              blur={2.2}
+              fade={0.32}
               minOpacity={0.12}
               smoothing={200}
-              inset={16}
+              inset={12}
               loop={false}
               draggable
               className="!overflow-visible"
-              itemClassName="font-display uppercase tracking-[-0.01em]"
+              itemClassName="font-display uppercase tracking-[-0.02em]"
             />
           </div>
         </div>
 
-        <div className="lg:col-span-7">
+        <div className="lg:col-span-6">
           <TiltedCard
             maxTilt={6}
             data-cursor="EXPLORE"
