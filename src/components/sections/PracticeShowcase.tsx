@@ -311,7 +311,7 @@ export function PracticeShowcase() {
           />
         </div>
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 items-start gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {CERTIFICATIONS.map((cert) => {
             const isSelected = cert.id === selectedCertId;
             const isRevealed = isSelected || cert.id === hoveredCertId;
@@ -320,10 +320,10 @@ export function PracticeShowcase() {
                 key={cert.id}
                 maxTilt={6}
                 data-cursor="INSPECT"
-                className="h-full rounded-[12px]"
+                className="rounded-[12px]"
               >
                 <SpotlightCard
-                  className={`h-full rounded-[12px] border bg-black/60 transition-colors duration-300 ${
+                  className={`rounded-[12px] border bg-black/60 transition-colors duration-300 ${
                     isRevealed
                       ? 'border-accent/80 bg-[#343755]/25'
                       : 'border-[#4d4d4d] hover:border-white/45'
@@ -345,7 +345,7 @@ export function PracticeShowcase() {
                         prev === cert.id ? '' : cert.id,
                       )
                     }
-                    className="flex h-full min-h-[44px] w-full flex-col justify-between p-5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:p-6"
+                    className="flex min-h-[44px] w-full flex-col justify-between p-5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:p-6"
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2">
@@ -358,35 +358,23 @@ export function PracticeShowcase() {
                         </span>
                       </div>
 
-                      <div className="relative mt-4 min-h-[124px]">
-                        <div
-                          aria-hidden={isRevealed}
-                          className={`transition-[opacity,transform] duration-300 ease-out ${
-                            isRevealed
-                              ? 'pointer-events-none opacity-0 -translate-y-1'
-                              : 'opacity-100 translate-y-0'
-                          }`}
-                        >
-                          <h4 className="font-display text-xl font-bold uppercase leading-[1.02] tracking-[-0.01em] text-[#ffffff] md:text-2xl">
-                            {cert.title}
-                          </h4>
-                          <p className="mt-2 font-label text-[11px] uppercase tracking-[0.16em] text-[#999999]">
-                            {cert.issuer}
-                          </p>
-                        </div>
+                      <h4 className="mt-4 font-display text-xl font-bold uppercase leading-[1.02] tracking-[-0.01em] text-[#ffffff] md:text-2xl">
+                        {cert.title}
+                      </h4>
+                      <p className="mt-1.5 font-label text-[11px] uppercase tracking-[0.16em] text-[#999999]">
+                        {cert.issuer}
+                      </p>
 
-                        <div
-                          aria-hidden={!isRevealed}
-                          className={`absolute inset-0 flex flex-col justify-start transition-[opacity,transform] duration-300 ease-out ${
-                            isRevealed
-                              ? 'opacity-100 translate-y-0'
-                              : 'pointer-events-none opacity-0 translate-y-1'
-                          }`}
-                        >
-                          <p className="font-label text-[10px] font-semibold uppercase tracking-[0.18em] text-accent-soft">
-                            {cert.issuer}
-                          </p>
-                          <p className="mt-2 font-sans text-sm leading-relaxed text-[#e5e5e5]">
+                      <div
+                        aria-hidden={!isRevealed}
+                        className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+                          isRevealed
+                            ? 'grid-rows-[1fr] opacity-100'
+                            : 'grid-rows-[0fr] opacity-0'
+                        }`}
+                      >
+                        <div className="overflow-hidden">
+                          <p className="pt-3 font-sans text-sm leading-relaxed text-[#e5e5e5]">
                             {cert.summary}
                           </p>
                         </div>
