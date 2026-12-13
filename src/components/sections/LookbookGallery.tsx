@@ -241,11 +241,19 @@ export function LookbookGallery({
               'linear-gradient(to bottom, transparent 0%, black 7%, black 93%, transparent 100%)',
           }}
         >
+          {/* Dimmed theater backdrop to spotlight the glowing carousel cards */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -inset-y-12 inset-x-0 transition-all duration-700"
             style={{
-              background: `radial-gradient(ellipse 52% 46% at 50% 50%, ${activeAccent}1f 0%, transparent 72%)`,
+              background: `radial-gradient(ellipse 78% 66% at 50% 50%, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.45) 56%, transparent 100%)`,
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-y-12 inset-x-0 transition-all duration-700"
+            style={{
+              background: `radial-gradient(ellipse 46% 42% at 50% 50%, ${activeAccent}10 0%, transparent 70%)`,
             }}
           />
           <FlexCarousel

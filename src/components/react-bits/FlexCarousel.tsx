@@ -191,8 +191,12 @@ void main() {
   uv.x += uShift * (1.0 - scale.x) * 0.5;
   vec3 image = texture(tMap, uv).rgb;
   vec3 color = mix(uPlaceholder, image, uReady);
-  float alpha = mask * uAlpha;
-  fragColor = vec4(color * alpha, alpha);
+  float glowDist = max(sd, 0.0);
+  float halo = exp(-glowDist / 10.5) * smoothstep(20.0, 0.0, glowDist) * 0.48 * uReady;
+  vec3 glowColor = mix(uPlaceholder, vec3(1.0), 0.22);
+  float outAlpha = max(mask, halo) * uAlpha;
+  vec3 outRgb = color * mask + glowColor * halo * (1.0 - mask);
+  fragColor = vec4(outRgb * uAlpha, outAlpha);
 }
 `;
 
@@ -1162,8 +1166,8 @@ export function FlexCarousel({
           cardProgram.uniforms.uRect.value = [
             draw.x,
             draw.y,
-            draw.cw + 2,
-            draw.ch + 2,
+            draw.cw + 44,
+            draw.ch + 44,
           ];
           cardProgram.uniforms.uSize.value = [draw.cw, draw.ch];
           cardProgram.uniforms.uImage.value = slot.image;
