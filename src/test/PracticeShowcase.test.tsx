@@ -99,7 +99,7 @@ describe('PracticeShowcase (#practice)', () => {
     expect(screen.getByText(third.metric.value)).toBeInTheDocument();
   });
 
-  it('renders 6 Certifications & Training cards and reveals credential summary on hover without clicking', () => {
+  it('renders 6 always-visible Certifications & Training cards with interactive pin toggle', () => {
     renderPracticeShowcase();
 
     expect(
@@ -107,16 +107,14 @@ describe('PracticeShowcase (#practice)', () => {
     ).toBeInTheDocument();
 
     const secondCert = CERTIFICATIONS[1];
+    expect(screen.getByText(secondCert.summary)).toBeInTheDocument();
+
     const certButton = screen.getByRole('button', {
       name: new RegExp(secondCert.title, 'i'),
     });
-    expect(certButton).toHaveAttribute('aria-expanded', 'false');
+    expect(certButton).toHaveAttribute('aria-pressed', 'false');
 
-    fireEvent.mouseEnter(certButton);
-    expect(certButton).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByText(secondCert.summary)).toBeInTheDocument();
-
-    fireEvent.mouseLeave(certButton);
-    expect(certButton).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(certButton);
+    expect(certButton).toHaveAttribute('aria-pressed', 'true');
   });
 });

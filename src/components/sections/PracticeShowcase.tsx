@@ -311,27 +311,27 @@ export function PracticeShowcase() {
           />
         </div>
 
-        <div className="grid grid-cols-1 items-start gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {CERTIFICATIONS.map((cert) => {
             const isSelected = cert.id === selectedCertId;
-            const isRevealed = isSelected || cert.id === hoveredCertId;
+            const isActive = isSelected || cert.id === hoveredCertId;
             return (
               <TiltedCard
                 key={cert.id}
-                maxTilt={6}
+                maxTilt={7}
                 data-cursor="INSPECT"
-                className="rounded-[12px]"
+                className="h-full rounded-[12px]"
               >
                 <SpotlightCard
-                  className={`rounded-[12px] border bg-black/60 transition-colors duration-300 ${
-                    isRevealed
+                  className={`h-full rounded-[12px] border bg-black/60 transition-colors duration-300 ${
+                    isActive
                       ? 'border-accent/80 bg-[#343755]/25'
                       : 'border-[#4d4d4d] hover:border-white/45'
                   }`}
                 >
                   <button
                     type="button"
-                    aria-expanded={isRevealed}
+                    aria-pressed={isSelected}
                     onMouseEnter={() => setHoveredCertId(cert.id)}
                     onMouseLeave={() =>
                       setHoveredCertId((prev) => (prev === cert.id ? '' : prev))
@@ -345,13 +345,15 @@ export function PracticeShowcase() {
                         prev === cert.id ? '' : cert.id,
                       )
                     }
-                    className="flex min-h-[44px] w-full flex-col justify-between p-5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:p-6"
+                    className="flex h-full min-h-[44px] w-full flex-col justify-between p-5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:p-6"
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-label text-[11px] font-bold uppercase tracking-[0.2em] text-accent-soft">
-                          {cert.index}
-                        </span>
+                        <DecryptedText
+                          key={isActive ? `cert-idx-active-${cert.id}` : `cert-idx-${cert.id}`}
+                          text={`/${cert.index}`}
+                          className="font-label text-[11px] font-bold uppercase tracking-[0.2em] text-accent-soft"
+                        />
                         <span className="inline-flex items-center gap-1.5 rounded-[500px] border border-[#4d4d4d] bg-black/55 px-2.5 py-0.5 font-label text-[10px] font-semibold uppercase tracking-[0.14em] text-[#c6c6c6]">
                           <Award className="h-3 w-3 text-accent-soft" aria-hidden="true" />
                           <span>{cert.badge}</span>
@@ -365,30 +367,18 @@ export function PracticeShowcase() {
                         {cert.issuer}
                       </p>
 
-                      <div
-                        aria-hidden={!isRevealed}
-                        className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
-                          isRevealed
-                            ? 'grid-rows-[1fr] opacity-100'
-                            : 'grid-rows-[0fr] opacity-0'
-                        }`}
-                      >
-                        <div className="overflow-hidden">
-                          <p className="pt-3 font-sans text-sm leading-relaxed text-[#e5e5e5]">
-                            {cert.summary}
-                          </p>
-                        </div>
-                      </div>
+                      <p className="mt-3 font-sans text-sm leading-relaxed text-[#d4d4d4]">
+                        {cert.summary}
+                      </p>
                     </div>
 
-                    <div className="mt-4 flex flex-wrap gap-1.5 border-t border-[#4d4d4d]/70 pt-4">
+                    <div className="mt-5 flex flex-wrap gap-1.5 border-t border-[#4d4d4d]/70 pt-4">
                       {cert.skills.map((skill) => (
-                        <span
-                          key={skill}
-                          className="rounded-[500px] border border-[#4d4d4d] bg-black/50 px-2.5 py-0.5 font-label text-[10px] uppercase tracking-[0.12em] text-[#c6c6c6]"
-                        >
-                          {skill}
-                        </span>
+                        <Magnet key={skill} maxPull={5}>
+                          <span className="inline-flex items-center rounded-[500px] border border-[#4d4d4d] bg-black/50 px-2.5 py-0.5 font-label text-[10px] uppercase tracking-[0.12em] text-[#c6c6c6] transition-colors hover:border-accent/60 hover:text-[#ffffff]">
+                            {skill}
+                          </span>
+                        </Magnet>
                       ))}
                     </div>
                   </button>
