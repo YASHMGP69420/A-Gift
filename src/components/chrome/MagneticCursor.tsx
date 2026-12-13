@@ -149,6 +149,11 @@ export function MagneticCursor() {
     let lastX: number | null = null;
     let lastY: number | null = null;
     let restTimerId: number | null = null;
+    let moveRafId = 0;
+    let pendingX = 0;
+    let pendingY = 0;
+    let pendingTarget: Element | null = null;
+    let lastTargetEl: Element | null = null;
     let lastLabel = '';
     let lastInteractive = false;
 
@@ -160,6 +165,8 @@ export function MagneticCursor() {
     };
 
     const syncFromElement = (el: Element | null) => {
+      if (el === lastTargetEl) return;
+      lastTargetEl = el;
       const next = resolveCursorTarget(el);
       if (next.label !== lastLabel) {
         lastLabel = next.label;
@@ -174,20 +181,21 @@ export function MagneticCursor() {
       }
     };
 
-    const handlePointerMove = (event: PointerEvent) => {
+    const flushPointerMove = () => {
+      moveRafId = 0;
       if (containerEl && containerEl.style.opacity !== '1') {
         containerEl.style.opacity = '1';
       }
-      dotXTo?.(event.clientX);
-      dotYTo?.(event.clientY);
-      ringXTo?.(event.clientX);
-      ringYTo?.(event.clientY);
+      dotXTo?.(pendingX);
+      dotYTo?.(pendingY);
+      ringXTo?.(pendingX);
+      ringYTo?.(pendingY);
 
-      syncFromElement(event.target as Element | null);
+      syncFromElement(pendingTarget);
 
       if (lastX !== null && lastY !== null && !hasLabelRef.current && !isPressedRef.current) {
-        const dx = event.clientX - lastX;
-        const dy = event.clientY - lastY;
+        const dx = pendingX - lastX;
+        const dy = pendingY - lastY;
         const dist = Math.hypot(dx, dy);
 
         if (dist > 2) {
@@ -207,8 +215,17 @@ export function MagneticCursor() {
         }
       }
 
-      lastX = event.clientX;
-      lastY = event.clientY;
+      lastX = pendingX;
+      lastY = pendingY;
+    };
+
+    const handlePointerMove = (event: PointerEvent) => {
+      pendingX = event.clientX;
+      pendingY = event.clientY;
+      pendingTarget = event.target as Element | null;
+      if (!moveRafId) {
+        moveRafId = window.requestAnimationFrame(flushPointerMove);
+      }
     };
 
     const handlePointerOver = (event: PointerEvent) => {
@@ -253,6 +270,9 @@ export function MagneticCursor() {
       root.classList.remove('has-custom-cursor');
       if (restTimerId !== null) {
         window.clearTimeout(restTimerId);
+      }
+      if (moveRafId) {
+        window.cancelAnimationFrame(moveRafId);
       }
       if (dotEl) gsap.killTweensOf(dotEl);
       if (ringEl) gsap.killTweensOf(ringEl);

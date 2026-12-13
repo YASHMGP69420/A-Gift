@@ -89,13 +89,13 @@ export function MotionProvider({ children }: MotionProviderProps) {
       attachLenis(initialLenis);
     }
 
-    const update = (time: number) => {
+    const update = () => {
       const lenis = lenisRef.current?.lenis;
       if (!lenis) {
         return;
       }
       attachLenis(lenis);
-      lenis.raf(time * 1000);
+      lenis.raf(performance.now());
     };
 
     gsap.ticker.add(update);
