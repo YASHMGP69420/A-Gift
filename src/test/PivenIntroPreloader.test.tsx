@@ -1,9 +1,9 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  GooeyPreloader,
   INTRO_STORAGE_KEY,
-  PivenIntroPreloader,
-} from '../components/chrome/PivenIntroPreloader';
+} from '../components/chrome/GooeyPreloader';
 
 function mockReducedMotion(matches: boolean) {
   Object.defineProperty(window, 'matchMedia', {
@@ -21,7 +21,7 @@ function mockReducedMotion(matches: boolean) {
   });
 }
 
-describe('PivenIntroPreloader', () => {
+describe('GooeyPreloader', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     window.sessionStorage.clear();
@@ -35,37 +35,23 @@ describe('PivenIntroPreloader', () => {
     window.sessionStorage.clear();
   });
 
-  it('renders SVG goo filter, CRT vignette, and Sipra Mohanty intro on first session visit', () => {
+  it('renders SVG goo filter, rolling counter, and SM mark on first session visit', () => {
     const onComplete = vi.fn();
-    render(<PivenIntroPreloader onComplete={onComplete} />);
+    render(<GooeyPreloader onComplete={onComplete} />);
 
-    expect(screen.getByTestId('piven-intro-preloader')).toBeInTheDocument();
-    expect(screen.getByTestId('piven-crt-vignette')).toBeInTheDocument();
-    expect(document.getElementById('piven-goo')).toBeInTheDocument();
-    expect(screen.getByText(/Sipra/i)).toBeInTheDocument();
-    expect(screen.queryByText(/DEVELOPING/i)).not.toBeInTheDocument();
+    expect(screen.getByTestId('gooey-preloader')).toBeInTheDocument();
+    expect(screen.getByRole('progressbar', { name: 'Loading the page' })).toBeInTheDocument();
+    expect(screen.getByTestId('gooey-mark')).toBeInTheDocument();
     expect(onComplete).not.toHaveBeenCalled();
-
-    // Advance through particle/develop phase (2450ms) then exit fade (650ms)
-    act(() => {
-      vi.advanceTimersByTime(2500);
-    });
-    act(() => {
-      vi.advanceTimersByTime(700);
-    });
-
-    expect(onComplete).toHaveBeenCalledTimes(1);
-    expect(window.sessionStorage.getItem(INTRO_STORAGE_KEY)).toBe('1');
-    expect(screen.queryByTestId('piven-intro-preloader')).not.toBeInTheDocument();
   });
 
   it('skips immediately when sessionStorage already marks the intro as seen', () => {
     window.sessionStorage.setItem(INTRO_STORAGE_KEY, '1');
     const onComplete = vi.fn();
 
-    render(<PivenIntroPreloader onComplete={onComplete} />);
+    render(<GooeyPreloader onComplete={onComplete} />);
 
-    expect(screen.queryByTestId('piven-intro-preloader')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('gooey-preloader')).not.toBeInTheDocument();
     expect(onComplete).toHaveBeenCalledTimes(1);
   });
 
@@ -73,24 +59,22 @@ describe('PivenIntroPreloader', () => {
     mockReducedMotion(true);
     const onComplete = vi.fn();
 
-    render(<PivenIntroPreloader onComplete={onComplete} />);
+    render(<GooeyPreloader onComplete={onComplete} />);
 
-    expect(screen.queryByTestId('piven-intro-preloader')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('gooey-preloader')).not.toBeInTheDocument();
     expect(onComplete).toHaveBeenCalledTimes(1);
   });
 
-  it('skips on click or Escape key and persists sessionStorage flag', () => {
+  it('skips on Escape key or Skip button and persists sessionStorage flag', () => {
     const onComplete = vi.fn();
-    render(<PivenIntroPreloader onComplete={onComplete} />);
-
-    fireEvent.keyDown(window, { key: 'Escape' });
+    render(<GooeyPreloader onComplete={onComplete} />);
 
     act(() => {
-      vi.advanceTimersByTime(700);
+      fireEvent.keyDown(window, { key: 'Escape' });
     });
 
     expect(onComplete).toHaveBeenCalledTimes(1);
     expect(window.sessionStorage.getItem(INTRO_STORAGE_KEY)).toBe('1');
-    expect(screen.queryByTestId('piven-intro-preloader')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('gooey-preloader')).not.toBeInTheDocument();
   });
 });

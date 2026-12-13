@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { FilmGrainOverlay } from './components/chrome/FilmGrainOverlay';
 import { MagneticCursor } from './components/chrome/MagneticCursor';
-import { PivenIntroPreloader } from './components/chrome/PivenIntroPreloader';
+import { GooeyPreloader } from './components/chrome/GooeyPreloader';
 import { ScrollProgressHairline } from './components/chrome/ScrollProgressHairline';
 import { SilkBackground } from './components/chrome/SilkBackground';
 import { TopNav } from './components/chrome/TopNav';
@@ -168,7 +168,7 @@ function PortfolioShell() {
 
   return (
     <ClickSpark>
-      <PivenIntroPreloader
+      <GooeyPreloader
         onDeveloping={() => setIntroColorized(true)}
         onComplete={() => {
           setIntroColorized(true);
