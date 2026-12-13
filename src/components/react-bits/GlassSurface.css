@@ -4,6 +4,7 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  color-scheme: dark;
   transition: opacity 0.26s ease-out;
 }
 

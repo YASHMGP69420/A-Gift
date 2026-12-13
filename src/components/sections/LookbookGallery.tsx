@@ -126,14 +126,14 @@ export function LookbookGallery() {
               borderWidth={0.07}
               blur={10}
               opacity={0.92}
-              displace={0.4}
-              backgroundOpacity={0.08}
-              saturation={1.2}
+              displace={0.5}
+              backgroundOpacity={0.36}
+              saturation={1.25}
               distortionScale={-120}
               redOffset={0}
               greenOffset={8}
               blueOffset={16}
-              className="px-1 py-0.5"
+              className="border border-white/20 px-1 py-0.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
             >
               <div
                 role="group"

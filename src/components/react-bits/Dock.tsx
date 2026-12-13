@@ -69,10 +69,10 @@ function DockIconButton({
         onFocus={() => setHovered(true)}
         onBlur={() => setHovered(false)}
         style={{ width: size, height: size }}
-        className={`flex items-center justify-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-accent-soft ${
+        className={`flex items-center justify-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-accent-soft ${
           item.isActive
-            ? 'bg-white/20 text-[#ffffff] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.28)]'
-            : 'bg-transparent text-white/80 hover:bg-white/10 hover:text-[#ffffff]'
+            ? 'border-white/40 bg-white/25 text-[#ffffff] shadow-[0_0_16px_rgba(255,255,255,0.18)]'
+            : 'border-white/10 bg-white/8 text-white/90 hover:border-white/25 hover:bg-white/18 hover:text-[#ffffff]'
         }`}
       >
         {item.icon}
@@ -116,17 +116,17 @@ export function Dock({ items, className = '' }: DockProps) {
             height="auto"
             borderRadius={38}
             borderWidth={0.07}
-            blur={11}
+            blur={12}
             opacity={0.93}
-            displace={0.5}
-            backgroundOpacity={0.08}
-            saturation={1.25}
+            displace={0.65}
+            backgroundOpacity={0.48}
+            saturation={1.35}
             distortionScale={-180}
             redOffset={0}
             greenOffset={10}
             blueOffset={20}
             style={{ overflow: 'visible' }}
-            className="px-1.5 py-0.5 md:px-2.5 md:py-1"
+            className="border border-white/25 px-1.5 py-0.5 shadow-[0_12px_40px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.22)] md:px-2.5 md:py-1"
           >
             <div className="flex items-end gap-1.5 md:gap-2.5">
               {items.map((item) => (
