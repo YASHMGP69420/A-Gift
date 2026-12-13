@@ -175,10 +175,11 @@ export function GooeyPreloader({
     let exitTl: gsap.core.Timeline | null = null;
     let resizeTimer = 0;
 
-    function assetProgress(): number {
+    function assetProgress(elapsedSec: number): number {
+      if (elapsedSec >= cfgMinDuration * 1.8) return 1;
       if (typeof document === 'undefined') return 1;
       const imgs = Array.from(document.images).filter(
-        (img) => !container?.contains(img),
+        (img) => !container?.contains(img) && img.loading !== 'lazy',
       );
       if (!imgs.length) return 1;
       return imgs.filter((img) => img.complete).length / imgs.length;
@@ -384,15 +385,17 @@ export function GooeyPreloader({
       const now = performance.now();
       const dt = flow.t ? Math.min(0.05, (now - flow.t) / 1000) : 0;
       flow.t = now;
+      const elapsedSec = (now - startedAt) / 1000;
+      const assets = assetProgress(elapsedSec);
       const raw = Math.min(
         1,
-        (now - startedAt) / 1000 / (counterEnd() - 1 / FLOW_EASE),
-        assetProgress(),
+        elapsedSec / (counterEnd() - 1 / FLOW_EASE),
+        assets,
       );
       flow.v = flow.v + (raw - flow.v) * (1 - Math.exp(-dt * FLOW_EASE));
-      const frac = (now - startedAt) / 1000 / cfgMinDuration;
+      const frac = elapsedSec / cfgMinDuration;
       const due = STEP_AT.filter((at) => frac >= at).length;
-      const step = Math.min(due, Math.floor(assetProgress() * STEPS + 1e-6));
+      const step = Math.min(due, Math.floor(assets * STEPS + 1e-6));
       const want = step / STEPS;
       const settled = !follow || !follow.isActive();
       if (
