@@ -187,13 +187,26 @@ export function PracticeShowcase() {
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
-        <div className="lg:col-span-5 relative flex flex-col justify-between rounded-[12px] border border-white/12 bg-black/35 overflow-hidden">
+      <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12 lg:gap-10">
+        <div className="lg:col-span-5 relative min-h-[380px] sm:min-h-[420px] lg:min-h-[520px] flex items-center">
+          {/* Subtle accent radial glow behind the active wheel row */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 h-14 border-y border-accent/25 bg-accent/[0.06]"
+            className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 h-52 w-full rounded-full opacity-35"
+            style={{
+              background:
+                'radial-gradient(ellipse 75% 55% at 28% 50%, color-mix(in srgb, var(--accent-primary) 26%, transparent) 0%, transparent 72%)',
+            }}
           />
-          <div className="relative h-[320px] sm:h-[360px] lg:h-[420px] w-full">
+          <div
+            className="relative h-[380px] sm:h-[420px] lg:h-[520px] w-full"
+            style={{
+              WebkitMaskImage:
+                'linear-gradient(to bottom, transparent 0%, black 16%, black 84%, transparent 100%)',
+              maskImage:
+                'linear-gradient(to bottom, transparent 0%, black 16%, black 84%, transparent 100%)',
+            }}
+          >
             <OptionWheel
               ariaLabel="Creative disciplines"
               items={wheelItems}
@@ -203,28 +216,23 @@ export function PracticeShowcase() {
                 const chosen = PRACTICE_DISCIPLINES[idx];
                 if (chosen) handleSelectDiscipline(chosen.id);
               }}
-              textColor="#8c8c8c"
+              textColor="#808080"
               activeColor="#ffffff"
               side="left"
-              fontSize={2.35}
+              fontSize={2.75}
               spacing={1.55}
-              curve={1}
-              tilt={7}
-              blur={1.6}
-              fade={0.28}
-              minOpacity={0.14}
+              curve={1.15}
+              tilt={7.5}
+              blur={1.8}
+              fade={0.3}
+              minOpacity={0.12}
               smoothing={200}
-              inset={32}
+              inset={16}
               loop={false}
               draggable
+              className="!overflow-visible"
               itemClassName="font-display uppercase tracking-[-0.01em]"
             />
-          </div>
-          <div className="relative z-10 flex items-center justify-between border-t border-white/10 px-5 py-3 font-label text-[10px] uppercase tracking-[0.18em] text-[#9a9a9a]">
-            <span>Scroll, drag, or click to spin</span>
-            <span className="text-accent-soft">
-              {activeDiscipline.index} / {String(PRACTICE_DISCIPLINES.length).padStart(2, '0')}
-            </span>
           </div>
         </div>
 
