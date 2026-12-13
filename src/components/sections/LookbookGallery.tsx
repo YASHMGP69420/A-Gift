@@ -253,7 +253,7 @@ export function LookbookGallery({
             preset={preset}
             intro="rise"
             cardHeight={0.56}
-            gap={18}
+            gap={8}
             radius={10}
             squeeze={0.2}
             focusOnClick
