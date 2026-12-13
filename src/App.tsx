@@ -163,8 +163,12 @@ function PortfolioShell() {
     {
       id: 'birthday-mode',
       label: isBirthdayMode ? 'Regular Mode' : '01/07 Mode',
-      icon: <Sparkles className="h-4 w-4" aria-hidden="true" />,
-      isActive: isBirthdayMode,
+      icon: (
+        <Sparkles
+          className={`h-4 w-4 transition-colors ${isBirthdayMode ? 'text-[#f472b6]' : ''}`}
+          aria-hidden="true"
+        />
+      ),
       onClick: () => {
         const nextMode = isBirthdayMode ? 'regular' : 'birthday';
         if (nextMode === 'birthday') {

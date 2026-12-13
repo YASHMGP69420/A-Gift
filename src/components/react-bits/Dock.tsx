@@ -32,11 +32,7 @@ export function Dock({ items, className = '' }: DockProps) {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const controlledActive = items.findIndex((item) => item.isActive);
-  const activeIndex =
-    controlledActive >= 0
-      ? controlledActive
-      : Math.min(selectedIndex, Math.max(0, items.length - 1));
+  const activeIndex = Math.min(selectedIndex, Math.max(0, items.length - 1));
 
   const gooeyItems: GooeyNavItem[] = useMemo(
     () =>
@@ -88,8 +84,8 @@ export function Dock({ items, className = '' }: DockProps) {
               theme="dark"
               size="sm"
               frame={false}
-              particleCount={12}
-              spread={42}
+              particleCount={14}
+              spread={52}
               animationTime={520}
               gooeyness={0.55}
               wobble={0.55}

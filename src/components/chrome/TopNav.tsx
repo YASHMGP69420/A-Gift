@@ -100,7 +100,7 @@ export function TopNav({ introActive = false }: TopNavProps) {
           borderColor,
           contain: 'layout style',
         }}
-        className="pointer-events-auto relative flex items-center justify-between border px-3.5 backdrop-blur-md overflow-hidden will-change-[transform,width,height,border-radius] transition-[min-width] duration-300 ease-out md:px-6"
+        className="pointer-events-auto relative flex items-center justify-between border px-3.5 backdrop-blur-md overflow-visible will-change-[transform,width,height,border-radius] transition-[min-width] duration-300 ease-out md:px-6"
       >
         <motion.div
           style={{ width: leftSlotWidth, opacity: leftSlotOpacity }}
@@ -135,8 +135,8 @@ export function TopNav({ introActive = false }: TopNavProps) {
           frame={false}
           activeIndex={activeNavIndex}
           onChange={(idx) => setActiveNavIndex(idx)}
-          particleCount={12}
-          spread={44}
+          particleCount={14}
+          spread={52}
           animationTime={540}
           className="font-label text-[11px] md:text-xs font-normal md:font-medium uppercase tracking-[0.14em] [&_.gooey-nav__list]:flex-nowrap"
           itemClassName="!px-2.5 !py-1 md:!px-3.5"

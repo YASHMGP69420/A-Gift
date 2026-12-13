@@ -1034,7 +1034,13 @@ export const GooeyNav = ({
           | undefined,
         'data-cursor': item.dataCursor,
         onClick: (event: React.MouseEvent<HTMLElement>) => {
-          if (!item.href || item.href === '#') event.preventDefault();
+          if (
+            !item.href ||
+            item.href === '#' ||
+            (item.onClick && item.href.startsWith('#'))
+          ) {
+            event.preventDefault();
+          }
           select(index);
         },
       };

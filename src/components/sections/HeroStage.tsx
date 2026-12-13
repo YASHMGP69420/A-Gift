@@ -334,8 +334,8 @@ export function HeroStage({
                     frame={false}
                     activeIndex={activeLookIndex}
                     onChange={(idx) => selectLook(idx)}
-                    particleCount={12}
-                    spread={40}
+                    particleCount={15}
+                    spread={56}
                     animationTime={520}
                     gooeyness={0.55}
                     wobble={0.5}
