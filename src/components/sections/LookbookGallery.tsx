@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { Sparkles } from 'lucide-react';
+import { ArrowDown, Sparkles } from 'lucide-react';
+import { useOptionalMotion } from '../../context/MotionContext';
 import { useTheme } from '../../context/ThemeContext';
 import { GALLERY_ITEMS } from '../../data/gallery';
 import {
@@ -24,6 +25,8 @@ const PRESET_OPTIONS: ReadonlyArray<{
 
 export function LookbookGallery() {
   const { prefersReducedMotion, setAccentOverride } = useTheme();
+  const motionCtx = useOptionalMotion();
+  const lenis = motionCtx?.lenis ?? null;
 
   const [preset, setPreset] = useState<FlexCarouselPreset>('liquid');
   const [isInView, setIsInView] = useState(false);
@@ -32,6 +35,8 @@ export function LookbookGallery() {
   );
 
   const sectionRef = useRef<HTMLElement | null>(null);
+  const hasSnappedRef = useRef(false);
+  const skipSnapRef = useRef(false);
 
   const flexItems: FlexCarouselItem[] = useMemo(
     () =>
@@ -84,6 +89,71 @@ export function LookbookGallery() {
       setActiveAccent(nextColor);
     }
   }, []);
+
+  // Smoothly align the Lookbook section when scrolling pauses while partially in view
+  useEffect(() => {
+    if (prefersReducedMotion || typeof window === 'undefined') {
+      return;
+    }
+
+    let snapTimer = 0;
+
+    const checkSnap = () => {
+      const el = sectionRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+
+      if (rect.bottom <= 0 || rect.top >= vh) {
+        hasSnappedRef.current = false;
+        skipSnapRef.current = false;
+        return;
+      }
+
+      if (skipSnapRef.current || hasSnappedRef.current) {
+        return;
+      }
+
+      const inSnapBand =
+        rect.top > -rect.height * 0.42 &&
+        rect.top < vh * 0.56 &&
+        rect.bottom > vh * 0.36;
+
+      if (inSnapBand && Math.abs(rect.top) > 18) {
+        hasSnappedRef.current = true;
+        if (lenis) {
+          lenis.scrollTo(el, { offset: 0, duration: 0.65 });
+        } else {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+    };
+
+    const onScroll = () => {
+      window.clearTimeout(snapTimer);
+      snapTimer = window.setTimeout(checkSnap, 170);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.clearTimeout(snapTimer);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [lenis, prefersReducedMotion]);
+
+  const handleScrollPastLookbook = useCallback(() => {
+    skipSnapRef.current = true;
+    const nextTarget =
+      document.getElementById('projects') ??
+      (sectionRef.current?.nextElementSibling as HTMLElement | null);
+    if (!nextTarget) return;
+
+    if (lenis) {
+      lenis.scrollTo(nextTarget, { duration: 1.0 });
+    } else {
+      nextTarget.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [lenis]);
 
   return (
     <section
@@ -169,27 +239,27 @@ export function LookbookGallery() {
           </div>
         </div>
 
-        <div className="relative h-[82dvh] min-h-[540px] w-full overflow-hidden">
+        <div
+          className="relative h-[80dvh] min-h-[520px] w-full"
+          style={{
+            WebkitMaskImage:
+              'linear-gradient(to bottom, transparent 0%, black 7%, black 93%, transparent 100%)',
+            maskImage:
+              'linear-gradient(to bottom, transparent 0%, black 7%, black 93%, transparent 100%)',
+          }}
+        >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 transition-all duration-700"
+            className="pointer-events-none absolute -inset-y-12 inset-x-0 transition-all duration-700"
             style={{
-              background: `radial-gradient(ellipse 56% 50% at 50% 48%, ${activeAccent}24 0%, transparent 72%)`,
+              background: `radial-gradient(ellipse 52% 46% at 50% 50%, ${activeAccent}1f 0%, transparent 72%)`,
             }}
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 z-10 h-16 bg-gradient-to-b from-black/35 to-transparent"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-20 bg-gradient-to-t from-black/45 to-transparent"
           />
           <FlexCarousel
             items={flexItems}
             preset={preset}
             intro="rise"
-            cardHeight={0.66}
+            cardHeight={0.56}
             gap={18}
             radius={10}
             squeeze={0.2}
@@ -198,6 +268,37 @@ export function LookbookGallery() {
             captureWheel
             onChange={handleCarouselChange}
           />
+        </div>
+
+        <div className="pointer-events-none relative z-20 -mt-12 flex justify-end px-4 pb-2 md:-mt-14 md:px-8 lg:px-10">
+          <div className="pointer-events-auto">
+            <GlassSurface
+              width="fit-content"
+              height="auto"
+              borderRadius={999}
+              borderWidth={0.07}
+              blur={10}
+              opacity={0.92}
+              displace={0.45}
+              backgroundOpacity={0.44}
+              saturation={1.25}
+              distortionScale={-120}
+              redOffset={0}
+              greenOffset={8}
+              blueOffset={16}
+              className="border border-white/25 px-1 py-0.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
+            >
+              <button
+                type="button"
+                aria-label="Scroll past Lookbook to Selected Works"
+                onClick={handleScrollPastLookbook}
+                className="inline-flex min-h-[36px] items-center gap-2 rounded-[500px] px-3.5 py-1.5 font-label text-[10px] font-semibold uppercase tracking-[0.16em] text-white/90 transition-colors hover:text-[#ffffff]"
+              >
+                <span>Next · Selected Works</span>
+                <ArrowDown className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
+              </button>
+            </GlassSurface>
+          </div>
         </div>
       </div>
     </section>
