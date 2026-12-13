@@ -277,20 +277,26 @@ describe('Phase 4: BirthdayExperience & CandleSurprise (BDAY-01..04, MODE-03)', 
     expect(screen.getByText(BIRTHDAY_DATA.wishMessage)).toBeInTheDocument();
   });
 
-  it('BDAY-05: renders 4 candle blessings and seals a custom wish into the 01/07 Keepsake Wish Jar', () => {
-    window.localStorage.removeItem('sip_0107_wish_jar');
+  it('BDAY-05: renders birthday cake and reveals Happy Birthday, Sipra !! popup + 4 blessing cards after blowout (no wish jar)', () => {
     renderWithProviders(<CandleSurprise />);
 
-    const input = screen.getByLabelText(/Write your 01\/07 birthday wish/i);
-    fireEvent.change(input, {
-      target: { value: 'Wishing you endless joy and peace!' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: /Seal Wish/i }));
-
     expect(
-      screen.getByText('Wishing you endless joy and peace!'),
+      screen.getByRole('img', { name: /Two-tier birthday cake/i }),
     ).toBeInTheDocument();
+    expect(screen.queryByText(/Keepsake Wish Jar/i)).toBeNull();
+    expect(screen.queryByTestId('birthday-popup')).toBeNull();
+
+    const stage = screen.getByTestId('candle-stage');
+    fireEvent.pointerDown(stage, { pointerId: 3, clientX: 20 });
+    fireEvent.pointerMove(stage, { pointerId: 3, clientX: 160 });
+    fireEvent.pointerUp(stage, { pointerId: 3, clientX: 160 });
+
+    expect(screen.getByTestId('birthday-popup')).toHaveTextContent(
+      'Happy Birthday, Sipra !!',
+    );
+    for (const blessing of BIRTHDAY_DATA.candleBlessings) {
+      expect(screen.getByText(blessing.message)).toBeInTheDocument();
+    }
     expect(confettiMock).toHaveBeenCalledTimes(1);
-    window.localStorage.removeItem('sip_0107_wish_jar');
   });
 });

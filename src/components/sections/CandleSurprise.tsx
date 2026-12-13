@@ -3,7 +3,6 @@ import {
   useEffect,
   useRef,
   useState,
-  type FormEvent,
   type KeyboardEvent,
   type PointerEvent,
 } from 'react';
@@ -13,12 +12,10 @@ import {
   Mic,
   MicOff,
   RotateCcw,
-  Send,
   Sparkles,
   Volume2,
   VolumeX,
   Wind,
-  X,
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { BIRTHDAY_DATA } from '../../data/birthday';
@@ -33,53 +30,6 @@ import { DecryptedText } from '../react-bits/DecryptedText';
 import { Magnet } from '../react-bits/Magnet';
 import { ShinyText } from '../react-bits/ShinyText';
 import { SpotlightCard } from '../react-bits/SpotlightCard';
-
-interface SealedWish {
-  id: string;
-  text: string;
-  custom?: boolean;
-}
-
-const WISH_JAR_KEY = 'sip_0107_wish_jar';
-const STARTER_WISHES: readonly SealedWish[] = [
-  {
-    id: 'starter-1',
-    text: 'Here is to a year of fearless builds, peaceful mornings, and laughter that stays late.',
-  },
-  {
-    id: 'starter-2',
-    text: '01/07 — May every room you enter hold warmth and every door you knock on open wide.',
-  },
-];
-
-function readWishJar(): SealedWish[] {
-  if (typeof window === 'undefined') return [...STARTER_WISHES];
-  try {
-    const raw = window.localStorage.getItem(WISH_JAR_KEY);
-    if (!raw) return [...STARTER_WISHES];
-    const parsed = JSON.parse(raw) as unknown;
-    if (!Array.isArray(parsed) || parsed.length === 0) {
-      return [...STARTER_WISHES];
-    }
-    return parsed.filter(
-      (item): item is SealedWish =>
-        Boolean(item) &&
-        typeof (item as SealedWish).id === 'string' &&
-        typeof (item as SealedWish).text === 'string',
-    );
-  } catch {
-    return [...STARTER_WISHES];
-  }
-}
-
-function writeWishJar(wishes: SealedWish[]): void {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(WISH_JAR_KEY, JSON.stringify(wishes));
-  } catch {
-    // ignore storage errors
-  }
-}
 
 interface TaperConfig {
   id: string;
@@ -123,8 +73,6 @@ export function CandleSurprise() {
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [micActive, setMicActive] = useState(false);
   const [micStatus, setMicStatus] = useState<string | null>(null);
-  const [wishDraft, setWishDraft] = useState('');
-  const [wishJar, setWishJar] = useState<SealedWish[]>(readWishJar);
   const [isInView, setIsInView] = useState(true);
 
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -365,32 +313,6 @@ export function CandleSurprise() {
     }
   };
 
-  const handleSealWish = (event: FormEvent) => {
-    event.preventDefault();
-    const trimmed = wishDraft.trim();
-    if (!trimmed) return;
-    const nextWish: SealedWish = {
-      id: `wish-${Date.now()}`,
-      text: trimmed,
-      custom: true,
-    };
-    const nextJar = [nextWish, ...wishJar].slice(0, 8);
-    setWishJar(nextJar);
-    writeWishJar(nextJar);
-    setWishDraft('');
-    fireEditorialConfetti(
-      activeLook?.palette ?? DEFAULT_PALETTE,
-      prefersReducedMotion,
-      'wish',
-    );
-  };
-
-  const handleRemoveWish = (id: string) => {
-    const nextJar = wishJar.filter((w) => w.id !== id);
-    setWishJar(nextJar.length > 0 ? nextJar : [...STARTER_WISHES]);
-    writeWishJar(nextJar);
-  };
-
   const handleToggleSound = () => {
     const next = !soundEnabled;
     setSoundEnabled(next);
@@ -567,206 +489,94 @@ export function CandleSurprise() {
       style={{ contain: 'layout style' }}
       className="relative mx-auto max-w-[1440px] px-5 py-12 md:px-10 md:py-16 lg:px-14 text-[#ffffff] border-b border-[#4d4d4d]"
     >
-      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
-        <div className="lg:col-span-5 text-left space-y-6">
-          <div>
-            <ShinyText
-              text={BIRTHDAY_DATA.wishEyebrow}
-              className="font-label text-xs font-semibold uppercase tracking-[0.2em]"
-            />
-            <h2 className="mt-3 font-display text-[clamp(36px,4.5vw,68px)] leading-[1.02] font-bold uppercase text-[#ffffff]">
-              Make a Wish
-            </h2>
-            <p className="mt-3 font-serif text-[16px] leading-[1.88] text-[#d4d4d4]">
-              Press and hold, swipe across the flames, blow into your mic, or use the
-              button below—each candle unlocks a 01/07 blessing for you.
-            </p>
-          </div>
+      {/* Centered Header */}
+      <div className="mx-auto max-w-2xl text-center">
+        <ShinyText
+          text={BIRTHDAY_DATA.wishEyebrow}
+          className="font-label text-xs font-semibold uppercase tracking-[0.2em]"
+        />
+        <h2 className="mt-3 font-display text-[clamp(40px,5.5vw,76px)] leading-[0.98] font-bold uppercase text-[#ffffff]">
+          Make a Wish
+        </h2>
+        <p className="mt-3 font-serif text-[16px] leading-[1.8] text-[#d4d4d4]">
+          Press and hold on the cake, swipe across the flames, blow into your mic,
+          or use the button below to blow out all four candles.
+        </p>
+      </div>
 
-          {/* 4 Candle Blessings Constellation */}
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            {TAPERS.map((taper, idx) => {
-              const unlocked = isExtinguished || breathProgress >= taper.threshold;
-              const blessing = BIRTHDAY_DATA.candleBlessings[idx];
-              if (!blessing) return null;
-              return (
-                <div
-                  key={taper.id}
-                  className={`rounded-[10px] border p-3.5 transition-all duration-300 ${
-                    unlocked
-                      ? 'border-[#FDA4AF]/60 bg-gradient-to-br from-[#F3E5AB]/10 via-[#FDA4AF]/10 to-black/60 shadow-[0_8px_24px_-8px_rgba(253,164,175,0.3)]'
-                      : 'border-[#4d4d4d]/70 bg-black/40 opacity-65'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-label text-[10px] font-bold uppercase tracking-[0.18em] text-[#F3E5AB]">
-                      {blessing.index} · {blessing.label}
-                    </span>
-                    <Heart
-                      className={`h-3.5 w-3.5 transition-colors ${
-                        unlocked
-                          ? 'fill-[#FDA4AF] text-[#FDA4AF]'
-                          : 'text-[#808080]'
-                      }`}
-                      aria-hidden="true"
-                    />
-                  </div>
-                  <p className="mt-1.5 font-sans text-xs leading-relaxed text-[#e5e5e5]">
-                    {unlocked
-                      ? blessing.message
-                      : 'Blow out this candle to reveal its 01/07 blessing.'}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Universal Accessible Controls & Wish Reveal */}
-          <div className="flex flex-col items-start gap-5">
-            <div className="flex flex-wrap items-center gap-3">
-              {!isExtinguished && (
-                <button
-                  type="button"
-                  onClick={startAccessibleSweep}
-                  onKeyDown={handleBlowButtonKeyDown}
-                  aria-pressed={isHolding}
-                  className="min-h-[44px] inline-flex items-center gap-2.5 rounded-[500px] bg-[#343755] hover:bg-accent px-[18px] py-[8px] font-label text-[14px] font-bold uppercase tracking-[0.1em] text-[#ffffff] transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                >
-                  <Wind className="h-4 w-4 text-[#ffffff]" aria-hidden="true" />
-                  <span>Hold or Press to Blow Out Candles</span>
-                </button>
-              )}
-
-              {!isExtinguished && (
-                <button
-                  type="button"
-                  onClick={handleToggleMic}
-                  aria-pressed={micActive}
-                  className={`min-h-[44px] inline-flex items-center gap-2 rounded-[500px] border px-4 py-2 font-label text-[11px] font-normal uppercase tracking-[0.14em] transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                    micActive
-                      ? 'border-[#FDA4AF] bg-[#FDA4AF]/15 text-[#ffffff]'
-                      : 'border-[#4d4d4d] bg-black/50 text-[#c6c6c6] hover:border-accent hover:text-[#ffffff]'
-                  }`}
-                >
-                  {micActive ? (
-                    <Mic className="h-3.5 w-3.5 text-[#FDA4AF]" aria-hidden="true" />
-                  ) : (
-                    <MicOff className="h-3.5 w-3.5 text-[#c6c6c6]" aria-hidden="true" />
-                  )}
-                  <span>{micActive ? 'Listening… Blow!' : 'Blow via Mic'}</span>
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={handleToggleSound}
-                aria-pressed={soundEnabled}
-                aria-label={soundEnabled ? 'Mute birthday chime' : 'Enable birthday chime'}
-                className="min-h-[44px] inline-flex items-center gap-2 rounded-[500px] border border-[#4d4d4d] bg-black/50 px-4 py-2 font-label text-[11px] font-normal uppercase tracking-[0.14em] text-[#c6c6c6] hover:border-accent hover:text-[#ffffff] transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              >
-                {soundEnabled ? (
-                  <Volume2 className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
-                ) : (
-                  <VolumeX className="h-3.5 w-3.5 text-[#c6c6c6]" aria-hidden="true" />
-                )}
-                <span>{soundEnabled ? 'Chime: On' : 'Chime: Off'}</span>
-              </button>
-            </div>
-
-            {micStatus && (
-              <p role="status" className="font-sans text-xs text-[#FDA4AF]">
-                {micStatus}
-              </p>
-            )}
-
-            <div aria-live="polite" className="w-full">
-              {isExtinguished && (
-                <SpotlightCard
-                  spotlightColor="rgba(253, 164, 175, 0.22)"
-                  className="rounded-[12px] border border-[#F3E5AB]/45 bg-gradient-to-br from-[#F3E5AB]/10 via-black/80 to-[#FDA4AF]/10"
-                >
-                  <div
-                    data-testid="wish-reveal"
-                    className="px-[28px] py-8 text-left"
-                  >
-                    <div className="inline-flex items-center gap-2 font-label text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F3E5AB]">
-                      <Sparkles className="h-3.5 w-3.5 text-[#FDA4AF]" aria-hidden="true" />
-                      <DecryptedText text={BIRTHDAY_DATA.editionBadge} />
-                    </div>
-                    <h3 className="mt-3 font-display text-2xl md:text-3xl font-bold uppercase text-[#ffffff]">
-                      {BIRTHDAY_DATA.wishTitle}
-                    </h3>
-                    <p className="mt-3 max-w-xl font-serif text-[16px] leading-[1.88] text-[#e5e5e5]">
-                      {BIRTHDAY_DATA.wishMessage}
-                    </p>
-
-                    <div className="mt-6 flex justify-start">
-                      <Magnet>
-                        <button
-                          type="button"
-                          onClick={handleRelight}
-                          className="min-h-[44px] inline-flex items-center gap-2.5 rounded-[500px] bg-[#343755] hover:bg-accent px-[18px] py-[8px] font-label text-[14px] font-bold uppercase tracking-[0.1em] text-[#ffffff] transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                        >
-                          <RotateCcw className="h-3.5 w-3.5 text-[#ffffff]" aria-hidden="true" />
-                          <span>{BIRTHDAY_DATA.relightLabel}</span>
-                        </button>
-                      </Magnet>
-                    </div>
-                  </div>
-                </SpotlightCard>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Dark Frosted Architectural Plinth */}
-        <div className="lg:col-span-7">
+      {/* Centered Cake & Candles Stage */}
+      <div className="mx-auto mt-10 max-w-4xl">
+        <div
+          ref={stageBoxRef}
+          data-testid="candle-stage"
+          data-cursor="BLOW"
+          onPointerDown={handleStagePointerDown}
+          onPointerMove={handleStagePointerMove}
+          onPointerUp={handleStagePointerRelease}
+          onPointerCancel={handleStagePointerRelease}
+          onPointerLeave={handleStagePointerLeave}
+          className="relative touch-pan-y select-none overflow-hidden rounded-[16px] border border-[#4d4d4d] bg-black/70 px-5 sm:px-10 pt-10 pb-8 md:pt-12 md:pb-10"
+        >
+          {/* Ambient Portal Ring Glow */}
           <div
-            ref={stageBoxRef}
-            data-testid="candle-stage"
-            data-cursor="BLOW"
-            onPointerDown={handleStagePointerDown}
-            onPointerMove={handleStagePointerMove}
-            onPointerUp={handleStagePointerRelease}
-            onPointerCancel={handleStagePointerRelease}
-            onPointerLeave={handleStagePointerLeave}
-            className="relative touch-pan-y select-none overflow-hidden rounded-[12px] border border-[#4d4d4d] bg-black/70 px-6 sm:px-10 pt-14 pb-8 md:pt-16 md:pb-10"
-          >
-            {/* 01/07 Dusk Violet + Champagne Portal Ring Glow (Spike 002) */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#343755]/45 transition-transform duration-700"
-              style={{
-                boxShadow: isExtinguished
-                  ? '0 0 60px rgba(201,169,110,0.28), inset 0 0 40px rgba(52,55,85,0.4)'
-                  : '0 0 36px rgba(52,55,85,0.25)',
-                transform: `translate(-50%, -50%) scale(${isExtinguished ? 1.12 : 1})`,
-              }}
-            />
+            aria-hidden="true"
+            className="pointer-events-none absolute left-1/2 top-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#343755]/45 transition-transform duration-700"
+            style={{
+              boxShadow: isExtinguished
+                ? '0 0 80px rgba(253,164,175,0.32), inset 0 0 50px rgba(243,229,171,0.22)'
+                : '0 0 42px rgba(52,55,85,0.3)',
+              transform: `translate(-50%, -50%) scale(${isExtinguished ? 1.18 : 1})`,
+            }}
+          />
 
-            {/* 60fps Canvas Ember & Smoke Overlay (Spike 001) */}
-            {!prefersReducedMotion && (
-              <canvas
-                ref={emberCanvasRef}
-                aria-hidden="true"
-                data-testid="candle-ember-canvas"
-                className="pointer-events-none absolute inset-0 z-20 h-full w-full"
-              />
-            )}
-            <div
+          {/* 60fps Canvas Ember & Smoke Overlay */}
+          {!prefersReducedMotion && (
+            <canvas
+              ref={emberCanvasRef}
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-10 top-6 h-32 rounded-full opacity-25 blur-2xl transition-opacity duration-500"
-              style={{
-                background:
-                  'radial-gradient(circle, rgba(243,229,171,0.55) 0%, rgba(201,169,110,0.12) 55%, transparent 75%)',
-                opacity: isExtinguished ? 0 : 0.2 + (litCount / TAPERS.length) * 0.25,
-              }}
+              data-testid="candle-ember-canvas"
+              className="pointer-events-none absolute inset-0 z-20 h-full w-full"
             />
+          )}
 
-            <div className="relative z-10 flex items-end justify-center gap-8 sm:gap-12 md:gap-16">
+          {/* Warm Candlelight Halo */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-12 top-4 h-36 rounded-full blur-2xl transition-opacity duration-500"
+            style={{
+              background:
+                'radial-gradient(circle, rgba(243,229,171,0.55) 0%, rgba(253,164,175,0.16) 55%, transparent 75%)',
+              opacity: isExtinguished ? 0 : 0.22 + (litCount / TAPERS.length) * 0.28,
+            }}
+          />
+
+          {/* Celebratory Pop-up Banner on Blowout */}
+          {isExtinguished && (
+            <motion.div
+              data-testid="birthday-popup"
+              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.86, y: -12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{
+                type: 'spring',
+                stiffness: 260,
+                damping: 20,
+                duration: prefersReducedMotion ? 0 : undefined,
+              }}
+              className="relative z-30 mx-auto mb-6 max-w-xl rounded-[500px] border border-[#F3E5AB]/55 bg-gradient-to-r from-[#343755]/85 via-black/80 to-[#FDA4AF]/25 px-6 py-3 text-center shadow-[0_16px_48px_rgba(253,164,175,0.25)] backdrop-blur-md"
+            >
+              <p className="font-display text-[clamp(26px,4vw,44px)] font-black uppercase tracking-[0.02em] text-[#ffffff]">
+                Happy Birthday, Sipra !!
+              </p>
+            </motion.div>
+          )}
+
+          {/* 4 Candles Sitting Directly on Top of the 2-Tier Cake */}
+          <div className="relative z-10 flex flex-col items-center">
+            <div className="-mb-2 flex items-end justify-center gap-5 sm:gap-8 md:gap-10">
               {TAPERS.map((taper, idx) => {
                 const isLit = !isExtinguished && breathProgress < taper.threshold;
-                const svgHeight = taper.height + 72;
+                const candleH = Math.round(taper.height * 0.62);
+                const svgHeight = candleH + 70;
 
                 return (
                   <div
@@ -777,7 +587,7 @@ export function CandleSurprise() {
                     className="flex flex-col items-center"
                   >
                     <svg
-                      width="48"
+                      width="44"
                       height={svgHeight}
                       viewBox={`0 0 48 ${svgHeight}`}
                       className="overflow-visible"
@@ -803,7 +613,6 @@ export function CandleSurprise() {
                         </radialGradient>
                       </defs>
 
-                      {/* Rising smoke & ember wisp when extinguished */}
                       {!isLit && (
                         <motion.g
                           data-testid={`${taper.id}-smoke`}
@@ -838,7 +647,6 @@ export function CandleSurprise() {
                         </motion.g>
                       )}
 
-                      {/* Architectural flame */}
                       {isLit && (
                         <g
                           style={{
@@ -881,7 +689,6 @@ export function CandleSurprise() {
                         </g>
                       )}
 
-                      {/* Wick */}
                       <line
                         x1="24"
                         y1="53"
@@ -892,25 +699,23 @@ export function CandleSurprise() {
                         strokeLinecap="round"
                       />
 
-                      {/* Minimalist cylindrical wax taper */}
                       <rect
-                        x="15"
+                        x="16"
                         y="62"
-                        width="18"
-                        height={taper.height}
+                        width="16"
+                        height={candleH}
                         rx="2"
                         fill={`url(#wax-${taper.id})`}
                       />
 
-                      {/* Hairline metallic collar */}
                       <rect
-                        x="13"
-                        y={62 + taper.height - 6}
-                        width="22"
-                        height="6"
+                        x="14"
+                        y={62 + candleH - 5}
+                        width="20"
+                        height="5"
                         rx="1"
-                        fill="rgba(201, 169, 110, 0.45)"
-                        stroke="rgba(250, 248, 245, 0.24)"
+                        fill="rgba(201, 169, 110, 0.55)"
+                        stroke="rgba(250, 248, 245, 0.25)"
                         strokeWidth="0.75"
                       />
                     </svg>
@@ -919,103 +724,214 @@ export function CandleSurprise() {
               })}
             </div>
 
-            {/* Plinth horizon line */}
-            <div
-              aria-hidden="true"
-              className="mx-auto mt-1 h-[1px] w-full max-w-xl bg-gradient-to-r from-transparent via-[rgba(243,229,171,0.45)] to-transparent"
-            />
+            {/* 2-Tier Editorial Birthday Cake */}
+            <svg
+              viewBox="0 0 420 190"
+              className="w-full max-w-[380px] h-auto drop-shadow-[0_18px_36px_rgba(0,0,0,0.65)]"
+              role="img"
+              aria-label="Two-tier birthday cake with frosting and candles"
+            >
+              <defs>
+                <linearGradient id="cake-top-tier" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stopColor="#3E2A35" />
+                  <stop offset="50%" stopColor="#5B3D4B" />
+                  <stop offset="100%" stopColor="#32202B" />
+                </linearGradient>
+                <linearGradient id="cake-bottom-tier" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stopColor="#2A1E28" />
+                  <stop offset="50%" stopColor="#463041" />
+                  <stop offset="100%" stopColor="#211720" />
+                </linearGradient>
+                <linearGradient id="cake-frosting" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#FFF6EE" />
+                  <stop offset="100%" stopColor="#FDA4AF" />
+                </linearGradient>
+                <linearGradient id="cake-stand" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stopColor="#8E744B" />
+                  <stop offset="50%" stopColor="#F3E5AB" />
+                  <stop offset="100%" stopColor="#8E744B" />
+                </linearGradient>
+              </defs>
 
-            {/* Breath Progress Meter */}
-            <div className="mt-6">
-              <div className="flex items-center justify-between font-label text-[11px] uppercase tracking-[0.18em] text-ink/70">
-                <span>{isExtinguished ? 'Wish Sealed' : 'Breath Meter'}</span>
-                <span>{Math.round(breathProgress)}%</span>
-              </div>
+              {/* Top Tier Body */}
+              <rect x="105" y="16" width="210" height="62" rx="12" fill="url(#cake-top-tier)" stroke="rgba(253,164,175,0.28)" strokeWidth="1" />
+              {/* Top Tier Frosting & Drips */}
+              <path
+                d="M105 26 C105 18, 113 14, 121 14 L299 14 C307 14, 315 18, 315 26 L315 36 C305 36, 303 48, 295 48 C287 48, 286 35, 276 35 C266 35, 265 54, 255 54 C245 54, 244 37, 232 37 C220 37, 218 50, 208 50 C198 50, 196 36, 184 36 C172 36, 170 53, 160 53 C150 53, 148 37, 136 37 C126 37, 122 46, 114 46 C108 46, 105 40, 105 36 Z"
+                fill="url(#cake-frosting)"
+              />
+
+              {/* Bottom Tier Body */}
+              <rect x="65" y="76" width="290" height="72" rx="14" fill="url(#cake-bottom-tier)" stroke="rgba(243,229,171,0.25)" strokeWidth="1" />
+              {/* Bottom Tier Frosting & Drips */}
+              <path
+                d="M65 86 C65 78, 74 74, 83 74 L337 74 C346 74, 355 78, 355 86 L355 96 C344 96, 341 112, 331 112 C321 112, 319 95, 307 95 C295 95, 292 118, 280 118 C268 118, 266 96, 252 96 C238 96, 236 112, 224 112 C212 112, 208 95, 194 95 C180 95, 177 116, 165 116 C153 116, 149 96, 135 96 C121 96, 117 110, 105 110 C95 110, 91 96, 80 96 C72 96, 65 94, 65 86 Z"
+                fill="url(#cake-frosting)"
+                opacity="0.94"
+              />
+
+              {/* Subtle Champagne Pearl Dots */}
+              {[100, 140, 180, 210, 240, 280, 320].map((cx) => (
+                <circle key={cx} cx={cx} cy="136" r="3" fill="#F3E5AB" opacity="0.85" />
+              ))}
+
+              {/* Cake Stand Plate & Pedestal */}
+              <rect x="42" y="148" width="336" height="8" rx="4" fill="url(#cake-stand)" />
+              <path d="M178 156 L242 156 L254 176 L166 176 Z" fill="#2B2226" stroke="rgba(243,229,171,0.35)" strokeWidth="1" />
+              <rect x="142" y="176" width="136" height="8" rx="4" fill="url(#cake-stand)" />
+            </svg>
+          </div>
+
+          {/* Breath Progress Meter */}
+          <div className="mx-auto mt-4 max-w-xl">
+            <div className="flex items-center justify-between font-label text-[11px] uppercase tracking-[0.18em] text-ink/75">
+              <span>
+                {isExtinguished
+                  ? 'All Candles Blown Out!'
+                  : `Breath Meter · ${litCount} of ${TAPERS.length} Lit`}
+              </span>
+              <span>{Math.round(breathProgress)}%</span>
+            </div>
+            <div
+              role="progressbar"
+              aria-label="Breath progress"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(breathProgress)}
+              className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[rgba(250,248,245,0.12)]"
+            >
               <div
-                role="progressbar"
-                aria-label="Breath progress"
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={Math.round(breathProgress)}
-                className="mt-2 h-1.5 w-full overflow-hidden bg-[rgba(250,248,245,0.12)]"
-              >
-                <div
-                  className="h-full bg-accent-soft transition-[width] duration-75"
-                  style={{ width: `${clamp(breathProgress, 0, 100)}%` }}
-                />
-              </div>
+                className="h-full bg-accent-soft transition-[width] duration-75"
+                style={{ width: `${clamp(breathProgress, 0, 100)}%` }}
+              />
             </div>
           </div>
 
-          {/* 01/07 Keepsake Wish Jar */}
-          <SpotlightCard
-            spotlightColor="rgba(243, 229, 171, 0.16)"
-            className="mt-6 rounded-[12px] border border-[#4d4d4d] bg-black/65 p-5 md:p-6"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="inline-flex items-center gap-2">
-                <Heart className="h-3.5 w-3.5 fill-[#FDA4AF] text-[#FDA4AF]" aria-hidden="true" />
-                <span className="font-label text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F3E5AB]">
-                  01/07 Keepsake Wish Jar
-                </span>
-              </div>
-              <span className="font-label text-[10px] uppercase tracking-[0.16em] text-[#808080]">
-                {String(wishJar.length).padStart(2, '0')} Sealed
-              </span>
-            </div>
-
-            <form
-              onSubmit={handleSealWish}
-              className="mt-4 flex flex-col gap-2.5 sm:flex-row"
-            >
-              <label htmlFor="sip-wish-input" className="sr-only">
-                Write your 01/07 birthday wish
-              </label>
-              <input
-                id="sip-wish-input"
-                type="text"
-                value={wishDraft}
-                onChange={(e) => setWishDraft(e.target.value)}
-                maxLength={160}
-                placeholder="Write a 01/07 wish for yourself or Sipra..."
-                className="min-h-[44px] flex-1 rounded-[500px] border border-[#4d4d4d] bg-black/70 px-4 text-sm text-[#ffffff] placeholder:text-[#808080] focus:border-[#F3E5AB] focus:outline-none"
-              />
-              <button
-                type="submit"
-                className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-[500px] bg-[#343755] px-5 py-2 font-label text-xs font-bold uppercase tracking-[0.14em] text-[#ffffff] transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-accent"
-              >
-                <Send className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Seal Wish</span>
-              </button>
-            </form>
-
-            <ul
-              data-testid="wish-jar-list"
-              className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2"
-            >
-              {wishJar.map((item) => (
-                <li
-                  key={item.id}
-                  className="group flex items-start justify-between gap-2 rounded-[10px] border border-[#4d4d4d]/75 bg-black/50 px-3.5 py-3"
+          {/* Interactive Controls */}
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            {!isExtinguished ? (
+              <>
+                <button
+                  type="button"
+                  onClick={startAccessibleSweep}
+                  onKeyDown={handleBlowButtonKeyDown}
+                  aria-pressed={isHolding}
+                  className="min-h-[44px] inline-flex items-center gap-2.5 rounded-[500px] bg-[#343755] hover:bg-accent px-[20px] py-[10px] font-label text-[13px] font-bold uppercase tracking-[0.1em] text-[#ffffff] transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
-                  <p className="font-sans text-xs leading-relaxed text-[#e5e5e5]">
-                    {item.text}
-                  </p>
-                  {item.custom && (
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveWish(item.id)}
-                      aria-label="Remove sealed wish"
-                      className="shrink-0 rounded-full p-1 text-[#808080] transition-colors hover:text-[#ffffff]"
-                    >
-                      <X className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
+                  <Wind className="h-4 w-4 text-[#ffffff]" aria-hidden="true" />
+                  <span>Hold or Press to Blow Out Candles</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleToggleMic}
+                  aria-pressed={micActive}
+                  className={`min-h-[44px] inline-flex items-center gap-2 rounded-[500px] border px-4 py-2 font-label text-[11px] font-normal uppercase tracking-[0.14em] transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                    micActive
+                      ? 'border-[#FDA4AF] bg-[#FDA4AF]/15 text-[#ffffff]'
+                      : 'border-[#4d4d4d] bg-black/50 text-[#c6c6c6] hover:border-accent hover:text-[#ffffff]'
+                  }`}
+                >
+                  {micActive ? (
+                    <Mic className="h-3.5 w-3.5 text-[#FDA4AF]" aria-hidden="true" />
+                  ) : (
+                    <MicOff className="h-3.5 w-3.5 text-[#c6c6c6]" aria-hidden="true" />
                   )}
-                </li>
-              ))}
-            </ul>
-          </SpotlightCard>
+                  <span>{micActive ? 'Listening… Blow!' : 'Blow via Mic'}</span>
+                </button>
+              </>
+            ) : (
+              <Magnet>
+                <button
+                  type="button"
+                  onClick={handleRelight}
+                  className="min-h-[44px] inline-flex items-center gap-2.5 rounded-[500px] bg-[#343755] hover:bg-accent px-[20px] py-[10px] font-label text-[13px] font-bold uppercase tracking-[0.1em] text-[#ffffff] transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  <RotateCcw className="h-4 w-4 text-[#ffffff]" aria-hidden="true" />
+                  <span>{BIRTHDAY_DATA.relightLabel}</span>
+                </button>
+              </Magnet>
+            )}
+
+            <button
+              type="button"
+              onClick={handleToggleSound}
+              aria-pressed={soundEnabled}
+              aria-label={soundEnabled ? 'Mute birthday chime' : 'Enable birthday chime'}
+              className="min-h-[44px] inline-flex items-center gap-2 rounded-[500px] border border-[#4d4d4d] bg-black/50 px-4 py-2 font-label text-[11px] font-normal uppercase tracking-[0.14em] text-[#c6c6c6] hover:border-accent hover:text-[#ffffff] transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              {soundEnabled ? (
+                <Volume2 className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
+              ) : (
+                <VolumeX className="h-3.5 w-3.5 text-[#c6c6c6]" aria-hidden="true" />
+              )}
+              <span>{soundEnabled ? 'Chime: On' : 'Chime: Off'}</span>
+            </button>
+          </div>
+
+          {micStatus && (
+            <p role="status" className="mt-3 text-center font-sans text-xs text-[#FDA4AF]">
+              {micStatus}
+            </p>
+          )}
         </div>
+
+        {/* Post-Blowout Wish Reveal + 4 Written Blessing Cards */}
+        {isExtinguished && (
+          <motion.div
+            data-testid="wish-reveal"
+            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-8 space-y-6"
+          >
+              <SpotlightCard
+                spotlightColor="rgba(253, 164, 175, 0.22)"
+                className="rounded-[14px] border border-[#F3E5AB]/45 bg-gradient-to-br from-[#F3E5AB]/10 via-black/80 to-[#FDA4AF]/10 px-6 py-7 md:px-10 md:py-8 text-center"
+              >
+                <div className="inline-flex items-center gap-2 font-label text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F3E5AB]">
+                  <Sparkles className="h-3.5 w-3.5 text-[#FDA4AF]" aria-hidden="true" />
+                  <DecryptedText text={BIRTHDAY_DATA.editionBadge} />
+                </div>
+                <h3 className="mt-3 font-display text-2xl md:text-4xl font-bold uppercase text-[#ffffff]">
+                  {BIRTHDAY_DATA.wishTitle}
+                </h3>
+                <p className="mx-auto mt-3 max-w-2xl font-serif text-[16px] leading-[1.85] text-[#e5e5e5]">
+                  {BIRTHDAY_DATA.wishMessage}
+                </p>
+              </SpotlightCard>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {BIRTHDAY_DATA.candleBlessings.map((blessing, idx) => (
+                  <motion.div
+                    key={blessing.index}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: prefersReducedMotion ? 0 : 0.4,
+                      delay: prefersReducedMotion ? 0 : 0.08 * idx,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                  >
+                    <SpotlightCard
+                      spotlightColor="rgba(253, 164, 175, 0.2)"
+                      className="h-full rounded-[12px] border border-[#FDA4AF]/45 bg-gradient-to-br from-[#F3E5AB]/10 via-black/75 to-[#FDA4AF]/10 p-5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-label text-[10px] font-bold uppercase tracking-[0.18em] text-[#F3E5AB]">
+                          {blessing.index} · {blessing.label}
+                        </span>
+                        <Heart className="h-3.5 w-3.5 fill-[#FDA4AF] text-[#FDA4AF]" aria-hidden="true" />
+                      </div>
+                      <p className="mt-3 font-serif text-sm leading-relaxed text-[#f0f0f0]">
+                        {blessing.message}
+                      </p>
+                    </SpotlightCard>
+                  </motion.div>
+                ))}
+              </div>
+            </motion.div>
+          )}
       </div>
     </section>
   );
