@@ -1,38 +1,31 @@
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MotionConfig } from 'motion/react';
-import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { LookbookGallery } from '../components/sections/LookbookGallery';
 import { ModeProvider } from '../context/ModeContext';
 import { ThemeProvider } from '../context/ThemeContext';
-import { LookbookGallery } from '../components/sections/LookbookGallery';
 import { GALLERY_ITEMS } from '../data/gallery';
 import { HERO_LOOKS } from '../data/looks';
 
 const mocks = vi.hoisted(() => ({
-  stopScroll: vi.fn(),
-  startScroll: vi.fn(),
   observerCallback: null as IntersectionObserverCallback | null,
 }));
 
 vi.mock('../context/MotionContext', () => ({
-  MotionProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
   useMotion: () => ({
     lenis: null,
-    isSmoothScrollEnabled: true,
-    stopScroll: mocks.stopScroll,
-    startScroll: mocks.startScroll,
+    isScrollLocked: false,
+    stopScroll: vi.fn(),
+    startScroll: vi.fn(),
   }),
+  useOptionalMotion: () => null,
 }));
 
 function mockMedia({
   hoverFine = true,
   reducedMotion = false,
   desktop = true,
-}: {
-  hoverFine?: boolean;
-  reducedMotion?: boolean;
-  desktop?: boolean;
-}) {
+} = {}) {
   Object.defineProperty(window, 'matchMedia', {
     writable: true,
     value: (query: string) => {
@@ -41,7 +34,7 @@ function mockMedia({
         matches = hoverFine;
       } else if (query.includes('prefers-reduced-motion: reduce')) {
         matches = reducedMotion;
-      } else if (query.includes('min-width: 768px')) {
+      } else if (query.includes('(min-width: 768px)')) {
         matches = desktop;
       }
 
@@ -62,7 +55,7 @@ function mockMedia({
 function renderLookbook() {
   return render(
     <MotionConfig reducedMotion="user">
-      <ModeProvider>
+      <ModeProvider initialMode="birthday">
         <ThemeProvider>
           <LookbookGallery />
         </ThemeProvider>
@@ -71,71 +64,51 @@ function renderLookbook() {
   );
 }
 
-describe('LookbookGallery & LookbookLightbox (SHOW-04)', () => {
+describe('LookbookGallery with FlexCarousel (SHOW-04)', () => {
   beforeEach(() => {
-    mocks.stopScroll.mockClear();
-    mocks.startScroll.mockClear();
-    mocks.observerCallback = null;
     mockMedia({ hoverFine: true, reducedMotion: false, desktop: true });
+    document.documentElement.style.cssText = '';
 
-    class MockIO implements IntersectionObserver {
-      readonly root = null;
-      readonly rootMargin = '0px';
-      readonly scrollMargin = '0px';
-      readonly thresholds = [0.15];
-      constructor(cb: IntersectionObserverCallback) {
-        mocks.observerCallback = cb;
-      }
-      disconnect() {}
-      observe() {}
-      takeRecords(): IntersectionObserverEntry[] {
-        return [];
-      }
-      unobserve() {}
-    }
-    Object.defineProperty(globalThis, 'IntersectionObserver', {
-      writable: true,
-      configurable: true,
-      value: MockIO,
-    });
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(callback: IntersectionObserverCallback) {
+          mocks.observerCallback = callback;
+        }
+        observe() {}
+        disconnect() {}
+        unobserve() {}
+      },
+    );
   });
 
   afterEach(() => {
     cleanup();
+    vi.unstubAllGlobals();
     vi.restoreAllMocks();
     document.documentElement.style.cssText = '';
   });
 
-  it('renders Spiral-only Lookbook with morphing branch connectors, 01 / 50 counter, and no Stack/Grid toggles', () => {
+  it('renders Lookbook heading, FlexCarousel stage, and preset switcher pills', () => {
     renderLookbook();
 
     expect(
       screen.getByRole('heading', { name: 'Lookbook' }),
     ).toBeInTheDocument();
 
-    const spiralStage = screen.getByTestId('lookbook-spiral-stage');
-    expect(spiralStage).toBeInTheDocument();
-    expect(screen.getByTestId('spiral-axis-hairline')).toBeInTheDocument();
-    expect(screen.getByTestId('spiral-branch-svg')).toBeInTheDocument();
-    expect(screen.getByTestId('spiral-active-indicator')).toHaveTextContent(
-      `01 / ${String(GALLERY_ITEMS.length).padStart(2, '0')}`,
-    );
-    expect(screen.queryByRole('button', { name: 'Grid' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Stack' })).toBeNull();
-    expect(screen.queryByTestId('lookbook-grid')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('lookbook-act-two')).not.toBeInTheDocument();
-    expect(screen.queryByText(/IN FOCUS/i)).not.toBeInTheDocument();
+    const carousel = screen.getByTestId('flex-carousel');
+    expect(carousel).toBeInTheDocument();
+    expect(carousel).toHaveAttribute('data-preset', 'liquid');
+    expect(screen.queryByTestId('lookbook-spiral-stage')).toBeNull();
+
+    const vortexBtn = screen.getByRole('button', { name: 'Vortex' });
+    fireEvent.click(vortexBtn);
+    expect(carousel).toHaveAttribute('data-preset', 'vortex');
   });
 
-  it('blooms active Spiral frame to full color, syncs :root --accent-primary while in view, and restores on scroll-out', () => {
+  it('syncs :root --accent-primary while #lookbook is in view and restores Hero accent on scroll-out', () => {
     renderLookbook();
 
-    const frame1 = screen.getByTestId(`spiral-frame-${GALLERY_ITEMS[0]!.id}`);
-    const frame2 = screen.getByTestId(`spiral-frame-${GALLERY_ITEMS[1]!.id}`);
-    expect(frame1.className).toContain('grayscale-0');
-    expect(frame2.className).toContain('grayscale-[45%]');
-
-    // Simulate #lookbook entering viewport
     act(() => {
       mocks.observerCallback?.(
         [{ isIntersecting: true } as IntersectionObserverEntry],
@@ -147,19 +120,15 @@ describe('LookbookGallery & LookbookLightbox (SHOW-04)', () => {
       document.documentElement.style.getPropertyValue('--accent-primary'),
     ).toBe(GALLERY_ITEMS[0]!.accentColor);
 
-    // Step to Frame 02 -> Frame 02 blooms & site accent shifts
-    const nextButton = screen.getByRole('button', { name: 'Next spiral frame' });
-    fireEvent.click(nextButton);
+    // Click second fallback plate when WebGL2 is unavailable in jsdom
+    const fallback = screen.getByTestId('flex-carousel-fallback');
+    const buttons = fallback.querySelectorAll('button');
+    fireEvent.click(buttons[1]!);
 
-    expect(screen.getByTestId('spiral-active-indicator')).toHaveTextContent(
-      `02 / ${String(GALLERY_ITEMS.length).padStart(2, '0')}`,
-    );
-    expect(frame2.className).toContain('grayscale-0');
     expect(
       document.documentElement.style.getPropertyValue('--accent-primary'),
     ).toBe(GALLERY_ITEMS[1]!.accentColor);
 
-    // Simulate #lookbook leaving viewport -> restores active Hero look accent
     act(() => {
       mocks.observerCallback?.(
         [{ isIntersecting: false } as IntersectionObserverEntry],
@@ -170,38 +139,5 @@ describe('LookbookGallery & LookbookLightbox (SHOW-04)', () => {
     expect(
       document.documentElement.style.getPropertyValue('--accent-primary'),
     ).toBe(HERO_LOOKS[0]!.palette.accentPrimary);
-  });
-
-  it('renders snap fallback on mobile (< 768px) or prefers-reduced-motion: reduce', () => {
-    mockMedia({ hoverFine: false, reducedMotion: true, desktop: false });
-    renderLookbook();
-
-    expect(screen.getByTestId('lookbook-spiral-snap-fallback')).toBeInTheDocument();
-    expect(screen.queryByTestId('lookbook-spiral-stage')).not.toBeInTheDocument();
-  });
-
-  it('renders spiral-axis-glow and opens LookbookLightbox from Open Plate with Escape focus restoration', async () => {
-    renderLookbook();
-
-    expect(screen.getByTestId('spiral-axis-glow')).toBeInTheDocument();
-    const activePanel = screen.getByTestId('spiral-active-panel');
-    expect(within(activePanel).getByText(GALLERY_ITEMS[0]!.title)).toBeInTheDocument();
-
-    const openPlateBtn = within(activePanel).getByRole('button', {
-      name: 'Open Plate',
-    });
-    openPlateBtn.focus();
-    fireEvent.click(openPlateBtn);
-
-    const dialog = screen.getByRole('dialog');
-    expect(dialog).toBeInTheDocument();
-    expect(mocks.stopScroll).toHaveBeenCalledTimes(1);
-
-    fireEvent.keyDown(window, { key: 'Escape' });
-    await waitFor(() => {
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    });
-    expect(mocks.startScroll).toHaveBeenCalledTimes(1);
-    expect(document.activeElement).toBe(openPlateBtn);
   });
 });
