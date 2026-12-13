@@ -236,11 +236,9 @@ export function LookbookGallery({
           className="relative h-[80dvh] min-h-[520px] w-full"
           style={{
             WebkitMaskImage:
-              'linear-gradient(to bottom, transparent 0%, black 7%, black 93%, transparent 100%), linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)',
-            WebkitMaskComposite: 'source-in',
+              'linear-gradient(to bottom, transparent 0%, black 7%, black 93%, transparent 100%)',
             maskImage:
-              'linear-gradient(to bottom, transparent 0%, black 7%, black 93%, transparent 100%), linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)',
-            maskComposite: 'intersect',
+              'linear-gradient(to bottom, transparent 0%, black 7%, black 93%, transparent 100%)',
           }}
         >
           <div
@@ -255,7 +253,7 @@ export function LookbookGallery({
             preset={preset}
             intro="rise"
             cardHeight={0.56}
-            gap={8}
+            gap={18}
             radius={10}
             squeeze={0.2}
             focusOnClick
