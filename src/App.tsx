@@ -188,25 +188,35 @@ function PortfolioShell() {
         >
           <ScrollVelocity
             baseVelocity={-24}
-            ariaLabel="Sipra Mohanty Editorial Marquee"
-            items={[
-              { text: 'SIPRA MOHANTY', variant: 'serif-outline' },
-              { text: 'EDITORIAL', variant: 'grotesk-solid' },
-            ]}
+            ariaLabel={
+              isBirthdayMode
+                ? 'Happy Birthday Sipra Marquee'
+                : 'Sipra Mohanty Editorial Marquee'
+            }
+            items={
+              isBirthdayMode
+                ? [
+                    { text: 'HAPPY BIRTHDAY SIPRA', variant: 'serif-outline' },
+                    { text: '01/07', variant: 'grotesk-solid' },
+                  ]
+                : [
+                    { text: 'SIPRA MOHANTY', variant: 'serif-outline' },
+                    { text: 'EDITORIAL', variant: 'grotesk-solid' },
+                  ]
+            }
           />
           <ScrollVelocity
             baseVelocity={24}
             ariaLabel={
               isBirthdayMode
-                ? 'Lookbook and Projects Marquee'
+                ? 'Birthday 01/07 Marquee'
                 : 'Practice and Projects Marquee'
             }
             items={
               isBirthdayMode
                 ? [
-                    { text: 'LOOKBOOK', variant: 'grotesk-solid' },
-                    { text: 'PROJECTS', variant: 'serif-outline' },
-                    { text: '01/07', variant: 'grotesk-solid' },
+                    { text: 'HAPPY BIRTHDAY SIPRA', variant: 'grotesk-solid' },
+                    { text: '01/07', variant: 'serif-outline' },
                   ]
                 : [
                     { text: 'PRACTICE', variant: 'grotesk-solid' },
