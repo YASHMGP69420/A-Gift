@@ -10,7 +10,16 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+  useVelocity,
+  type MotionValue,
+} from 'motion/react';
 import { useMode } from '../../context/ModeContext';
 import { useOptionalMotion } from '../../context/MotionContext';
 import { PROFILE } from '../../data/profile';
@@ -99,10 +108,165 @@ async function copyToClipboard(text: string): Promise<boolean> {
   return copied;
 }
 
+interface FloatingSocialPillProps {
+  social: (typeof PROFILE.socials)[number];
+  idx: number;
+  smoothVelocity: MotionValue<number>;
+  prefersReducedMotion: boolean;
+}
+
+function FloatingSocialPill({
+  social,
+  idx,
+  smoothVelocity,
+  prefersReducedMotion,
+}: FloatingSocialPillProps) {
+  const isDraggingRef = useRef(false);
+  const floatPreset = FLOAT_PRESETS[idx % FLOAT_PRESETS.length]!;
+  const dir = idx % 2 === 0 ? 1 : -1;
+  const depthFactor = (idx + 1) * 0.45;
+
+  const scrollYOffset = useTransform(
+    smoothVelocity,
+    [-1800, 0, 1800],
+    [-16 * depthFactor, 0, 16 * depthFactor],
+  );
+  const scrollXOffset = useTransform(
+    smoothVelocity,
+    [-1800, 0, 1800],
+    [-9 * dir, 0, 9 * dir],
+  );
+  const scrollTilt = useTransform(
+    smoothVelocity,
+    [-1800, 0, 1800],
+    [-7 * dir, 0, 7 * dir],
+  );
+
+  return (
+    <motion.li
+      style={
+        prefersReducedMotion
+          ? undefined
+          : {
+              x: scrollXOffset,
+              y: scrollYOffset,
+              rotate: scrollTilt,
+            }
+      }
+      animate={
+        prefersReducedMotion
+          ? undefined
+          : {
+              x: [...floatPreset.x],
+              y: [...floatPreset.y],
+              rotate: [...floatPreset.rotate],
+            }
+      }
+      transition={
+        prefersReducedMotion
+          ? undefined
+          : {
+              duration: floatPreset.duration,
+              repeat: Infinity,
+              repeatType: 'mirror',
+              ease: 'easeInOut',
+            }
+      }
+    >
+      <motion.div
+        drag={!prefersReducedMotion}
+        dragSnapToOrigin
+        dragElastic={0.45}
+        dragTransition={{ bounceStiffness: 420, bounceDamping: 22 }}
+        whileHover={
+          prefersReducedMotion
+            ? undefined
+            : { scale: 1.07, y: -4, transition: { duration: 0.2 } }
+        }
+        whileDrag={
+          prefersReducedMotion
+            ? undefined
+            : { scale: 1.1, zIndex: 30 }
+        }
+        whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
+        onDragStart={() => {
+          isDraggingRef.current = true;
+        }}
+        onDragEnd={() => {
+          window.setTimeout(() => {
+            isDraggingRef.current = false;
+          }, 80);
+        }}
+        className={
+          prefersReducedMotion
+            ? ''
+            : 'relative cursor-grab active:cursor-grabbing touch-none'
+        }
+      >
+        <Magnet maxPull={10}>
+          <GlassSurface
+            width="fit-content"
+            height="auto"
+            borderRadius={999}
+            borderWidth={0.07}
+            blur={10}
+            opacity={0.92}
+            displace={0.45}
+            backgroundOpacity={0.4}
+            saturation={1.25}
+            distortionScale={-110}
+            redOffset={0}
+            greenOffset={8}
+            blueOffset={16}
+            className="border border-white/20 px-1 py-0.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)] transition-colors hover:border-accent/65"
+          >
+            <a
+              href={social.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              draggable={false}
+              data-cursor={social.label}
+              onClick={(e) => {
+                if (isDraggingRef.current) {
+                  e.preventDefault();
+                }
+              }}
+              className="group inline-flex min-h-[42px] select-none items-center gap-2 rounded-[500px] px-3.5 py-1.5 no-underline text-[#c6c6c6] hover:text-[#ffffff] transition-colors focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              <span className="text-accent-soft transition-transform duration-200 group-hover:scale-110">
+                <SocialIcon label={social.label} />
+              </span>
+              <span className="font-label text-[11px] font-semibold uppercase tracking-[0.15em] text-[#ffffff] group-hover:text-accent-soft transition-colors">
+                {social.label}
+              </span>
+              {social.handle ? (
+                <span className="hidden sm:inline-block max-w-0 overflow-hidden whitespace-nowrap font-label text-[11px] text-[#9a9a9a] opacity-0 transition-all duration-300 group-hover:max-w-[140px] group-hover:opacity-100">
+                  {social.handle}
+                </span>
+              ) : null}
+              <ArrowUpRight
+                className="h-3.5 w-3.5 text-[#9a9a9a] group-hover:text-[#ffffff] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                aria-hidden="true"
+              />
+            </a>
+          </GlassSurface>
+        </Magnet>
+      </motion.div>
+    </motion.li>
+  );
+}
+
 export function ContactFooter() {
   const { isBirthdayMode, setPreviewMode } = useMode();
   const lenis = useOptionalMotion()?.lenis ?? null;
   const prefersReducedMotion = Boolean(useReducedMotion());
+  const { scrollY } = useScroll();
+  const scrollVelocity = useVelocity(scrollY);
+  const smoothVelocity = useSpring(scrollVelocity, {
+    damping: 32,
+    stiffness: 220,
+    mass: 0.6,
+  });
   const [toast, setToast] = useState<ToastState | null>(null);
   const [composerOpen, setComposerOpen] = useState(false);
   const [noteSender, setNoteSender] = useState('');
@@ -306,82 +470,15 @@ export function ContactFooter() {
               aria-label="Floating social links"
               className="flex flex-wrap items-center lg:justify-end gap-3 pt-1"
             >
-              {PROFILE.socials.map((social, idx) => {
-                const floatPreset = FLOAT_PRESETS[idx % FLOAT_PRESETS.length]!;
-                return (
-                  <motion.li
-                    key={social.label}
-                    animate={
-                      prefersReducedMotion
-                        ? undefined
-                        : {
-                            x: [...floatPreset.x],
-                            y: [...floatPreset.y],
-                            rotate: [...floatPreset.rotate],
-                          }
-                    }
-                    transition={
-                      prefersReducedMotion
-                        ? undefined
-                        : {
-                            duration: floatPreset.duration,
-                            repeat: Infinity,
-                            repeatType: 'mirror',
-                            ease: 'easeInOut',
-                          }
-                    }
-                    whileHover={
-                      prefersReducedMotion
-                        ? undefined
-                        : { scale: 1.07, y: -4, rotate: 0, transition: { duration: 0.2 } }
-                    }
-                    whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
-                  >
-                    <Magnet maxPull={10}>
-                      <GlassSurface
-                        width="fit-content"
-                        height="auto"
-                        borderRadius={999}
-                        borderWidth={0.07}
-                        blur={10}
-                        opacity={0.92}
-                        displace={0.45}
-                        backgroundOpacity={0.4}
-                        saturation={1.25}
-                        distortionScale={-110}
-                        redOffset={0}
-                        greenOffset={8}
-                        blueOffset={16}
-                        className="border border-white/20 px-1 py-0.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)] transition-colors hover:border-accent/65"
-                      >
-                        <a
-                          href={social.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          data-cursor={social.label}
-                          className="group inline-flex min-h-[42px] items-center gap-2 rounded-[500px] px-3.5 py-1.5 no-underline text-[#c6c6c6] hover:text-[#ffffff] transition-colors focus-visible:outline-2 focus-visible:outline-accent"
-                        >
-                          <span className="text-accent-soft transition-transform duration-200 group-hover:scale-110">
-                            <SocialIcon label={social.label} />
-                          </span>
-                          <span className="font-label text-[11px] font-semibold uppercase tracking-[0.15em] text-[#ffffff] group-hover:text-accent-soft transition-colors">
-                            {social.label}
-                          </span>
-                          {social.handle ? (
-                            <span className="hidden sm:inline-block max-w-0 overflow-hidden whitespace-nowrap font-label text-[11px] text-[#9a9a9a] opacity-0 transition-all duration-300 group-hover:max-w-[140px] group-hover:opacity-100">
-                              {social.handle}
-                            </span>
-                          ) : null}
-                          <ArrowUpRight
-                            className="h-3.5 w-3.5 text-[#9a9a9a] group-hover:text-[#ffffff] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                            aria-hidden="true"
-                          />
-                        </a>
-                      </GlassSurface>
-                    </Magnet>
-                  </motion.li>
-                );
-              })}
+              {PROFILE.socials.map((social, idx) => (
+                <FloatingSocialPill
+                  key={social.label}
+                  social={social}
+                  idx={idx}
+                  smoothVelocity={smoothVelocity}
+                  prefersReducedMotion={prefersReducedMotion}
+                />
+              ))}
             </ul>
           </div>
         </div>
