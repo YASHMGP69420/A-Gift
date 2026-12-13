@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import {
+  ArrowUp,
   ArrowUpRight,
   Check,
+  Clock,
   Copy,
   Mail,
   MessageSquare,
@@ -18,6 +20,7 @@ import {
   type MotionValue,
 } from 'motion/react';
 import { useMode } from '../../context/ModeContext';
+import { useOptionalMotion } from '../../context/MotionContext';
 import { PROFILE } from '../../data/profile';
 import { DecryptedText } from '../react-bits/DecryptedText';
 import GlassSurface from '../react-bits/GlassSurface';
@@ -364,7 +367,7 @@ function ZeroGravityPill({
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
       onClickCapture={handleClickCapture}
-      style={{ zIndex: isGrabbed ? 30 : 10, willChange: 'transform' }}
+      style={{ zIndex: isGrabbed ? 30 : 20, willChange: 'transform' }}
       className={`${
         prefersReducedMotion
           ? ''
@@ -444,8 +447,33 @@ function FloatingSocialPill({
   );
 }
 
+function formatIstTime(): string {
+  try {
+    return new Intl.DateTimeFormat('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+    }).format(new Date());
+  } catch {
+    return 'IST';
+  }
+}
+
+const FOOTER_STACK = [
+  'React.js',
+  'Node.js',
+  'Express.js',
+  'MongoDB',
+  'Java',
+  'Python',
+  'SQL',
+  'AWS S3 / EC2',
+] as const;
+
 export function ContactFooter() {
   const { isBirthdayMode, setPreviewMode } = useMode();
+  const lenis = useOptionalMotion()?.lenis ?? null;
   const prefersReducedMotion = Boolean(useReducedMotion());
   const { scrollY } = useScroll();
   const scrollVelocity = useVelocity(scrollY);
@@ -453,8 +481,35 @@ export function ContactFooter() {
   const [composerOpen, setComposerOpen] = useState(false);
   const [noteSender, setNoteSender] = useState('');
   const [noteBody, setNoteBody] = useState('');
+  const [istTime, setIstTime] = useState(() => formatIstTime());
   const footerRef = useRef<HTMLElement | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setIstTime(formatIstTime());
+    }, 30000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const jumpToSection = useCallback(
+    (target: string | number) => {
+      if (lenis) {
+        lenis.scrollTo(target, { duration: 1.1 });
+        return;
+      }
+      if (target === 0) {
+        window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+        return;
+      }
+      if (typeof target === 'string') {
+        document.querySelector(target)?.scrollIntoView({
+          behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        });
+      }
+    },
+    [lenis, prefersReducedMotion],
+  );
 
   const clearToastTimer = useCallback(() => {
     if (toastTimerRef.current !== null) {
@@ -529,13 +584,33 @@ export function ContactFooter() {
       style={{ contain: 'layout style' }}
       className="relative overflow-hidden border-t border-[#4d4d4d] bg-black px-5 md:px-10 lg:px-14 pt-10 pb-8 md:pt-12 md:pb-10"
     >
-      {/* Subtle GPU-only radial editorial aura */}
+      {/* Subtle GPU-only radial editorial aurora + masked dot grid */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-20 left-1/2 h-56 w-[min(920px,95vw)] -translate-x-1/2 rounded-full opacity-25"
+        className="pointer-events-none absolute -top-24 left-1/4 h-72 w-[min(780px,90vw)] -translate-x-1/2 rounded-full opacity-30"
         style={{
           background:
-            'radial-gradient(ellipse at center, color-mix(in srgb, var(--accent-primary) 26%, #343755 74%) 0%, transparent 70%)',
+            'radial-gradient(ellipse at center, color-mix(in srgb, var(--accent-primary) 34%, #343755 66%) 0%, transparent 70%)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-16 right-0 h-72 w-[min(640px,80vw)] rounded-full opacity-25"
+        style={{
+          background:
+            'radial-gradient(ellipse at center, color-mix(in srgb, var(--accent-secondary) 32%, #1d2238 68%) 0%, transparent 72%)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-[0.18]"
+        style={{
+          backgroundImage: 'radial-gradient(rgba(255,255,255,0.45) 1px, transparent 1px)',
+          backgroundSize: '26px 26px',
+          WebkitMaskImage:
+            'radial-gradient(ellipse 85% 75% at 50% 45%, black 20%, transparent 100%)',
+          maskImage:
+            'radial-gradient(ellipse 85% 75% at 50% 45%, black 20%, transparent 100%)',
         }}
       />
 
@@ -585,7 +660,7 @@ export function ContactFooter() {
                   data-cursor="COPY EMAIL"
                   onClick={handleCopyEmail}
                   aria-label={`Copy booking email ${PROFILE.bookingEmail}`}
-                  className="group inline-flex min-h-[44px] w-full sm:w-auto items-center justify-between gap-3 rounded-[500px] bg-[#343755] hover:bg-accent text-[#ffffff] px-4 py-2 font-label text-[13px] font-bold transition-colors duration-300 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="group inline-flex min-h-[44px] w-full sm:w-auto items-center justify-between gap-3 rounded-[500px] border border-white/25 bg-[#343755]/80 hover:bg-accent/85 backdrop-blur-md shadow-[0_8px_28px_rgba(0,0,0,0.45)] text-[#ffffff] px-4 py-2 font-label text-[13px] font-bold transition-colors duration-300 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   <span className="font-label text-[13px] font-bold tracking-normal text-[#ffffff]">
                     {PROFILE.bookingEmail}
@@ -611,7 +686,7 @@ export function ContactFooter() {
                   draggable={false}
                   data-cursor="MAIL"
                   aria-label={`Open mail client for ${PROFILE.bookingEmail}`}
-                  className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-[500px] border border-[#4d4d4d] bg-black/75 px-4 py-2 font-label text-[11px] font-semibold uppercase tracking-[0.16em] text-[#e5e5e5] hover:border-accent/80 hover:text-[#ffffff] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-[500px] border border-white/20 bg-white/[0.08] backdrop-blur-md shadow-[0_8px_24px_rgba(0,0,0,0.45)] px-4 py-2 font-label text-[11px] font-semibold uppercase tracking-[0.16em] text-[#e5e5e5] hover:border-accent/80 hover:bg-white/[0.14] hover:text-[#ffffff] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   <Mail className="h-4 w-4 text-accent-soft" aria-hidden="true" />
                   <span>Send Email</span>
@@ -628,10 +703,10 @@ export function ContactFooter() {
                   type="button"
                   onClick={() => setComposerOpen((prev) => !prev)}
                   aria-expanded={composerOpen}
-                  className={`inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-[500px] border px-4 py-2 font-label text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                  className={`inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-[500px] border backdrop-blur-md shadow-[0_8px_24px_rgba(0,0,0,0.45)] px-4 py-2 font-label text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                     composerOpen
-                      ? 'border-accent bg-accent/20 text-[#ffffff]'
-                      : 'border-[#4d4d4d] bg-black/75 text-[#e5e5e5] hover:border-accent/80 hover:text-[#ffffff]'
+                      ? 'border-accent bg-accent/25 text-[#ffffff]'
+                      : 'border-white/20 bg-white/[0.08] text-[#e5e5e5] hover:border-accent/80 hover:bg-white/[0.14] hover:text-[#ffffff]'
                   }`}
                 >
                   {composerOpen ? (
@@ -712,6 +787,87 @@ export function ContactFooter() {
             </motion.div>
           )}
         </AnimatePresence>
+
+        {/* 3-Column Editorial Studio Info Band */}
+        <div className="grid gap-6 border-t border-white/10 pt-7 md:grid-cols-3">
+          {/* Column 1: Live Status & Local Time */}
+          <div className="space-y-3">
+            <p className="font-label text-[10px] font-semibold uppercase tracking-[0.22em] text-[#808080]">
+              01 · Status &amp; Time
+            </p>
+            <div className="flex items-center gap-2.5">
+              <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden="true">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
+              </span>
+              <span className="font-label text-xs font-semibold uppercase tracking-[0.14em] text-[#ffffff]">
+                Open to SDE &amp; Full-Stack Roles
+              </span>
+            </div>
+            <div className="flex items-center gap-2 font-label text-xs uppercase tracking-[0.14em] text-[#c6c6c6]">
+              <Clock className="h-3.5 w-3.5 text-accent-soft shrink-0" aria-hidden="true" />
+              <span>IST · {istTime} · Odisha, IN</span>
+            </div>
+            <p className="font-serif text-[13px] leading-relaxed text-[#9a9a9a]">
+              B.Tech CSE (4th Year) · ITER, SOA University · CGPA 7.91
+            </p>
+          </div>
+
+          {/* Column 2: Quick Section Navigation */}
+          <div className="space-y-3">
+            <p className="font-label text-[10px] font-semibold uppercase tracking-[0.22em] text-[#808080]">
+              02 · Navigate
+            </p>
+            <nav aria-label="Footer section links" className="grid grid-cols-2 gap-x-4 gap-y-2">
+              {[
+                { label: 'About Me', target: '#about' },
+                { label: 'Selected Works', target: '#projects' },
+                { label: 'Practice & Stack', target: '#practice' },
+                ...(isBirthdayMode
+                  ? [{ label: 'Lookbook', target: '#lookbook' }]
+                  : []),
+              ].map((item) => (
+                <button
+                  key={item.target}
+                  type="button"
+                  onClick={() => jumpToSection(item.target)}
+                  className="inline-flex items-center gap-1.5 text-left font-label text-xs uppercase tracking-[0.14em] text-[#c6c6c6] hover:text-[#ffffff] transition-colors"
+                >
+                  <span className="h-1 w-1 rounded-full bg-accent/70" aria-hidden="true" />
+                  <span>{item.label}</span>
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => jumpToSection(0)}
+                className="inline-flex items-center gap-1.5 text-left font-label text-xs uppercase tracking-[0.14em] text-accent-soft hover:text-[#ffffff] transition-colors"
+              >
+                <ArrowUp className="h-3 w-3" aria-hidden="true" />
+                <span>Back to Top</span>
+              </button>
+            </nav>
+          </div>
+
+          {/* Column 3: Core Stack & Focus */}
+          <div className="space-y-3">
+            <p className="font-label text-[10px] font-semibold uppercase tracking-[0.22em] text-[#808080]">
+              03 · Core Stack
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {FOOTER_STACK.map((tech) => (
+                <span
+                  key={tech}
+                  className="rounded-[500px] border border-white/12 bg-white/[0.04] px-2.5 py-1 font-label text-[10px] uppercase tracking-[0.12em] text-[#d4d4d4]"
+                >
+                  {tech}
+                </span>
+              ))}
+            </div>
+            <p className="font-serif text-[13px] leading-relaxed text-[#9a9a9a]">
+              Full-stack web apps, RESTful APIs, SQL/NoSQL systems &amp; AWS basics.
+            </p>
+          </div>
+        </div>
 
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-t border-[#4d4d4d] pt-5 text-xs text-[#c6c6c6]">
           <p className="font-label text-[12px] text-[#c6c6c6]">
