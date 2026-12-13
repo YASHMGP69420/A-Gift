@@ -195,19 +195,19 @@ export function PracticeShowcase() {
         />
       </div>
 
-      <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12 lg:gap-10">
-        <div className="lg:col-span-6 relative min-h-[420px] sm:min-h-[480px] lg:min-h-[580px] flex items-center">
+      <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12 lg:gap-4">
+        <div className="lg:col-span-6 relative min-h-[420px] sm:min-h-[480px] lg:min-h-[560px] flex items-center">
           {/* Subtle accent radial glow behind the active wheel row */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 h-64 w-full rounded-full opacity-40"
             style={{
               background:
-                'radial-gradient(ellipse 75% 55% at 30% 50%, color-mix(in srgb, var(--accent-primary) 28%, transparent) 0%, transparent 72%)',
+                'radial-gradient(ellipse 75% 55% at 34% 50%, color-mix(in srgb, var(--accent-primary) 28%, transparent) 0%, transparent 72%)',
             }}
           />
           <div
-            className="relative h-[420px] sm:h-[480px] lg:h-[580px] w-full"
+            className="relative h-[420px] sm:h-[480px] lg:h-[560px] w-full"
             style={{
               WebkitMaskImage:
                 'linear-gradient(to bottom, transparent 0%, black 14%, black 86%, transparent 100%)',
@@ -227,15 +227,15 @@ export function PracticeShowcase() {
               textColor="#808080"
               activeColor="#ffffff"
               side="left"
-              fontSize={4.5}
-              spacing={1.35}
-              curve={1.45}
-              tilt={10}
-              blur={2.2}
+              fontSize={4.25}
+              spacing={1.38}
+              curve={1.15}
+              tilt={8.5}
+              blur={2}
               fade={0.32}
               minOpacity={0.12}
               smoothing={200}
-              inset={12}
+              inset={56}
               loop={false}
               draggable
               className="!overflow-visible"
@@ -244,99 +244,103 @@ export function PracticeShowcase() {
           </div>
         </div>
 
-        <div className="lg:col-span-6">
-          <TiltedCard
-            maxTilt={6}
-            data-cursor="EXPLORE"
-            className="h-full rounded-[12px]"
+        <div className="lg:col-span-6 relative flex flex-col justify-center lg:border-l lg:border-white/15 lg:pl-10">
+          {/* Active row connector accent tick on the vertical divider */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none hidden lg:block absolute -left-[1px] top-1/2 -translate-y-1/2 h-14 w-[2px] bg-accent shadow-[0_0_16px_var(--accent-primary)]"
+          />
+
+          <motion.div
+            key={activeDiscipline.id}
+            initial={prefersReducedMotion ? false : { opacity: 0, x: 10 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{
+              duration: prefersReducedMotion ? 0 : 0.32,
+              ease: EDITORIAL_EASE,
+            }}
+            className="relative flex flex-col justify-between py-2 md:py-4"
           >
-            <SpotlightCard
-              className="h-full rounded-[12px] border border-[#4d4d4d] bg-black/70"
+            {/* Subtle oversized index watermark behind the open dossier */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none select-none absolute -top-4 right-0 font-display text-[clamp(84px,11vw,148px)] font-black leading-none tracking-[-0.04em] text-white/[0.035]"
             >
-              <motion.div
-                key={activeDiscipline.id}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  duration: prefersReducedMotion ? 0 : 0.35,
-                  ease: EDITORIAL_EASE,
-                }}
-                className="flex h-full flex-col justify-between p-6 md:p-8 lg:p-10"
-              >
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#4d4d4d] pb-5">
-                    <div className="flex items-baseline gap-3">
-                      <DecryptedText
-                        key={`idx-${activeDiscipline.id}`}
-                        text={`/${activeDiscipline.index}`}
-                        className="font-label text-xs font-bold uppercase tracking-[0.2em] text-accent-soft"
-                      />
-                      <h3 className="font-display text-3xl md:text-4xl font-bold uppercase leading-none tracking-[-0.01em] text-[#ffffff]">
-                        {activeDiscipline.title}
-                      </h3>
-                    </div>
+              /{activeDiscipline.index}
+            </span>
 
-                    <span className="inline-flex items-center gap-1 rounded-[500px] border border-[#4d4d4d] bg-black/60 px-3 py-1 font-label text-[11px] font-medium uppercase tracking-[0.16em] text-[#c6c6c6]">
-                      <span>CAPABILITY</span>
-                      <ArrowUpRight className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
-                    </span>
-                  </div>
-
-                  <p className="mt-6 font-sans text-base md:text-[17px] leading-[1.8] text-[#e0e0e0]">
-                    {activeDiscipline.summary}
-                  </p>
-
-                  <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2">
-                    <div>
-                      <h4 className="font-label text-[11px] font-semibold uppercase tracking-[0.2em] text-[#808080]">
-                        Focus Areas
-                      </h4>
-                      <ul className="mt-3 space-y-2.5">
-                        {activeDiscipline.deliverables.map((item) => (
-                          <li
-                            key={item}
-                            className="flex items-start gap-2.5 font-sans text-sm leading-relaxed text-[#c6c6c6]"
-                          >
-                            <span
-                              aria-hidden="true"
-                              className="mt-2 h-1 w-1 shrink-0 rounded-full bg-accent-soft"
-                            />
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div>
-                      <h4 className="font-label text-[11px] font-semibold uppercase tracking-[0.2em] text-[#808080]">
-                        Core Stack &amp; Skills
-                      </h4>
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        {activeDiscipline.tools.map((tool) => (
-                          <Magnet key={tool} maxPull={6}>
-                            <span className="inline-flex items-center rounded-[500px] border border-[#4d4d4d] bg-black/60 px-3.5 py-1.5 font-label text-[11px] font-medium uppercase tracking-[0.14em] text-[#e5e5e5] transition-colors hover:border-accent/60 hover:text-[#ffffff]">
-                              {tool}
-                            </span>
-                          </Magnet>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#4d4d4d] pt-5">
-                  <span className="font-label text-[11px] font-semibold uppercase tracking-[0.2em] text-[#808080]">
-                    {activeDiscipline.metric.label}
-                  </span>
+            <div className="relative z-10">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-5">
+                <div className="flex items-baseline gap-3">
                   <DecryptedText
-                    key={`metric-${activeDiscipline.id}`}
-                    text={activeDiscipline.metric.value}
-                    className="font-display text-3xl md:text-4xl font-black tracking-[-0.02em] text-accent-soft"
+                    key={`idx-${activeDiscipline.id}`}
+                    text={`/${activeDiscipline.index}`}
+                    className="font-label text-xs font-bold uppercase tracking-[0.2em] text-accent-soft"
                   />
+                  <h3 className="font-display text-3xl md:text-5xl font-bold uppercase leading-none tracking-[-0.015em] text-[#ffffff]">
+                    {activeDiscipline.title}
+                  </h3>
                 </div>
-              </motion.div>
-            </SpotlightCard>
-          </TiltedCard>
+
+                <span className="inline-flex items-center gap-1 rounded-[500px] border border-white/20 bg-white/[0.04] px-3 py-1 font-label text-[11px] font-medium uppercase tracking-[0.16em] text-[#c6c6c6]">
+                  <span>CAPABILITY</span>
+                  <ArrowUpRight className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
+                </span>
+              </div>
+
+              <p className="mt-6 font-sans text-base md:text-[18px] leading-[1.8] text-[#e5e5e5]">
+                {activeDiscipline.summary}
+              </p>
+
+              <div className="mt-8 grid grid-cols-1 gap-7 sm:grid-cols-2">
+                <div>
+                  <h4 className="font-label text-[11px] font-semibold uppercase tracking-[0.2em] text-[#808080]">
+                    Focus Areas
+                  </h4>
+                  <ul className="mt-3 space-y-2.5">
+                    {activeDiscipline.deliverables.map((item) => (
+                      <li
+                        key={item}
+                        className="flex items-start gap-2.5 font-sans text-sm leading-relaxed text-[#c6c6c6]"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="mt-2 h-1 w-1 shrink-0 rounded-full bg-accent-soft"
+                        />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div>
+                  <h4 className="font-label text-[11px] font-semibold uppercase tracking-[0.2em] text-[#808080]">
+                    Core Stack &amp; Skills
+                  </h4>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {activeDiscipline.tools.map((tool) => (
+                      <Magnet key={tool} maxPull={6}>
+                        <span className="inline-flex items-center rounded-[500px] border border-white/15 bg-white/[0.04] px-3.5 py-1.5 font-label text-[11px] font-medium uppercase tracking-[0.14em] text-[#e5e5e5] transition-colors hover:border-accent/60 hover:text-[#ffffff]">
+                          {tool}
+                        </span>
+                      </Magnet>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="relative z-10 mt-9 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-5">
+              <span className="font-label text-[11px] font-semibold uppercase tracking-[0.2em] text-[#808080]">
+                {activeDiscipline.metric.label}
+              </span>
+              <DecryptedText
+                key={`metric-${activeDiscipline.id}`}
+                text={activeDiscipline.metric.value}
+                className="font-display text-3xl md:text-4xl font-black tracking-[-0.02em] text-accent-soft"
+              />
+            </div>
+          </motion.div>
         </div>
       </div>
 
