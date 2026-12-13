@@ -31,9 +31,8 @@ export function PracticeShowcase() {
   const [activeId, setActiveId] = useState<string>(
     PRACTICE_DISCIPLINES[0]?.id ?? '',
   );
-  const [selectedCertId, setSelectedCertId] = useState<string>(
-    CERTIFICATIONS[0]?.id ?? '',
-  );
+  const [selectedCertId, setSelectedCertId] = useState<string>('');
+  const [hoveredCertId, setHoveredCertId] = useState<string>('');
 
   useEffect(() => {
     if (
@@ -315,6 +314,7 @@ export function PracticeShowcase() {
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {CERTIFICATIONS.map((cert) => {
             const isSelected = cert.id === selectedCertId;
+            const isRevealed = isSelected || cert.id === hoveredCertId;
             return (
               <TiltedCard
                 key={cert.id}
@@ -324,14 +324,22 @@ export function PracticeShowcase() {
               >
                 <SpotlightCard
                   className={`h-full rounded-[12px] border bg-black/60 transition-colors duration-300 ${
-                    isSelected
+                    isRevealed
                       ? 'border-accent/80 bg-[#343755]/25'
                       : 'border-[#4d4d4d] hover:border-white/45'
                   }`}
                 >
                   <button
                     type="button"
-                    aria-expanded={isSelected}
+                    aria-expanded={isRevealed}
+                    onMouseEnter={() => setHoveredCertId(cert.id)}
+                    onMouseLeave={() =>
+                      setHoveredCertId((prev) => (prev === cert.id ? '' : prev))
+                    }
+                    onFocus={() => setHoveredCertId(cert.id)}
+                    onBlur={() =>
+                      setHoveredCertId((prev) => (prev === cert.id ? '' : prev))
+                    }
                     onClick={() =>
                       setSelectedCertId((prev) =>
                         prev === cert.id ? '' : cert.id,
@@ -350,29 +358,42 @@ export function PracticeShowcase() {
                         </span>
                       </div>
 
-                      <h4 className="mt-4 font-display text-xl font-bold uppercase leading-[1.02] tracking-[-0.01em] text-[#ffffff] md:text-2xl">
-                        {cert.title}
-                      </h4>
-                      <p className="mt-1.5 font-label text-[11px] uppercase tracking-[0.16em] text-[#999999]">
-                        {cert.issuer}
-                      </p>
-
-                      {isSelected && (
-                        <motion.p
-                          initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{
-                            duration: prefersReducedMotion ? 0 : 0.25,
-                            ease: EDITORIAL_EASE,
-                          }}
-                          className="mt-3 font-sans text-sm leading-relaxed text-[#d4d4d4]"
+                      <div className="relative mt-4 min-h-[124px]">
+                        <div
+                          aria-hidden={isRevealed}
+                          className={`transition-[opacity,transform] duration-300 ease-out ${
+                            isRevealed
+                              ? 'pointer-events-none opacity-0 -translate-y-1'
+                              : 'opacity-100 translate-y-0'
+                          }`}
                         >
-                          {cert.summary}
-                        </motion.p>
-                      )}
+                          <h4 className="font-display text-xl font-bold uppercase leading-[1.02] tracking-[-0.01em] text-[#ffffff] md:text-2xl">
+                            {cert.title}
+                          </h4>
+                          <p className="mt-2 font-label text-[11px] uppercase tracking-[0.16em] text-[#999999]">
+                            {cert.issuer}
+                          </p>
+                        </div>
+
+                        <div
+                          aria-hidden={!isRevealed}
+                          className={`absolute inset-0 flex flex-col justify-start transition-[opacity,transform] duration-300 ease-out ${
+                            isRevealed
+                              ? 'opacity-100 translate-y-0'
+                              : 'pointer-events-none opacity-0 translate-y-1'
+                          }`}
+                        >
+                          <p className="font-label text-[10px] font-semibold uppercase tracking-[0.18em] text-accent-soft">
+                            {cert.issuer}
+                          </p>
+                          <p className="mt-2 font-sans text-sm leading-relaxed text-[#e5e5e5]">
+                            {cert.summary}
+                          </p>
+                        </div>
+                      </div>
                     </div>
 
-                    <div className="mt-5 flex flex-wrap gap-1.5 border-t border-[#4d4d4d]/70 pt-4">
+                    <div className="mt-4 flex flex-wrap gap-1.5 border-t border-[#4d4d4d]/70 pt-4">
                       {cert.skills.map((skill) => (
                         <span
                           key={skill}

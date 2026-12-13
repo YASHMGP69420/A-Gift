@@ -99,7 +99,7 @@ describe('PracticeShowcase (#practice)', () => {
     expect(screen.getByText(third.metric.value)).toBeInTheDocument();
   });
 
-  it('renders 6 Certifications & Training cards and toggles credential summary on click', () => {
+  it('renders 6 Certifications & Training cards and reveals credential summary on hover without clicking', () => {
     renderPracticeShowcase();
 
     expect(
@@ -112,8 +112,11 @@ describe('PracticeShowcase (#practice)', () => {
     });
     expect(certButton).toHaveAttribute('aria-expanded', 'false');
 
-    fireEvent.click(certButton);
+    fireEvent.mouseEnter(certButton);
     expect(certButton).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByText(secondCert.summary)).toBeInTheDocument();
+
+    fireEvent.mouseLeave(certButton);
+    expect(certButton).toHaveAttribute('aria-expanded', 'false');
   });
 });
