@@ -67,14 +67,47 @@ export function fireEditorialConfetti(
   };
 
   if (intensity === 'wish') {
+    // Grand blowout celebration: center burst + dual side cannons + golden follow-up shower
     fire({
-      particleCount: 44,
-      spread: 68,
-      origin: { x: 0.5, y: 0.62 },
-      gravity: 0.78,
-      scalar: 0.85,
-      ticks: 220,
+      particleCount: 85,
+      spread: 86,
+      origin: { x: 0.5, y: 0.56 },
+      startVelocity: 44,
+      gravity: 0.74,
+      scalar: 1,
+      ticks: 260,
     });
+    fire({
+      particleCount: 55,
+      angle: 60,
+      spread: 64,
+      origin: { x: 0.12, y: 0.68 },
+      startVelocity: 52,
+      gravity: 0.76,
+      scalar: 0.94,
+      ticks: 260,
+    });
+    fire({
+      particleCount: 55,
+      angle: 120,
+      spread: 64,
+      origin: { x: 0.88, y: 0.68 },
+      startVelocity: 52,
+      gravity: 0.76,
+      scalar: 0.94,
+      ticks: 260,
+    });
+    window.setTimeout(() => {
+      fire({
+        particleCount: 45,
+        spread: 100,
+        origin: { x: 0.5, y: 0.35 },
+        startVelocity: 30,
+        gravity: 0.68,
+        scalar: 0.88,
+        ticks: 240,
+      });
+    }, 260);
     return;
   }
 

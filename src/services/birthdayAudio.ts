@@ -93,3 +93,50 @@ export function playWishChord(): void {
     void playEditorialNote(freq, idx * 0.085, 1.9, 0.18);
   });
 }
+
+export async function playConfettiBurstSound(): Promise<void> {
+  const ctx = await getReadyAudioContext();
+  if (!ctx) return;
+
+  try {
+    const now = ctx.currentTime;
+
+    // 1. Crisp confetti cannon pop (short pitch-drop + filtered noise burst)
+    const popOsc = ctx.createOscillator();
+    const popGain = ctx.createGain();
+    popOsc.type = 'triangle';
+    popOsc.frequency.setValueAtTime(220, now);
+    popOsc.frequency.exponentialRampToValueAtTime(58, now + 0.12);
+    popGain.gain.setValueAtTime(0.32, now);
+    popGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+    popOsc.connect(popGain);
+    popGain.connect(ctx.destination);
+    popOsc.start(now);
+    popOsc.stop(now + 0.15);
+
+    const bufferSize = Math.floor(ctx.sampleRate * 0.22);
+    const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const output = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i += 1) {
+      output[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.055));
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = noiseBuffer;
+    const bandpass = ctx.createBiquadFilter();
+    bandpass.type = 'bandpass';
+    bandpass.frequency.setValueAtTime(1800, now);
+    bandpass.Q.setValueAtTime(0.9, now);
+    const noiseGain = ctx.createGain();
+    noiseGain.gain.setValueAtTime(0.28, now);
+    noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+    noise.connect(bandpass);
+    bandpass.connect(noiseGain);
+    noiseGain.connect(ctx.destination);
+    noise.start(now);
+
+    // 2. Warm celebratory chord shimmer right after the pop
+    playWishChord();
+  } catch {
+    // Ignore audio scheduling errors in restricted environments
+  }
+}

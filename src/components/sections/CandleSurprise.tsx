@@ -17,6 +17,10 @@ import {
 import { useTheme } from '../../context/ThemeContext';
 import { BIRTHDAY_DATA } from '../../data/birthday';
 import type { LookPalette } from '../../data/types';
+import {
+  playConfettiBurstSound,
+  unlockBirthdayAudio,
+} from '../../services/birthdayAudio';
 import { fireEditorialConfetti } from '../../services/editorialConfetti';
 import { DecryptedText } from '../react-bits/DecryptedText';
 import { Magnet } from '../react-bits/Magnet';
@@ -129,6 +133,9 @@ export function CandleSurprise() {
 
       if (!hasFiredWishRef.current) {
         hasFiredWishRef.current = true;
+        if (!prefersReducedMotion) {
+          void playConfettiBurstSound();
+        }
         fireEditorialConfetti(
           activeLook?.palette ?? DEFAULT_PALETTE,
           prefersReducedMotion,
@@ -169,6 +176,8 @@ export function CandleSurprise() {
     if (isExtinguished) {
       return;
     }
+    unlockBirthdayAudio();
+    unlockBirthdayAudio();
     clearBreathTimer();
     setIsHolding(true);
     intervalRef.current = window.setInterval(() => {
@@ -184,6 +193,7 @@ export function CandleSurprise() {
     if (isExtinguished) {
       return;
     }
+    unlockBirthdayAudio();
     try {
       event.currentTarget.setPointerCapture?.(event.pointerId);
     } catch {
@@ -267,6 +277,7 @@ export function CandleSurprise() {
       setMicStatus(null);
       return;
     }
+    unlockBirthdayAudio();
     if (
       typeof navigator === 'undefined' ||
       !navigator.mediaDevices?.getUserMedia ||
@@ -492,25 +503,25 @@ export function CandleSurprise() {
       id="candle-surprise"
       aria-label="Interactive Candle Surprise"
       style={{ contain: 'layout style' }}
-      className="relative mx-auto max-w-[1440px] px-5 py-12 md:px-10 md:py-16 lg:px-14 text-[#ffffff] border-b border-[#4d4d4d]"
+      className="relative mx-auto flex min-h-dvh w-full max-w-[1440px] flex-col justify-center px-5 py-16 md:px-10 md:py-20 lg:px-14 text-[#ffffff] border-b border-[#4d4d4d]"
     >
       {/* Centered Header */}
-      <div className="mx-auto max-w-2xl text-center">
+      <div className="mx-auto max-w-3xl text-center">
         <ShinyText
           text={BIRTHDAY_DATA.wishEyebrow}
           className="font-label text-xs font-semibold uppercase tracking-[0.2em]"
         />
-        <h2 className="mt-3 font-display text-[clamp(40px,5.5vw,76px)] leading-[0.98] font-bold uppercase text-[#ffffff]">
+        <h2 className="mt-3 font-display text-[clamp(44px,6.5vw,88px)] leading-[0.95] font-bold uppercase text-[#ffffff]">
           Make a Wish
         </h2>
-        <p className="mt-3 font-serif text-[16px] leading-[1.8] text-[#d4d4d4]">
+        <p className="mt-4 font-serif text-[16px] md:text-[18px] leading-[1.8] text-[#d4d4d4]">
           Press and hold on the cake, swipe across the flames, blow into your mic,
           or use the button below to blow out all four candles.
         </p>
       </div>
 
-      {/* Centered Cake & Candles Stage */}
-      <div className="mx-auto mt-10 max-w-4xl">
+      {/* Full-Width Cake & Candles Stage */}
+      <div className="mx-auto mt-10 w-full max-w-6xl">
         <div
           ref={stageBoxRef}
           data-testid="candle-stage"
@@ -520,12 +531,12 @@ export function CandleSurprise() {
           onPointerUp={handleStagePointerRelease}
           onPointerCancel={handleStagePointerRelease}
           onPointerLeave={handleStagePointerLeave}
-          className="relative touch-pan-y select-none overflow-hidden rounded-[16px] border border-[#4d4d4d] bg-black/70 px-5 sm:px-10 pt-10 pb-8 md:pt-12 md:pb-10"
+          className="relative touch-pan-y select-none overflow-hidden rounded-[20px] border border-[#4d4d4d] bg-black/70 px-5 sm:px-12 pt-12 pb-10 md:pt-16 md:pb-12"
         >
           {/* Ambient Portal Ring Glow */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 top-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#343755]/45 transition-transform duration-700"
+            className="pointer-events-none absolute left-1/2 top-1/2 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#343755]/45 transition-transform duration-700"
             style={{
               boxShadow: isExtinguished
                 ? '0 0 80px rgba(253,164,175,0.32), inset 0 0 50px rgba(243,229,171,0.22)'
@@ -611,10 +622,10 @@ export function CandleSurprise() {
 
           {/* 4 Candles Sitting Flush on Top of the Cake's Top Tier */}
           <div className="relative z-10 flex flex-col items-center">
-            <div className="-mb-[3px] flex items-end justify-center gap-2.5 sm:gap-4">
+            <div className="-mb-[3px] flex items-end justify-center gap-3 sm:gap-5">
               {TAPERS.map((taper, idx) => {
                 const isLit = !isExtinguished && breathProgress < taper.threshold;
-                const candleH = Math.round(taper.height * 0.62);
+                const candleH = Math.round(taper.height * 0.72);
                 const svgHeight = candleH + 62;
 
                 return (
@@ -766,7 +777,7 @@ export function CandleSurprise() {
             {/* 2-Tier Editorial Birthday Cake */}
             <svg
               viewBox="0 14 420 176"
-              className="w-full max-w-[380px] h-auto drop-shadow-[0_18px_36px_rgba(0,0,0,0.65)]"
+              className="w-full max-w-[460px] h-auto drop-shadow-[0_18px_36px_rgba(0,0,0,0.65)]"
               role="img"
               aria-label="Two-tier birthday cake with frosting and candles"
             >

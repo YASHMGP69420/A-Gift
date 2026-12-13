@@ -224,7 +224,7 @@ describe('Phase 4: BirthdayExperience & CandleSurprise (BDAY-01..04, MODE-03)', 
       expect(screen.getByTestId(`${id}-smoke`)).toBeInTheDocument();
     }
 
-    expect(confettiMock).toHaveBeenCalledTimes(1);
+    expect(confettiMock).toHaveBeenCalledTimes(3);
     expect(screen.getByTestId('wish-reveal')).toBeInTheDocument();
     expect(screen.getByText(BIRTHDAY_DATA.wishMessage)).toBeInTheDocument();
 
@@ -254,7 +254,7 @@ describe('Phase 4: BirthdayExperience & CandleSurprise (BDAY-01..04, MODE-03)', 
       expect(screen.getByTestId(id)).toHaveAttribute('data-lit', 'false');
     }
     expect(screen.getByText(BIRTHDAY_DATA.wishMessage)).toBeInTheDocument();
-    expect(confettiMock).toHaveBeenCalledTimes(1);
+    expect(confettiMock).toHaveBeenCalledTimes(3);
   });
 
   it('BDAY-04: extinguishes all candles via keyboard Enter/Space on accessible blow button', () => {
@@ -297,6 +297,6 @@ describe('Phase 4: BirthdayExperience & CandleSurprise (BDAY-01..04, MODE-03)', 
     for (const blessing of BIRTHDAY_DATA.candleBlessings) {
       expect(screen.getByText(blessing.message)).toBeInTheDocument();
     }
-    expect(confettiMock).toHaveBeenCalledTimes(1);
+    expect(confettiMock).toHaveBeenCalledTimes(3);
   });
 });
