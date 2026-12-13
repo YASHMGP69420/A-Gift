@@ -236,9 +236,11 @@ export function LookbookGallery({
           className="relative h-[80dvh] min-h-[520px] w-full"
           style={{
             WebkitMaskImage:
-              'linear-gradient(to bottom, transparent 0%, black 7%, black 93%, transparent 100%)',
+              'linear-gradient(to bottom, transparent 0%, black 7%, black 93%, transparent 100%), linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)',
+            WebkitMaskComposite: 'source-in',
             maskImage:
-              'linear-gradient(to bottom, transparent 0%, black 7%, black 93%, transparent 100%)',
+              'linear-gradient(to bottom, transparent 0%, black 7%, black 93%, transparent 100%), linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)',
+            maskComposite: 'intersect',
           }}
         >
           <div
