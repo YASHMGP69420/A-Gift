@@ -62,9 +62,35 @@ export const BIRTHDAY_DATA: BirthdayData = {
   ],
 
   // Swap: Interactive candle wish reveal copy (used in CandleSurprise)
-  wishEyebrow: '01/07 · MAKE A WISH',
-  wishTitle: 'A Wish for the Year Ahead',
+  wishEyebrow: '01/07 · MAKE A BIRTHDAY WISH',
+  wishTitle: 'Every Good Thing for You, Sipra',
   wishMessage:
-    'May every room you enter hold warmth, every creative risk open new horizons, and every 01/07 find you surrounded by the people who celebrate you most.',
-  relightLabel: 'Relight Candle',
+    'Happy 01/07, Sipra. May this year bring you gentle mornings, fearless builds, warm laughter that lingers past midnight, and every happiness you so effortlessly give to everyone around you.',
+  relightLabel: 'Relight Candles',
+  candleBlessings: [
+    {
+      index: '01',
+      label: 'Warmth',
+      message:
+        'May every room you walk into feel softer, kinder, and brighter just because you are in it.',
+    },
+    {
+      index: '02',
+      label: 'Courage',
+      message:
+        'May you never doubt how capable you are—every big dream you chase is yours to claim.',
+    },
+    {
+      index: '03',
+      label: 'Joy',
+      message:
+        'May your year ahead be filled with late-night laughs, unhurried mornings, and quiet peace.',
+    },
+    {
+      index: '04',
+      label: 'Love',
+      message:
+        'May you always feel deeply celebrated, protected, and surrounded by people who truly see you.',
+    },
+  ],
 };

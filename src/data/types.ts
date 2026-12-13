@@ -88,6 +88,12 @@ export interface BirthdayMemoryNote {
   dateLabel: string;
 }
 
+export interface CandleBlessing {
+  index: string;
+  label: string;
+  message: string;
+}
+
 export interface BirthdayData {
   editionBadge: string;
   heroSubtitle: string;
@@ -99,6 +105,7 @@ export interface BirthdayData {
   wishTitle: string;
   wishMessage: string;
   relightLabel: string;
+  candleBlessings: CandleBlessing[];
 }
 
 export interface PracticeDiscipline {

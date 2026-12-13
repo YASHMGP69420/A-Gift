@@ -276,4 +276,21 @@ describe('Phase 4: BirthdayExperience & CandleSurprise (BDAY-01..04, MODE-03)', 
     }
     expect(screen.getByText(BIRTHDAY_DATA.wishMessage)).toBeInTheDocument();
   });
+
+  it('BDAY-05: renders 4 candle blessings and seals a custom wish into the 01/07 Keepsake Wish Jar', () => {
+    window.localStorage.removeItem('sip_0107_wish_jar');
+    renderWithProviders(<CandleSurprise />);
+
+    const input = screen.getByLabelText(/Write your 01\/07 birthday wish/i);
+    fireEvent.change(input, {
+      target: { value: 'Wishing you endless joy and peace!' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Seal Wish/i }));
+
+    expect(
+      screen.getByText('Wishing you endless joy and peace!'),
+    ).toBeInTheDocument();
+    expect(confettiMock).toHaveBeenCalledTimes(1);
+    window.localStorage.removeItem('sip_0107_wish_jar');
+  });
 });

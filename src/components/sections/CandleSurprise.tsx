@@ -3,11 +3,23 @@ import {
   useEffect,
   useRef,
   useState,
+  type FormEvent,
   type KeyboardEvent,
   type PointerEvent,
 } from 'react';
 import { motion } from 'motion/react';
-import { RotateCcw, Sparkles, Volume2, VolumeX, Wind } from 'lucide-react';
+import {
+  Heart,
+  Mic,
+  MicOff,
+  RotateCcw,
+  Send,
+  Sparkles,
+  Volume2,
+  VolumeX,
+  Wind,
+  X,
+} from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { BIRTHDAY_DATA } from '../../data/birthday';
 import type { LookPalette } from '../../data/types';
@@ -17,7 +29,57 @@ import {
   unlockBirthdayAudio,
 } from '../../services/birthdayAudio';
 import { fireEditorialConfetti } from '../../services/editorialConfetti';
+import { DecryptedText } from '../react-bits/DecryptedText';
 import { Magnet } from '../react-bits/Magnet';
+import { ShinyText } from '../react-bits/ShinyText';
+import { SpotlightCard } from '../react-bits/SpotlightCard';
+
+interface SealedWish {
+  id: string;
+  text: string;
+  custom?: boolean;
+}
+
+const WISH_JAR_KEY = 'sip_0107_wish_jar';
+const STARTER_WISHES: readonly SealedWish[] = [
+  {
+    id: 'starter-1',
+    text: 'Here is to a year of fearless builds, peaceful mornings, and laughter that stays late.',
+  },
+  {
+    id: 'starter-2',
+    text: '01/07 — May every room you enter hold warmth and every door you knock on open wide.',
+  },
+];
+
+function readWishJar(): SealedWish[] {
+  if (typeof window === 'undefined') return [...STARTER_WISHES];
+  try {
+    const raw = window.localStorage.getItem(WISH_JAR_KEY);
+    if (!raw) return [...STARTER_WISHES];
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed) || parsed.length === 0) {
+      return [...STARTER_WISHES];
+    }
+    return parsed.filter(
+      (item): item is SealedWish =>
+        Boolean(item) &&
+        typeof (item as SealedWish).id === 'string' &&
+        typeof (item as SealedWish).text === 'string',
+    );
+  } catch {
+    return [...STARTER_WISHES];
+  }
+}
+
+function writeWishJar(wishes: SealedWish[]): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(WISH_JAR_KEY, JSON.stringify(wishes));
+  } catch {
+    // ignore storage errors
+  }
+}
 
 interface TaperConfig {
   id: string;
@@ -59,10 +121,15 @@ export function CandleSurprise() {
   const [isHolding, setIsHolding] = useState(false);
   const [pointerOffset, setPointerOffset] = useState(0);
   const [soundEnabled, setSoundEnabled] = useState(false);
+  const [micActive, setMicActive] = useState(false);
+  const [micStatus, setMicStatus] = useState<string | null>(null);
+  const [wishDraft, setWishDraft] = useState('');
+  const [wishJar, setWishJar] = useState<SealedWish[]>(readWishJar);
   const [isInView, setIsInView] = useState(true);
 
   const sectionRef = useRef<HTMLElement | null>(null);
   const intervalRef = useRef<number | null>(null);
+  const micCleanupRef = useRef<(() => void) | null>(null);
   const isPointerActiveRef = useRef(false);
   const swipeStartXRef = useRef<number | null>(null);
   const lastMoveXRef = useRef<number | null>(null);
@@ -91,16 +158,24 @@ export function CandleSurprise() {
     }
   }, []);
 
+  const stopMic = useCallback(() => {
+    micCleanupRef.current?.();
+    micCleanupRef.current = null;
+    setMicActive(false);
+  }, []);
+
   useEffect(() => {
     return () => {
       clearBreathTimer();
+      stopMic();
     };
-  }, [clearBreathTimer]);
+  }, [clearBreathTimer, stopMic]);
 
   // Trigger wish reveal + celebration confetti once upon reaching 100%
   useEffect(() => {
     if (breathProgress >= 100 && !isExtinguished) {
       clearBreathTimer();
+      stopMic();
       isPointerActiveRef.current = false;
       swipeStartXRef.current = null;
       setIsHolding(false);
@@ -122,6 +197,7 @@ export function CandleSurprise() {
     breathProgress,
     isExtinguished,
     clearBreathTimer,
+    stopMic,
     activeLook,
     prefersReducedMotion,
     soundEnabled,
@@ -226,6 +302,7 @@ export function CandleSurprise() {
 
   const handleRelight = () => {
     clearBreathTimer();
+    stopMic();
     isPointerActiveRef.current = false;
     swipeStartXRef.current = null;
     lastMoveXRef.current = null;
@@ -236,6 +313,82 @@ export function CandleSurprise() {
     setPointerOffset(0);
     setBreathProgress(0);
     setIsExtinguished(false);
+  };
+
+  const handleToggleMic = async () => {
+    if (micActive) {
+      stopMic();
+      setMicStatus(null);
+      return;
+    }
+    if (
+      typeof navigator === 'undefined' ||
+      !navigator.mediaDevices?.getUserMedia ||
+      typeof AudioContext === 'undefined'
+    ) {
+      setMicStatus('Microphone unavailable here — hold or swipe the candles.');
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const audioCtx = new AudioContext();
+      const source = audioCtx.createMediaStreamSource(stream);
+      const analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 256;
+      source.connect(analyser);
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      let rafId = 0;
+
+      const sample = () => {
+        analyser.getByteFrequencyData(data);
+        let sum = 0;
+        for (let i = 0; i < data.length; i += 1) {
+          sum += data[i] ?? 0;
+        }
+        const avg = sum / data.length;
+        if (avg > 28) {
+          setBreathProgress((prev) => clamp(prev + 2.4, 0, 100));
+        }
+        rafId = window.requestAnimationFrame(sample);
+      };
+
+      rafId = window.requestAnimationFrame(sample);
+      micCleanupRef.current = () => {
+        window.cancelAnimationFrame(rafId);
+        stream.getTracks().forEach((t) => t.stop());
+        void audioCtx.close().catch(() => {});
+      };
+      setMicStatus(null);
+      setMicActive(true);
+    } catch {
+      setMicStatus('Mic permission needed — hold or swipe the candles instead.');
+    }
+  };
+
+  const handleSealWish = (event: FormEvent) => {
+    event.preventDefault();
+    const trimmed = wishDraft.trim();
+    if (!trimmed) return;
+    const nextWish: SealedWish = {
+      id: `wish-${Date.now()}`,
+      text: trimmed,
+      custom: true,
+    };
+    const nextJar = [nextWish, ...wishJar].slice(0, 8);
+    setWishJar(nextJar);
+    writeWishJar(nextJar);
+    setWishDraft('');
+    fireEditorialConfetti(
+      activeLook?.palette ?? DEFAULT_PALETTE,
+      prefersReducedMotion,
+      'wish',
+    );
+  };
+
+  const handleRemoveWish = (id: string) => {
+    const nextJar = wishJar.filter((w) => w.id !== id);
+    setWishJar(nextJar.length > 0 ? nextJar : [...STARTER_WISHES]);
+    writeWishJar(nextJar);
   };
 
   const handleToggleSound = () => {
@@ -414,23 +567,62 @@ export function CandleSurprise() {
       style={{ contain: 'layout style' }}
       className="relative mx-auto max-w-[1440px] px-5 py-12 md:px-10 md:py-16 lg:px-14 text-[#ffffff] border-b border-[#4d4d4d]"
     >
-      <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-5 text-left space-y-6">
           <div>
-            <p className="font-label text-xs font-normal uppercase tracking-[0.18em] text-[#c6c6c6]">
-              {BIRTHDAY_DATA.wishEyebrow}
-            </p>
-            <h2 className="mt-3 font-display text-[clamp(36px,4.5vw,68px)] leading-[1.04] font-bold uppercase text-[#ffffff]">
+            <ShinyText
+              text={BIRTHDAY_DATA.wishEyebrow}
+              className="font-label text-xs font-semibold uppercase tracking-[0.2em]"
+            />
+            <h2 className="mt-3 font-display text-[clamp(36px,4.5vw,68px)] leading-[1.02] font-bold uppercase text-[#ffffff]">
               Make a Wish
             </h2>
-            <p className="mt-3 font-serif text-[16px] leading-[1.88] text-[#c6c6c6]">
-              Press and hold, swipe across the flames, or use the blow control below to
-              extinguish all four tapers.
+            <p className="mt-3 font-serif text-[16px] leading-[1.88] text-[#d4d4d4]">
+              Press and hold, swipe across the flames, blow into your mic, or use the
+              button below—each candle unlocks a 01/07 blessing for you.
             </p>
           </div>
 
+          {/* 4 Candle Blessings Constellation */}
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            {TAPERS.map((taper, idx) => {
+              const unlocked = isExtinguished || breathProgress >= taper.threshold;
+              const blessing = BIRTHDAY_DATA.candleBlessings[idx];
+              if (!blessing) return null;
+              return (
+                <div
+                  key={taper.id}
+                  className={`rounded-[10px] border p-3.5 transition-all duration-300 ${
+                    unlocked
+                      ? 'border-[#FDA4AF]/60 bg-gradient-to-br from-[#F3E5AB]/10 via-[#FDA4AF]/10 to-black/60 shadow-[0_8px_24px_-8px_rgba(253,164,175,0.3)]'
+                      : 'border-[#4d4d4d]/70 bg-black/40 opacity-65'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-label text-[10px] font-bold uppercase tracking-[0.18em] text-[#F3E5AB]">
+                      {blessing.index} · {blessing.label}
+                    </span>
+                    <Heart
+                      className={`h-3.5 w-3.5 transition-colors ${
+                        unlocked
+                          ? 'fill-[#FDA4AF] text-[#FDA4AF]'
+                          : 'text-[#808080]'
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </div>
+                  <p className="mt-1.5 font-sans text-xs leading-relaxed text-[#e5e5e5]">
+                    {unlocked
+                      ? blessing.message
+                      : 'Blow out this candle to reveal its 01/07 blessing.'}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+
           {/* Universal Accessible Controls & Wish Reveal */}
-          <div className="flex flex-col items-start gap-6">
+          <div className="flex flex-col items-start gap-5">
             <div className="flex flex-wrap items-center gap-3">
               {!isExtinguished && (
                 <button
@@ -442,6 +634,26 @@ export function CandleSurprise() {
                 >
                   <Wind className="h-4 w-4 text-[#ffffff]" aria-hidden="true" />
                   <span>Hold or Press to Blow Out Candles</span>
+                </button>
+              )}
+
+              {!isExtinguished && (
+                <button
+                  type="button"
+                  onClick={handleToggleMic}
+                  aria-pressed={micActive}
+                  className={`min-h-[44px] inline-flex items-center gap-2 rounded-[500px] border px-4 py-2 font-label text-[11px] font-normal uppercase tracking-[0.14em] transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                    micActive
+                      ? 'border-[#FDA4AF] bg-[#FDA4AF]/15 text-[#ffffff]'
+                      : 'border-[#4d4d4d] bg-black/50 text-[#c6c6c6] hover:border-accent hover:text-[#ffffff]'
+                  }`}
+                >
+                  {micActive ? (
+                    <Mic className="h-3.5 w-3.5 text-[#FDA4AF]" aria-hidden="true" />
+                  ) : (
+                    <MicOff className="h-3.5 w-3.5 text-[#c6c6c6]" aria-hidden="true" />
+                  )}
+                  <span>{micActive ? 'Listening… Blow!' : 'Blow via Mic'}</span>
                 </button>
               )}
 
@@ -461,36 +673,47 @@ export function CandleSurprise() {
               </button>
             </div>
 
+            {micStatus && (
+              <p role="status" className="font-sans text-xs text-[#FDA4AF]">
+                {micStatus}
+              </p>
+            )}
+
             <div aria-live="polite" className="w-full">
               {isExtinguished && (
-                <div
-                  data-testid="wish-reveal"
-                  className="rounded-[12px] border border-[#4d4d4d] bg-black/70 px-[28px] py-8 text-left"
+                <SpotlightCard
+                  spotlightColor="rgba(253, 164, 175, 0.22)"
+                  className="rounded-[12px] border border-[#F3E5AB]/45 bg-gradient-to-br from-[#F3E5AB]/10 via-black/80 to-[#FDA4AF]/10"
                 >
-                  <div className="inline-flex items-center gap-2 font-label text-[11px] font-normal uppercase tracking-[0.18em] text-[#c6c6c6]">
-                    <Sparkles className="h-3.5 w-3.5 text-[#c6c6c6]" aria-hidden="true" />
-                    <span>{BIRTHDAY_DATA.editionBadge}</span>
-                  </div>
-                  <h3 className="mt-3 font-display text-2xl md:text-3xl font-bold uppercase text-[#ffffff]">
-                    {BIRTHDAY_DATA.wishTitle}
-                  </h3>
-                  <p className="mt-3 max-w-xl font-serif text-[16px] leading-[1.88] text-[#c6c6c6]">
-                    {BIRTHDAY_DATA.wishMessage}
-                  </p>
+                  <div
+                    data-testid="wish-reveal"
+                    className="px-[28px] py-8 text-left"
+                  >
+                    <div className="inline-flex items-center gap-2 font-label text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F3E5AB]">
+                      <Sparkles className="h-3.5 w-3.5 text-[#FDA4AF]" aria-hidden="true" />
+                      <DecryptedText text={BIRTHDAY_DATA.editionBadge} />
+                    </div>
+                    <h3 className="mt-3 font-display text-2xl md:text-3xl font-bold uppercase text-[#ffffff]">
+                      {BIRTHDAY_DATA.wishTitle}
+                    </h3>
+                    <p className="mt-3 max-w-xl font-serif text-[16px] leading-[1.88] text-[#e5e5e5]">
+                      {BIRTHDAY_DATA.wishMessage}
+                    </p>
 
-                  <div className="mt-6 flex justify-start">
-                    <Magnet>
-                      <button
-                        type="button"
-                        onClick={handleRelight}
-                        className="min-h-[44px] inline-flex items-center gap-2.5 rounded-[500px] bg-[#343755] hover:bg-accent px-[18px] py-[8px] font-label text-[14px] font-bold uppercase tracking-[0.1em] text-[#ffffff] transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                      >
-                        <RotateCcw className="h-3.5 w-3.5 text-[#ffffff]" aria-hidden="true" />
-                        <span>{BIRTHDAY_DATA.relightLabel}</span>
-                      </button>
-                    </Magnet>
+                    <div className="mt-6 flex justify-start">
+                      <Magnet>
+                        <button
+                          type="button"
+                          onClick={handleRelight}
+                          className="min-h-[44px] inline-flex items-center gap-2.5 rounded-[500px] bg-[#343755] hover:bg-accent px-[18px] py-[8px] font-label text-[14px] font-bold uppercase tracking-[0.1em] text-[#ffffff] transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                        >
+                          <RotateCcw className="h-3.5 w-3.5 text-[#ffffff]" aria-hidden="true" />
+                          <span>{BIRTHDAY_DATA.relightLabel}</span>
+                        </button>
+                      </Magnet>
+                    </div>
                   </div>
-                </div>
+                </SpotlightCard>
               )}
             </div>
           </div>
@@ -723,6 +946,75 @@ export function CandleSurprise() {
               </div>
             </div>
           </div>
+
+          {/* 01/07 Keepsake Wish Jar */}
+          <SpotlightCard
+            spotlightColor="rgba(243, 229, 171, 0.16)"
+            className="mt-6 rounded-[12px] border border-[#4d4d4d] bg-black/65 p-5 md:p-6"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="inline-flex items-center gap-2">
+                <Heart className="h-3.5 w-3.5 fill-[#FDA4AF] text-[#FDA4AF]" aria-hidden="true" />
+                <span className="font-label text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F3E5AB]">
+                  01/07 Keepsake Wish Jar
+                </span>
+              </div>
+              <span className="font-label text-[10px] uppercase tracking-[0.16em] text-[#808080]">
+                {String(wishJar.length).padStart(2, '0')} Sealed
+              </span>
+            </div>
+
+            <form
+              onSubmit={handleSealWish}
+              className="mt-4 flex flex-col gap-2.5 sm:flex-row"
+            >
+              <label htmlFor="sip-wish-input" className="sr-only">
+                Write your 01/07 birthday wish
+              </label>
+              <input
+                id="sip-wish-input"
+                type="text"
+                value={wishDraft}
+                onChange={(e) => setWishDraft(e.target.value)}
+                maxLength={160}
+                placeholder="Write a 01/07 wish for yourself or Sipra..."
+                className="min-h-[44px] flex-1 rounded-[500px] border border-[#4d4d4d] bg-black/70 px-4 text-sm text-[#ffffff] placeholder:text-[#808080] focus:border-[#F3E5AB] focus:outline-none"
+              />
+              <button
+                type="submit"
+                className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-[500px] bg-[#343755] px-5 py-2 font-label text-xs font-bold uppercase tracking-[0.14em] text-[#ffffff] transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-accent"
+              >
+                <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Seal Wish</span>
+              </button>
+            </form>
+
+            <ul
+              data-testid="wish-jar-list"
+              className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2"
+            >
+              {wishJar.map((item) => (
+                <li
+                  key={item.id}
+                  className="group flex items-start justify-between gap-2 rounded-[10px] border border-[#4d4d4d]/75 bg-black/50 px-3.5 py-3"
+                >
+                  <p className="font-sans text-xs leading-relaxed text-[#e5e5e5]">
+                    {item.text}
+                  </p>
+                  {item.custom && (
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveWish(item.id)}
+                      aria-label="Remove sealed wish"
+                      className="shrink-0 rounded-full p-1 text-[#808080] transition-colors hover:text-[#ffffff]"
+                    >
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </SpotlightCard>
         </div>
       </div>
     </section>
