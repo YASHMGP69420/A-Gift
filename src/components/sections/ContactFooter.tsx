@@ -1,6 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Check, Copy, Mail, Sparkles } from 'lucide-react';
+import {
+  ArrowUp,
+  ArrowUpRight,
+  Check,
+  Copy,
+  Mail,
+  MessageSquare,
+  Send,
+  Sparkles,
+  X,
+} from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useMode } from '../../context/ModeContext';
+import { useOptionalMotion } from '../../context/MotionContext';
 import { PROFILE } from '../../data/profile';
 import { DecryptedText } from '../react-bits/DecryptedText';
 import GlassSurface from '../react-bits/GlassSurface';
@@ -55,8 +67,28 @@ async function copyToClipboard(text: string): Promise<boolean> {
 
 export function ContactFooter() {
   const { isBirthdayMode, setPreviewMode } = useMode();
+  const lenis = useOptionalMotion()?.lenis ?? null;
+  const prefersReducedMotion = Boolean(useReducedMotion());
   const [toast, setToast] = useState<ToastState | null>(null);
+  const [composerOpen, setComposerOpen] = useState(false);
+  const [noteSender, setNoteSender] = useState('');
+  const [noteBody, setNoteBody] = useState('');
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const jumpTo = useCallback(
+    (target: string | number) => {
+      if (lenis) {
+        lenis.scrollTo(target, { duration: 1.0 });
+        return;
+      }
+      if (typeof target === 'number') {
+        window.scrollTo({ top: target, behavior: 'smooth' });
+      } else {
+        document.querySelector(target)?.scrollIntoView({ behavior: 'smooth' });
+      }
+    },
+    [lenis],
+  );
 
   const clearToastTimer = useCallback(() => {
     if (toastTimerRef.current !== null) {
@@ -99,8 +131,36 @@ export function ContactFooter() {
     );
   }, [isBirthdayMode, setPreviewMode, showToast]);
 
+  const handleCopyNote = useCallback(async () => {
+    const trimmed = noteBody.trim();
+    if (!trimmed) return;
+    const formatted = noteSender.trim()
+      ? `From: ${noteSender.trim()}\n\n${trimmed}`
+      : trimmed;
+    await copyToClipboard(formatted);
+    showToast('Note copied — ready to paste', 'email');
+  }, [noteBody, noteSender, showToast]);
+
+  const mailtoHref = (() => {
+    const subject = noteSender.trim()
+      ? `Hello Sipra — from ${noteSender.trim()}`
+      : 'Hello Sipra — Portfolio Inquiry';
+    const params = new URLSearchParams({
+      subject,
+      body: noteBody.trim(),
+    });
+    return `mailto:${PROFILE.bookingEmail}?${params.toString()}`;
+  })();
+
   const isEmailCopied = toast?.kind === 'email';
   const currentYear = new Date().getFullYear();
+
+  const footerNavLinks = [
+    ...(isBirthdayMode ? [{ label: 'Lookbook', target: '#lookbook' }] : []),
+    { label: 'About', target: '#about' },
+    { label: 'Works', target: '#projects' },
+    { label: 'Practice', target: '#practice' },
+  ];
 
   return (
     <footer
@@ -186,6 +246,26 @@ export function ContactFooter() {
                   <span>Send Email</span>
                 </a>
               </Magnet>
+
+              <Magnet maxPull={6}>
+                <button
+                  type="button"
+                  onClick={() => setComposerOpen((prev) => !prev)}
+                  aria-expanded={composerOpen}
+                  className={`inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-[500px] border px-4 py-2 font-label text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                    composerOpen
+                      ? 'border-accent bg-accent/20 text-[#ffffff]'
+                      : 'border-[#4d4d4d] bg-black/75 text-[#e5e5e5] hover:border-accent/80 hover:text-[#ffffff]'
+                  }`}
+                >
+                  {composerOpen ? (
+                    <X className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
+                  ) : (
+                    <MessageSquare className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
+                  )}
+                  <span>{composerOpen ? 'Close Note' : 'Write a Note'}</span>
+                </button>
+              </Magnet>
             </div>
 
             <GlassSurface
@@ -234,10 +314,82 @@ export function ContactFooter() {
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-t border-[#4d4d4d] pt-5 text-xs text-[#c6c6c6]">
+        <AnimatePresence initial={false}>
+          {composerOpen && (
+            <motion.div
+              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
+              className="overflow-hidden"
+            >
+              <div className="rounded-[14px] border border-white/15 bg-white/[0.04] p-4 backdrop-blur-md">
+                <div className="grid gap-3 md:grid-cols-12 md:items-center">
+                  <input
+                    type="text"
+                    value={noteSender}
+                    onChange={(e) => setNoteSender(e.target.value)}
+                    placeholder="Your name or company"
+                    aria-label="Your name or company"
+                    className="md:col-span-3 min-h-[42px] rounded-[10px] border border-white/15 bg-black/55 px-3.5 py-2 font-sans text-sm text-[#ffffff] placeholder:text-[#808080] focus:border-accent/70 focus:outline-none"
+                  />
+                  <input
+                    type="text"
+                    value={noteBody}
+                    onChange={(e) => setNoteBody(e.target.value)}
+                    placeholder="Write a quick note, role, or project idea..."
+                    aria-label="Quick message"
+                    className="md:col-span-6 min-h-[42px] rounded-[10px] border border-white/15 bg-black/55 px-3.5 py-2 font-sans text-sm text-[#ffffff] placeholder:text-[#808080] focus:border-accent/70 focus:outline-none"
+                  />
+                  <div className="md:col-span-3 flex items-center justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={handleCopyNote}
+                      disabled={!noteBody.trim()}
+                      className="inline-flex min-h-[42px] items-center gap-1.5 rounded-[10px] border border-white/15 bg-black/60 px-3 py-2 font-label text-[10px] font-semibold uppercase tracking-[0.14em] text-[#c6c6c6] transition-colors hover:border-white/35 hover:text-[#ffffff] disabled:opacity-40"
+                    >
+                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Copy</span>
+                    </button>
+                    <a
+                      href={mailtoHref}
+                      className="inline-flex min-h-[42px] items-center gap-1.5 rounded-[10px] bg-[#343755] hover:bg-accent px-3.5 py-2 font-label text-[10px] font-semibold uppercase tracking-[0.14em] text-[#ffffff] transition-colors"
+                    >
+                      <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Open Mail</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-t border-[#4d4d4d] pt-5 text-xs text-[#c6c6c6]">
           <p className="font-label text-[12px] text-[#c6c6c6]">
             &copy; {currentYear} {PROFILE.name}. All rights reserved.
           </p>
+
+          <nav aria-label="Footer section links" className="flex flex-wrap items-center gap-2 sm:gap-4">
+            {footerNavLinks.map((link) => (
+              <button
+                key={link.target}
+                type="button"
+                onClick={() => jumpTo(link.target)}
+                className="font-label text-[11px] uppercase tracking-[0.16em] text-[#9a9a9a] transition-colors hover:text-[#ffffff]"
+              >
+                {link.label}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => jumpTo(0)}
+              className="inline-flex items-center gap-1 font-label text-[11px] uppercase tracking-[0.16em] text-[#c6c6c6] transition-colors hover:text-accent-soft"
+            >
+              <span>Top</span>
+              <ArrowUp className="h-3 w-3" aria-hidden="true" />
+            </button>
+          </nav>
 
           <button
             type="button"
@@ -261,6 +413,16 @@ export function ContactFooter() {
             </span>
           </button>
         </div>
+      </div>
+
+      {/* Oversized cropped studio-style watermark anchored to the bottom edge */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none select-none overflow-hidden pt-2 text-center"
+      >
+        <p className="font-display text-[clamp(52px,13.2vw,196px)] font-black uppercase leading-[0.76] tracking-[-0.03em] text-white/[0.045] whitespace-nowrap translate-y-[0.16em]">
+          {PROFILE.name}
+        </p>
       </div>
 
       {toast ? (
