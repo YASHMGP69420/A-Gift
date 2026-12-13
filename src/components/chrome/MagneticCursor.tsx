@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
+import { Search } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 
 const HOVER_FINE_QUERY = '(hover: hover) and (pointer: fine)';
@@ -36,17 +37,27 @@ function getVisibleTextWithoutAriaHidden(root: Element): string {
   return parts.join(' ').replace(/\s+/g, ' ').trim();
 }
 
+type CursorVariant = 'default' | 'lens';
+
 function resolveCursorTarget(rawTarget: Element | null): {
   label: string;
   interactive: boolean;
+  variant: CursorVariant;
 } {
   if (!rawTarget) {
-    return { label: '', interactive: false };
+    return { label: '', interactive: false, variant: 'default' };
   }
 
   const clickable = rawTarget.closest?.(CLICKABLE_SELECTOR) ?? null;
   const cursorLabelEl = rawTarget.closest?.('[data-cursor-label]') ?? null;
   const cursorEl = rawTarget.closest?.('[data-cursor]') ?? null;
+  const variantEl = rawTarget.closest?.('[data-cursor-variant]') ?? null;
+
+  const variant: CursorVariant =
+    clickable?.getAttribute('data-cursor-variant') === 'lens' ||
+    variantEl?.getAttribute('data-cursor-variant') === 'lens'
+      ? 'lens'
+      : 'default';
 
   // 1. Explicit data-cursor-label / data-cursor on the clickable itself (or ancestor) wins
   const explicitLabel =
@@ -57,29 +68,30 @@ function resolveCursorTarget(rawTarget: Element | null): {
     '';
 
   if (explicitLabel) {
-    return { label: explicitLabel, interactive: true };
+    return { label: explicitLabel, interactive: true, variant };
   }
 
   // 2. Otherwise derive a clean visible label from the clickable element
   if (clickable) {
     const visibleText = getVisibleTextWithoutAriaHidden(clickable);
     if (visibleText) {
-      return { label: visibleText, interactive: true };
+      return { label: visibleText, interactive: true, variant };
     }
     const aria = clickable.getAttribute('aria-label')?.trim();
     if (aria) {
-      return { label: aria, interactive: true };
+      return { label: aria, interactive: true, variant };
     }
-    return { label: 'OPEN', interactive: true };
+    return { label: 'OPEN', interactive: true, variant };
   }
 
-  return { label: '', interactive: false };
+  return { label: '', interactive: false, variant };
 }
 
 export function MagneticCursor() {
   const { prefersReducedMotion } = useTheme();
   const [isHoverFine, setIsHoverFine] = useState<boolean>(matchesHoverFine);
   const [cursorLabel, setCursorLabel] = useState<string>('');
+  const [cursorVariant, setCursorVariant] = useState<CursorVariant>('default');
   const [isInteractive, setIsInteractive] = useState<boolean>(false);
   const [isPressed, setIsPressed] = useState<boolean>(false);
 
@@ -151,6 +163,7 @@ export function MagneticCursor() {
     let restTimerId: number | null = null;
     let lastLabel = '';
     let lastInteractive = false;
+    let lastVariant: CursorVariant = 'default';
 
     const resetRingShape = (pressed = isPressedRef.current) => {
       const targetScale = pressed ? 0.85 : 1;
@@ -169,7 +182,11 @@ export function MagneticCursor() {
         lastInteractive = next.interactive;
         setIsInteractive(next.interactive);
       }
-      if (next.label) {
+      if (next.variant !== lastVariant) {
+        lastVariant = next.variant;
+        setCursorVariant(next.variant);
+      }
+      if (next.label || next.variant === 'lens') {
         resetRingShape();
       }
     };
@@ -236,6 +253,7 @@ export function MagneticCursor() {
         containerEl.style.opacity = '0';
       }
       setCursorLabel('');
+      setCursorVariant('default');
       setIsInteractive(false);
       setIsPressed(false);
       isPressedRef.current = false;
@@ -263,6 +281,7 @@ export function MagneticCursor() {
       document.removeEventListener('pointerout', handlePointerOut);
       document.removeEventListener('mouseleave', handleMouseLeave);
       setCursorLabel('');
+      setCursorVariant('default');
       setIsInteractive(false);
       setIsPressed(false);
     };
@@ -273,7 +292,14 @@ export function MagneticCursor() {
   }
 
   const hasLabel = cursorLabel.length > 0;
-  const cursorState = hasLabel ? 'labeled' : isInteractive ? 'interactive' : 'idle';
+  const isLens = cursorVariant === 'lens';
+  const cursorState = isLens
+    ? 'lens'
+    : hasLabel
+      ? 'labeled'
+      : isInteractive
+        ? 'interactive'
+        : 'idle';
 
   return (
     <div
@@ -281,6 +307,7 @@ export function MagneticCursor() {
       aria-hidden="true"
       data-testid="magnetic-cursor"
       data-state={cursorState}
+      data-variant={cursorVariant}
       data-pressed={isPressed ? 'true' : 'false'}
       style={{ opacity: 0 }}
       className="pointer-events-none fixed top-0 left-0 z-50 transition-opacity duration-150"
@@ -289,21 +316,35 @@ export function MagneticCursor() {
         ref={dotRef}
         data-testid="magnetic-cursor-dot"
         className={`fixed top-0 left-0 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent will-change-transform transition-[width,height,opacity] duration-150 ${
-          hasLabel ? 'h-2 w-2 opacity-0' : 'h-2.5 w-2.5 opacity-100'
+          hasLabel || isLens ? 'h-2 w-2 opacity-0' : 'h-2.5 w-2.5 opacity-100'
         }`}
       />
       <div
         ref={ringRef}
         data-testid="magnetic-cursor-ring"
-        className={`fixed top-0 left-0 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center border will-change-transform transition-[width,height,padding,background-color,border-color] duration-200 ${
-          hasLabel
-            ? 'h-11 w-auto min-w-[96px] rounded-[500px] border-[#4d4d4d] bg-black/85 px-5'
-            : isInteractive
-              ? 'h-[76px] w-[76px] rounded-full border-accent/65 bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--accent-primary)_26%,transparent),rgba(0,0,0,0.2))]'
-              : 'h-14 w-14 rounded-full border-white/25 bg-[radial-gradient(closest-side,rgba(255,255,255,0.12),rgba(0,0,0,0.08))]'
+        className={`fixed top-0 left-0 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center overflow-hidden border will-change-transform transition-[width,height,padding,background-color,border-color,box-shadow] duration-200 ease-out ${
+          isLens
+            ? 'h-[116px] w-[116px] rounded-full border-[rgba(255,255,255,0.22)] bg-[rgba(255,255,255,0.14)] backdrop-blur-[12px] backdrop-saturate-150 shadow-[inset_0_1px_1px_rgba(255,255,255,0.48),inset_0_-10px_22px_rgba(255,255,255,0.08),0_16px_40px_rgba(0,0,0,0.45)]'
+            : hasLabel
+              ? 'h-11 w-auto min-w-[96px] rounded-[500px] border-[#4d4d4d] bg-black/85 px-5'
+              : isInteractive
+                ? 'h-[76px] w-[76px] rounded-full border-accent/65 bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--accent-primary)_26%,transparent),rgba(0,0,0,0.2))]'
+                : 'h-14 w-14 rounded-full border-white/25 bg-[radial-gradient(closest-side,rgba(255,255,255,0.12),rgba(0,0,0,0.08))]'
         }`}
       >
-        {hasLabel ? (
+        {isLens ? (
+          <>
+            {/* Optical Liquid Glass specular rim arc */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-[3px] rounded-full bg-gradient-to-br from-white/30 via-white/5 to-transparent opacity-80"
+            />
+            <span className="relative z-10 inline-flex max-w-[96px] items-center gap-1.5 rounded-[500px] border border-white/25 bg-black/65 px-2.5 py-0.5 font-label text-[10px] font-semibold uppercase tracking-[0.14em] text-[#ffffff] shadow-sm">
+              <Search className="h-2.5 w-2.5 shrink-0 text-accent-soft" aria-hidden="true" />
+              <span className="truncate">{cursorLabel || 'INSPECT'}</span>
+            </span>
+          </>
+        ) : hasLabel ? (
           <span className="max-w-[240px] truncate whitespace-nowrap font-label text-[11px] font-normal uppercase tracking-[0.18em] text-[#ffffff]">
             {cursorLabel}
           </span>
