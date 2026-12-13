@@ -129,44 +129,20 @@ describe('ProjectsShowcase & ProjectDrawer (SHOW-02, SHOW-03, MOTN-05)', () => {
     expect(reducedStage.className).toContain('snap-mandatory');
   });
 
-  it('switches to Flowing Index via 500px pill toggle, reveals marquee on hover/focus, and opens ProjectDrawer', async () => {
+  it('does not render Flowing Index toggle and opens ProjectDrawer from Scroll Stage card', async () => {
     mockMedia({ hoverFine: true, reducedMotion: true, desktop: true });
     renderShowcase();
 
-    const indexToggle = screen.getByRole('button', { name: 'Flowing Index' });
-    fireEvent.click(indexToggle);
-
-    const flowingMenu = screen.getByTestId('flowing-menu');
-    expect(flowingMenu).toBeInTheDocument();
     expect(
-      screen.queryByTestId('projects-scroll-stage'),
+      screen.queryByRole('button', { name: 'Flowing Index' }),
     ).not.toBeInTheDocument();
 
     const targetProject = PROJECTS[2];
-    const rowButton = within(flowingMenu)
+    const cardButton = screen
       .getByText(targetProject.title)
       .closest('button') as HTMLButtonElement;
 
-    expect(
-      screen.queryByTestId(`flowing-menu-marquee-${targetProject.id}`),
-    ).not.toBeInTheDocument();
-
-    fireEvent.mouseEnter(rowButton);
-    expect(
-      screen.getByTestId(`flowing-menu-marquee-${targetProject.id}`),
-    ).toBeInTheDocument();
-
-    fireEvent.mouseLeave(rowButton);
-    expect(
-      screen.queryByTestId(`flowing-menu-marquee-${targetProject.id}`),
-    ).not.toBeInTheDocument();
-
-    fireEvent.focus(rowButton);
-    expect(
-      screen.getByTestId(`flowing-menu-marquee-${targetProject.id}`),
-    ).toBeInTheDocument();
-
-    fireEvent.click(rowButton);
+    fireEvent.click(cardButton);
     const dialog = screen.getByRole('dialog');
     expect(dialog).toBeInTheDocument();
     expect(within(dialog).getByText(targetProject.client)).toBeInTheDocument();
@@ -177,7 +153,7 @@ describe('ProjectsShowcase & ProjectDrawer (SHOW-02, SHOW-03, MOTN-05)', () => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
     expect(startScrollSpy).toHaveBeenCalledTimes(1);
-    expect(rowButton).toHaveFocus();
+    expect(cardButton).toHaveFocus();
   });
 
   it('activates TiltedCard on desktop fine pointer and disables it on touch or reduced motion', () => {

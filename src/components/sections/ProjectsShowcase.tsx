@@ -7,7 +7,6 @@ import { useTheme } from '../../context/ThemeContext';
 import { PROJECTS } from '../../data/projects';
 import type { ProjectItem } from '../../data/types';
 import { DecryptedText } from '../react-bits/DecryptedText';
-import { FlowingMenu, type FlowingMenuItem } from '../react-bits/FlowingMenu';
 import { PixelTransition } from '../react-bits/PixelTransition';
 import { ShinyText } from '../react-bits/ShinyText';
 import { SplitText } from '../react-bits/SplitText';
@@ -59,7 +58,6 @@ export function ProjectsShowcase() {
   const { prefersReducedMotion } = useTheme();
   const isDesktop = useIsDesktop();
 
-  const [viewMode, setViewMode] = useState<'stage' | 'index'>('stage');
   const [activeCategory, setActiveCategory] = useState<string>('All');
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(
     null,
@@ -84,15 +82,14 @@ export function ProjectsShowcase() {
     if (progressBarRef.current) {
       progressBarRef.current.style.transform = 'scaleX(0.08)';
     }
-  }, [activeCategory, viewMode]);
+  }, [activeCategory]);
 
   const triggerRef = useRef<HTMLElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
 
-  const isDesktopStage =
-    isDesktop && !prefersReducedMotion && viewMode === 'stage';
+  const isDesktopStage = isDesktop && !prefersReducedMotion;
 
   useEffect(() => {
     if (
@@ -151,7 +148,7 @@ export function ProjectsShowcase() {
       ScrollTrigger.refresh();
     });
     return () => cancelAnimationFrame(rafId);
-  }, [activeCategory, viewMode]);
+  }, [activeCategory]);
 
   const handleSnapRailScroll = useCallback(() => {
     if (isDesktopStage || !stageRef.current) {
@@ -185,30 +182,6 @@ export function ProjectsShowcase() {
   const handleCloseDrawer = useCallback(() => {
     setSelectedProject(null);
   }, []);
-
-  const flowingItems: FlowingMenuItem[] = useMemo(
-    () =>
-      filteredProjects.map((project) => ({
-        id: project.id,
-        index: project.index,
-        title: project.title,
-        category: project.category,
-        year: project.year,
-        image: project.coverImage,
-        imageAlt: project.coverAlt,
-      })),
-    [filteredProjects],
-  );
-
-  const handleSelectFlowingItem = useCallback(
-    (item: FlowingMenuItem, triggerElement: HTMLElement) => {
-      const matched = PROJECTS.find((p) => p.id === item.id);
-      if (matched) {
-        handleOpenProject(matched, triggerElement);
-      }
-    },
-    [handleOpenProject],
-  );
 
   const formattedCurrent = String(activeIndex + 1).padStart(2, '0');
   const formattedTotal = String(filteredProjects.length).padStart(2, '0');
@@ -285,44 +258,11 @@ export function ProjectsShowcase() {
                   text={`${formattedCurrent} / ${formattedTotal}`}
                 />
               </span>
-
-              <div
-                role="group"
-                aria-label="Projects view mode"
-                className="inline-flex items-center rounded-[500px] border border-[#4d4d4d] bg-black/60 p-1"
-              >
-                <button
-                  type="button"
-                  aria-pressed={viewMode === 'stage'}
-                  onClick={() => setViewMode('stage')}
-                  className={`min-h-[36px] rounded-[500px] px-4 py-1.5 font-label text-[11px] font-normal uppercase tracking-[0.16em] transition-colors ${
-                    viewMode === 'stage'
-                      ? 'bg-[#343755] text-[#ffffff]'
-                      : 'text-[#c6c6c6] hover:text-[#ffffff]'
-                  }`}
-                >
-                  Scroll Stage
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={viewMode === 'index'}
-                  onClick={() => setViewMode('index')}
-                  className={`min-h-[36px] rounded-[500px] px-4 py-1.5 font-label text-[11px] font-normal uppercase tracking-[0.16em] transition-colors ${
-                    viewMode === 'index'
-                      ? 'bg-[#343755] text-[#ffffff]'
-                      : 'text-[#c6c6c6] hover:text-[#ffffff]'
-                  }`}
-                >
-                  Flowing Index
-                </button>
-              </div>
             </div>
           </div>
         </header>
 
-        {viewMode === 'stage' ? (
-          <>
-            <div className="mb-6 h-[1px] w-full overflow-hidden bg-[#4d4d4d]/50">
+        <div className="mb-6 h-[1px] w-full overflow-hidden bg-[#4d4d4d]/50">
               <div
                 ref={progressBarRef}
                 data-testid="projects-progress-hairline"
@@ -434,13 +374,6 @@ export function ProjectsShowcase() {
                 })}
               </div>
             </div>
-          </>
-        ) : (
-          <FlowingMenu
-            items={flowingItems}
-            onSelect={handleSelectFlowingItem}
-          />
-        )}
       </div>
 
       <ProjectDrawer

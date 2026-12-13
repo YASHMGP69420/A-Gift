@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { confettiMock, shapeFromPathMock, resetMock } = vi.hoisted(() => {
@@ -131,14 +131,11 @@ describe('Phase 4: BirthdayExperience & CandleSurprise (BDAY-01..04, MODE-03)', 
     expect(screen.getByText(BIRTHDAY_DATA.heroSubtitle)).toBeInTheDocument();
     expect(screen.getAllByText(BIRTHDAY_DATA.editionBadge).length).toBeGreaterThanOrEqual(1);
 
-    // Wait for rAF ScrollTrigger.refresh()
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 40));
+    // Wait for rAF ScrollTrigger.refresh() and 16ms entry confetti timer
+    await waitFor(() => {
+      expect(refreshSpy).toHaveBeenCalled();
+      expect(shapeFromPathMock).toHaveBeenCalled();
     });
-    expect(refreshSpy).toHaveBeenCalled();
-
-    // BDAY-02: editorial confetti uses shapeFromPath and active look palette + champagne/ivory
-    expect(shapeFromPathMock).toHaveBeenCalled();
     expect(confettiMock).toHaveBeenCalledWith(
       expect.objectContaining({
         disableForReducedMotion: true,
