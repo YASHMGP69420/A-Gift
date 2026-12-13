@@ -51,6 +51,29 @@ export function HeroStage({
     return undefined;
   }, [introActive, setHoverPaused]);
 
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (
+      introActive ||
+      !el ||
+      typeof window === 'undefined' ||
+      typeof IntersectionObserver === 'undefined'
+    ) {
+      return undefined;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        const isVisible = entries.some((entry) => entry.isIntersecting);
+        setHoverPaused(!isVisible);
+      },
+      { threshold: 0.05 },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+    };
+  }, [introActive, setHoverPaused]);
+
   const prefersReducedMotion = Boolean(useReducedMotion());
   const [failedLookIds, setFailedLookIds] = useState<Record<string, boolean>>({});
   const sectionRef = useRef<HTMLElement | null>(null);
