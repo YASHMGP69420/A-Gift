@@ -301,6 +301,26 @@ export function MagneticCursor() {
         ? 'interactive'
         : 'idle';
 
+const LOUPE_DISPLACEMENT_SVG = encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">` +
+    `<defs>` +
+    `<radialGradient id="rx" cx="50%" cy="50%" r="50%">` +
+    `<stop offset="0%" stop-color="rgb(128,128,128)"/>` +
+    `<stop offset="68%" stop-color="rgb(128,128,128)"/>` +
+    `<stop offset="100%" stop-color="rgb(210,128,128)"/>` +
+    `</radialGradient>` +
+    `<radialGradient id="ry" cx="50%" cy="50%" r="50%">` +
+    `<stop offset="0%" stop-color="rgb(128,128,128)"/>` +
+    `<stop offset="68%" stop-color="rgb(128,128,128)"/>` +
+    `<stop offset="100%" stop-color="rgb(128,210,128)"/>` +
+    `</radialGradient>` +
+    `</defs>` +
+    `<rect width="160" height="160" fill="rgb(128,128,128)"/>` +
+    `<circle cx="80" cy="80" r="78" fill="url(#rx)" style="mix-blend-mode:screen"/>` +
+    `<circle cx="80" cy="80" r="78" fill="url(#ry)" style="mix-blend-mode:lighten"/>` +
+    `</svg>`,
+);
+
   return (
     <div
       ref={containerRef}
@@ -312,6 +332,25 @@ export function MagneticCursor() {
       style={{ opacity: 0 }}
       className="pointer-events-none fixed top-0 left-0 z-50 transition-opacity duration-150"
     >
+      {/* Hidden SVG optical refraction filter for Liquid Glass edge distortion */}
+      <svg aria-hidden="true" className="absolute h-0 w-0 pointer-events-none">
+        <defs>
+          <filter id="optical-glass-loupe" x="-10%" y="-10%" width="120%" height="120%">
+            <feImage
+              href={`data:image/svg+xml;utf8,${LOUPE_DISPLACEMENT_SVG}`}
+              result="lensMap"
+            />
+            <feDisplacementMap
+              in="SourceGraphic"
+              in2="lensMap"
+              scale="20"
+              xChannelSelector="R"
+              yChannelSelector="G"
+            />
+          </filter>
+        </defs>
+      </svg>
+
       <div
         ref={dotRef}
         data-testid="magnetic-cursor-dot"
@@ -322,9 +361,17 @@ export function MagneticCursor() {
       <div
         ref={ringRef}
         data-testid="magnetic-cursor-ring"
+        style={
+          isLens
+            ? {
+                backdropFilter: 'url(#optical-glass-loupe) brightness(1.08) contrast(1.08)',
+                WebkitBackdropFilter: 'brightness(1.08) contrast(1.08)',
+              }
+            : undefined
+        }
         className={`fixed top-0 left-0 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center overflow-hidden border will-change-transform transition-[width,height,padding,background-color,border-color,box-shadow] duration-200 ease-out ${
           isLens
-            ? 'h-[116px] w-[116px] rounded-full border-[rgba(255,255,255,0.22)] bg-[rgba(255,255,255,0.14)] backdrop-blur-[12px] backdrop-saturate-150 shadow-[inset_0_1px_1px_rgba(255,255,255,0.48),inset_0_-10px_22px_rgba(255,255,255,0.08),0_16px_40px_rgba(0,0,0,0.45)]'
+            ? 'h-[160px] w-[160px] rounded-full border-[1.5px] border-accent/85 bg-[radial-gradient(circle_at_30%_25%,rgba(255,255,255,0.16),rgba(255,255,255,0.03)_45%,rgba(0,0,0,0.22)_100%)] shadow-[inset_0_0_0_2px_rgba(255,72,66,0.28),inset_2px_0_10px_rgba(0,220,255,0.22),inset_-2px_0_10px_rgba(255,80,60,0.26),inset_0_-14px_26px_rgba(0,0,0,0.38),0_18px_48px_rgba(0,0,0,0.5)]'
             : hasLabel
               ? 'h-11 w-auto min-w-[96px] rounded-[500px] border-[#4d4d4d] bg-black/85 px-5'
               : isInteractive
@@ -334,12 +381,35 @@ export function MagneticCursor() {
       >
         {isLens ? (
           <>
-            {/* Optical Liquid Glass specular rim arc */}
+            {/* Prismatic RGB chromatic rim sheen */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-[3px] rounded-full bg-gradient-to-br from-white/30 via-white/5 to-transparent opacity-80"
+              className="pointer-events-none absolute inset-[2px] rounded-full border border-white/25"
             />
-            <span className="relative z-10 inline-flex max-w-[96px] items-center gap-1.5 rounded-[500px] border border-white/25 bg-black/65 px-2.5 py-0.5 font-label text-[10px] font-semibold uppercase tracking-[0.14em] text-[#ffffff] shadow-sm">
+            {/* Optical dome specular highlight */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle_at_26%_22%,rgba(255,255,255,0.28)_0%,rgba(255,255,255,0.04)_34%,transparent_58%)]"
+            />
+            {/* Fine optical crosshairs with open center aperture */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute left-4 right-[56%] top-1/2 h-px -translate-y-1/2 bg-accent/65"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute left-[56%] right-4 top-1/2 h-px -translate-y-1/2 bg-accent/65"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-4 bottom-[56%] left-1/2 w-px -translate-x-1/2 border-l border-dashed border-accent/55"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-[56%] bottom-4 left-1/2 w-px -translate-x-1/2 border-l border-dashed border-accent/55"
+            />
+            {/* Crisp bottom-rim label keeping center crystal clear */}
+            <span className="absolute bottom-2.5 z-10 inline-flex max-w-[112px] items-center gap-1 rounded-[500px] border border-white/25 bg-black/75 px-2.5 py-0.5 font-label text-[9px] font-semibold uppercase tracking-[0.14em] text-[#ffffff]">
               <Search className="h-2.5 w-2.5 shrink-0 text-accent-soft" aria-hidden="true" />
               <span className="truncate">{cursorLabel || 'INSPECT'}</span>
             </span>

@@ -38,6 +38,7 @@ export interface TiltedCardProps {
   className?: string;
   maxTilt?: number;
   'data-cursor'?: string;
+  'data-cursor-variant'?: 'default' | 'lens';
 }
 
 export function TiltedCard({
@@ -45,6 +46,7 @@ export function TiltedCard({
   className = '',
   maxTilt = 8,
   'data-cursor': dataCursor,
+  'data-cursor-variant': dataCursorVariant,
 }: TiltedCardProps) {
   const { prefersReducedMotion } = useTheme();
   const [isHoverFine, setIsHoverFine] = useState<boolean>(matchesHoverFine);
@@ -155,6 +157,7 @@ export function TiltedCard({
         ref={cardRef}
         data-tilt-active="false"
         data-cursor={dataCursor}
+        data-cursor-variant={dataCursorVariant}
         className={`relative ${className}`.trim()}
       >
         {children}
@@ -167,6 +170,7 @@ export function TiltedCard({
       ref={cardRef}
       data-tilt-active="true"
       data-cursor={dataCursor}
+      data-cursor-variant={dataCursorVariant}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       style={{ perspective: 1000 }}
