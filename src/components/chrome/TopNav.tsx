@@ -5,6 +5,7 @@ import { useMode } from '../../context/ModeContext';
 import { useOptionalMotion } from '../../context/MotionContext';
 import { BIRTHDAY_DATA } from '../../data/birthday';
 import { PROFILE } from '../../data/profile';
+import GooeyNav from '../react-bits/GooeyNav';
 
 interface TopNavProps {
   introActive?: boolean;
@@ -23,6 +24,7 @@ export function TopNav({ introActive = false }: TopNavProps) {
   const lenis = motionCtx?.lenis ?? null;
   const prefersReducedMotion = Boolean(useReducedMotion());
   const [showSideChrome, setShowSideChrome] = useState(false);
+  const [activeNavIndex, setActiveNavIndex] = useState(0);
 
   const { scrollY } = useScroll();
   const rawProgress = useTransform(scrollY, [0, 140], [0, 1], { clamp: true });
@@ -126,30 +128,35 @@ export function TopNav({ introActive = false }: TopNavProps) {
           )}
         </motion.div>
 
-        <nav
-          aria-label="Primary sections"
-          className="flex items-center justify-center gap-3.5 md:gap-6 shrink-0"
-        >
-          {navLinks.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              onClick={(event) => {
-                event.preventDefault();
-                if (lenis) {
-                  lenis.scrollTo(item.href, { duration: 1.15 });
-                } else {
-                  document.querySelector(item.href)?.scrollIntoView({
-                    behavior: prefersReducedMotion ? 'auto' : 'smooth',
-                  });
-                }
-              }}
-              className="font-label text-[11px] md:text-xs font-normal md:font-medium uppercase tracking-[0.16em] text-[#c6c6c6] hover:text-[#ffffff] transition-colors whitespace-nowrap"
-            >
-              {item.label}
-            </a>
-          ))}
-        </nav>
+        <GooeyNav
+          ariaLabel="Primary sections"
+          theme="dark"
+          size="sm"
+          frame={false}
+          activeIndex={activeNavIndex}
+          onChange={(idx) => setActiveNavIndex(idx)}
+          color="#f4f4f5"
+          activeTextColor="#141314"
+          colors={['#f4f4f5', '#9396C9', '#E11D48']}
+          particleCount={12}
+          spread={44}
+          animationTime={540}
+          className="font-label text-[11px] md:text-xs font-normal md:font-medium uppercase tracking-[0.14em]"
+          itemClassName="!px-2.5 !py-1.5 md:!px-3.5"
+          items={navLinks.map((item) => ({
+            label: item.label,
+            href: item.href,
+            onClick: () => {
+              if (lenis) {
+                lenis.scrollTo(item.href, { duration: 1.15 });
+              } else {
+                document.querySelector(item.href)?.scrollIntoView({
+                  behavior: prefersReducedMotion ? 'auto' : 'smooth',
+                });
+              }
+            },
+          }))}
+        />
 
         <motion.div
           style={{ width: rightSlotWidth }}

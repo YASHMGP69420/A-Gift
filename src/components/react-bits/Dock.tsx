@@ -1,14 +1,7 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import {
-  AnimatePresence,
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-  useTransform,
-  type MotionValue,
-} from 'motion/react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import GlassSurface from './GlassSurface';
+import GooeyNav, { type GooeyNavItem } from './GooeyNav';
 
 export interface DockItem {
   id: string;
@@ -23,68 +16,10 @@ export interface DockProps {
   className?: string;
 }
 
-function DockIconButton({
-  item,
-  mouseX,
-  reducedMotion,
-}: {
-  item: DockItem;
-  mouseX: MotionValue<number>;
-  reducedMotion: boolean;
-}) {
-  const ref = useRef<HTMLButtonElement | null>(null);
-  const [hovered, setHovered] = useState(false);
-
-  const distance = useTransform(mouseX, (val) => {
-    const rect = ref.current?.getBoundingClientRect();
-    if (!rect || val === Infinity) return 200;
-    return val - rect.left - rect.width / 2;
-  });
-
-  const targetSize = useTransform(distance, [-130, 0, 130], [40, 56, 40]);
-  const size = useSpring(
-    targetSize,
-    reducedMotion
-      ? { stiffness: 1000, damping: 100 }
-      : { mass: 0.25, stiffness: 260, damping: 22 },
-  );
-
-  return (
-    <div className="relative flex flex-col items-center">
-      {hovered && (
-        <span
-          role="tooltip"
-          className="pointer-events-none absolute -top-9 whitespace-nowrap rounded-[500px] border border-[#4d4d4d] bg-black/85 px-2.5 py-0.5 font-label text-[10px] font-semibold uppercase tracking-[0.14em] text-[#ffffff]"
-        >
-          {item.label}
-        </span>
-      )}
-      <motion.button
-        ref={ref}
-        type="button"
-        aria-label={item.label}
-        onClick={item.onClick}
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
-        onFocus={() => setHovered(true)}
-        onBlur={() => setHovered(false)}
-        style={{ width: size, height: size }}
-        className={`flex items-center justify-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-accent-soft ${
-          item.isActive
-            ? 'border-white/40 bg-white/25 text-[#ffffff] shadow-[0_0_16px_rgba(255,255,255,0.18)]'
-            : 'border-white/10 bg-white/8 text-white/90 hover:border-white/25 hover:bg-white/18 hover:text-[#ffffff]'
-        }`}
-      >
-        {item.icon}
-      </motion.button>
-    </div>
-  );
-}
-
 export function Dock({ items, className = '' }: DockProps) {
   const prefersReducedMotion = Boolean(useReducedMotion());
-  const mouseX = useMotionValue(Infinity);
   const [visible, setVisible] = useState(false);
+  const [selectedIndex, setSelectedIndex] = useState(0);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -97,18 +32,35 @@ export function Dock({ items, className = '' }: DockProps) {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  const controlledActive = items.findIndex((item) => item.isActive);
+  const activeIndex =
+    controlledActive >= 0
+      ? controlledActive
+      : Math.min(selectedIndex, Math.max(0, items.length - 1));
+
+  const gooeyItems: GooeyNavItem[] = useMemo(
+    () =>
+      items.map((item) => ({
+        icon: item.icon,
+        ariaLabel: item.label,
+        dataCursor: item.label.toUpperCase(),
+        onClick: item.onClick,
+      })),
+    [items],
+  );
+
   return (
     <AnimatePresence>
       {visible && (
-        <motion.nav
-          aria-label="Quick navigation dock"
+        <motion.div
           data-testid="floating-dock"
           initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 18 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: prefersReducedMotion ? 0 : 18 }}
-          transition={{ duration: prefersReducedMotion ? 0 : 0.3, ease: [0.22, 1, 0.36, 1] }}
-          onMouseMove={(e) => mouseX.set(e.clientX)}
-          onMouseLeave={() => mouseX.set(Infinity)}
+          transition={{
+            duration: prefersReducedMotion ? 0 : 0.3,
+            ease: [0.22, 1, 0.36, 1],
+          }}
           className={`fixed bottom-3 left-1/2 z-30 max-w-[calc(100vw-24px)] -translate-x-1/2 md:bottom-4 ${className}`}
         >
           <GlassSurface
@@ -126,20 +78,28 @@ export function Dock({ items, className = '' }: DockProps) {
             greenOffset={10}
             blueOffset={20}
             style={{ overflow: 'visible' }}
-            className="border border-white/25 px-1.5 py-0.5 shadow-[0_12px_40px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.22)] md:px-2.5 md:py-1"
+            className="border border-white/25 px-1.5 py-0.5 shadow-[0_12px_40px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.22)] md:px-2 md:py-0.5"
           >
-            <div className="flex items-end gap-1.5 md:gap-2.5">
-              {items.map((item) => (
-                <DockIconButton
-                  key={item.id}
-                  item={item}
-                  mouseX={mouseX}
-                  reducedMotion={prefersReducedMotion}
-                />
-              ))}
-            </div>
+            <GooeyNav
+              items={gooeyItems}
+              activeIndex={activeIndex}
+              onChange={(idx) => setSelectedIndex(idx)}
+              ariaLabel="Quick navigation dock"
+              theme="dark"
+              size="sm"
+              frame={false}
+              color="#f4f4f5"
+              activeTextColor="#141314"
+              colors={['#f4f4f5', '#9396C9', '#E11D48']}
+              particleCount={12}
+              spread={42}
+              animationTime={520}
+              gooeyness={0.55}
+              wobble={0.55}
+              itemClassName="!px-2.5 !py-2 md:!px-3 md:!py-2"
+            />
           </GlassSurface>
-        </motion.nav>
+        </motion.div>
       )}
     </AnimatePresence>
   );

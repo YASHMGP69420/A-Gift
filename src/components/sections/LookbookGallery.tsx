@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { motion } from 'motion/react';
 import { ArrowDown, Sparkles } from 'lucide-react';
 import { useOptionalMotion } from '../../context/MotionContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -12,6 +11,7 @@ import {
 import { ShinyText } from '../react-bits/ShinyText';
 import { SplitText } from '../react-bits/SplitText';
 import GlassSurface from '../react-bits/GlassSurface';
+import GooeyNav from '../react-bits/GooeyNav';
 
 const PRESET_OPTIONS: ReadonlyArray<{
   id: FlexCarouselPreset;
@@ -205,42 +205,31 @@ export function LookbookGallery({
               blueOffset={16}
               className="border border-white/20 px-1 py-0.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
             >
-              <div
-                role="group"
-                aria-label="Lookbook lens preset"
-                className="inline-flex items-center"
-              >
-                {PRESET_OPTIONS.map((option) => {
-                  const isSelected = preset === option.id;
-                  return (
-                    <button
-                      key={option.id}
-                      type="button"
-                      aria-pressed={isSelected}
-                      onClick={() => setPreset(option.id)}
-                      className={`relative min-h-[34px] rounded-[500px] px-3.5 py-1 font-label text-[10px] font-semibold uppercase tracking-[0.15em] transition-colors ${
-                        isSelected
-                          ? 'text-[#ffffff]'
-                          : 'text-[#c6c6c6] hover:text-[#ffffff]'
-                      }`}
-                    >
-                      {isSelected && (
-                        <motion.span
-                          layoutId="lookbook-preset-pill"
-                          transition={
-                            prefersReducedMotion
-                              ? { duration: 0 }
-                              : { type: 'spring', stiffness: 360, damping: 30 }
-                          }
-                          aria-hidden="true"
-                          className="absolute inset-0 rounded-[500px] bg-white/20 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.28)]"
-                        />
-                      )}
-                      <span className="relative z-10">{option.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
+              <GooeyNav
+                ariaLabel="Lookbook lens preset"
+                theme="dark"
+                size="sm"
+                frame={false}
+                activeIndex={Math.max(
+                  0,
+                  PRESET_OPTIONS.findIndex((o) => o.id === preset),
+                )}
+                onChange={(idx) => {
+                  const chosen = PRESET_OPTIONS[idx];
+                  if (chosen) setPreset(chosen.id);
+                }}
+                color="#f4f4f5"
+                activeTextColor="#141314"
+                colors={['#f4f4f5', '#9396C9', '#E11D48']}
+                particleCount={12}
+                spread={42}
+                animationTime={520}
+                className="font-label text-[10px] font-semibold uppercase tracking-[0.15em]"
+                itemClassName="!px-3.5 !py-1.5 min-h-[34px]"
+                items={PRESET_OPTIONS.map((option) => ({
+                  label: option.label,
+                }))}
+              />
             </GlassSurface>
           </div>
         </div>

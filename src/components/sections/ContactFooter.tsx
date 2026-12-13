@@ -23,6 +23,7 @@ import { useOptionalMotion } from '../../context/MotionContext';
 import { PROFILE } from '../../data/profile';
 import { DecryptedText } from '../react-bits/DecryptedText';
 import GlassSurface from '../react-bits/GlassSurface';
+import GooeyNav from '../react-bits/GooeyNav';
 import { ShinyText } from '../react-bits/ShinyText';
 import { VariableProximity } from '../react-bits/VariableProximity';
 
@@ -743,26 +744,49 @@ export function ContactFooter() {
             &copy; {currentYear} {PROFILE.name}. All rights reserved.
           </p>
 
-          <nav aria-label="Footer section links" className="flex flex-wrap items-center gap-2 sm:gap-4">
-            {footerNavLinks.map((link) => (
-              <button
-                key={link.target}
-                type="button"
-                onClick={() => jumpTo(link.target)}
-                className="font-label text-[11px] uppercase tracking-[0.16em] text-[#9a9a9a] transition-colors hover:text-[#ffffff]"
-              >
-                {link.label}
-              </button>
-            ))}
-            <button
-              type="button"
-              onClick={() => jumpTo(0)}
-              className="inline-flex items-center gap-1 font-label text-[11px] uppercase tracking-[0.16em] text-[#c6c6c6] transition-colors hover:text-accent-soft"
-            >
-              <span>Top</span>
-              <ArrowUp className="h-3 w-3" aria-hidden="true" />
-            </button>
-          </nav>
+          <GlassSurface
+            width="fit-content"
+            height="auto"
+            borderRadius={999}
+            borderWidth={0.07}
+            blur={10}
+            opacity={0.92}
+            displace={0.45}
+            backgroundOpacity={0.36}
+            saturation={1.25}
+            distortionScale={-110}
+            redOffset={0}
+            greenOffset={8}
+            blueOffset={16}
+            className="border border-white/15 px-1 py-0.5 shadow-[0_6px_18px_rgba(0,0,0,0.4)]"
+          >
+            <GooeyNav
+              ariaLabel="Footer section links"
+              theme="dark"
+              size="sm"
+              frame={false}
+              initialActiveIndex={footerNavLinks.length}
+              color="#f4f4f5"
+              activeTextColor="#141314"
+              colors={['#f4f4f5', '#9396C9', '#E11D48']}
+              particleCount={10}
+              spread={38}
+              animationTime={500}
+              className="font-label text-[11px] uppercase tracking-[0.15em]"
+              itemClassName="!px-3 !py-1.5"
+              items={[
+                ...footerNavLinks.map((link) => ({
+                  label: link.label,
+                  onClick: () => jumpTo(link.target),
+                })),
+                {
+                  label: 'Top',
+                  icon: <ArrowUp className="h-3 w-3" aria-hidden="true" />,
+                  onClick: () => jumpTo(0),
+                },
+              ]}
+            />
+          </GlassSurface>
 
           <button
             type="button"
