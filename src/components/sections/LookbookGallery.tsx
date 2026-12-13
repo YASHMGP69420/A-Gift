@@ -166,10 +166,10 @@ export function LookbookGallery({
       ref={sectionRef}
       id="lookbook"
       aria-labelledby="lookbook-heading"
-      className="relative overflow-x-clip pt-6 pb-12 md:pt-8 md:pb-16 text-[#ffffff]"
+      className="relative overflow-x-clip pt-4 pb-12 md:pt-5 md:pb-16 text-[#ffffff]"
     >
       <div className="relative w-full">
-        <div className="relative z-20 mb-1 flex flex-col gap-4 px-4 sm:flex-row sm:items-end sm:justify-between md:mb-2 md:px-8 lg:px-10">
+        <div className="relative z-20 mb-0 flex flex-col gap-4 px-4 sm:flex-row sm:items-end sm:justify-between md:px-8 lg:px-10">
           <div>
             <span className="font-label text-[11px] font-normal uppercase tracking-[0.2em]">
               <ShinyText text="Editorial Plates" />
@@ -233,7 +233,7 @@ export function LookbookGallery({
         </div>
 
         <div
-          className="relative h-[80dvh] min-h-[520px] w-full"
+          className="relative -mt-4 md:-mt-8 h-[80dvh] min-h-[520px] w-full"
           style={{
             WebkitMaskImage:
               'linear-gradient(to bottom, transparent 0%, black 7%, black 93%, transparent 100%)',
