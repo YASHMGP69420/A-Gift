@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { motion } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
+import { useOptionalMotion } from '../../context/MotionContext';
 import { useTheme } from '../../context/ThemeContext';
 import { PROJECTS } from '../../data/projects';
 import type { ProjectItem } from '../../data/types';
@@ -12,10 +11,6 @@ import { ShinyText } from '../react-bits/ShinyText';
 import { SplitText } from '../react-bits/SplitText';
 import { TiltedCard } from '../react-bits/TiltedCard';
 import { ProjectDrawer } from './ProjectDrawer';
-
-if (typeof window !== 'undefined') {
-  gsap.registerPlugin(ScrollTrigger);
-}
 
 const DESKTOP_MEDIA_QUERY = '(min-width: 768px)';
 
@@ -56,6 +51,8 @@ function useIsDesktop(): boolean {
 
 export function ProjectsShowcase() {
   const { prefersReducedMotion } = useTheme();
+  const motionCtx = useOptionalMotion();
+  const lenis = motionCtx?.lenis ?? null;
   const isDesktop = useIsDesktop();
 
   const [activeCategory, setActiveCategory] = useState<string>('All');
@@ -107,6 +104,9 @@ export function ProjectsShowcase() {
       if (wrapper) {
         wrapper.style.height = '';
       }
+      if (track) {
+        track.style.transform = '';
+      }
       return;
     }
 
@@ -118,57 +118,52 @@ export function ProjectsShowcase() {
       wrapper.style.height = `${Math.round(stageHeight + span)}px`;
     };
 
-    syncWrapperHeight();
+    const updateHorizontalProgress = () => {
+      const rect = wrapper.getBoundingClientRect();
+      const stageHeight = stage.offsetHeight || window.innerHeight;
+      const scrollable = Math.max(1, rect.height - stageHeight);
+      const progress = Math.max(0, Math.min(1, -rect.top / scrollable));
+      const distance = getDistance();
 
-    const ctx = gsap.context(() => {
-      gsap.to(track, {
-        x: () => -getDistance(),
-        ease: 'none',
-        scrollTrigger: {
-          trigger: wrapper,
-          refreshPriority: 0,
-          scrub: true,
-          start: 'top top',
-          end: 'bottom bottom',
-          invalidateOnRefresh: true,
-          onRefresh: syncWrapperHeight,
-          onUpdate: (self) => {
-            const progress = Math.max(0, Math.min(1, self.progress));
-            if (progressBarRef.current) {
-              progressBarRef.current.style.transform = `scaleX(${Math.max(0.08, progress)})`;
-            }
-            const maxIdx = Math.max(0, filteredProjects.length - 1);
-            const nextIndex = Math.min(
-              maxIdx,
-              Math.round(progress * maxIdx),
-            );
-            setActiveIndex((prev) => (prev === nextIndex ? prev : nextIndex));
-          },
-        },
-      });
-    }, wrapper);
+      track.style.transform = `translate3d(${-progress * distance}px, 0, 0)`;
+
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${Math.max(0.08, progress)})`;
+      }
+
+      const maxIdx = Math.max(0, filteredProjects.length - 1);
+      const nextIndex = Math.min(maxIdx, Math.round(progress * maxIdx));
+      setActiveIndex((prev) => (prev === nextIndex ? prev : nextIndex));
+    };
+
+    syncWrapperHeight();
+    updateHorizontalProgress();
 
     const handleResize = () => {
       syncWrapperHeight();
-      ScrollTrigger.refresh();
+      updateHorizontalProgress();
     };
+
     window.addEventListener('resize', handleResize, { passive: true });
+    window.addEventListener('scroll', updateHorizontalProgress, { passive: true });
+    lenis?.on('scroll', updateHorizontalProgress);
+
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(handleResize)
+        : null;
+    resizeObserver?.observe(track);
+    resizeObserver?.observe(stage);
 
     return () => {
       window.removeEventListener('resize', handleResize);
-      ctx.revert();
+      window.removeEventListener('scroll', updateHorizontalProgress);
+      lenis?.off('scroll', updateHorizontalProgress);
+      resizeObserver?.disconnect();
       wrapper.style.height = '';
-      ScrollTrigger.refresh();
+      track.style.transform = '';
     };
-  }, [activeCategory, filteredProjects.length, isDesktopStage]);
-
-  useEffect(() => {
-    const rafId = requestAnimationFrame(() => {
-      ScrollTrigger.sort();
-      ScrollTrigger.refresh();
-    });
-    return () => cancelAnimationFrame(rafId);
-  }, [activeCategory]);
+  }, [activeCategory, filteredProjects.length, isDesktopStage, lenis]);
 
   const handleSnapRailScroll = useCallback(() => {
     if (isDesktopStage || !stageRef.current) {

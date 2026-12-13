@@ -23,6 +23,12 @@ vi.mock('../context/MotionContext', () => ({
     stopScroll: stopScrollSpy,
     startScroll: startScrollSpy,
   }),
+  useOptionalMotion: () => ({
+    lenis: null,
+    isSmoothScrollEnabled: false,
+    stopScroll: stopScrollSpy,
+    startScroll: startScrollSpy,
+  }),
 }));
 
 function mockMedia({
