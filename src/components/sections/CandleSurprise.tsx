@@ -10,7 +10,6 @@ import { motion } from 'motion/react';
 import {
   Heart,
   Mic,
-  MicOff,
   RotateCcw,
   Sparkles,
   Wind,
@@ -64,11 +63,13 @@ export function CandleSurprise() {
   const [isHolding, setIsHolding] = useState(false);
   const [pointerOffset, setPointerOffset] = useState(0);
   const [micActive, setMicActive] = useState(false);
+  const [micCountdown, setMicCountdown] = useState<number | null>(null);
   const [micStatus, setMicStatus] = useState<string | null>(null);
   const [isInView, setIsInView] = useState(true);
 
   const sectionRef = useRef<HTMLElement | null>(null);
   const intervalRef = useRef<number | null>(null);
+  const countdownTimerRef = useRef<number | null>(null);
   const micCleanupRef = useRef<(() => void) | null>(null);
   const isPointerActiveRef = useRef(false);
   const swipeStartXRef = useRef<number | null>(null);
@@ -99,6 +100,11 @@ export function CandleSurprise() {
   }, []);
 
   const stopMic = useCallback(() => {
+    if (countdownTimerRef.current !== null) {
+      window.clearInterval(countdownTimerRef.current);
+      countdownTimerRef.current = null;
+    }
+    setMicCountdown(null);
     micCleanupRef.current?.();
     micCleanupRef.current = null;
     setMicActive(false);
@@ -256,7 +262,7 @@ export function CandleSurprise() {
   };
 
   const handleToggleMic = async () => {
-    if (micActive) {
+    if (micActive || micCountdown !== null) {
       stopMic();
       setMicStatus(null);
       return;
@@ -272,6 +278,9 @@ export function CandleSurprise() {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const audioCtx = new AudioContext();
+      if (audioCtx.state === 'suspended') {
+        await audioCtx.resume().catch(() => {});
+      }
       const source = audioCtx.createMediaStreamSource(stream);
       const analyser = audioCtx.createAnalyser();
       analyser.fftSize = 256;
@@ -286,21 +295,37 @@ export function CandleSurprise() {
           sum += data[i] ?? 0;
         }
         const avg = sum / data.length;
-        if (avg > 28) {
-          setBreathProgress((prev) => clamp(prev + 2.4, 0, 100));
+        if (avg > 18) {
+          setBreathProgress((prev) => clamp(prev + 3.2, 0, 100));
         }
         rafId = window.requestAnimationFrame(sample);
       };
 
-      rafId = window.requestAnimationFrame(sample);
       micCleanupRef.current = () => {
         window.cancelAnimationFrame(rafId);
         stream.getTracks().forEach((t) => t.stop());
         void audioCtx.close().catch(() => {});
       };
+
       setMicStatus(null);
-      setMicActive(true);
+      let remaining = 3;
+      setMicCountdown(remaining);
+      countdownTimerRef.current = window.setInterval(() => {
+        remaining -= 1;
+        if (remaining > 0) {
+          setMicCountdown(remaining);
+          return;
+        }
+        if (countdownTimerRef.current !== null) {
+          window.clearInterval(countdownTimerRef.current);
+          countdownTimerRef.current = null;
+        }
+        setMicCountdown(null);
+        setMicActive(true);
+        rafId = window.requestAnimationFrame(sample);
+      }, 800);
     } catch {
+      stopMic();
       setMicStatus('Mic permission needed — hold or swipe the candles instead.');
     }
   };
@@ -529,6 +554,25 @@ export function CandleSurprise() {
               opacity: isExtinguished ? 0 : 0.22 + (litCount / TAPERS.length) * 0.28,
             }}
           />
+
+          {/* 3 -> 1 Mic Blow Countdown */}
+          {micCountdown !== null && !isExtinguished && (
+            <motion.div
+              key={micCountdown}
+              data-testid="mic-countdown"
+              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.7 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.25 }}
+              className="relative z-30 mx-auto mb-4 flex flex-col items-center justify-center text-center"
+            >
+              <span className="font-label text-[11px] font-semibold uppercase tracking-[0.22em] text-[#FDA4AF]">
+                Get Ready to Blow
+              </span>
+              <span className="mt-1 font-display text-6xl md:text-7xl font-black leading-none text-[#F3E5AB] drop-shadow-[0_0_24px_rgba(243,229,171,0.45)]">
+                {micCountdown}
+              </span>
+            </motion.div>
+          )}
 
           {/* Grand Celebratory Pop-up Banner on Blowout */}
           {isExtinguished && (
@@ -811,31 +855,37 @@ export function CandleSurprise() {
               <>
                 <button
                   type="button"
-                  onClick={startAccessibleSweep}
-                  onKeyDown={handleBlowButtonKeyDown}
-                  aria-pressed={isHolding}
-                  className="min-h-[44px] inline-flex items-center gap-2.5 rounded-[500px] bg-[#343755] hover:bg-accent px-[20px] py-[10px] font-label text-[13px] font-bold uppercase tracking-[0.1em] text-[#ffffff] transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  onClick={handleToggleMic}
+                  aria-pressed={micActive || micCountdown !== null}
+                  className={`min-h-[44px] inline-flex items-center gap-2.5 rounded-[500px] px-[20px] py-[10px] font-label text-[13px] font-bold uppercase tracking-[0.1em] transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                    micActive || micCountdown !== null
+                      ? 'bg-accent text-[#ffffff] shadow-[0_0_24px_rgba(253,164,175,0.45)]'
+                      : 'bg-[#343755] hover:bg-accent text-[#ffffff]'
+                  }`}
                 >
-                  <Wind className="h-4 w-4 text-[#ffffff]" aria-hidden="true" />
-                  <span>Hold or Press to Blow Out Candles</span>
+                  {micActive ? (
+                    <Mic className="h-4 w-4 text-[#ffffff] animate-pulse" aria-hidden="true" />
+                  ) : (
+                    <Mic className="h-4 w-4 text-[#FDA4AF]" aria-hidden="true" />
+                  )}
+                  <span>
+                    {micCountdown !== null
+                      ? `Starting in ${micCountdown}…`
+                      : micActive
+                        ? 'Listening… Blow Now!'
+                        : 'Blow via Mic'}
+                  </span>
                 </button>
 
                 <button
                   type="button"
-                  onClick={handleToggleMic}
-                  aria-pressed={micActive}
-                  className={`min-h-[44px] inline-flex items-center gap-2 rounded-[500px] border px-4 py-2 font-label text-[11px] font-normal uppercase tracking-[0.14em] transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                    micActive
-                      ? 'border-[#FDA4AF] bg-[#FDA4AF]/15 text-[#ffffff]'
-                      : 'border-[#4d4d4d] bg-black/50 text-[#c6c6c6] hover:border-accent hover:text-[#ffffff]'
-                  }`}
+                  onClick={startAccessibleSweep}
+                  onKeyDown={handleBlowButtonKeyDown}
+                  aria-pressed={isHolding}
+                  className="min-h-[44px] inline-flex items-center gap-2 rounded-[500px] border border-[#4d4d4d] bg-black/50 px-4 py-2 font-label text-[11px] font-normal uppercase tracking-[0.14em] text-[#c6c6c6] hover:border-accent hover:text-[#ffffff] transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
-                  {micActive ? (
-                    <Mic className="h-3.5 w-3.5 text-[#FDA4AF]" aria-hidden="true" />
-                  ) : (
-                    <MicOff className="h-3.5 w-3.5 text-[#c6c6c6]" aria-hidden="true" />
-                  )}
-                  <span>{micActive ? 'Listening… Blow!' : 'Blow via Mic'}</span>
+                  <Wind className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
+                  <span>Hold or Press to Blow Out Candles</span>
                 </button>
               </>
             ) : (
