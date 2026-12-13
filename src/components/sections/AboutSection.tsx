@@ -66,8 +66,8 @@ export function AboutSection() {
       aria-label="About Me"
       className="relative mx-auto max-w-[1440px] border-b border-[#4d4d4d] px-5 py-12 text-[#ffffff] md:px-10 md:py-16 lg:px-14"
     >
-      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
-        <div className="lg:col-span-4">
+      <div className="mb-8 flex flex-col gap-5 lg:mb-10 lg:flex-row lg:items-end lg:justify-between">
+        <div>
           <ShinyText
             text="Profile & Background"
             className="font-label text-xs font-semibold uppercase tracking-[0.22em]"
@@ -75,25 +75,25 @@ export function AboutSection() {
           <SplitText
             as="h2"
             text="About Me"
-            className="mt-3 font-display text-[clamp(38px,5.5vw,72px)] font-bold uppercase leading-[0.9] tracking-[-0.02em] text-[#ffffff]"
+            className="mt-2 font-display text-[clamp(44px,7vw,104px)] font-bold uppercase leading-[0.9] tracking-[-0.03em] text-[#ffffff]"
           />
-
-          <div className="mt-6 flex flex-wrap gap-2">
-            {ABOUT_PILLARS.map((pillar) => (
-              <Magnet key={pillar} maxPull={6}>
-                <span className="inline-flex items-center rounded-[500px] border border-[#4d4d4d] bg-black/55 px-3.5 py-1.5 font-label text-[11px] font-medium uppercase tracking-[0.14em] text-[#c6c6c6] transition-colors hover:border-accent/60 hover:text-[#ffffff]">
-                  {pillar}
-                </span>
-              </Magnet>
-            ))}
-          </div>
         </div>
 
-        <div className="lg:col-span-8">
-          <SpotlightCard
-            spotlightColor={spotlightTint}
-            className="rounded-[12px] border border-[#4d4d4d] bg-black/50 p-6 md:p-8 lg:p-10"
-          >
+        <div className="flex flex-wrap gap-2 lg:max-w-[460px] lg:justify-end">
+          {ABOUT_PILLARS.map((pillar) => (
+            <Magnet key={pillar} maxPull={6}>
+              <span className="inline-flex items-center rounded-[500px] border border-[#4d4d4d] bg-black/55 px-3.5 py-1.5 font-label text-[11px] font-medium uppercase tracking-[0.14em] text-[#c6c6c6] transition-colors hover:border-accent/60 hover:text-[#ffffff]">
+                {pillar}
+              </span>
+            </Magnet>
+          ))}
+        </div>
+      </div>
+
+      <SpotlightCard
+        spotlightColor={spotlightTint}
+        className="w-full rounded-[12px] border border-[#4d4d4d] bg-black/50 p-6 md:p-8 lg:p-10"
+      >
             <ScrollReveal
               text={ABOUT_BIO}
               className="font-sans text-lg leading-[1.75] text-[#f5f3ef] md:text-2xl md:leading-[1.6]"
@@ -175,8 +175,6 @@ export function AboutSection() {
               </div>
             </div>
           </SpotlightCard>
-        </div>
-      </div>
     </section>
   );
 }
