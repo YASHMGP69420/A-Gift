@@ -21,17 +21,38 @@ const ABOUT_HIGHLIGHTS = [
   {
     index: '01',
     label: 'Systems',
-    value: 'RESTful APIs & DBs',
+    value: 'RESTful APIs & SQL/NoSQL',
   },
   {
     index: '02',
     label: 'Languages',
-    value: 'Java · Python · JS',
+    value: 'Python · JS · Java · SQL',
   },
   {
     index: '03',
-    label: 'Focus',
-    value: 'Scalable Production',
+    label: 'Degree',
+    value: 'B.Tech CSE · CGPA 7.91',
+  },
+] as const;
+
+const EDUCATION_TIMELINE = [
+  {
+    degree: 'B.Tech, Computer Science & Engineering',
+    institution: 'ITER, SOA University',
+    period: '4th Year (Ongoing)',
+    score: 'CGPA: 7.91 (till 6th sem)',
+  },
+  {
+    degree: 'Higher Secondary (CHSE)',
+    institution: 'Talent Higher Secondary School of Science & Technology',
+    period: '2021–2023',
+    score: '68.5%',
+  },
+  {
+    degree: 'Secondary (CBSE)',
+    institution: 'Swami Vivekanand Banabharti Vidyapith, Koraput',
+    period: '2021',
+    score: '82.5%',
   },
 ] as const;
 
@@ -125,6 +146,33 @@ export function AboutSection() {
                   />
                 </div>
               ))}
+            </div>
+
+            <div className="mt-6 border-t border-[#4d4d4d] pt-6">
+              <p className="font-label text-[11px] font-semibold uppercase tracking-[0.18em] text-[#808080]">
+                Education
+              </p>
+              <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
+                {EDUCATION_TIMELINE.map((edu) => (
+                  <div
+                    key={edu.degree}
+                    className="rounded-[10px] border border-[#4d4d4d]/80 bg-black/45 p-4"
+                  >
+                    <p className="font-label text-[10px] uppercase tracking-[0.16em] text-accent-soft">
+                      {edu.period}
+                    </p>
+                    <p className="mt-1.5 font-display text-base font-bold uppercase leading-tight text-[#ffffff]">
+                      {edu.degree}
+                    </p>
+                    <p className="mt-1 font-sans text-xs leading-relaxed text-[#c6c6c6]">
+                      {edu.institution}
+                    </p>
+                    <p className="mt-2 font-label text-[11px] font-semibold uppercase tracking-[0.14em] text-[#ffffff]">
+                      {edu.score}
+                    </p>
+                  </div>
+                ))}
+              </div>
             </div>
           </SpotlightCard>
         </div>

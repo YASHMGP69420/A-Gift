@@ -31,6 +31,7 @@ describe('AboutSection (#about)', () => {
     expect(screen.getByLabelText(ABOUT_BIO)).toBeInTheDocument();
     expect(screen.getByText('B.Tech Computer Science')).toBeInTheDocument();
     expect(screen.getByText('DSA & OOP')).toBeInTheDocument();
-    expect(screen.getByLabelText('RESTful APIs & DBs')).toBeInTheDocument();
+    expect(screen.getByLabelText('RESTful APIs & SQL/NoSQL')).toBeInTheDocument();
+    expect(screen.getByText('ITER, SOA University')).toBeInTheDocument();
   });
 });

@@ -6,9 +6,9 @@ export const PROFILE: ProfileData = {
   brandMark: 'SM',
   subtitle: 'Software Engineering Portfolio',
   role: 'Fullstack Developer',
-  city: 'Koraput · Bhubaneswar',
+  city: 'Koraput, Odisha',
   availability: ' Open to Fullstack Developer and Software Engineering roles ',
-  bookingEmail: 'contact@sipramohanty.com',
+  bookingEmail: 'sipramohanty3795@gmail.com',
   socials: [
     {
       label: 'GitHub',
