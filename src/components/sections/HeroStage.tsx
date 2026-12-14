@@ -300,11 +300,15 @@ export function HeroStage({
                 onError={() => handleImageError(activeLook.id)}
                 initial={{
                   opacity: 0,
-                  scale: prefersReducedMotion ? 1 : 1.03,
+                  x: activeLook.focalShiftX ?? '0%',
+                  scale: prefersReducedMotion
+                    ? (activeLook.focalScale ?? 1)
+                    : (activeLook.focalScale ?? 1) * 1.03,
                 }}
                 animate={{
                   opacity: 1,
-                  scale: 1,
+                  x: activeLook.focalShiftX ?? '0%',
+                  scale: activeLook.focalScale ?? 1,
                 }}
                 exit={{ opacity: 0 }}
                 transition={{

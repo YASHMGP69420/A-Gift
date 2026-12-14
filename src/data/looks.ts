@@ -9,7 +9,9 @@ export const HERO_LOOKS: HeroLook[] = [
     dressColorName: 'Deep Rust Organza',
     imageUrl: '/images/originals/sip17.jpeg',
     imageAlt: 'Sipra Mohanty riverside profile in embroidered rust-crimson organza',
-    objectPosition: 'center 25%',
+    objectPosition: 'center 24%',
+    focalScale: 1.14,
+    focalShiftX: '7%',
     palette: {
       surfaceTint: '#0D0608',
       surfaceGlass: '#180D10',
@@ -27,6 +29,8 @@ export const HERO_LOOKS: HeroLook[] = [
     imageUrl: '/images/originals/sip13.jpg',
     imageAlt: 'Sipra Mohanty candid riverside portrait in sage green top',
     objectPosition: 'center 22%',
+    focalScale: 1.14,
+    focalShiftX: '6%',
     palette: {
       surfaceTint: '#060C0A',
       surfaceGlass: '#0E1915',
