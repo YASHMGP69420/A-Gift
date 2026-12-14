@@ -136,19 +136,19 @@ export function HeroStage({
     <section
       ref={sectionRef}
       aria-label="Hero Stage"
-      className="relative min-h-dvh text-ink p-4 md:p-6 flex flex-col overflow-x-clip"
+      className="relative min-h-dvh text-ink p-4 pb-8 md:p-6 md:pb-12 flex flex-col overflow-x-clip"
     >
-      {/* Ambient Light-Leak Bleed behind Hero Frame */}
+      {/* Ambient Light-Leak Bleed behind Hero Frame & flowing into Marquee */}
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 z-0 overflow-hidden transition-opacity duration-1000 ease-out ${
+        className={`pointer-events-none absolute inset-x-0 -top-4 -bottom-36 z-0 overflow-x-clip transition-opacity duration-1000 ease-out ${
           introActive ? 'opacity-0' : 'opacity-100'
         }`}
         style={{
           WebkitMaskImage:
-            'radial-gradient(ellipse 92% 90% at 50% 48%, black 52%, transparent 98%)',
+            'radial-gradient(ellipse 92% 84% at 50% 42%, black 46%, transparent 96%)',
           maskImage:
-            'radial-gradient(ellipse 92% 90% at 50% 48%, black 52%, transparent 98%)',
+            'radial-gradient(ellipse 92% 84% at 50% 42%, black 46%, transparent 96%)',
         }}
       >
         {!hasImageError && (

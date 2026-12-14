@@ -241,7 +241,7 @@ function PortfolioShell() {
         <HeroStage introActive={introActive} introColorized={introColorized} />
         <section
           aria-label="Editorial Marquee"
-          className="border-y border-[#4d4d4d] bg-black/65 py-4 md:py-5 space-y-3 overflow-hidden"
+          className="relative z-10 border-t border-white/10 border-b border-[#4d4d4d] bg-black/35 backdrop-blur-sm py-5 md:py-6 space-y-3 overflow-hidden"
         >
           <ScrollVelocity
             baseVelocity={-24}
