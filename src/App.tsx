@@ -20,6 +20,7 @@ import { TopNav } from './components/chrome/TopNav';
 import { BirthdayParticles } from './components/react-bits/BirthdayParticles';
 import { ClickSpark } from './components/react-bits/ClickSpark';
 import { Dock, type DockItem } from './components/react-bits/Dock';
+import { PolaroidRain } from './components/react-bits/PolaroidRain';
 import { ScrollVelocity } from './components/react-bits/ScrollVelocity';
 import { AboutSection } from './components/sections/AboutSection';
 import { ContactFooter } from './components/sections/ContactFooter';
@@ -28,7 +29,8 @@ import { PracticeShowcase } from './components/sections/PracticeShowcase';
 import { ProjectsShowcase } from './components/sections/ProjectsShowcase';
 import { ModeProvider, useMode } from './context/ModeContext';
 import { MotionProvider, useOptionalMotion } from './context/MotionContext';
-import { ThemeProvider } from './context/ThemeContext';
+import { ThemeProvider, useTheme } from './context/ThemeContext';
+import { fireEditorialConfetti } from './services/editorialConfetti';
 
 const loadBirthdayExperience = () =>
   import('./components/sections/BirthdayExperience');
@@ -36,6 +38,7 @@ const BirthdayExperience = lazy(loadBirthdayExperience);
 
 function PortfolioShell() {
   const { isBirthdayMode, setPreviewMode } = useMode();
+  const { activeLook } = useTheme();
   const prefersReducedMotion = Boolean(useReducedMotion());
   const motionCtx = useOptionalMotion();
   const lenis = motionCtx?.lenis ?? null;
@@ -43,6 +46,7 @@ function PortfolioShell() {
   const [introColorized, setIntroColorized] = useState(false);
   const [transitionPulse, setTransitionPulse] = useState(0);
   const [isModeTransitioning, setIsModeTransitioning] = useState(false);
+  const [polaroidBurstId, setPolaroidBurstId] = useState(0);
   const prevBirthdayRef = useRef(isBirthdayMode);
   const mainRef = useRef<HTMLElement | null>(null);
 
@@ -224,13 +228,26 @@ function PortfolioShell() {
         <>
           <SilkBackground isBirthdayMode />
           {!introActive && <BirthdayParticles />}
+          <PolaroidRain
+            burstId={polaroidBurstId}
+            onComplete={() => setPolaroidBurstId(0)}
+          />
         </>
       ) : (
         <ShapeGridBackground />
       )}
       <ScrollProgressHairline />
       <FilmGrainOverlay />
-      <TopNav introActive={introActive} />
+      <TopNav
+        introActive={introActive}
+        polaroidActive={polaroidBurstId > 0}
+        onPolaroidRain={() => {
+          setPolaroidBurstId((c) => c + 1);
+          if (activeLook) {
+            fireEditorialConfetti(activeLook.palette, prefersReducedMotion, 'entry');
+          }
+        }}
+      />
       <MagneticCursor />
       <Dock items={dockItems} />
       <AnimatePresence>

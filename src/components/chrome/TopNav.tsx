@@ -9,9 +9,15 @@ import GooeyNav from '../react-bits/GooeyNav';
 
 interface TopNavProps {
   introActive?: boolean;
+  onPolaroidRain?: () => void;
+  polaroidActive?: boolean;
 }
 
-export function TopNav({ introActive = false }: TopNavProps) {
+export function TopNav({
+  introActive = false,
+  onPolaroidRain,
+  polaroidActive = false,
+}: TopNavProps) {
   const { isBirthdayMode } = useMode();
   const navLinks = [
     { href: '#projects', label: 'Works' },
@@ -161,17 +167,26 @@ export function TopNav({ introActive = false }: TopNavProps) {
         >
           <AnimatePresence initial={false}>
             {isBirthdayMode && (
-              <motion.span
+              <motion.button
                 key="edition-badge"
+                type="button"
+                data-cursor="POLAROID"
+                aria-label="Trigger Polaroid Rain"
+                aria-pressed={polaroidActive}
+                onClick={onPolaroidRain}
                 initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.9 }}
                 transition={{ duration: prefersReducedMotion ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
-                className="inline-flex items-center gap-1.5 rounded-[500px] border border-accent/60 bg-black/45 px-2.5 py-0.5 font-label text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/95 whitespace-nowrap"
+                className={`inline-flex items-center gap-1.5 rounded-[500px] border px-2.5 py-0.5 font-label text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/95 whitespace-nowrap cursor-pointer transition-all duration-200 hover:border-accent hover:bg-accent/20 focus-visible:outline-2 focus-visible:outline-accent-soft ${
+                  polaroidActive
+                    ? 'border-accent bg-accent/25 shadow-[0_0_16px_rgba(244,114,182,0.45)]'
+                    : 'border-accent/60 bg-black/45'
+                }`}
               >
                 <Sparkles className="h-3 w-3 text-accent-soft" aria-hidden="true" />
                 <span>{BIRTHDAY_DATA.editionBadge}</span>
-              </motion.span>
+              </motion.button>
             )}
           </AnimatePresence>
         </motion.div>
