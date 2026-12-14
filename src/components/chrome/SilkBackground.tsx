@@ -512,7 +512,7 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
           data-testid="birthday-collage-backdrop"
           className="pointer-events-none absolute inset-0 overflow-hidden opacity-[0.24]"
           style={{
-            filter: 'blur(22px) saturate(1.3)',
+            filter: 'blur(8px) saturate(1.25)',
             transform: 'translateZ(0)',
           }}
         >
