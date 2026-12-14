@@ -162,7 +162,7 @@ export function HeroStage({
               animate={{ opacity: introColorized ? 0.52 : 0.24 }}
               exit={{ opacity: 0 }}
               transition={{
-                duration: prefersReducedMotion ? 0 : 0.9,
+                duration: prefersReducedMotion ? 0 : 0.8,
                 ease: EDITORIAL_EASE,
               }}
               style={{
@@ -174,22 +174,11 @@ export function HeroStage({
             />
           </AnimatePresence>
         )}
-        <div
-          className="absolute inset-0 transition-all duration-1000"
-          style={{
-            background: `radial-gradient(ellipse 84% 78% at 50% 48%, ${activeLook.palette.accentPrimary}2E 0%, ${activeLook.palette.accentSecondary}14 48%, transparent 80%)`,
-          }}
-        />
       </div>
 
       <div
         ref={frameRef}
-        style={{
-          boxShadow: introActive
-            ? 'none'
-            : `0 0 72px -18px ${activeLook.palette.accentPrimary}38`,
-        }}
-        className="relative z-10 flex-1 min-h-[calc(100dvh-2rem)] md:min-h-[calc(100dvh-3rem)] rounded-[10px] border border-white/[0.12] flex flex-col justify-between overflow-hidden transition-shadow duration-1000"
+        className="relative z-10 flex-1 min-h-[calc(100dvh-2rem)] md:min-h-[calc(100dvh-3rem)] rounded-[10px] border border-white/[0.12] flex flex-col justify-between overflow-hidden"
       >
         {!introActive && (
           <Crosshair
