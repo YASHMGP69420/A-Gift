@@ -495,14 +495,14 @@ function formatIstTime(): string {
 }
 
 const FOOTER_STACK = [
-  'React.js',
-  'Node.js',
-  'Express.js',
-  'MongoDB',
-  'Java',
-  'Python',
-  'SQL',
-  'AWS S3 / EC2',
+  'React 19',
+  'TypeScript',
+  'Vite',
+  'Tailwind CSS',
+  'GSAP',
+  'Motion',
+  'Lenis',
+  'OGL',
 ] as const;
 
 export function ContactFooter() {
