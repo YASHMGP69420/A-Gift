@@ -59,7 +59,7 @@ describe('ContactFooter (SHOW-05 & MODE-02)', () => {
     renderFooter();
 
     expect(
-      screen.getByRole('heading', { name: "Let's Create" }),
+      screen.getByRole('heading', { name: "Let's Connect" }),
     ).toBeInTheDocument();
     expect(screen.getByText(PROFILE.role)).toBeInTheDocument();
     expect(screen.getByText(PROFILE.city)).toBeInTheDocument();

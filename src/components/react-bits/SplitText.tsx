@@ -67,29 +67,45 @@ export function SplitText({
 
       const split = GSAPSplitText.create(textRef.current, {
         type: 'lines',
-        mask: 'lines',
       });
 
       if (split.lines.length > 0) {
+        if (scrollTrigger) {
+          const trigger = ScrollTrigger.create({
+            trigger: textRef.current,
+            start: 'top 92%',
+            once: true,
+            onEnter: () => {
+              gsap.fromTo(
+                split.lines,
+                { y: 24, opacity: 0 },
+                {
+                  y: 0,
+                  opacity: 1,
+                  duration,
+                  stagger,
+                  delay,
+                  ease: 'power3.out',
+                },
+              );
+            },
+          });
+          return () => {
+            trigger.kill();
+            split.revert();
+          };
+        }
+
         gsap.fromTo(
           split.lines,
-          { yPercent: 100, opacity: 0 },
+          { y: 24, opacity: 0 },
           {
-            yPercent: 0,
+            y: 0,
             opacity: 1,
             duration,
             stagger,
             delay,
             ease: 'power3.out',
-            ...(scrollTrigger
-              ? {
-                  scrollTrigger: {
-                    trigger: textRef.current,
-                    start: 'top 85%',
-                    once: true,
-                  },
-                }
-              : {}),
           },
         );
       }
