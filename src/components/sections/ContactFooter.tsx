@@ -21,12 +21,11 @@ import {
 } from 'motion/react';
 import { useMode } from '../../context/ModeContext';
 import { useOptionalMotion } from '../../context/MotionContext';
-import { useTheme } from '../../context/ThemeContext';
 import { PROFILE } from '../../data/profile';
 import { DecryptedText } from '../react-bits/DecryptedText';
 import GlassSurface from '../react-bits/GlassSurface';
-import ParticleText from '../react-bits/ParticleText';
 import { ShinyText } from '../react-bits/ShinyText';
+import { VariableProximity } from '../react-bits/VariableProximity';
 
 interface ToastState {
   message: string;
@@ -316,8 +315,6 @@ function ZeroGravityPill({
     s.vy = 0;
     s.samples = [{ x: e.clientX, y: e.clientY, t: performance.now() }];
     wasDraggedRef.current = false;
-    setIsGrabbed(true);
-    pill.setPointerCapture?.(e.pointerId);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
@@ -326,9 +323,16 @@ function ZeroGravityPill({
     if (!s.dragging || e.pointerId !== s.pointerId || !pill) return;
     const dx = e.clientX - s.startClientX;
     const dy = e.clientY - s.startClientY;
-    if (Math.hypot(dx, dy) > 6) {
+    if (!wasDraggedRef.current && Math.hypot(dx, dy) > 8) {
       wasDraggedRef.current = true;
+      setIsGrabbed(true);
+      try {
+        pill.setPointerCapture?.(e.pointerId);
+      } catch {
+        // Ignore synthetic / jsdom pointerId capture errors
+      }
     }
+    if (!wasDraggedRef.current) return;
     const [cx, cy] = clampPosition(s.startX + dx, s.startY + dy);
     s.x = cx;
     s.y = cy;
@@ -346,7 +350,17 @@ function ZeroGravityPill({
     s.dragging = false;
     s.pointerId = -1;
     setIsGrabbed(false);
-    pill?.releasePointerCapture?.(e.pointerId);
+    try {
+      if (pill?.hasPointerCapture?.(e.pointerId)) {
+        pill.releasePointerCapture(e.pointerId);
+      }
+    } catch {
+      // Ignore synthetic / jsdom pointerId release errors
+    }
+
+    if (!wasDraggedRef.current) {
+      return;
+    }
 
     const now = performance.now();
     const first =
@@ -493,7 +507,6 @@ const FOOTER_STACK = [
 
 export function ContactFooter() {
   const { isBirthdayMode, setPreviewMode } = useMode();
-  const { activeLook } = useTheme();
   const lenis = useOptionalMotion()?.lenis ?? null;
   const prefersReducedMotion = Boolean(useReducedMotion());
   const { scrollY } = useScroll();
@@ -647,34 +660,8 @@ export function ContactFooter() {
                 <ShinyText text="Connect & Collaborate" />
               </p>
             </div>
-            <h2
-              aria-label="Let's Connect"
-              className="font-display font-bold uppercase tracking-[-0.03em] text-[#ffffff] leading-[0.9]"
-            >
-              <ParticleText
-                text="LET'S CONNECT"
-                align="left"
-                particleSize={2}
-                density={3}
-                color="#ffffff"
-                highlightColor={activeLook?.palette.accentPrimary ?? '#E11D48'}
-                highlightMode="motion"
-                shape="line"
-                intro="gather"
-                scatter={140}
-                gatherDuration={1400}
-                stagger={380}
-                clickBurst
-                burstStrength={1.15}
-                pointerRepel={36}
-                repelRadius={100}
-                idleDrift={0.65}
-                glow
-                fontSize="clamp(42px, 5.5vw, 76px)"
-                fontWeight={700}
-                fontFamily="inherit"
-                className="!min-h-[76px] md:!min-h-[96px] h-[76px] md:h-[96px] cursor-pointer"
-              />
+            <h2 className="font-display text-[clamp(38px,5.5vw,76px)] font-bold uppercase tracking-[-0.03em] text-[#ffffff] leading-[0.9]">
+              <VariableProximity text="Let's Connect" />
             </h2>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 font-label text-xs uppercase tracking-[0.16em] text-[#c6c6c6]">
               <span>{PROFILE.role}</span>
