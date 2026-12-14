@@ -12,18 +12,18 @@ export const PROFILE: ProfileData = {
   socials: [
     {
       label: 'GitHub',
-      href: 'https://github.com',
-      handle: 'sipramohanty',
+      href: 'https://github.com/sipra32',
+      handle: 'sipra32',
     },
     {
       label: 'LinkedIn',
-      href: 'https://linkedin.com',
-      handle: 'sipra-mohanty',
+      href: 'https://www.linkedin.com/in/sipra-mohanty-81a77928a/',
+      handle: 'sipra-mohanty-81a77928a',
     },
     {
       label: 'Instagram',
-      href: 'https://instagram.com',
-      handle: '@sipramohanty',
+      href: 'https://www.instagram.com/sipra_mohanty__/',
+      handle: '@sipra_mohanty__',
     },
   ],
 };
