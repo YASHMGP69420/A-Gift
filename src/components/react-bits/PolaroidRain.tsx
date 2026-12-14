@@ -18,18 +18,25 @@ interface PolaroidDrop {
 
 export interface PolaroidRainProps {
   burstId: number;
+  count?: number;
   onComplete?: () => void;
 }
 
-const DROP_COUNT = 14;
+const DEFAULT_DROP_COUNT = 14;
 const CLEAR_AFTER_MS = 7200;
 
 /**
- * Celebratory Polaroid Rain overlay triggered from the 01/07 EDITION badge.
+ * Celebratory Polaroid Rain overlay triggered from the 01/07 EDITION badge
+ * or after slinging back to the Hero section.
  * Drops Sipra's real editorial plates across the viewport without blocking input.
  */
-export function PolaroidRain({ burstId, onComplete }: PolaroidRainProps) {
+export function PolaroidRain({
+  burstId,
+  count = DEFAULT_DROP_COUNT,
+  onComplete,
+}: PolaroidRainProps) {
   const prefersReducedMotion = Boolean(useReducedMotion());
+  const dropCount = Math.max(1, Math.min(GALLERY_ITEMS.length, Math.round(count)));
 
   const drops = useMemo<PolaroidDrop[]>(() => {
     if (burstId <= 0 || prefersReducedMotion) return [];
@@ -38,9 +45,9 @@ export function PolaroidRain({ burstId, onComplete }: PolaroidRainProps) {
     const pool = [...GALLERY_ITEMS];
     const picked: PolaroidDrop[] = [];
 
-    for (let i = 0; i < DROP_COUNT; i++) {
+    for (let i = 0; i < dropCount; i++) {
       const item = pool[(i * 3 + burstId * 5) % pool.length];
-      const lane = (i + 0.5) / DROP_COUNT;
+      const lane = (i + 0.5) / dropCount;
       const jitter = (((i * 37 + burstId * 13) % 11) - 5) * 1.1;
       const leftPct = Math.min(88, Math.max(3, lane * 86 + jitter));
       const rotateStart = (((i * 19 + burstId * 7) % 28) - 14);
@@ -62,7 +69,7 @@ export function PolaroidRain({ burstId, onComplete }: PolaroidRainProps) {
     }
 
     return picked;
-  }, [burstId, prefersReducedMotion]);
+  }, [burstId, dropCount, prefersReducedMotion]);
 
   useEffect(() => {
     if (burstId <= 0) return;

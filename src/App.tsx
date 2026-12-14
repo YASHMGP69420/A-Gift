@@ -46,7 +46,10 @@ function PortfolioShell() {
   const [introColorized, setIntroColorized] = useState(false);
   const [transitionPulse, setTransitionPulse] = useState(0);
   const [isModeTransitioning, setIsModeTransitioning] = useState(false);
-  const [polaroidBurstId, setPolaroidBurstId] = useState(0);
+  const [polaroidState, setPolaroidState] = useState<{
+    burstId: number;
+    count: number;
+  }>({ burstId: 0, count: 14 });
   const prevBirthdayRef = useRef(isBirthdayMode);
   const mainRef = useRef<HTMLElement | null>(null);
 
@@ -209,6 +212,32 @@ function PortfolioShell() {
     },
   ];
 
+  const triggerSlingTopShower = () => {
+    jumpTo(0);
+
+    if (typeof window === 'undefined' || prefersReducedMotion) return;
+
+    let settled = false;
+    let fallbackId = 0;
+
+    const fireMiniShower = () => {
+      if (settled) return;
+      settled = true;
+      window.removeEventListener('scroll', onScrollCheck);
+      window.clearTimeout(fallbackId);
+      setPolaroidState((prev) => ({ burstId: prev.burstId + 1, count: 6 }));
+    };
+
+    const onScrollCheck = () => {
+      if (window.scrollY <= 80) {
+        fireMiniShower();
+      }
+    };
+
+    window.addEventListener('scroll', onScrollCheck, { passive: true });
+    fallbackId = window.setTimeout(fireMiniShower, 1150);
+  };
+
   return (
     <ClickSpark>
       <GooeyPreloader
@@ -222,28 +251,29 @@ function PortfolioShell() {
         <>
           <SilkBackground isBirthdayMode />
           {!introActive && <BirthdayParticles />}
-          <PolaroidRain
-            burstId={polaroidBurstId}
-            onComplete={() => setPolaroidBurstId(0)}
-          />
         </>
       ) : (
         <ShapeGridBackground />
       )}
+      <PolaroidRain
+        burstId={polaroidState.burstId}
+        count={polaroidState.count}
+        onComplete={() => setPolaroidState((prev) => ({ ...prev, burstId: 0 }))}
+      />
       <ScrollProgressHairline />
       <FilmGrainOverlay />
       <TopNav
         introActive={introActive}
-        polaroidActive={polaroidBurstId > 0}
+        polaroidActive={polaroidState.burstId > 0}
         onPolaroidRain={() => {
-          setPolaroidBurstId((c) => c + 1);
+          setPolaroidState((prev) => ({ burstId: prev.burstId + 1, count: 14 }));
           if (activeLook) {
             fireEditorialConfetti(activeLook.palette, prefersReducedMotion, 'entry');
           }
         }}
       />
       <MagneticCursor />
-      <FloatingScrollTop onScrollTop={() => jumpTo(0)} />
+      <FloatingScrollTop onScrollTop={triggerSlingTopShower} />
       <Dock items={dockItems} />
       <AnimatePresence>
         {transitionPulse > 0 && !prefersReducedMotion && (
