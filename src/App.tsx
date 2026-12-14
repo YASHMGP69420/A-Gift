@@ -2,7 +2,6 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'motion/react';
 import {
-  ArrowUp,
   Briefcase,
   Images,
   Layers,
@@ -11,6 +10,7 @@ import {
   User,
 } from 'lucide-react';
 import { FilmGrainOverlay } from './components/chrome/FilmGrainOverlay';
+import { FloatingScrollTop } from './components/chrome/FloatingScrollTop';
 import { MagneticCursor } from './components/chrome/MagneticCursor';
 import { GooeyPreloader } from './components/chrome/GooeyPreloader';
 import { ScrollProgressHairline } from './components/chrome/ScrollProgressHairline';
@@ -19,7 +19,6 @@ import { SilkBackground } from './components/chrome/SilkBackground';
 import { TopNav } from './components/chrome/TopNav';
 import { BirthdayParticles } from './components/react-bits/BirthdayParticles';
 import { ClickSpark } from './components/react-bits/ClickSpark';
-import { DirectorsCutModal } from './components/react-bits/DirectorsCutModal';
 import { Dock, type DockItem } from './components/react-bits/Dock';
 import { PolaroidRain } from './components/react-bits/PolaroidRain';
 import { ScrollVelocity } from './components/react-bits/ScrollVelocity';
@@ -48,20 +47,6 @@ function PortfolioShell() {
   const [transitionPulse, setTransitionPulse] = useState(0);
   const [isModeTransitioning, setIsModeTransitioning] = useState(false);
   const [polaroidBurstId, setPolaroidBurstId] = useState(0);
-  const [directorsCutOpen, setDirectorsCutOpen] = useState(false);
-  const [filmGradeActive, setFilmGradeActive] = useState(false);
-
-  useEffect(() => {
-    const onDirectorsCut = () => {
-      setDirectorsCutOpen(true);
-      setFilmGradeActive(true);
-      if (activeLook) {
-        fireEditorialConfetti(activeLook.palette, prefersReducedMotion, 'entry');
-      }
-    };
-    window.addEventListener('sip:directors-cut', onDirectorsCut);
-    return () => window.removeEventListener('sip:directors-cut', onDirectorsCut);
-  }, [activeLook, prefersReducedMotion]);
   const prevBirthdayRef = useRef(isBirthdayMode);
   const mainRef = useRef<HTMLElement | null>(null);
 
@@ -152,12 +137,6 @@ function PortfolioShell() {
   }, []);
 
   const dockItems: DockItem[] = [
-    {
-      id: 'top',
-      label: 'Top',
-      icon: <ArrowUp className="h-4 w-4" aria-hidden="true" />,
-      onClick: () => jumpTo(0),
-    },
     ...(isBirthdayMode
       ? [
           {
@@ -264,13 +243,8 @@ function PortfolioShell() {
         }}
       />
       <MagneticCursor />
+      <FloatingScrollTop onScrollTop={() => jumpTo(0)} />
       <Dock items={dockItems} />
-      <DirectorsCutModal
-        open={directorsCutOpen}
-        filmActive={filmGradeActive}
-        onToggleFilm={() => setFilmGradeActive((prev) => !prev)}
-        onClose={() => setDirectorsCutOpen(false)}
-      />
       <AnimatePresence>
         {transitionPulse > 0 && !prefersReducedMotion && (
           <motion.div
@@ -284,12 +258,7 @@ function PortfolioShell() {
           />
         )}
       </AnimatePresence>
-      <main
-        ref={mainRef}
-        className={`relative z-10 overflow-x-clip transition-[filter] duration-500 ${
-          filmGradeActive ? 'sepia-[0.42] contrast-[1.08]' : ''
-        }`}
-      >
+      <main ref={mainRef} className="relative z-10 overflow-x-clip">
         <HeroStage introActive={introActive} introColorized={introColorized} />
         <section
           aria-label="Editorial Marquee"

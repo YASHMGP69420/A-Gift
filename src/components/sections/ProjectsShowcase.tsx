@@ -113,7 +113,7 @@ export function ProjectsShowcase() {
     const getDistance = () => Math.max(0, track.scrollWidth - stage.clientWidth);
 
     const syncWrapperHeight = () => {
-      const span = Math.max(getDistance(), window.innerHeight * 0.9);
+      const span = Math.max(getDistance() + 180, window.innerHeight * 0.9);
       const stageHeight = stage.offsetHeight || window.innerHeight;
       wrapper.style.height = `${Math.round(stageHeight + span)}px`;
     };
@@ -122,7 +122,9 @@ export function ProjectsShowcase() {
       const rect = wrapper.getBoundingClientRect();
       const stageHeight = stage.offsetHeight || window.innerHeight;
       const scrollable = Math.max(1, rect.height - stageHeight);
-      const progress = Math.max(0, Math.min(1, -rect.top / scrollable));
+      const rawProgress = Math.max(0, Math.min(1, -rect.top / scrollable));
+      // Finish horizontal travel slightly before unsticking so the last project rests cleanly in view
+      const progress = Math.min(1, rawProgress * 1.08);
       const distance = getDistance();
 
       track.style.transform = `translate3d(${-progress * distance}px, 0, 0)`;
@@ -294,15 +296,25 @@ export function ProjectsShowcase() {
                 ref={stageRef}
                 data-testid="projects-scroll-stage"
                 onScroll={handleSnapRailScroll}
+                style={
+                  isDesktopStage
+                    ? {
+                        WebkitMaskImage:
+                          'linear-gradient(to right, transparent 0%, black 3.5%, black 96.5%, transparent 100%)',
+                        maskImage:
+                          'linear-gradient(to right, transparent 0%, black 3.5%, black 96.5%, transparent 100%)',
+                      }
+                    : undefined
+                }
                 className={
                   isDesktopStage
-                    ? 'sticky top-0 flex min-h-[100dvh] flex-col justify-center overflow-hidden bg-black pt-20 pb-8'
+                    ? 'sticky top-0 flex min-h-[100dvh] flex-col justify-center overflow-hidden pt-20 pb-8'
                     : 'flex overflow-x-auto snap-x snap-mandatory pb-6'
                 }
               >
               <div
                 ref={trackRef}
-                className="flex w-max items-center gap-6 md:gap-10 will-change-transform"
+                className="flex w-max items-center gap-6 md:gap-10 pl-2 pr-8 md:pr-16 will-change-transform"
               >
                 {filteredProjects.map((project) => {
                   const isPortrait = project.aspectRatio === '4:5';
