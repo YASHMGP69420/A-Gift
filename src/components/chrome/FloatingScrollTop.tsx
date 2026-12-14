@@ -29,14 +29,38 @@ export function FloatingScrollTop({ onScrollTop }: FloatingScrollTopProps) {
   const [rejected, setRejected] = useState(false);
   const shakeTimerRef = useRef<number | null>(null);
   const cursorTimerRef = useRef<number | null>(null);
+  const hideTimerRef = useRef<number | null>(null);
+  const slingUsedRef = useRef(false);
   const [cursorRejected, setCursorRejected] = useState(false);
 
   useMotionValueEvent(scrollY, 'change', (latest) => {
     const threshold =
       typeof window !== 'undefined' ? window.innerHeight * 0.72 : 600;
-    const next = latest > threshold;
-    setVisible((prev) => (prev === next ? prev : next));
+    const pastHero = latest > threshold;
+
+    if (pastHero) {
+      if (hideTimerRef.current) {
+        window.clearTimeout(hideTimerRef.current);
+        hideTimerRef.current = null;
+      }
+      setVisible(true);
+    } else if (slingUsedRef.current) {
+      if (!hideTimerRef.current) {
+        hideTimerRef.current = window.setTimeout(() => {
+          hideTimerRef.current = null;
+          slingUsedRef.current = false;
+          setVisible(false);
+        }, 500);
+      }
+    } else {
+      setVisible(false);
+    }
   });
+
+  const handleSlingSend = () => {
+    slingUsedRef.current = true;
+    onScrollTop();
+  };
 
   const handleReject = () => {
     setRejected(true);
@@ -56,6 +80,7 @@ export function FloatingScrollTop({ onScrollTop }: FloatingScrollTopProps) {
     return () => {
       if (shakeTimerRef.current) window.clearTimeout(shakeTimerRef.current);
       if (cursorTimerRef.current) window.clearTimeout(cursorTimerRef.current);
+      if (hideTimerRef.current) window.clearTimeout(hideTimerRef.current);
     };
   }, []);
 
@@ -87,7 +112,7 @@ export function FloatingScrollTop({ onScrollTop }: FloatingScrollTopProps) {
             transition={{ duration: 0.42, ease: 'easeOut' }}
           >
             <SlingButton
-              onSend={onScrollTop}
+              onSend={handleSlingSend}
               onReject={handleReject}
               ariaLabel="Drag and sling to scroll to top"
               cursorLabel={
