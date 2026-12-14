@@ -98,7 +98,7 @@ describe('ProjectsShowcase & ProjectDrawer (SHOW-02, SHOW-03, MOTN-05)', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('01 — CASE STUDIES')).toBeInTheDocument();
     expect(screen.getByTestId('projects-counter')).toHaveTextContent(
-      '01 / 04',
+      '01 / 08',
     );
     expect(
       screen.getByTestId('projects-progress-hairline'),
@@ -113,8 +113,8 @@ describe('ProjectsShowcase & ProjectDrawer (SHOW-02, SHOW-03, MOTN-05)', () => {
       expect(screen.getByAltText(project.coverAlt)).toBeInTheDocument();
     }
 
-    expect(container.querySelectorAll('.aspect-\\[4\\/5\\]').length).toBe(2);
-    expect(container.querySelectorAll('.aspect-\\[16\\/10\\]').length).toBe(2);
+    expect(container.querySelectorAll('.aspect-\\[4\\/5\\]').length).toBe(4);
+    expect(container.querySelectorAll('.aspect-\\[16\\/10\\]').length).toBe(4);
     unmount();
 
     mockMedia({ hoverFine: false, reducedMotion: false, desktop: false });
@@ -165,7 +165,7 @@ describe('ProjectsShowcase & ProjectDrawer (SHOW-02, SHOW-03, MOTN-05)', () => {
   it('activates TiltedCard on desktop fine pointer and disables it on touch or reduced motion', () => {
     const { container, unmount } = renderShowcase();
     const activeCards = container.querySelectorAll('[data-tilt-active="true"]');
-    expect(activeCards.length).toBe(4);
+    expect(activeCards.length).toBe(PROJECTS.length);
     unmount();
 
     mockMedia({ hoverFine: false, reducedMotion: false, desktop: false });
@@ -173,7 +173,7 @@ describe('ProjectsShowcase & ProjectDrawer (SHOW-02, SHOW-03, MOTN-05)', () => {
     expect(
       touchRender.container.querySelectorAll('[data-tilt-active="false"]')
         .length,
-    ).toBe(4);
+    ).toBe(PROJECTS.length);
     touchRender.unmount();
 
     mockMedia({ hoverFine: true, reducedMotion: true, desktop: true });
@@ -181,7 +181,7 @@ describe('ProjectsShowcase & ProjectDrawer (SHOW-02, SHOW-03, MOTN-05)', () => {
     expect(
       reducedRender.container.querySelectorAll('[data-tilt-active="false"]')
         .length,
-    ).toBe(4);
+    ).toBe(PROJECTS.length);
   });
 
   it('opens ProjectDrawer on card click, locks Lenis scroll, and displays full case study details', () => {
