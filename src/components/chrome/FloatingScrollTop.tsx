@@ -59,8 +59,8 @@ export function FloatingScrollTop({ onScrollTop }: FloatingScrollTopProps) {
           strokeWidth={3}
           armAt={48}
           maxPull={160}
-          launchSpeed={2600}
-          recoil={0.2}
+          launchSpeed={2900}
+          recoil={0.55}
           flight={120}
           particles={14}
           spread={60}

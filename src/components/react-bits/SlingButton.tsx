@@ -243,8 +243,8 @@ export default function SlingButton({
       }, 200);
       return;
     }
-    animX.current = animate(px, 0, { type: 'spring', duration: 0.4, bounce: recoil, velocity: v0.x });
-    animY.current = animate(py, 0, { type: 'spring', duration: 0.4, bounce: recoil, velocity: v0.y });
+    animX.current = animate(px, 0, { type: 'spring', duration: 0.65, bounce: recoil, velocity: v0.x });
+    animY.current = animate(py, 0, { type: 'spring', duration: 0.65, bounce: recoil, velocity: v0.y });
   };
 
   const onPointerDown = (e: PointerEvent<HTMLButtonElement>) => {
