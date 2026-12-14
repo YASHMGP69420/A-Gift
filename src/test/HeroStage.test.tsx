@@ -200,7 +200,7 @@ describe('HeroStage & Dress-Palette Engine', () => {
 
     // Manual selection still works
     fireEvent.click(
-      screen.getByRole('button', { name: /Select look 04: Champagne Gold/i }),
+      screen.getByRole('button', { name: /Select look 04: Periwinkle Couture/i }),
     );
     expect(
       document.documentElement.style.getPropertyValue('--surface-tint'),
