@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, Sparkles } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useOptionalMotion } from '../../context/MotionContext';
 import { useTheme } from '../../context/ThemeContext';
 import { GALLERY_ITEMS } from '../../data/gallery';
@@ -30,12 +31,13 @@ export interface LookbookGalleryProps {
 export function LookbookGallery({
   suppressEffects = false,
 }: LookbookGalleryProps = {}) {
-  const { setAccentOverride } = useTheme();
+  const { prefersReducedMotion, setAccentOverride } = useTheme();
   const motionCtx = useOptionalMotion();
   const lenis = motionCtx?.lenis ?? null;
 
   const [preset, setPreset] = useState<FlexCarouselPreset>('liquid');
   const [isInView, setIsInView] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
   const [activeAccent, setActiveAccent] = useState<string>(
     GALLERY_ITEMS[0]?.accentColor ?? '#E11D48',
   );
@@ -88,11 +90,14 @@ export function LookbookGallery({
   }, [setAccentOverride]);
 
   const handleCarouselChange = useCallback((index: number) => {
+    setActiveIndex(index);
     const nextColor = GALLERY_ITEMS[index]?.accentColor;
     if (nextColor) {
       setActiveAccent(nextColor);
     }
   }, []);
+
+  const activeItem = GALLERY_ITEMS[activeIndex] ?? GALLERY_ITEMS[0];
 
   const handleScrollPastLookbook = useCallback(() => {
     const nextTarget =
@@ -114,15 +119,51 @@ export function LookbookGallery({
       aria-labelledby="lookbook-heading"
       className="relative z-10 overflow-x-clip pt-4 pb-12 md:pt-5 md:pb-16 text-[#ffffff]"
     >
-      {/* Dimmed theater backdrop across the entire Lookbook section */}
+      {/* Dimmed theater backdrop + subtle blurred light leak from the centered plate */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
+        className="pointer-events-none absolute inset-0 overflow-hidden"
         style={{
-          background:
-            'linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.72) 12%, rgba(0, 0, 0, 0.72) 88%, transparent 100%)',
+          WebkitMaskImage:
+            'linear-gradient(to bottom, transparent 0%, black 14%, black 86%, transparent 100%)',
+          maskImage:
+            'linear-gradient(to bottom, transparent 0%, black 14%, black 86%, transparent 100%)',
         }}
-      />
+      >
+        <div
+          className="absolute inset-0"
+          style={{
+            background: 'rgba(0, 0, 0, 0.72)',
+          }}
+        />
+        {activeItem && !suppressEffects && (
+          <div
+            className="absolute inset-0"
+            style={{
+              WebkitMaskImage:
+                'radial-gradient(ellipse 74% 68% at 50% 56%, black 22%, transparent 86%)',
+              maskImage:
+                'radial-gradient(ellipse 74% 68% at 50% 56%, black 22%, transparent 86%)',
+            }}
+          >
+            <AnimatePresence mode="sync">
+              <motion.img
+                key={activeItem.id}
+                src={activeItem.imageUrl}
+                alt=""
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 0.26 }}
+                exit={{ opacity: 0 }}
+                transition={{
+                  duration: prefersReducedMotion ? 0 : 0.75,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                className="absolute inset-0 h-full w-full scale-115 object-cover blur-[72px] saturate-150 select-none"
+              />
+            </AnimatePresence>
+          </div>
+        )}
+      </div>
       <div className="relative z-10 w-full">
         <div className="relative z-20 mb-0 flex flex-col gap-4 px-4 sm:flex-row sm:items-end sm:justify-between md:px-8 lg:px-10">
           <div className="translate-y-4 md:translate-y-6">
