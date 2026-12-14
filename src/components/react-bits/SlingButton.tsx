@@ -38,6 +38,7 @@ interface GripState {
 export interface SlingButtonProps {
   children?: ReactNode;
   onSend?: () => void;
+  onReject?: () => void;
   padColor?: string;
   iconColor?: string;
   accentColor?: string;
@@ -62,6 +63,7 @@ export interface SlingButtonProps {
 export default function SlingButton({
   children,
   onSend,
+  onReject,
   padColor = '#f5f5f5',
   iconColor = '#18181b',
   accentColor = '#f5f5f5',
@@ -335,7 +337,10 @@ export default function SlingButton({
     }
     if (!g.moved) {
       relaxIcon();
-      if (tapSends && !cancelled) onSend?.();
+      if (!cancelled) {
+        if (tapSends) onSend?.();
+        else onReject?.();
+      }
     } else {
       const fire = armedRef.current && !cancelled;
       const launch = fire ? launchSpeed * Math.min(p, POWER_CAP) : CANCEL * launchSpeed * Math.min(p, 1);
