@@ -317,8 +317,18 @@ export function HeroStage({
                 }}
                 style={{
                   objectPosition: activeLook.objectPosition ?? 'center center',
+                  ...(activeLook.rightAnchored
+                    ? {
+                        WebkitMaskImage:
+                          'linear-gradient(to right, transparent 0%, black 28%, black 100%)',
+                        maskImage:
+                          'linear-gradient(to right, transparent 0%, black 28%, black 100%)',
+                      }
+                    : undefined),
                 }}
                 className={`absolute inset-0 h-full w-full object-cover select-none transition-[filter] duration-1000 ease-out ${
+                  activeLook.rightAnchored ? 'md:left-auto md:w-[54%]' : ''
+                } ${
                   introColorized
                     ? 'grayscale-0 contrast-100 brightness-100'
                     : 'grayscale contrast-110 brightness-90'

@@ -15,6 +15,7 @@ export interface HeroLook {
   imageUrl: string;
   imageAlt: string;
   objectPosition?: string;
+  rightAnchored?: boolean;
   focalScale?: number;
   focalShiftX?: string;
   palette: LookPalette;
