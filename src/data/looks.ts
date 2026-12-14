@@ -58,10 +58,9 @@ export const HERO_LOOKS: HeroLook[] = [
     title: 'Champagne Gold',
     subtitle: 'Terrace Atelier · Periwinkle Lehenga',
     dressColorName: 'Periwinkle Embroidered Lehenga',
-    imageUrl: '/images/originals/hero-04-lehenga.jpg',
-    imageAlt: 'Sipra Mohanty standing in a periwinkle blue embroidered lehenga with floral motifs',
-    objectPosition: 'center 15%',
-    rightAnchored: true,
+    imageUrl: '/images/originals/sip35.jpeg',
+    imageAlt: 'Sipra Mohanty in a periwinkle blue embroidered lehenga with soft sunlit palm bokeh',
+    objectPosition: 'center 25%',
     palette: {
       surfaceTint: '#08090F',
       surfaceGlass: '#111422',
