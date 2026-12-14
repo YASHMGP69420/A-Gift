@@ -54,6 +54,36 @@ export function HeroStage({
   const sectionRef = useRef<HTMLElement | null>(null);
   const frameRef = useRef<HTMLDivElement | null>(null);
   const portraitContainerRef = useRef<HTMLDivElement | null>(null);
+  const [isFrameHovered, setIsFrameHovered] = useState(false);
+
+  const handleFramePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (prefersReducedMotion || event.pointerType !== 'mouse') return;
+    const el = frameRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    const px = rect.width > 0 ? (x / rect.width) * 2 - 1 : 0;
+    const py = rect.height > 0 ? (y / rect.height) * 2 - 1 : 0;
+    el.style.setProperty('--hud-x', `${x.toFixed(1)}px`);
+    el.style.setProperty('--hud-y', `${y.toFixed(1)}px`);
+    el.style.setProperty('--hud-px', px.toFixed(3));
+    el.style.setProperty('--hud-py', py.toFixed(3));
+  };
+
+  const handleFramePointerEnter = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === 'mouse') {
+      setIsFrameHovered(true);
+    }
+  };
+
+  const handleFramePointerLeave = () => {
+    setIsFrameHovered(false);
+    const el = frameRef.current;
+    if (!el) return;
+    el.style.setProperty('--hud-px', '0');
+    el.style.setProperty('--hud-py', '0');
+  };
 
   useGSAP(
     () => {
@@ -178,30 +208,49 @@ export function HeroStage({
 
       <div
         ref={frameRef}
-        className="relative z-10 flex-1 min-h-[calc(100dvh-2rem)] md:min-h-[calc(100dvh-3rem)] rounded-[10px] border border-white/[0.12] flex flex-col justify-between overflow-hidden"
+        onPointerMove={handleFramePointerMove}
+        onPointerEnter={handleFramePointerEnter}
+        onPointerLeave={handleFramePointerLeave}
+        className="group/hud relative z-10 flex-1 min-h-[calc(100dvh-2rem)] md:min-h-[calc(100dvh-3rem)] rounded-[18px] border border-white/[0.12] flex flex-col justify-between overflow-hidden transition-colors duration-500 hover:border-white/[0.2]"
       >
+        {/* Cursor-reactive glass specular edge sheen */}
+        {!introActive && !prefersReducedMotion && (
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-0 z-20 rounded-[18px] p-[1px] transition-opacity duration-500 ${
+              isFrameHovered ? 'opacity-100' : 'opacity-0'
+            }`}
+            style={{
+              background: `radial-gradient(360px circle at var(--hud-x, 50%) var(--hud-y, 50%), ${activeLook.palette.accentSecondary}88, ${activeLook.palette.accentPrimary}33 45%, transparent 72%)`,
+              WebkitMask:
+                'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+              WebkitMaskComposite: 'xor',
+              maskComposite: 'exclude',
+            }}
+          />
+        )}
         {!introActive && (
           <Crosshair
             containerRef={frameRef}
             color={`${activeLook.palette.accentPrimary}22`}
           />
         )}
-        {/* Corner architectural hairlines */}
+        {/* Curved architectural corner highlights */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 left-0 h-4 w-4 border-t border-l border-accent/30 z-20"
+          className="pointer-events-none absolute top-0 left-0 h-5 w-5 rounded-tl-[18px] border-t border-l border-accent/45 z-20 transition-colors duration-500"
         />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 right-0 h-4 w-4 border-t border-r border-accent/30 z-20"
+          className="pointer-events-none absolute top-0 right-0 h-5 w-5 rounded-tr-[18px] border-t border-r border-accent/45 z-20 transition-colors duration-500"
         />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-0 left-0 h-4 w-4 border-b border-l border-accent/30 z-20"
+          className="pointer-events-none absolute bottom-0 left-0 h-5 w-5 rounded-bl-[18px] border-b border-l border-accent/45 z-20 transition-colors duration-500"
         />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-0 right-0 h-4 w-4 border-b border-r border-accent/30 z-20"
+          className="pointer-events-none absolute bottom-0 right-0 h-5 w-5 rounded-br-[18px] border-b border-r border-accent/45 z-20 transition-colors duration-500"
         />
 
         {/* Edge-pinned header (top-right pill & 01/07 badge are rendered continuously by TopNav) */}
@@ -293,9 +342,17 @@ export function HeroStage({
           />
         </div>
 
-        {/* Bottom Editorial Overlay */}
+        {/* Bottom Editorial Overlay with subtle HUD micro-parallax */}
         <div
-          className={`relative z-20 mt-auto flex flex-col gap-6 p-4 md:p-6 -mt-12 md:mt-auto transition-opacity duration-700 ease-out ${
+          style={
+            prefersReducedMotion
+              ? undefined
+              : {
+                  transform:
+                    'translate3d(calc(var(--hud-px, 0) * -6px), calc(var(--hud-py, 0) * -4px), 0)',
+                }
+          }
+          className={`relative z-20 mt-auto flex flex-col gap-6 p-4 md:p-6 -mt-12 md:mt-auto transition-[opacity,transform] duration-300 ease-out ${
             introActive ? 'opacity-0' : 'opacity-100'
           }`}
         >
@@ -377,9 +434,35 @@ export function HeroStage({
                     className="mx-1 h-4 w-px bg-[#4d4d4d]"
                   />
 
-                  <span className="hidden sm:inline-block w-[138px] truncate px-2 text-center font-label text-[11px] font-normal uppercase tracking-[0.18em] text-[#c6c6c6]">
-                    {activeLook.title}
-                  </span>
+                  <div className="hidden sm:flex flex-col items-center px-2">
+                    <span className="w-[138px] truncate text-center font-label text-[11px] font-normal uppercase tracking-[0.18em] text-[#c6c6c6]">
+                      {activeLook.title}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="mt-1 h-[1.5px] w-full overflow-hidden rounded-full bg-white/10"
+                    >
+                      <motion.span
+                        key={`${activeLook.id}-${isManuallyPaused || introActive || isFrameHovered ? 'paused' : 'live'}`}
+                        initial={{ scaleX: 0 }}
+                        animate={{
+                          scaleX:
+                            isManuallyPaused || introActive || isFrameHovered || prefersReducedMotion
+                              ? 0.25
+                              : 1,
+                        }}
+                        transition={{
+                          duration:
+                            isManuallyPaused || introActive || isFrameHovered || prefersReducedMotion
+                              ? 0.25
+                              : 2,
+                          ease: 'linear',
+                        }}
+                        style={{ transformOrigin: 'left' }}
+                        className="block h-full w-full bg-accent-soft"
+                      />
+                    </span>
+                  </div>
 
                   <Magnet maxPull={8}>
                     <button
