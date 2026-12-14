@@ -133,7 +133,7 @@ export function LookbookGallery({
         <div
           className="absolute inset-0"
           style={{
-            background: 'rgba(0, 0, 0, 0.72)',
+            background: 'rgba(0, 0, 0, 0.58)',
           }}
         />
         {activeItem && !suppressEffects && (
@@ -141,9 +141,9 @@ export function LookbookGallery({
             className="absolute inset-0"
             style={{
               WebkitMaskImage:
-                'radial-gradient(ellipse 74% 68% at 50% 56%, black 22%, transparent 86%)',
+                'radial-gradient(ellipse 84% 78% at 50% 54%, black 34%, transparent 94%)',
               maskImage:
-                'radial-gradient(ellipse 74% 68% at 50% 56%, black 22%, transparent 86%)',
+                'radial-gradient(ellipse 84% 78% at 50% 54%, black 34%, transparent 94%)',
             }}
           >
             <AnimatePresence mode="sync">
@@ -152,13 +152,13 @@ export function LookbookGallery({
                 src={activeItem.imageUrl}
                 alt=""
                 initial={{ opacity: 0 }}
-                animate={{ opacity: 0.26 }}
+                animate={{ opacity: 0.44 }}
                 exit={{ opacity: 0 }}
                 transition={{
                   duration: prefersReducedMotion ? 0 : 0.75,
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                className="absolute inset-0 h-full w-full scale-115 object-cover blur-[72px] saturate-150 select-none"
+                className="absolute inset-0 h-full w-full scale-105 object-cover object-[50%_28%] blur-[28px] saturate-150 brightness-110 select-none"
               />
             </AnimatePresence>
           </div>
