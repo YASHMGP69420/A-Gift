@@ -14,6 +14,7 @@ import { FilmGrainOverlay } from './components/chrome/FilmGrainOverlay';
 import { MagneticCursor } from './components/chrome/MagneticCursor';
 import { GooeyPreloader } from './components/chrome/GooeyPreloader';
 import { ScrollProgressHairline } from './components/chrome/ScrollProgressHairline';
+import { ShapeGridBackground } from './components/chrome/ShapeGridBackground';
 import { SilkBackground } from './components/chrome/SilkBackground';
 import { TopNav } from './components/chrome/TopNav';
 import { ClickSpark } from './components/react-bits/ClickSpark';
@@ -218,7 +219,11 @@ function PortfolioShell() {
           setIntroActive(false);
         }}
       />
-      <SilkBackground isBirthdayMode={isBirthdayMode} />
+      {isBirthdayMode ? (
+        <SilkBackground isBirthdayMode />
+      ) : (
+        <ShapeGridBackground />
+      )}
       <ScrollProgressHairline />
       <FilmGrainOverlay />
       <TopNav introActive={introActive} />
