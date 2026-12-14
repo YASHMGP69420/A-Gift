@@ -63,12 +63,8 @@ export function HeroStage({
     const rect = el.getBoundingClientRect();
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;
-    const px = rect.width > 0 ? (x / rect.width) * 2 - 1 : 0;
-    const py = rect.height > 0 ? (y / rect.height) * 2 - 1 : 0;
     el.style.setProperty('--hud-x', `${x.toFixed(1)}px`);
     el.style.setProperty('--hud-y', `${y.toFixed(1)}px`);
-    el.style.setProperty('--hud-px', px.toFixed(3));
-    el.style.setProperty('--hud-py', py.toFixed(3));
   };
 
   const handleFramePointerEnter = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -79,10 +75,6 @@ export function HeroStage({
 
   const handleFramePointerLeave = () => {
     setIsFrameHovered(false);
-    const el = frameRef.current;
-    if (!el) return;
-    el.style.setProperty('--hud-px', '0');
-    el.style.setProperty('--hud-py', '0');
   };
 
   useGSAP(
@@ -342,17 +334,9 @@ export function HeroStage({
           />
         </div>
 
-        {/* Bottom Editorial Overlay with subtle HUD micro-parallax */}
+        {/* Bottom Editorial Overlay */}
         <div
-          style={
-            prefersReducedMotion
-              ? undefined
-              : {
-                  transform:
-                    'translate3d(calc(var(--hud-px, 0) * -6px), calc(var(--hud-py, 0) * -4px), 0)',
-                }
-          }
-          className={`relative z-20 mt-auto flex flex-col gap-6 p-4 md:p-6 -mt-12 md:mt-auto transition-[opacity,transform] duration-300 ease-out ${
+          className={`relative z-20 mt-auto flex flex-col gap-6 p-4 md:p-6 -mt-12 md:mt-auto transition-opacity duration-700 ease-out ${
             introActive ? 'opacity-0' : 'opacity-100'
           }`}
         >
