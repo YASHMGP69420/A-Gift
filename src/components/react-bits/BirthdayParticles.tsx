@@ -236,7 +236,7 @@ export function BirthdayParticles() {
       ref={canvasRef}
       aria-hidden="true"
       data-testid="birthday-particles"
-      className="pointer-events-none fixed inset-0 z-[5] h-full w-full opacity-85"
+      className="pointer-events-none fixed inset-0 z-[35] h-full w-full opacity-85"
     />
   );
 }

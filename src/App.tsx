@@ -17,6 +17,7 @@ import { ScrollProgressHairline } from './components/chrome/ScrollProgressHairli
 import { ShapeGridBackground } from './components/chrome/ShapeGridBackground';
 import { SilkBackground } from './components/chrome/SilkBackground';
 import { TopNav } from './components/chrome/TopNav';
+import { BirthdayParticles } from './components/react-bits/BirthdayParticles';
 import { ClickSpark } from './components/react-bits/ClickSpark';
 import { Dock, type DockItem } from './components/react-bits/Dock';
 import { ScrollVelocity } from './components/react-bits/ScrollVelocity';
@@ -220,7 +221,10 @@ function PortfolioShell() {
         }}
       />
       {isBirthdayMode ? (
-        <SilkBackground isBirthdayMode />
+        <>
+          <SilkBackground isBirthdayMode />
+          {!introActive && <BirthdayParticles />}
+        </>
       ) : (
         <ShapeGridBackground />
       )}
