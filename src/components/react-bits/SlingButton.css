@@ -114,10 +114,8 @@
   border-radius: 50%;
   background: var(--sl-pad);
   color: var(--sl-icon);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(12px);
-  transition: transform 160ms var(--sl-ease-out), border-color 200ms ease;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+  transition: transform 160ms var(--sl-ease-out);
 }
 
 .sling-button__pad[data-held] .sling-button__face {
@@ -126,13 +124,11 @@
 
 .sling-button__pad[data-armed] .sling-button__face {
   transform: scale(1.04);
-  border-color: var(--sl-accent);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .sling-button__pad:not([data-held]):not([aria-disabled='true']):hover .sling-button__face {
     transform: scale(1.02);
-    border-color: rgba(255, 255, 255, 0.35);
   }
 }
 
