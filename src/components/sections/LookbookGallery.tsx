@@ -9,6 +9,7 @@ import {
   type FlexCarouselItem,
   type FlexCarouselPreset,
 } from '../react-bits/FlexCarousel';
+import { ScrollReveal } from '../react-bits/ScrollReveal';
 import { ShinyText } from '../react-bits/ShinyText';
 import GlassSurface from '../react-bits/GlassSurface';
 import GooeyNav from '../react-bits/GooeyNav';
@@ -164,37 +165,47 @@ export function LookbookGallery({
         )}
       </div>
       <div className="relative z-10 w-full">
-        <div className="relative z-20 mb-0 flex flex-col gap-4 px-4 sm:flex-row sm:items-end sm:justify-between md:px-8 lg:px-10">
-          <div className="translate-y-4 md:translate-y-6">
-            <span className="font-label text-[11px] font-normal uppercase tracking-[0.2em]">
-              <ShinyText text="Editorial Plates" />
-            </span>
-            <h2
-              id="lookbook-heading"
-              className="mt-2 font-display text-[clamp(44px,7vw,112px)] font-bold uppercase leading-[0.9] tracking-[-0.03em]"
-            >
-              <ShinyText
-                text="Lookbook"
-                color="#b5b5b5"
-                shineColor="#ffffff"
-                speed={2}
-                shineWidth={54}
-                softness={0.95}
-                trigger="loop"
-                glow={0.5}
-                yoyo
-                followPointer
-              />
-            </h2>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="inline-flex w-fit items-center gap-2 rounded-[500px] border border-white/15 bg-black/55 px-4 py-2 font-label text-[11px] font-semibold uppercase tracking-[0.18em] text-[#c6c6c6] backdrop-blur-md">
-              <Sparkles className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
-              <span>{String(GALLERY_ITEMS.length).padStart(2, '0')} PLATES</span>
+        <ScrollReveal
+          as="div"
+          mode="enter"
+          effect="fade"
+          duration={0.75}
+          baseOpacity={0.12}
+          baseRotation={2.5}
+          enableBlur
+          blurStrength={4}
+        >
+          <div className="relative z-20 mb-0 flex flex-col gap-4 px-4 sm:flex-row sm:items-end sm:justify-between md:px-8 lg:px-10">
+            <div className="translate-y-4 md:translate-y-6">
+              <span className="font-label text-[11px] font-normal uppercase tracking-[0.2em]">
+                <ShinyText text="Editorial Plates" />
+              </span>
+              <h2
+                id="lookbook-heading"
+                className="mt-2 font-display text-[clamp(44px,7vw,112px)] font-bold uppercase leading-[0.9] tracking-[-0.03em]"
+              >
+                <ShinyText
+                  text="Lookbook"
+                  color="#b5b5b5"
+                  shineColor="#ffffff"
+                  speed={2}
+                  shineWidth={54}
+                  softness={0.95}
+                  trigger="loop"
+                  glow={0.5}
+                  yoyo
+                  followPointer
+                />
+              </h2>
             </div>
 
-            <GlassSurface
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="inline-flex w-fit items-center gap-2 rounded-[500px] border border-white/15 bg-black/55 px-4 py-2 font-label text-[11px] font-semibold uppercase tracking-[0.18em] text-[#c6c6c6] backdrop-blur-md">
+                <Sparkles className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
+                <span>{String(GALLERY_ITEMS.length).padStart(2, '0')} PLATES</span>
+              </div>
+
+              <GlassSurface
               width="fit-content"
               height="auto"
               borderRadius={999}
@@ -235,7 +246,8 @@ export function LookbookGallery({
               />
             </GlassSurface>
           </div>
-        </div>
+          </div>
+        </ScrollReveal>
 
         <div
           className="relative -mt-4 md:-mt-8 h-[80dvh] min-h-[520px] w-full"

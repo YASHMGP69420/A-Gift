@@ -13,6 +13,7 @@ import {
 import { DecryptedText } from '../react-bits/DecryptedText';
 import { Magnet } from '../react-bits/Magnet';
 import { OptionWheel } from '../react-bits/OptionWheel';
+import { ScrollReveal } from '../react-bits/ScrollReveal';
 import { ShinyText } from '../react-bits/ShinyText';
 import { SpotlightCard } from '../react-bits/SpotlightCard';
 import { TiltedCard } from '../react-bits/TiltedCard';
@@ -155,7 +156,17 @@ export function PracticeShowcase() {
       style={{ contain: 'layout style' }}
       className="relative mx-auto max-w-[1440px] px-5 py-12 md:px-10 md:py-16 lg:px-14 text-[#ffffff] border-b border-[#4d4d4d]"
     >
-      <header className="mb-10 md:mb-12 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      <ScrollReveal
+        as="div"
+        mode="enter"
+        effect="fade"
+        duration={0.75}
+        baseOpacity={0.12}
+        baseRotation={2.5}
+        enableBlur
+        blurStrength={4}
+      >
+        <header className="mb-10 md:mb-12 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div className="max-w-2xl">
           <ShinyText
             text={PRACTICE_EYEBROW}
@@ -190,6 +201,7 @@ export function PracticeShowcase() {
           </span>
         </div>
       </header>
+      </ScrollReveal>
 
       <div className="mb-6 h-[1px] w-full overflow-hidden bg-[#4d4d4d]/50">
         <div

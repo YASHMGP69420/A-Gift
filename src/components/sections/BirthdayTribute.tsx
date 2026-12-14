@@ -1,4 +1,5 @@
 import { BIRTHDAY_DATA } from '../../data/birthday';
+import { ScrollReveal } from '../react-bits/ScrollReveal';
 import { ShinyText } from '../react-bits/ShinyText';
 import { SpotlightCard } from '../react-bits/SpotlightCard';
 
@@ -9,25 +10,36 @@ export function BirthdayTribute() {
       aria-label="Birthday Tribute"
       className="relative mx-auto max-w-[1440px] px-5 py-12 md:px-10 md:py-16 lg:px-14 text-[#ffffff] border-b border-[#4d4d4d]"
     >
-      <header className="max-w-4xl">
-        <p className="font-label text-xs font-normal uppercase tracking-[0.18em] text-[#c6c6c6]">
-          <ShinyText text={BIRTHDAY_DATA.tributeEyebrow} />
-        </p>
-        <h2 className="mt-3 font-display text-[clamp(44px,7vw,112px)] font-bold uppercase tracking-[-0.03em] leading-[0.9]">
-          <ShinyText
-            text={BIRTHDAY_DATA.tributeTitle}
-            color="#b5b5b5"
-            shineColor="#ffffff"
-            speed={2}
-            shineWidth={54}
-            softness={0.95}
-            trigger="loop"
-            glow={0.5}
-            yoyo
-            followPointer
-          />
-        </h2>
-      </header>
+      <ScrollReveal
+        as="div"
+        mode="enter"
+        effect="fade"
+        duration={0.75}
+        baseOpacity={0.12}
+        baseRotation={2.5}
+        enableBlur
+        blurStrength={4}
+      >
+        <header className="max-w-4xl">
+          <p className="font-label text-xs font-normal uppercase tracking-[0.18em] text-[#c6c6c6]">
+            <ShinyText text={BIRTHDAY_DATA.tributeEyebrow} />
+          </p>
+          <h2 className="mt-3 font-display text-[clamp(44px,7vw,112px)] font-bold uppercase tracking-[-0.03em] leading-[0.9]">
+            <ShinyText
+              text={BIRTHDAY_DATA.tributeTitle}
+              color="#b5b5b5"
+              shineColor="#ffffff"
+              speed={2}
+              shineWidth={54}
+              softness={0.95}
+              trigger="loop"
+              glow={0.5}
+              yoyo
+              followPointer
+            />
+          </h2>
+        </header>
+      </ScrollReveal>
 
       <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
         <div className="lg:col-span-5 space-y-5">

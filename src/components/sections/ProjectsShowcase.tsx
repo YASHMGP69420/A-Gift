@@ -7,6 +7,7 @@ import { PROJECTS } from '../../data/projects';
 import type { ProjectItem } from '../../data/types';
 import { DecryptedText } from '../react-bits/DecryptedText';
 import { PixelTransition } from '../react-bits/PixelTransition';
+import { ScrollReveal } from '../react-bits/ScrollReveal';
 import { ShinyText } from '../react-bits/ShinyText';
 import { TiltedCard } from '../react-bits/TiltedCard';
 import { ProjectDrawer } from './ProjectDrawer';
@@ -209,7 +210,17 @@ export function ProjectsShowcase() {
       className="relative z-10 overflow-x-clip border-t border-[#4d4d4d] bg-black px-5 py-12 text-[#ffffff] md:px-10 md:py-16 lg:px-14"
     >
       <div className="relative mx-auto max-w-[1440px]">
-        <header className="mb-6 flex flex-col gap-6 border-b border-[#4d4d4d] pb-6 md:mb-8 md:flex-row md:items-end md:justify-between">
+        <ScrollReveal
+          as="div"
+          mode="enter"
+          effect="fade"
+          duration={0.75}
+          baseOpacity={0.12}
+          baseRotation={2.5}
+          enableBlur
+          blurStrength={4}
+        >
+          <header className="mb-6 flex flex-col gap-6 border-b border-[#4d4d4d] pb-6 md:mb-8 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="font-label text-[11px] font-normal uppercase tracking-[0.2em]">
               <ShinyText text="01 — CASE STUDIES" />
@@ -286,6 +297,7 @@ export function ProjectsShowcase() {
             </div>
           </div>
         </header>
+        </ScrollReveal>
 
         <div className="mb-6 h-[1px] w-full overflow-hidden bg-[#4d4d4d]/50">
               <div

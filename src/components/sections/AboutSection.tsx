@@ -65,44 +65,56 @@ export function AboutSection() {
       aria-label="About Me"
       className="relative mx-auto max-w-[1440px] border-b border-[#4d4d4d] px-5 py-12 text-[#ffffff] md:px-10 md:py-16 lg:px-14"
     >
-      <div className="mb-8 flex flex-col gap-5 lg:mb-10 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <ShinyText
-            text="Profile & Background"
-            className="font-label text-xs font-semibold uppercase tracking-[0.22em]"
-          />
-          <h2 className="mt-2 font-display text-[clamp(44px,7vw,104px)] font-bold uppercase leading-[0.9] tracking-[-0.03em]">
+      <ScrollReveal
+        as="div"
+        mode="enter"
+        effect="fade"
+        duration={0.75}
+        baseOpacity={0.12}
+        baseRotation={2.5}
+        enableBlur
+        blurStrength={4}
+      >
+        <div className="mb-8 flex flex-col gap-5 lg:mb-10 lg:flex-row lg:items-end lg:justify-between">
+          <div>
             <ShinyText
-              text="About Me"
-              color="#b5b5b5"
-              shineColor="#ffffff"
-              speed={2}
-              shineWidth={54}
-              softness={0.95}
-              trigger="loop"
-              glow={0.5}
-              yoyo
-              followPointer
+              text="Profile & Background"
+              className="font-label text-xs font-semibold uppercase tracking-[0.22em]"
             />
-          </h2>
-        </div>
+            <h2 className="mt-2 font-display text-[clamp(44px,7vw,104px)] font-bold uppercase leading-[0.9] tracking-[-0.03em]">
+              <ShinyText
+                text="About Me"
+                color="#b5b5b5"
+                shineColor="#ffffff"
+                speed={2}
+                shineWidth={54}
+                softness={0.95}
+                trigger="loop"
+                glow={0.5}
+                yoyo
+                followPointer
+              />
+            </h2>
+          </div>
 
-        <div className="flex flex-wrap gap-2 lg:max-w-[460px] lg:justify-end">
-          {ABOUT_PILLARS.map((pillar) => (
-            <Magnet key={pillar} maxPull={6}>
-              <span className="inline-flex items-center rounded-[500px] border border-[#4d4d4d] bg-black/55 backdrop-blur-sm px-3.5 py-1.5 font-label text-[11px] font-medium uppercase tracking-[0.14em] text-[#c6c6c6] transition-colors hover:border-accent/60 hover:text-[#ffffff]">
-                {pillar}
-              </span>
-            </Magnet>
-          ))}
+          <div className="flex flex-wrap gap-2 lg:max-w-[460px] lg:justify-end">
+            {ABOUT_PILLARS.map((pillar) => (
+              <Magnet key={pillar} maxPull={6}>
+                <span className="inline-flex items-center rounded-[500px] border border-[#4d4d4d] bg-black/55 backdrop-blur-sm px-3.5 py-1.5 font-label text-[11px] font-medium uppercase tracking-[0.14em] text-[#c6c6c6] transition-colors hover:border-accent/60 hover:text-[#ffffff]">
+                  {pillar}
+                </span>
+              </Magnet>
+            ))}
+          </div>
         </div>
-      </div>
+      </ScrollReveal>
 
       <SpotlightCard
         spotlightColor={spotlightTint}
         className="w-full rounded-[12px] border border-[#4d4d4d] bg-black/50 backdrop-blur-md p-6 md:p-8 lg:p-10"
       >
             <ScrollReveal
+              as="p"
               text={ABOUT_BIO}
               className="font-sans text-lg leading-[1.75] text-[#f5f3ef] md:text-2xl md:leading-[1.6]"
             />

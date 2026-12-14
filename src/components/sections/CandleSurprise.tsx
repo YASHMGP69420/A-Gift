@@ -27,6 +27,7 @@ import { CircularText } from '../react-bits/CircularText';
 import { DecryptedText } from '../react-bits/DecryptedText';
 import GlassSurface from '../react-bits/GlassSurface';
 import { Magnet } from '../react-bits/Magnet';
+import { ScrollReveal } from '../react-bits/ScrollReveal';
 import { ShinyText } from '../react-bits/ShinyText';
 import { SpotlightCard } from '../react-bits/SpotlightCard';
 import { TiltedCard } from '../react-bits/TiltedCard';
@@ -535,31 +536,42 @@ export function CandleSurprise() {
       />
 
       {/* Centered Compact Editorial Header */}
-      <div className="relative z-10 mx-auto max-w-3xl text-center">
-        <ShinyText
-          text={BIRTHDAY_DATA.wishEyebrow}
-          className="font-label text-[11px] font-semibold uppercase tracking-[0.22em]"
-        />
-        <h2 className="mt-1.5 font-display text-[clamp(40px,5.5vw,76px)] leading-[0.92] font-bold uppercase">
+      <ScrollReveal
+        as="div"
+        mode="enter"
+        effect="fade"
+        duration={0.75}
+        baseOpacity={0.12}
+        baseRotation={2.5}
+        enableBlur
+        blurStrength={4}
+      >
+        <div className="relative z-10 mx-auto max-w-3xl text-center">
           <ShinyText
-            text="Make a Wish"
-            color="#b5b5b5"
-            shineColor="#ffffff"
-            speed={2}
-            shineWidth={54}
-            softness={0.95}
-            trigger="loop"
-            glow={0.5}
-            yoyo
-            followPointer
+            text={BIRTHDAY_DATA.wishEyebrow}
+            className="font-label text-[11px] font-semibold uppercase tracking-[0.22em]"
           />
-        </h2>
-        <BlurText
-          as="p"
-          text="Press and hold on the cake, swipe across the flames, or blow into your mic to extinguish all four candles."
-          className="mx-auto mt-2.5 max-w-2xl font-serif text-[14px] md:text-[16px] leading-[1.65] text-[#d4d4d4]"
-        />
-      </div>
+          <h2 className="mt-1.5 font-display text-[clamp(40px,5.5vw,76px)] leading-[0.92] font-bold uppercase">
+            <ShinyText
+              text="Make a Wish"
+              color="#b5b5b5"
+              shineColor="#ffffff"
+              speed={2}
+              shineWidth={54}
+              softness={0.95}
+              trigger="loop"
+              glow={0.5}
+              yoyo
+              followPointer
+            />
+          </h2>
+          <BlurText
+            as="p"
+            text="Press and hold on the cake, swipe across the flames, or blow into your mic to extinguish all four candles."
+            className="mx-auto mt-2.5 max-w-2xl font-serif text-[14px] md:text-[16px] leading-[1.65] text-[#d4d4d4]"
+          />
+        </div>
+      </ScrollReveal>
 
       {/* Open Full-Bleed Cake & Candles Stage (no outer border/box) */}
       <div className="relative z-10 mx-auto mt-4 w-full max-w-6xl">

@@ -24,6 +24,7 @@ import { useOptionalMotion } from '../../context/MotionContext';
 import { PROFILE } from '../../data/profile';
 import { DecryptedText } from '../react-bits/DecryptedText';
 import GlassSurface from '../react-bits/GlassSurface';
+import { ScrollReveal } from '../react-bits/ScrollReveal';
 import { ShinyText } from '../react-bits/ShinyText';
 
 interface ToastState {
@@ -650,6 +651,16 @@ export function ContactFooter() {
       <div className="relative z-10 mx-auto max-w-[1440px] space-y-7">
         <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-6 space-y-3">
+            <ScrollReveal
+              as="div"
+              mode="enter"
+              effect="fade"
+              duration={0.75}
+              baseOpacity={0.12}
+              baseRotation={2.5}
+              enableBlur
+              blurStrength={4}
+            >
             <div className="inline-flex items-center gap-2.5">
               <span
                 aria-hidden="true"
@@ -689,6 +700,7 @@ export function ContactFooter() {
                 />
               </span>
             </div>
+            </ScrollReveal>
           </div>
 
           <div className="lg:col-span-6 flex flex-col items-stretch sm:items-start lg:items-end gap-3">
