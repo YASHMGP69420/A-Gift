@@ -27,10 +27,10 @@ export interface ClickSparkProps {
 export function ClickSpark({
   children,
   sparkColor,
-  sparkSize = 14,
-  sparkRadius = 48,
-  sparkCount = 10,
-  duration = 480,
+  sparkSize = 18,
+  sparkRadius = 64,
+  sparkCount = 12,
+  duration = 620,
 }: ClickSparkProps) {
   const { isBirthdayMode } = useMode();
   const { activeLook, accentOverride } = useTheme();
@@ -89,8 +89,10 @@ export function ClickSpark({
 
         ctx.strokeStyle = spark.color;
         ctx.fillStyle = spark.color;
-        ctx.globalAlpha = Math.max(0, 1 - eased);
-        ctx.lineWidth = spark.star ? 2.4 : 2.2;
+        ctx.shadowColor = spark.color;
+        ctx.shadowBlur = spark.star ? 12 : 7;
+        ctx.globalAlpha = Math.max(0, 1 - eased * 0.92);
+        ctx.lineWidth = spark.star ? 2.8 : 2.6;
         ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(x1, y1);
@@ -98,7 +100,7 @@ export function ClickSpark({
         ctx.stroke();
 
         if (spark.star) {
-          const r = 4.2 * (1 - eased * 0.65);
+          const r = 5.2 * (1 - eased * 0.6);
           ctx.beginPath();
           ctx.moveTo(x2, y2 - r);
           ctx.lineTo(x2 + r * 0.35, y2 - r * 0.35);
@@ -111,6 +113,7 @@ export function ClickSpark({
           ctx.closePath();
           ctx.fill();
         }
+        ctx.shadowBlur = 0;
 
         return true;
       });
@@ -152,7 +155,7 @@ export function ClickSpark({
         '#FAF8F5',
         secondaryColorRef.current,
       ];
-      const burstCount = 18;
+      const burstCount = 24;
       for (let i = 0; i < burstCount; i += 1) {
         sparksRef.current.push({
           x: event.clientX,
@@ -160,7 +163,7 @@ export function ClickSpark({
           angle: (2 * Math.PI * i) / burstCount,
           startTime: now,
           color: palette[i % palette.length],
-          radius: sparkRadius * 1.9,
+          radius: sparkRadius * (i % 2 === 0 ? 2.1 : 1.35),
           size: sparkSize * 1.45,
           durationMs: duration * 1.45,
           star: i % 2 === 0,

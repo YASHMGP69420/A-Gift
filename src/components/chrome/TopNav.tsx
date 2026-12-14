@@ -6,6 +6,7 @@ import { useOptionalMotion } from '../../context/MotionContext';
 import { BIRTHDAY_DATA } from '../../data/birthday';
 import { PROFILE } from '../../data/profile';
 import GooeyNav from '../react-bits/GooeyNav';
+import { ShinyText } from '../react-bits/ShinyText';
 
 interface TopNavProps {
   introActive?: boolean;
@@ -118,10 +119,6 @@ export function TopNav({
               data-cursor="TOP"
               onClick={(event) => {
                 event.preventDefault();
-                if (event.detail >= 3) {
-                  window.dispatchEvent(new CustomEvent('sip:directors-cut'));
-                  return;
-                }
                 if (lenis) {
                   lenis.scrollTo(0, { duration: 1.15 });
                 } else {
@@ -182,14 +179,14 @@ export function TopNav({
                 animate={{ opacity: 1, scale: 1 }}
                 exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.9 }}
                 transition={{ duration: prefersReducedMotion ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
-                className={`inline-flex items-center gap-1.5 rounded-[500px] border px-2.5 py-0.5 font-label text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/95 whitespace-nowrap cursor-pointer transition-all duration-200 hover:border-accent hover:bg-accent/20 focus-visible:outline-2 focus-visible:outline-accent-soft ${
+                className={`relative overflow-hidden inline-flex items-center gap-1.5 rounded-[500px] border px-2.5 py-0.5 font-label text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/95 whitespace-nowrap cursor-pointer transition-all duration-200 hover:scale-[1.03] hover:border-accent hover:bg-accent/25 focus-visible:outline-2 focus-visible:outline-accent-soft ${
                   polaroidActive
-                    ? 'border-accent bg-accent/25 shadow-[0_0_16px_rgba(244,114,182,0.45)]'
-                    : 'border-accent/60 bg-black/45'
+                    ? 'border-accent bg-accent/25 shadow-[0_0_20px_rgba(244,114,182,0.55)]'
+                    : 'border-accent/80 bg-gradient-to-r from-black/55 via-white/[0.12] to-black/55 shadow-[0_0_14px_color-mix(in_srgb,var(--accent-primary)_35%,transparent)]'
                 }`}
               >
-                <Sparkles className="h-3 w-3 text-accent-soft" aria-hidden="true" />
-                <span>{BIRTHDAY_DATA.editionBadge}</span>
+                <Sparkles className="h-3 w-3 text-accent-soft shrink-0" aria-hidden="true" />
+                <ShinyText text={BIRTHDAY_DATA.editionBadge} speedSec={3.2} />
               </motion.button>
             )}
           </AnimatePresence>
