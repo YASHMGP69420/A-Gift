@@ -101,11 +101,11 @@ describe('HeroStage & Dress-Palette Engine', () => {
 
     expect(
       document.documentElement.style.getPropertyValue('--surface-tint'),
-    ).toBe('#060C0A');
+    ).toBe('#0E080B');
     expect(
       document.documentElement.style.getPropertyValue('--accent-primary'),
-    ).toBe('#D0FA3F');
-    expect(screen.getByText('Midnight Emerald')).toBeInTheDocument();
+    ).toBe('#F472B6');
+    expect(screen.getByText('Rose Stripe')).toBeInTheDocument();
   });
 
   it('selects Look 03 immediately on click and updates :root CSS variables (MODE-04)', () => {
@@ -137,11 +137,11 @@ describe('HeroStage & Dress-Palette Engine', () => {
     });
     expect(
       document.documentElement.style.getPropertyValue('--surface-tint'),
-    ).toBe('#060C0A');
+    ).toBe('#0E080B');
 
     // Focus inside does not silently pause auto-advance
     const look02Button = screen.getByRole('button', {
-      name: /Select look 02: Midnight Emerald/i,
+      name: /Select look 02: Rose Stripe/i,
     });
     fireEvent.focus(look02Button);
     act(() => {
