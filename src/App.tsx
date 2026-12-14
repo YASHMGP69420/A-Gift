@@ -49,7 +49,8 @@ function PortfolioShell() {
   const [polaroidState, setPolaroidState] = useState<{
     burstId: number;
     count: number;
-  }>({ burstId: 0, count: 14 });
+    simultaneous: boolean;
+  }>({ burstId: 0, count: 14, simultaneous: false });
   const prevBirthdayRef = useRef(isBirthdayMode);
   const mainRef = useRef<HTMLElement | null>(null);
 
@@ -225,7 +226,11 @@ function PortfolioShell() {
       settled = true;
       window.removeEventListener('scroll', onScrollCheck);
       window.clearTimeout(fallbackId);
-      setPolaroidState((prev) => ({ burstId: prev.burstId + 1, count: 6 }));
+      setPolaroidState((prev) => ({
+        burstId: prev.burstId + 1,
+        count: 6,
+        simultaneous: true,
+      }));
     };
 
     const onScrollCheck = () => {
@@ -254,6 +259,7 @@ function PortfolioShell() {
           <PolaroidRain
             burstId={polaroidState.burstId}
             count={polaroidState.count}
+            simultaneous={polaroidState.simultaneous}
             onComplete={() => setPolaroidState((prev) => ({ ...prev, burstId: 0 }))}
           />
         </>
@@ -266,7 +272,11 @@ function PortfolioShell() {
         introActive={introActive}
         polaroidActive={polaroidState.burstId > 0}
         onPolaroidRain={() => {
-          setPolaroidState((prev) => ({ burstId: prev.burstId + 1, count: 14 }));
+          setPolaroidState((prev) => ({
+            burstId: prev.burstId + 1,
+            count: 14,
+            simultaneous: false,
+          }));
           if (activeLook) {
             fireEditorialConfetti(activeLook.palette, prefersReducedMotion, 'entry');
           }

@@ -19,6 +19,7 @@ interface PolaroidDrop {
 export interface PolaroidRainProps {
   burstId: number;
   count?: number;
+  simultaneous?: boolean;
   onComplete?: () => void;
 }
 
@@ -33,6 +34,7 @@ const CLEAR_AFTER_MS = 7200;
 export function PolaroidRain({
   burstId,
   count = DEFAULT_DROP_COUNT,
+  simultaneous = false,
   onComplete,
 }: PolaroidRainProps) {
   const prefersReducedMotion = Boolean(useReducedMotion());
@@ -60,8 +62,10 @@ export function PolaroidRain({
         caption: item.lookTitle,
         leftPct,
         widthPx: 112 + (i % 3) * 18,
-        delay: (i % 7) * 0.28 + Math.floor(i / 7) * 0.65,
-        duration: 4.3 + (i % 4) * 0.45,
+        delay: simultaneous
+          ? (i % 2) * 0.05
+          : (i % 7) * 0.28 + Math.floor(i / 7) * 0.65,
+        duration: simultaneous ? 3.8 + (i % 3) * 0.3 : 4.3 + (i % 4) * 0.45,
         rotateStart,
         rotateEnd,
         driftX: ((i % 2 === 0 ? 1 : -1) * (18 + (i % 5) * 8)),
@@ -69,7 +73,7 @@ export function PolaroidRain({
     }
 
     return picked;
-  }, [burstId, dropCount, prefersReducedMotion]);
+  }, [burstId, dropCount, prefersReducedMotion, simultaneous]);
 
   useEffect(() => {
     if (burstId <= 0) return;
