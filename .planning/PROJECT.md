@@ -10,24 +10,19 @@ Deliver an Awwwards-caliber, editorial model & project showcase whose visual pal
 
 ## Requirements
 
+## Current State (v1.0 Shipped — 2026-12-14)
+
+- **Shipped:** `v1.0` across 12 phases (23 plans), verified with 14/14 test files (68/68 tests), `tsc --noEmit`, and `vite build`.
+- **Live Features:** 4-look dress-palette Hero Stage (`sip1`–`sip35`), `01/07` automatic & preview Birthday Mode, Lenis + GSAP ScrollTrigger smooth scroll, React Bits chrome (`ShapeGridBackground`, `SilkBackground` collage, `ShinyText` headings, `ScrollReveal` entrances, `ClickSpark`, `SlingButton`, `OptionWheel`, `FlexCarousel`, `ImageTrail`), real GitHub projects (`ProjectsShowcase` + `ProjectDrawer`), `CandleSurprise` with mic blow + confetti, and `PolaroidRain`.
+- **Next Milestone Goals:** Add live deployment URLs for remaining projects, optional custom domain/analytics, or v2 enhancements via `/gsd-new-milestone`.
+
 ### Validated
 
-(None yet — ship to validate)
-
-### Active
-
-- [ ] **Date-Based Mode Switching (`01/07`):** Check user's local date (`new Date()`); activate Birthday Mode on Month `01`, Day `07`, Regular Mode on all other days, plus `?preview=birthday` URL param and a discreet footer preview toggle.
-- [ ] **Multi-Look Hero with 2s Auto-Switch & Live Dress-Color Extraction:** Hero portrait cycles through multiple looks every 2 seconds (with pause/manual look selection support) and extracts the dominant/accent colors from the active hero image via Canvas to dynamically update site-wide CSS custom properties (`--accent-primary`, `--accent-secondary`, etc.).
-- [ ] **Mode-Adaptive Content Density:** Regular Mode keeps personal/birthday bio minimal while maintaining full visual impact (headline: "Sipra Mohanty", subtle live countdown to Jan 7); Birthday Mode expands personal tribute content, triggers a refined confetti/particle moment, and unlocks the interactive surprise.
-- [ ] **Editorial React Bits & Reference-Grade Motion:** Implement high-contrast brutalist/kinetic typography (`SplitText`, `BlurText`, `ScrollVelocity`, `VariableProximity`), atmospheric professional React Bits background (`Silk`/`Grainient`/`Threads` tinted by dress colors), Lenis inertia smooth scroll, GSAP ScrollTrigger choreography, custom magnetic cursor, and 3D `TiltedCard`/liquid-glass interactions.
-- [ ] **Scroll, Hover & Touch Interactivity:** Full pointer hover effects (magnetic links, 3D perspective tilt, specular sheen, cursor state labels) and mobile/touch parity (touch-drag spatial gallery, tap-to-open project case study drawer, touch-friendly candle interaction).
-- [ ] **Core Page Sections:**
-  - Hero Section (dynamic headline, 2s multi-look portrait switcher, live countdown in Regular Mode)
-  - Projects Showcase (interactive cards/case studies with placeholder-ready data file for user to populate later)
-  - Interactive Photo Gallery / Lookbook (responsive/spatial layout with dates, captions, hover/touch reveals)
-  - Interactive Surprise in Birthday Mode ("Make a Wish / Blow Out the Candles" 3D/motion moment)
-  - Contacts Section & Discreet Preview Toggle Footer
-- [ ] **Clean Data & Asset Config:** Central, clearly commented data/config files with clean placeholder image URLs and project entries so Sipra can swap in her own photos, projects, and contact links effortlessly.
+- [x] **Date-Based Mode Switching (`01/07`) & `?preview=` Override** — *v1.0 (Phase 1, 3)*
+- [x] **Multi-Look Hero with 2s Auto-Switch & Curated Dress-Palette Engine** — *v1.0 (Phase 1)*
+- [x] **Mode-Separated Content Density (`PracticeShowcase` in Regular Mode; `BirthdayExperience` + `LookbookGallery` in Birthday Mode)** — *v1.0 (Phase 4, 9)*
+- [x] **Editorial React Bits & Reference-Grade Motion (Lenis, GSAP, `MagneticCursor`, `ShinyText`, `ScrollReveal`, `SlingButton`, `OptionWheel`, `FlexCarousel`, `ImageTrail`)** — *v1.0 (Phase 2, 5–12)*
+- [x] **Real Photography, GitHub Projects & Typed `src/data/*` Config** — *v1.0 (Phase 1, 3, post-12)*
 
 ### Out of Scope
 
