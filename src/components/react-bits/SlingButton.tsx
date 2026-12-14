@@ -8,7 +8,8 @@ import {
   useReducedMotion,
   type AnimationPlaybackControls,
 } from 'motion/react';
-import { ArrowUp } from 'lucide-react';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { ArrowUp02Icon } from '@hugeicons/core-free-icons';
 import './SlingButton.css';
 
 const GAP = 4;
@@ -447,7 +448,7 @@ export default function SlingButton({
         >
           <span className="sling-button__face">
             <span ref={iconRef} className="sling-button__icon">
-              {children ?? <ArrowUp size={Math.round(size * 0.38)} strokeWidth={2.2} aria-hidden="true" />}
+              {children ?? <HugeiconsIcon icon={ArrowUp02Icon} size={Math.round(size * 0.4)} strokeWidth={2.2} />}
             </span>
           </span>
         </button>

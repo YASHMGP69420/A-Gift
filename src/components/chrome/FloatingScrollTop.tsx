@@ -1,4 +1,3 @@
-import { ArrowUp } from 'lucide-react';
 import SlingButton from '../react-bits/SlingButton';
 
 export interface FloatingScrollTopProps {
@@ -6,12 +5,12 @@ export interface FloatingScrollTopProps {
 }
 
 /**
- * Always-floating editorial Scroll-to-Top SlingButton anchored on the bottom-left,
- * using the React Bits reference white pad and spring-recoil physics.
+ * Always-floating Scroll-to-Top SlingButton anchored on the bottom-left,
+ * matching the React Bits reference component and physics.
  */
 export function FloatingScrollTop({ onScrollTop }: FloatingScrollTopProps) {
   return (
-    <div className="fixed bottom-8 left-7 md:bottom-11 md:left-12 z-40">
+    <div className="fixed bottom-16 left-7 md:bottom-20 md:left-12 z-40">
       <SlingButton
         onSend={onScrollTop}
         ariaLabel="Scroll to top"
@@ -31,9 +30,7 @@ export function FloatingScrollTop({ onScrollTop }: FloatingScrollTopProps) {
         spread={60}
         axis="any"
         tapSends
-      >
-        <ArrowUp className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />
-      </SlingButton>
+      />
     </div>
   );
 }
