@@ -241,7 +241,7 @@ export function ProjectDrawer({
                       rel="noopener noreferrer"
                       className="inline-flex min-h-[44px] items-center gap-2 rounded-[500px] border border-[#4d4d4d] bg-black/70 px-5 py-2 font-label text-[11px] font-semibold uppercase tracking-[0.16em] text-[#ffffff] transition-colors hover:border-accent"
                     >
-                      <span>Source Repository</span>
+                      <span>GitHub Repo</span>
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                     </a>
                   )}
