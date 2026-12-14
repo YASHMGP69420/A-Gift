@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import {
+  AnimatePresence,
+  motion,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+} from 'motion/react';
 import SlingButton from '../react-bits/SlingButton';
 
 export interface FloatingScrollTopProps {
@@ -7,16 +13,30 @@ export interface FloatingScrollTopProps {
 }
 
 /**
- * Always-floating Scroll-to-Top SlingButton anchored on the bottom-left.
+ * Floating Scroll-to-Top SlingButton anchored on the bottom-left.
+ * Hidden while on the Hero section, popping in once the visitor scrolls past it.
  * Plain clicks shake red and update the custom cursor hint to "PULL DOWN & SLING ↓";
  * only a loaded sling release (or keyboard Enter) scrolls to the top.
  */
 export function FloatingScrollTop({ onScrollTop }: FloatingScrollTopProps) {
   const prefersReducedMotion = Boolean(useReducedMotion());
+  const { scrollY } = useScroll();
+  const [visible, setVisible] = useState<boolean>(() =>
+    typeof window !== 'undefined'
+      ? window.scrollY > window.innerHeight * 0.72
+      : false,
+  );
   const [rejected, setRejected] = useState(false);
   const shakeTimerRef = useRef<number | null>(null);
   const cursorTimerRef = useRef<number | null>(null);
   const [cursorRejected, setCursorRejected] = useState(false);
+
+  useMotionValueEvent(scrollY, 'change', (latest) => {
+    const threshold =
+      typeof window !== 'undefined' ? window.innerHeight * 0.72 : 600;
+    const next = latest > threshold;
+    setVisible((prev) => (prev === next ? prev : next));
+  });
 
   const handleReject = () => {
     setRejected(true);
@@ -26,7 +46,10 @@ export function FloatingScrollTop({ onScrollTop }: FloatingScrollTopProps) {
     if (cursorTimerRef.current) window.clearTimeout(cursorTimerRef.current);
 
     shakeTimerRef.current = window.setTimeout(() => setRejected(false), 620);
-    cursorTimerRef.current = window.setTimeout(() => setCursorRejected(false), 1600);
+    cursorTimerRef.current = window.setTimeout(
+      () => setCursorRejected(false),
+      1600,
+    );
   };
 
   useEffect(() => {
@@ -37,45 +60,66 @@ export function FloatingScrollTop({ onScrollTop }: FloatingScrollTopProps) {
   }, []);
 
   return (
-    <div className="fixed bottom-24 left-10 md:bottom-28 md:left-16 z-40">
-      <motion.div
-        animate={
-          rejected && !prefersReducedMotion
-            ? { x: [0, -7, 7, -6, 6, -3, 3, 0] }
-            : { x: 0 }
-        }
-        transition={{ duration: 0.42, ease: 'easeOut' }}
-      >
-        <SlingButton
-          onSend={onScrollTop}
-          onReject={handleReject}
-          ariaLabel="Drag and sling to scroll to top"
-          cursorLabel={cursorRejected ? 'PULL DOWN & SLING ↓' : 'PULL & SLING'}
-          padColor={rejected ? '#ef4444' : '#f5f5f5'}
-          iconColor={rejected ? '#ffffff' : '#18181b'}
-          accentColor={rejected ? '#ef4444' : 'var(--accent-primary)'}
-          wellColor={rejected ? '#7f1d1d' : '#27272a'}
-          bandColor="#52525b"
-          size={56}
-          strokeWidth={3}
-          armAt={48}
-          maxPull={160}
-          launchSpeed={2900}
-          recoil={0.55}
-          flight={145}
-          particles={18}
-          particleColors={[
-            'var(--accent-primary)',
-            'var(--accent-secondary)',
-            '#F3E5AB',
-            '#FAF8F5',
-          ]}
-          confettiParticles
-          spread={66}
-          axis="any"
-          tapSends={false}
-        />
-      </motion.div>
-    </div>
+    <AnimatePresence>
+      {visible && (
+        <motion.div
+          key="floating-scroll-top"
+          initial={
+            prefersReducedMotion ? false : { opacity: 0, scale: 0.55, y: 18 }
+          }
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={
+            prefersReducedMotion ? undefined : { opacity: 0, scale: 0.6, y: 14 }
+          }
+          transition={
+            prefersReducedMotion
+              ? { duration: 0 }
+              : { type: 'spring', stiffness: 420, damping: 24 }
+          }
+          className="fixed bottom-24 left-10 md:bottom-28 md:left-16 z-40"
+        >
+          <motion.div
+            animate={
+              rejected && !prefersReducedMotion
+                ? { x: [0, -7, 7, -6, 6, -3, 3, 0] }
+                : { x: 0 }
+            }
+            transition={{ duration: 0.42, ease: 'easeOut' }}
+          >
+            <SlingButton
+              onSend={onScrollTop}
+              onReject={handleReject}
+              ariaLabel="Drag and sling to scroll to top"
+              cursorLabel={
+                cursorRejected ? 'PULL DOWN & SLING ↓' : 'PULL & SLING'
+              }
+              padColor={rejected ? '#ef4444' : '#f5f5f5'}
+              iconColor={rejected ? '#ffffff' : '#18181b'}
+              accentColor={rejected ? '#ef4444' : 'var(--accent-primary)'}
+              wellColor={rejected ? '#7f1d1d' : '#27272a'}
+              bandColor="#52525b"
+              size={56}
+              strokeWidth={3}
+              armAt={48}
+              maxPull={160}
+              launchSpeed={2900}
+              recoil={0.55}
+              flight={145}
+              particles={18}
+              particleColors={[
+                'var(--accent-primary)',
+                'var(--accent-secondary)',
+                '#F3E5AB',
+                '#FAF8F5',
+              ]}
+              confettiParticles
+              spread={66}
+              axis="any"
+              tapSends={false}
+            />
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
