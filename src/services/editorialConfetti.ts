@@ -143,6 +143,47 @@ export function fireEditorialConfetti(
   });
 }
 
+export function fireSlingConfetti(
+  palette: LookPalette,
+  prefersReducedMotion: boolean,
+): void {
+  if (prefersReducedMotion || typeof window === 'undefined') {
+    return;
+  }
+
+  const shapes = getEditorialShapes();
+  const colors = [
+    '#F3E5AB',
+    '#FAF8F5',
+    palette.accentPrimary,
+    palette.accentSecondary,
+  ];
+
+  try {
+    const maybePromise = confetti({
+      colors,
+      shapes,
+      zIndex: 120,
+      disableForReducedMotion: true,
+      particleCount: 48,
+      angle: 58,
+      spread: 72,
+      origin: { x: 0.08, y: 0.86 },
+      startVelocity: 48,
+      gravity: 0.78,
+      ticks: 240,
+      scalar: 0.92,
+    });
+    if (maybePromise && typeof maybePromise.catch === 'function') {
+      maybePromise.catch(() => {
+        // Ignore headless / jsdom canvas errors
+      });
+    }
+  } catch {
+    // Ignore environments without 2D canvas support
+  }
+}
+
 export function resetEditorialConfetti(): void {
   try {
     confetti.reset?.();

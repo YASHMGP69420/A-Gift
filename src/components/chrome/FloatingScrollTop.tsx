@@ -6,6 +6,8 @@ import {
   useReducedMotion,
   useScroll,
 } from 'motion/react';
+import { useTheme } from '../../context/ThemeContext';
+import { fireSlingConfetti } from '../../services/editorialConfetti';
 import SlingButton from '../react-bits/SlingButton';
 
 export interface FloatingScrollTopProps {
@@ -20,6 +22,7 @@ export interface FloatingScrollTopProps {
  */
 export function FloatingScrollTop({ onScrollTop }: FloatingScrollTopProps) {
   const prefersReducedMotion = Boolean(useReducedMotion());
+  const { activeLook } = useTheme();
   const { scrollY } = useScroll();
   const [visible, setVisible] = useState<boolean>(() =>
     typeof window !== 'undefined'
@@ -59,6 +62,9 @@ export function FloatingScrollTop({ onScrollTop }: FloatingScrollTopProps) {
 
   const handleSlingSend = () => {
     slingUsedRef.current = true;
+    if (activeLook) {
+      fireSlingConfetti(activeLook.palette, prefersReducedMotion);
+    }
     onScrollTop();
   };
 
@@ -129,8 +135,8 @@ export function FloatingScrollTop({ onScrollTop }: FloatingScrollTopProps) {
               maxPull={160}
               launchSpeed={2900}
               recoil={0.55}
-              flight={145}
-              particles={18}
+              flight={180}
+              particles={32}
               particleColors={[
                 'var(--accent-primary)',
                 'var(--accent-secondary)',
