@@ -242,10 +242,12 @@ export function MagneticCursor() {
       resetRingShape(true);
     };
 
-    const handlePointerUp = () => {
+    const handlePointerUp = (event: PointerEvent) => {
       setIsPressed(false);
       isPressedRef.current = false;
       resetRingShape(false);
+      const target = event.target as Element | null;
+      window.requestAnimationFrame(() => syncFromElement(target));
     };
 
     const handleMouseLeave = () => {

@@ -57,6 +57,7 @@ export interface SlingButtonProps {
   tapSends?: boolean;
   disabled?: boolean;
   ariaLabel?: string;
+  cursorLabel?: string;
   className?: string;
 }
 
@@ -82,6 +83,7 @@ export default function SlingButton({
   tapSends = true,
   disabled = false,
   ariaLabel = 'Send',
+  cursorLabel = 'SLING',
   className = '',
 }: SlingButtonProps) {
   const reduce = Boolean(useReducedMotion());
@@ -429,7 +431,7 @@ export default function SlingButton({
           ref={padRef}
           type="button"
           className="sling-button__pad"
-          data-cursor="SLING"
+          data-cursor={cursorLabel}
           aria-label={ariaLabel}
           aria-describedby={hintId}
           aria-disabled={disabled || undefined}
