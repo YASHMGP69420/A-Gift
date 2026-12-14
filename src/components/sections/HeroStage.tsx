@@ -15,7 +15,7 @@ import { Crosshair } from '../react-bits/Crosshair';
 import GlassSurface from '../react-bits/GlassSurface';
 import GooeyNav from '../react-bits/GooeyNav';
 import { Magnet } from '../react-bits/Magnet';
-import ShinyText from '../react-bits/ShinyText';
+import { SplitText } from '../react-bits/SplitText';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -371,27 +371,17 @@ export function HeroStage({
                   : undefined
               }
             >
-              <h1
-                className={`font-display font-black uppercase leading-[0.86] tracking-[-0.02em] ${
+              <SplitText
+                key={isBirthdayMode ? 'birthday-head' : 'regular-head'}
+                as="h1"
+                text={headline}
+                scrollTrigger={false}
+                className={`font-display font-black uppercase leading-[0.86] tracking-[-0.02em] text-[#ffffff] ${
                   isBirthdayMode
                     ? 'text-[clamp(44px,8.5vw,122px)]'
                     : 'text-[clamp(56px,11vw,156px)]'
                 }`}
-              >
-                <ShinyText
-                  key={isBirthdayMode ? 'birthday-head' : 'regular-head'}
-                  text={headline}
-                  color="#c8c8c8"
-                  shineColor="#ffffff"
-                  speed={2}
-                  shineWidth={54}
-                  softness={0.95}
-                  trigger="loop"
-                  glow={0.5}
-                  yoyo
-                  followPointer
-                />
-              </h1>
+              />
               <BlurText
                 key={isBirthdayMode ? 'birthday-sub' : 'regular-sub'}
                 as="p"
