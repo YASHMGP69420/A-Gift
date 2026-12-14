@@ -204,10 +204,10 @@ describe('HeroStage & Dress-Palette Engine', () => {
     );
     expect(
       document.documentElement.style.getPropertyValue('--surface-tint'),
-    ).toBe('#0C0A07');
+    ).toBe('#08090F');
     expect(
       document.documentElement.style.getPropertyValue('--accent-primary'),
-    ).toBe('#D4AF37');
+    ).toBe('#818CF8');
   });
 
   it('renders empty state when looks array is empty and fallback frame on image error (UI-SPEC)', () => {
