@@ -9,7 +9,7 @@ export const PROJECTS: ProjectItem[] = [
     category: 'Full-Stack & AI',
     year: '2026',
     aspectRatio: '4:5',
-    coverImage: '/images/projects/cover-ai-interview.jpg',
+    coverImage: '/images/projects/cover-ai-interview.svg',
     coverAlt:
       'AI-Powered Interview Preparation Platform — resume upload and voice mock interview app',
     summary:
@@ -23,7 +23,7 @@ export const PROJECTS: ProjectItem[] = [
     ],
     galleryImages: [
       {
-        url: '/images/projects/cover-ai-interview.jpg',
+        url: '/images/projects/cover-ai-interview.svg',
         alt: 'AI Interview Prep Platform voice interview flow',
         caption: 'Preview I — Resume parsing & Web Speech API mock interview session',
       },
@@ -66,7 +66,7 @@ export const PROJECTS: ProjectItem[] = [
     category: 'Core Java & SQL',
     year: '2025',
     aspectRatio: '4:5',
-    coverImage: '/images/projects/cover-banking.jpg',
+    coverImage: '/images/projects/cover-banking.svg',
     coverAlt:
       'Online Banking System — Java and SQL transactional account management application',
     summary:
@@ -80,7 +80,7 @@ export const PROJECTS: ProjectItem[] = [
     ],
     galleryImages: [
       {
-        url: '/images/projects/cover-banking.jpg',
+        url: '/images/projects/cover-banking.svg',
         alt: 'Online Banking System transaction operations',
         caption: 'Preview I — Deposit, withdrawal, and transfer validation flow',
       },
@@ -94,7 +94,7 @@ export const PROJECTS: ProjectItem[] = [
     category: 'Full-Stack Systems',
     year: '2026',
     aspectRatio: '16:10',
-    coverImage: '/images/projects/cover-safeher.jpg',
+    coverImage: '/images/projects/cover-safeher.svg',
     coverAlt: 'SafeHer — real-time Women Safety and Emergency Assistance web platform',
     summary:
       'Full-stack real-time Women Safety & Emergency Assistance platform featuring 1-click SOS dispatch, live GPS tracking, verified volunteer coordination, and encrypted safety profiles.',
@@ -108,7 +108,7 @@ export const PROJECTS: ProjectItem[] = [
     ],
     galleryImages: [
       {
-        url: '/images/projects/cover-safeher.jpg',
+        url: '/images/projects/cover-safeher.svg',
         alt: 'SafeHer SOS dispatch and live GPS tracking interface',
         caption: 'Preview I — 1-click SOS dispatch, radar grid, and live GPS tracking',
       },
@@ -122,7 +122,7 @@ export const PROJECTS: ProjectItem[] = [
     category: 'Full-Stack Systems',
     year: '2026',
     aspectRatio: '4:5',
-    coverImage: '/images/projects/cover-microhub.jpg',
+    coverImage: '/images/projects/cover-microhub.svg',
     coverAlt: 'MicroHub — hyperlocal micro-warehouse discovery and booking platform',
     summary:
       'Full-stack hyperlocal micro-warehouse discovery and booking platform built with React, Leaflet maps, Express.js, JWT auth, Helmet, and Multer, deployed live on Vercel.',
@@ -137,7 +137,7 @@ export const PROJECTS: ProjectItem[] = [
     ],
     galleryImages: [
       {
-        url: '/images/projects/cover-microhub.jpg',
+        url: '/images/projects/cover-microhub.svg',
         alt: 'MicroHub micro-warehouse discovery and booking',
         caption: 'Preview I — Hyperlocal micro-warehouse search and capacity booking',
       },
@@ -151,7 +151,7 @@ export const PROJECTS: ProjectItem[] = [
     category: 'Full-Stack Systems',
     year: '2026',
     aspectRatio: '16:10',
-    coverImage: '/images/projects/cover-library.jpg',
+    coverImage: '/images/projects/cover-library.svg',
     coverAlt: 'Library Management System — catalog, issue, and return tracking application',
     summary:
       'Full-stack Library Management System built with Node.js, Express.js, JWT authentication, and bcryptjs password hashing for catalog records and issue/return workflows.',
@@ -165,7 +165,7 @@ export const PROJECTS: ProjectItem[] = [
     ],
     galleryImages: [
       {
-        url: '/images/projects/cover-library.jpg',
+        url: '/images/projects/cover-library.svg',
         alt: 'Library Management System catalog and issue tracking',
         caption: 'Preview I — Catalog records and book issue/return workflows',
       },

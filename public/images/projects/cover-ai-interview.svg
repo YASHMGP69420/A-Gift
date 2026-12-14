@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <defs>
+    <linearGradient id="bg1" x1="0" y1="0" x2="800" y2="1000" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0d0d10"/>
+      <stop offset="100%" stop-color="#060608"/>
+    </linearGradient>
+    <linearGradient id="card1" x1="80" y1="90" x2="720" y2="910" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#15151a"/>
+      <stop offset="100%" stop-color="#0e0e12"/>
+    </linearGradient>
+    <linearGradient id="accent1" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#e5e5e5" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#a3a3a3" stop-opacity="0.55"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="1000" fill="url(#bg1)"/>
+
+  <!-- Subtle architectural grid -->
+  <g stroke="#ffffff" stroke-opacity="0.035" stroke-width="1">
+    <path d="M160 0V1000M320 0V1000M480 0V1000M640 0V1000"/>
+    <path d="M0 200H800M0 400H800M0 600H800M0 800H800"/>
+  </g>
+
+  <!-- Main Studio Window -->
+  <rect x="72" y="88" width="656" height="824" rx="18" fill="url(#card1)" stroke="#2a2a32" stroke-width="1.5"/>
+
+  <!-- Top Chrome Bar -->
+  <rect x="72" y="88" width="656" height="52" rx="18" fill="#18181e"/>
+  <rect x="72" y="122" width="656" height="18" fill="#18181e"/>
+  <line x1="72" y1="140" x2="728" y2="140" stroke="#2a2a32" stroke-width="1"/>
+  <circle cx="104" cy="114" r="5" fill="#3f3f46"/>
+  <circle cx="122" cy="114" r="5" fill="#3f3f46"/>
+  <circle cx="140" cy="114" r="5" fill="#3f3f46"/>
+  <text x="172" y="118" fill="#a1a1aa" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" letter-spacing="2">MOCK INTERVIEW · SESSION 04</text>
+  <rect x="616" y="102" width="88" height="24" rx="12" fill="#1f2937" stroke="#374151"/>
+  <circle cx="632" cy="114" r="3.5" fill="#4ade80"/>
+  <text x="644" y="118" fill="#e5e7eb" font-family="ui-monospace, monospace" font-size="10" letter-spacing="1.2">LIVE</text>
+
+  <!-- Resume Context Strip -->
+  <rect x="104" y="168" width="592" height="84" rx="12" fill="#101014" stroke="#27272f"/>
+  <text x="128" y="196" fill="#71717a" font-family="ui-monospace, monospace" font-size="10" letter-spacing="1.8">RESUME PARSED</text>
+  <text x="128" y="222" fill="#f4f4f5" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="600">Sipra_Mohanty_SWE.pdf</text>
+  <rect x="520" y="192" width="152" height="32" rx="16" fill="#18181b" stroke="#3f3f46"/>
+  <text x="596" y="212" text-anchor="middle" fill="#d4d4d8" font-family="ui-monospace, monospace" font-size="10" letter-spacing="1.4">NODE · REACT · SQL</text>
+
+  <!-- Voice Prompt Card -->
+  <rect x="104" y="276" width="592" height="236" rx="14" fill="#0b0b0e" stroke="#27272f"/>
+  <text x="128" y="308" fill="#71717a" font-family="ui-monospace, monospace" font-size="10" letter-spacing="1.8">QUESTION 02 / 05 · SYSTEM DESIGN</text>
+  <text x="128" y="344" fill="#fafafa" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="600">How do you handle idempotency</text>
+  <text x="128" y="372" fill="#fafafa" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="600">and retry safety in REST APIs?</text>
+
+  <!-- Crisp Web Speech Waveform -->
+  <g transform="translate(128, 412)">
+    <rect x="0" y="24" width="6" height="24" rx="3" fill="#52525b"/>
+    <rect x="16" y="16" width="6" height="40" rx="3" fill="#71717a"/>
+    <rect x="32" y="8" width="6" height="56" rx="3" fill="#a1a1aa"/>
+    <rect x="48" y="18" width="6" height="36" rx="3" fill="#d4d4d8"/>
+    <rect x="64" y="4" width="6" height="64" rx="3" fill="#fafafa"/>
+    <rect x="80" y="14" width="6" height="44" rx="3" fill="#e4e4e7"/>
+    <rect x="96" y="22" width="6" height="28" rx="3" fill="#a1a1aa"/>
+    <rect x="112" y="10" width="6" height="52" rx="3" fill="#f4f4f5"/>
+    <rect x="128" y="2" width="6" height="68" rx="3" fill="#ffffff"/>
+    <rect x="144" y="16" width="6" height="40" rx="3" fill="#d4d4d8"/>
+    <rect x="160" y="24" width="6" height="24" rx="3" fill="#71717a"/>
+    <rect x="176" y="12" width="6" height="48" rx="3" fill="#e4e4e7"/>
+    <rect x="192" y="20" width="6" height="32" rx="3" fill="#a1a1aa"/>
+    <rect x="208" y="26" width="6" height="20" rx="3" fill="#52525b"/>
+    <rect x="224" y="14" width="6" height="44" rx="3" fill="#a1a1aa"/>
+    <rect x="240" y="22" width="6" height="28" rx="3" fill="#71717a"/>
+    <rect x="256" y="28" width="6" height="16" rx="3" fill="#3f3f46"/>
+    <text x="296" y="34" fill="#a1a1aa" font-family="ui-monospace, monospace" font-size="11" letter-spacing="1.4">WEB SPEECH STREAM</text>
+    <text x="296" y="54" fill="#fafafa" font-family="ui-monospace, monospace" font-size="14">01:42 / 02:00</text>
+  </g>
+
+  <!-- Evaluation Scorecard -->
+  <rect x="104" y="536" width="592" height="260" rx="14" fill="#101014" stroke="#27272f"/>
+  <text x="128" y="568" fill="#71717a" font-family="ui-monospace, monospace" font-size="10" letter-spacing="1.8">OPENROUTER EVALUATION</text>
+  <text x="672" y="568" text-anchor="end" fill="#f4f4f5" font-family="ui-monospace, monospace" font-size="12" font-weight="700">92 / 100</text>
+
+  <g transform="translate(128, 594)">
+    <text x="0" y="14" fill="#d4d4d8" font-family="system-ui, sans-serif" font-size="13">Technical Accuracy</text>
+    <text x="544" y="14" text-anchor="end" fill="#fafafa" font-family="ui-monospace, monospace" font-size="12">94%</text>
+    <rect x="0" y="26" width="544" height="6" rx="3" fill="#27272a"/>
+    <rect x="0" y="26" width="510" height="6" rx="3" fill="url(#accent1)"/>
+  </g>
+
+  <g transform="translate(128, 654)">
+    <text x="0" y="14" fill="#d4d4d8" font-family="system-ui, sans-serif" font-size="13">Clarity &amp; Pacing</text>
+    <text x="544" y="14" text-anchor="end" fill="#fafafa" font-family="ui-monospace, monospace" font-size="12">89%</text>
+    <rect x="0" y="26" width="544" height="6" rx="3" fill="#27272a"/>
+    <rect x="0" y="26" width="484" height="6" rx="3" fill="url(#accent1)"/>
+  </g>
+
+  <g transform="translate(128, 714)">
+    <text x="0" y="14" fill="#d4d4d8" font-family="system-ui, sans-serif" font-size="13">Architecture Depth</text>
+    <text x="544" y="14" text-anchor="end" fill="#fafafa" font-family="ui-monospace, monospace" font-size="12">93%</text>
+    <rect x="0" y="26" width="544" height="6" rx="3" fill="#27272a"/>
+    <rect x="0" y="26" width="505" height="6" rx="3" fill="url(#accent1)"/>
+  </g>
+
+  <!-- Footer Strip -->
+  <rect x="104" y="820" width="592" height="58" rx="12" fill="#18181f" stroke="#2e2e38"/>
+  <text x="128" y="854" fill="#a1a1aa" font-family="ui-monospace, monospace" font-size="11" letter-spacing="1.5">MONGODB PERSISTENCE</text>
+  <rect x="526" y="833" width="146" height="32" rx="16" fill="#f4f4f5"/>
+  <text x="599" y="853" text-anchor="middle" fill="#09090b" font-family="ui-monospace, monospace" font-size="10" font-weight="700" letter-spacing="1.2">EXPORT PDF REPORT</text>
+</svg>
