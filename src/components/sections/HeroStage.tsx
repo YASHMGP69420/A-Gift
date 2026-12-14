@@ -136,11 +136,59 @@ export function HeroStage({
     <section
       ref={sectionRef}
       aria-label="Hero Stage"
-      className="min-h-dvh text-ink p-4 md:p-6 flex flex-col overflow-x-clip"
+      className="relative min-h-dvh text-ink p-4 md:p-6 flex flex-col overflow-x-clip"
     >
+      {/* Ambient Light-Leak Bleed behind Hero Frame */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 z-0 overflow-hidden transition-opacity duration-1000 ease-out ${
+          introActive ? 'opacity-0' : 'opacity-100'
+        }`}
+        style={{
+          WebkitMaskImage:
+            'radial-gradient(ellipse 92% 90% at 50% 48%, black 52%, transparent 98%)',
+          maskImage:
+            'radial-gradient(ellipse 92% 90% at 50% 48%, black 52%, transparent 98%)',
+        }}
+      >
+        {!hasImageError && (
+          <AnimatePresence mode="sync">
+            <motion.img
+              key={`${activeLook.id}-glow`}
+              src={activeLook.imageUrl}
+              alt=""
+              initial={{ opacity: 0 }}
+              animate={{ opacity: introColorized ? 0.52 : 0.24 }}
+              exit={{ opacity: 0 }}
+              transition={{
+                duration: prefersReducedMotion ? 0 : 0.9,
+                ease: EDITORIAL_EASE,
+              }}
+              style={{
+                objectPosition: activeLook.objectPosition ?? 'center center',
+              }}
+              className={`h-full w-full scale-110 object-cover blur-[56px] saturate-150 select-none transition-[filter] duration-1000 ${
+                introColorized ? 'grayscale-0' : 'grayscale'
+              }`}
+            />
+          </AnimatePresence>
+        )}
+        <div
+          className="absolute inset-0 transition-all duration-1000"
+          style={{
+            background: `radial-gradient(ellipse 84% 78% at 50% 48%, ${activeLook.palette.accentPrimary}2E 0%, ${activeLook.palette.accentSecondary}14 48%, transparent 80%)`,
+          }}
+        />
+      </div>
+
       <div
         ref={frameRef}
-        className="relative flex-1 min-h-[calc(100dvh-2rem)] md:min-h-[calc(100dvh-3rem)] border border-[rgba(250,248,245,0.14)] flex flex-col justify-between overflow-hidden"
+        style={{
+          boxShadow: introActive
+            ? 'none'
+            : `0 0 72px -18px ${activeLook.palette.accentPrimary}38`,
+        }}
+        className="relative z-10 flex-1 min-h-[calc(100dvh-2rem)] md:min-h-[calc(100dvh-3rem)] rounded-[10px] border border-white/[0.12] flex flex-col justify-between overflow-hidden transition-shadow duration-1000"
       >
         {!introActive && (
           <Crosshair
