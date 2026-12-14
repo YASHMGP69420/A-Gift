@@ -41,10 +41,9 @@ export const HERO_LOOKS: HeroLook[] = [
     title: 'Electric Cobalt',
     subtitle: 'Sunlit Frame · Silver Jhumkas',
     dressColorName: 'Deep Cobalt Kurta',
-    imageUrl: '/images/originals/hero-03-full.jpg',
+    imageUrl: '/images/originals/hero-03-expanded.jpg',
     imageAlt: 'Sipra Mohanty sunlit portrait in deep cobalt blue with silver jhumkas',
     objectPosition: 'center 22%',
-    rightAnchored: true,
     palette: {
       surfaceTint: '#070A12',
       surfaceGlass: '#101624',
