@@ -215,7 +215,7 @@ function PortfolioShell() {
   const triggerSlingTopShower = () => {
     jumpTo(0);
 
-    if (typeof window === 'undefined' || prefersReducedMotion) return;
+    if (!isBirthdayMode || typeof window === 'undefined' || prefersReducedMotion) return;
 
     let settled = false;
     let fallbackId = 0;
@@ -251,15 +251,15 @@ function PortfolioShell() {
         <>
           <SilkBackground isBirthdayMode />
           {!introActive && <BirthdayParticles />}
+          <PolaroidRain
+            burstId={polaroidState.burstId}
+            count={polaroidState.count}
+            onComplete={() => setPolaroidState((prev) => ({ ...prev, burstId: 0 }))}
+          />
         </>
       ) : (
         <ShapeGridBackground />
       )}
-      <PolaroidRain
-        burstId={polaroidState.burstId}
-        count={polaroidState.count}
-        onComplete={() => setPolaroidState((prev) => ({ ...prev, burstId: 0 }))}
-      />
       <ScrollProgressHairline />
       <FilmGrainOverlay />
       <TopNav
