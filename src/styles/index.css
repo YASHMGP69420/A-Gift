@@ -78,6 +78,7 @@
     font-family: var(--font-sans);
     font-size: 16px;
     line-height: 1.6;
+    overflow-anchor: none;
     overscroll-behavior-y: none;
     scrollbar-width: none;
     -ms-overflow-style: none;

@@ -136,6 +136,7 @@ export function HeroStage({
     <section
       ref={sectionRef}
       aria-label="Hero Stage"
+      style={{ overflowAnchor: 'none' }}
       className="relative min-h-dvh text-ink p-4 pb-8 md:p-6 md:pb-12 flex flex-col overflow-x-clip"
     >
       {/* Ambient Light-Leak Bleed behind Hero Frame & flowing into Marquee */}
@@ -387,7 +388,7 @@ export function HeroStage({
                     className="mx-1 h-4 w-px bg-[#4d4d4d]"
                   />
 
-                  <span className="hidden sm:inline-block px-2 font-label text-[11px] font-normal uppercase tracking-[0.18em] text-[#c6c6c6]">
+                  <span className="hidden sm:inline-block w-[138px] truncate px-2 text-center font-label text-[11px] font-normal uppercase tracking-[0.18em] text-[#c6c6c6]">
                     {activeLook.title}
                   </span>
 
