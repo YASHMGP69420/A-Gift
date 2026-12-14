@@ -82,7 +82,7 @@ export function AboutSection() {
         <div className="flex flex-wrap gap-2 lg:max-w-[460px] lg:justify-end">
           {ABOUT_PILLARS.map((pillar) => (
             <Magnet key={pillar} maxPull={6}>
-              <span className="inline-flex items-center rounded-[500px] border border-[#4d4d4d] bg-black/55 px-3.5 py-1.5 font-label text-[11px] font-medium uppercase tracking-[0.14em] text-[#c6c6c6] transition-colors hover:border-accent/60 hover:text-[#ffffff]">
+              <span className="inline-flex items-center rounded-[500px] border border-[#4d4d4d] bg-black/55 backdrop-blur-sm px-3.5 py-1.5 font-label text-[11px] font-medium uppercase tracking-[0.14em] text-[#c6c6c6] transition-colors hover:border-accent/60 hover:text-[#ffffff]">
                 {pillar}
               </span>
             </Magnet>
@@ -92,7 +92,7 @@ export function AboutSection() {
 
       <SpotlightCard
         spotlightColor={spotlightTint}
-        className="w-full rounded-[12px] border border-[#4d4d4d] bg-black/50 p-6 md:p-8 lg:p-10"
+        className="w-full rounded-[12px] border border-[#4d4d4d] bg-black/50 backdrop-blur-md p-6 md:p-8 lg:p-10"
       >
             <ScrollReveal
               text={ABOUT_BIO}
@@ -156,7 +156,7 @@ export function AboutSection() {
                 {EDUCATION_TIMELINE.map((edu) => (
                   <div
                     key={edu.degree}
-                    className="rounded-[10px] border border-[#4d4d4d]/80 bg-black/45 p-4"
+                    className="rounded-[10px] border border-[#4d4d4d]/80 bg-black/45 backdrop-blur-md p-4"
                   >
                     <p className="font-label text-[10px] uppercase tracking-[0.16em] text-accent-soft">
                       {edu.period}

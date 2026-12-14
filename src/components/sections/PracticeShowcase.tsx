@@ -172,7 +172,7 @@ export function PracticeShowcase() {
           </p>
         </div>
 
-        <div className="inline-flex items-center gap-2 self-start md:self-auto rounded-[500px] border border-[#4d4d4d] bg-black/70 px-4 py-2 font-label text-[11px] font-semibold uppercase tracking-[0.18em] text-[#c6c6c6]">
+        <div className="inline-flex items-center gap-2 self-start md:self-auto rounded-[500px] border border-[#4d4d4d] bg-black/70 backdrop-blur-md px-4 py-2 font-label text-[11px] font-semibold uppercase tracking-[0.18em] text-[#c6c6c6]">
           <span
             aria-hidden="true"
             className="h-1.5 w-1.5 rounded-full bg-accent"
@@ -259,7 +259,7 @@ export function PracticeShowcase() {
               duration: prefersReducedMotion ? 0 : 0.32,
               ease: EDITORIAL_EASE,
             }}
-            className="relative flex flex-col justify-between py-2 md:py-4"
+            className="relative flex flex-col justify-between rounded-[14px] bg-black/35 backdrop-blur-md p-5 md:p-7"
           >
             {/* Subtle oversized index watermark behind the open dossier */}
             <span
@@ -396,7 +396,7 @@ export function PracticeShowcase() {
                 }`}
               >
                 <SpotlightCard
-                  className={`h-full rounded-[12px] border bg-black/60 transition-colors duration-300 ${
+                  className={`h-full rounded-[12px] border bg-black/60 backdrop-blur-md transition-colors duration-300 ${
                     isActive
                       ? 'border-accent/80 bg-[#343755]/25 shadow-[0_12px_36px_-12px_color-mix(in_srgb,var(--accent-primary)_35%,transparent)]'
                       : 'border-[#4d4d4d] hover:border-white/45'
