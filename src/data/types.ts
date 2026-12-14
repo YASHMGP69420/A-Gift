@@ -14,6 +14,7 @@ export interface HeroLook {
   dressColorName: string;
   imageUrl: string;
   imageAlt: string;
+  objectPosition?: string;
   palette: LookPalette;
 }
 

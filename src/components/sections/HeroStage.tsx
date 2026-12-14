@@ -10,7 +10,6 @@ import { useTheme } from '../../context/ThemeContext';
 import { BIRTHDAY_DATA } from '../../data/birthday';
 import { PROFILE } from '../../data/profile';
 import { BlurText } from '../react-bits/BlurText';
-import { CircularText } from '../react-bits/CircularText';
 import { Crosshair } from '../react-bits/Crosshair';
 import GlassSurface from '../react-bits/GlassSurface';
 import GooeyNav from '../react-bits/GooeyNav';
@@ -146,7 +145,7 @@ export function HeroStage({
         {!introActive && (
           <Crosshair
             containerRef={frameRef}
-            color={`${activeLook.palette.accentPrimary}38`}
+            color={`${activeLook.palette.accentPrimary}22`}
           />
         )}
         {/* Corner architectural hairlines */}
@@ -233,7 +232,10 @@ export function HeroStage({
                   duration: prefersReducedMotion ? 0 : 0.8,
                   ease: EDITORIAL_EASE,
                 }}
-                className={`absolute inset-0 h-full w-full object-cover object-center select-none transition-[filter] duration-1000 ease-out ${
+                style={{
+                  objectPosition: activeLook.objectPosition ?? 'center center',
+                }}
+                className={`absolute inset-0 h-full w-full object-cover select-none transition-[filter] duration-1000 ease-out ${
                   introColorized
                     ? 'grayscale-0 contrast-100 brightness-100'
                     : 'grayscale contrast-110 brightness-90'
@@ -245,10 +247,10 @@ export function HeroStage({
           {/* Bottom gradient scrim for razor-sharp typography over any dress color */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 z-10"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 z-10"
             style={{
               background:
-                'linear-gradient(to top, rgba(0, 0, 0, 0.72) 0%, transparent 100%)',
+                'linear-gradient(to top, rgba(0, 0, 0, 0.58) 0%, transparent 100%)',
             }}
           />
         </div>
@@ -283,11 +285,6 @@ export function HeroStage({
 
             {/* Right Metadata & 500px Pill Look Switcher */}
             <div className="flex flex-col items-start md:items-end gap-3">
-              <CircularText
-                text="SIPRA MOHANTY · 2026 · EDITION · "
-                size={96}
-                className="hidden lg:inline-flex text-ink/70"
-              />
               <div className="hidden md:flex items-center gap-3 font-label text-[11px] font-normal uppercase tracking-[0.18em] text-[#c6c6c6]">
                 <span>{PROFILE.role}</span>
                 <span aria-hidden="true">·</span>
