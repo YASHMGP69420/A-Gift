@@ -9,7 +9,7 @@ export const PROJECTS: ProjectItem[] = [
     category: 'Full-Stack & AI',
     year: '2026',
     aspectRatio: '4:5',
-    coverImage: '/images/projects/project-01.jpg',
+    coverImage: '/images/projects/cover-ai-interview.jpg',
     coverAlt:
       'AI-Powered Interview Preparation Platform — resume upload and voice mock interview app',
     summary:
@@ -23,14 +23,9 @@ export const PROJECTS: ProjectItem[] = [
     ],
     galleryImages: [
       {
-        url: '/images/projects/project-01.svg',
+        url: '/images/projects/cover-ai-interview.jpg',
         alt: 'AI Interview Prep Platform voice interview flow',
         caption: 'Preview I — Resume parsing & Web Speech API mock interview session',
-      },
-      {
-        url: '/images/gallery/frame-01.svg',
-        alt: 'AI Interview Prep Platform feedback & PDF export',
-        caption: 'Preview II — OpenRouter feedback generation & PDF report export',
       },
     ],
   },
@@ -42,7 +37,7 @@ export const PROJECTS: ProjectItem[] = [
     category: 'Full-Stack Systems',
     year: '2025',
     aspectRatio: '16:10',
-    coverImage: '/images/projects/project-02.jpg',
+    coverImage: '/images/projects/cover-pinterest.jpg',
     coverAlt:
       'Pinterest Clone — full-stack image-sharing platform with Express REST APIs',
     summary:
@@ -57,14 +52,9 @@ export const PROJECTS: ProjectItem[] = [
     ],
     galleryImages: [
       {
-        url: '/images/projects/project-02.svg',
+        url: '/images/projects/cover-pinterest.jpg',
         alt: 'Pinterest Clone masonry feed and authentication',
         caption: 'Preview I — User authentication and visual pin feed',
-      },
-      {
-        url: '/images/gallery/frame-02.svg',
-        alt: 'Pinterest Clone REST API endpoints',
-        caption: 'Preview II — Express.js routing and MongoDB persistence verified in Postman',
       },
     ],
   },
@@ -76,7 +66,7 @@ export const PROJECTS: ProjectItem[] = [
     category: 'Core Java & SQL',
     year: '2025',
     aspectRatio: '4:5',
-    coverImage: '/images/projects/project-03.jpg',
+    coverImage: '/images/projects/cover-banking.jpg',
     coverAlt:
       'Online Banking System — Java and SQL transactional account management application',
     summary:
@@ -90,14 +80,9 @@ export const PROJECTS: ProjectItem[] = [
     ],
     galleryImages: [
       {
-        url: '/images/projects/project-03.svg',
+        url: '/images/projects/cover-banking.jpg',
         alt: 'Online Banking System transaction operations',
         caption: 'Preview I — Deposit, withdrawal, and transfer validation flow',
-      },
-      {
-        url: '/images/gallery/frame-03.svg',
-        alt: 'Online Banking System relational SQL schema',
-        caption: 'Preview II — Relational SQL account and transaction ledger queries',
       },
     ],
   },
@@ -109,7 +94,7 @@ export const PROJECTS: ProjectItem[] = [
     category: 'Full-Stack & AI',
     year: '2026',
     aspectRatio: '16:10',
-    coverImage: '/images/projects/project-04.jpg',
+    coverImage: '/images/projects/cover-safeher.jpg',
     coverAlt: 'SafeHer — real-time Women Safety and Emergency Assistance web platform',
     summary:
       'Full-stack real-time Women Safety & Emergency Assistance platform featuring 1-click SOS dispatch, live GPS tracking, verified volunteer coordination, and encrypted safety profiles.',
@@ -123,14 +108,9 @@ export const PROJECTS: ProjectItem[] = [
     ],
     galleryImages: [
       {
-        url: '/images/projects/project-01.svg',
+        url: '/images/projects/cover-safeher.jpg',
         alt: 'SafeHer SOS dispatch and live GPS tracking interface',
         caption: 'Preview I — 1-click SOS dispatch, radar grid, and live GPS tracking',
-      },
-      {
-        url: '/images/gallery/frame-01.svg',
-        alt: 'SafeHer volunteer queue and admin KPI dashboard',
-        caption: 'Preview II — Volunteer coordination and Admin KPI governance',
       },
     ],
   },
@@ -142,7 +122,7 @@ export const PROJECTS: ProjectItem[] = [
     category: 'Full-Stack Systems',
     year: '2026',
     aspectRatio: '4:5',
-    coverImage: '/images/projects/project-02.jpg',
+    coverImage: '/images/projects/cover-microhub.jpg',
     coverAlt: 'MicroHub — hyperlocal micro-warehouse discovery and booking platform',
     summary:
       'Full-stack hyperlocal micro-warehouse discovery and booking platform connecting logistics and e-commerce providers with local retail stores offering unused storage capacity.',
@@ -157,14 +137,9 @@ export const PROJECTS: ProjectItem[] = [
     ],
     galleryImages: [
       {
-        url: '/images/projects/project-02.svg',
+        url: '/images/projects/cover-microhub.jpg',
         alt: 'MicroHub micro-warehouse discovery and booking',
         caption: 'Preview I — Hyperlocal micro-warehouse search and capacity booking',
-      },
-      {
-        url: '/images/gallery/frame-02.svg',
-        alt: 'MicroHub partner store listings',
-        caption: 'Preview II — Retail partner storage onboarding and live deployment',
       },
     ],
   },
@@ -176,7 +151,7 @@ export const PROJECTS: ProjectItem[] = [
     category: 'Core Java & SQL',
     year: '2026',
     aspectRatio: '16:10',
-    coverImage: '/images/projects/project-04.jpg',
+    coverImage: '/images/projects/cover-library.jpg',
     coverAlt: 'Library Management System — catalog, issue, and return tracking application',
     summary:
       'Structured Library Management System handling book catalog records, member issue/return tracking, and inventory state management.',
@@ -190,7 +165,7 @@ export const PROJECTS: ProjectItem[] = [
     ],
     galleryImages: [
       {
-        url: '/images/projects/project-04.svg',
+        url: '/images/projects/cover-library.jpg',
         alt: 'Library Management System catalog and issue tracking',
         caption: 'Preview I — Catalog records and book issue/return workflows',
       },
