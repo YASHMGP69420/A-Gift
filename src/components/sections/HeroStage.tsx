@@ -3,12 +3,13 @@ import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { ArrowDown, Pause, Play } from 'lucide-react';
+import { ArrowDown, PartyPopper, Pause, Play } from 'lucide-react';
 import { useMode } from '../../context/ModeContext';
 import { useOptionalMotion } from '../../context/MotionContext';
 import { useTheme } from '../../context/ThemeContext';
 import { BIRTHDAY_DATA } from '../../data/birthday';
 import { PROFILE } from '../../data/profile';
+import { fireEditorialConfetti } from '../../services/editorialConfetti';
 import { BlurText } from '../react-bits/BlurText';
 import { Crosshair } from '../react-bits/Crosshair';
 import GlassSurface from '../react-bits/GlassSurface';
@@ -356,7 +357,20 @@ export function HeroStage({
         >
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             {/* Headline & Subtitle */}
-            <div className="max-w-4xl">
+            <div
+              className={`max-w-4xl ${isBirthdayMode ? 'cursor-pointer' : ''}`}
+              data-cursor={isBirthdayMode ? 'CELEBRATE' : undefined}
+              onClick={
+                isBirthdayMode
+                  ? () =>
+                      fireEditorialConfetti(
+                        activeLook.palette,
+                        prefersReducedMotion,
+                        'entry',
+                      )
+                  : undefined
+              }
+            >
               <SplitText
                 key={isBirthdayMode ? 'birthday-head' : 'regular-head'}
                 as="h1"
@@ -482,6 +496,33 @@ export function HeroStage({
                       )}
                     </button>
                   </Magnet>
+
+                  {isBirthdayMode && (
+                    <>
+                      <span
+                        aria-hidden="true"
+                        className="mx-0.5 h-4 w-px bg-[#4d4d4d]"
+                      />
+                      <Magnet maxPull={8}>
+                        <button
+                          type="button"
+                          data-cursor="POP"
+                          onClick={() =>
+                            fireEditorialConfetti(
+                              activeLook.palette,
+                              prefersReducedMotion,
+                              'entry',
+                            )
+                          }
+                          aria-label="Pop celebration confetti"
+                          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-[500px] px-2.5 font-label text-[11px] font-bold uppercase tracking-[0.14em] text-accent-soft hover:text-[#ffffff] transition-colors duration-200 ease-out focus-visible:outline-2 focus-visible:outline-accent-soft"
+                        >
+                          <PartyPopper className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span className="hidden sm:inline">Pop</span>
+                        </button>
+                      </Magnet>
+                    </>
+                  )}
                 </div>
               </GlassSurface>
             </div>
