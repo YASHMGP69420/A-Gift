@@ -1,17 +1,50 @@
 import { useEffect, useRef, useState } from 'react';
+import { motion } from 'motion/react';
 import { useTheme } from '../../context/ThemeContext';
 
-const BIRTHDAY_COLLAGE_PHOTOS = [
-  '/images/originals/sip18.jpg',
-  '/images/originals/sip31.jpg',
-  '/images/originals/sip17.jpeg',
-  '/images/originals/sip32.jpeg',
-  '/images/originals/sip11.jpg',
-  '/images/originals/sip4.jpeg',
-  '/images/originals/sip27.jpg',
-  '/images/originals/sip28.jpg',
-  '/images/originals/sip25.jpeg',
-] as const;
+const BIRTHDAY_COLLAGE_ROWS: ReadonlyArray<{
+  id: string;
+  direction: 'left' | 'right';
+  duration: number;
+  photos: readonly string[];
+}> = [
+  {
+    id: 'row-1',
+    direction: 'left',
+    duration: 42,
+    photos: [
+      '/images/originals/sip18.jpg',
+      '/images/originals/sip31.jpg',
+      '/images/originals/sip17.jpeg',
+      '/images/originals/sip32.jpeg',
+      '/images/originals/sip11.jpg',
+    ],
+  },
+  {
+    id: 'row-2',
+    direction: 'right',
+    duration: 48,
+    photos: [
+      '/images/originals/sip4.jpeg',
+      '/images/originals/sip27.jpg',
+      '/images/originals/sip28.jpg',
+      '/images/originals/sip25.jpeg',
+      '/images/originals/sip16.jpeg',
+    ],
+  },
+  {
+    id: 'row-3',
+    direction: 'left',
+    duration: 44,
+    photos: [
+      '/images/originals/sip13.jpg',
+      '/images/originals/sip21.jpeg',
+      '/images/originals/sip22.jpeg',
+      '/images/originals/sip5.jpeg',
+      '/images/originals/sip14.jpg',
+    ],
+  },
+];
 
 export interface SilkBackgroundProps {
   isBirthdayMode?: boolean;
@@ -477,29 +510,58 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
         <div
           aria-hidden="true"
           data-testid="birthday-collage-backdrop"
-          className="pointer-events-none absolute inset-0 overflow-hidden opacity-[0.22]"
+          className="pointer-events-none absolute inset-0 overflow-hidden opacity-[0.24]"
           style={{
             filter: 'blur(22px) saturate(1.3)',
             transform: 'translateZ(0)',
           }}
         >
-          <div className="grid h-full w-full -rotate-3 scale-110 grid-cols-3 grid-rows-3 gap-4 p-4">
-            {BIRTHDAY_COLLAGE_PHOTOS.map((src, idx) => (
-              <div
-                key={src}
-                className={`relative h-full w-full overflow-hidden rounded-2xl ${
-                  idx % 2 === 1 ? 'translate-y-4' : '-translate-y-2'
-                }`}
-              >
-                <img
-                  src={src}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  className="h-full w-full object-cover object-[50%_25%]"
-                />
-              </div>
-            ))}
+          <div className="flex h-full w-full -rotate-6 scale-125 flex-col justify-center gap-4">
+            {BIRTHDAY_COLLAGE_ROWS.map((row) => {
+              const fromX = row.direction === 'left' ? '0%' : '-50%';
+              const toX = row.direction === 'left' ? '-50%' : '0%';
+              return (
+                <div key={row.id} className="relative h-1/3 w-full overflow-hidden">
+                  <motion.div
+                    initial={false}
+                    animate={
+                      prefersReducedMotion
+                        ? { x: '0%' }
+                        : { x: [fromX, toX] }
+                    }
+                    transition={
+                      prefersReducedMotion
+                        ? { duration: 0 }
+                        : {
+                            duration: row.duration,
+                            ease: 'linear',
+                            repeat: Infinity,
+                          }
+                    }
+                    className="flex h-full w-max gap-4 will-change-transform"
+                  >
+                    {[0, 1].map((dup) => (
+                      <div key={dup} className="flex h-full shrink-0 gap-4">
+                        {row.photos.map((src) => (
+                          <div
+                            key={`${row.id}-${dup}-${src}`}
+                            className="relative h-full w-[26vw] min-w-[220px] max-w-[380px] overflow-hidden rounded-2xl"
+                          >
+                            <img
+                              src={src}
+                              alt=""
+                              loading="lazy"
+                              decoding="async"
+                              className="h-full w-full object-cover object-[50%_25%]"
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    ))}
+                  </motion.div>
+                </div>
+              );
+            })}
           </div>
         </div>
       )}
