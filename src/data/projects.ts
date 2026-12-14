@@ -102,47 +102,14 @@ export const PROJECTS: ProjectItem[] = [
     ],
   },
   {
-    id: 'thiranex-web-internship',
-    index: '04',
-    title: 'Web Dev Internship',
-    client: 'Thiranex · LOR Received',
-    category: 'Industry Experience',
-    year: '2025',
-    aspectRatio: '16:10',
-    coverImage: '/images/projects/project-04.jpg',
-    coverAlt:
-      'Thiranex Web Development Internship — production web engineering and Letter of Recommendation',
-    summary:
-      'Completed a hands-on Web Development Internship at Thiranex, building responsive web modules, collaborating across full-stack tasks, and earning a Letter of Recommendation.',
-    role: 'Web Development Intern',
-    deliverables: ['Responsive Web UI', 'API Integration', 'Letter of Recommendation'],
-    highlights: [
-      'Delivered responsive frontend components and integrated backend REST endpoints in production workflows',
-      'Applied clean HTML5, CSS3, JavaScript, and React.js practices under engineering review',
-      'Awarded a formal Letter of Recommendation (LOR) from Thiranex for technical execution and ownership',
-    ],
-    galleryImages: [
-      {
-        url: '/images/projects/project-04.svg',
-        alt: 'Thiranex Web Development Internship overview',
-        caption: 'Preview I — Production web modules and responsive UI delivery',
-      },
-      {
-        url: '/images/gallery/frame-04.svg',
-        alt: 'Thiranex Letter of Recommendation milestone',
-        caption: 'Preview II — Internship completion & Letter of Recommendation',
-      },
-    ],
-  },
-  {
     id: 'safeher-women-safety',
-    index: '05',
+    index: '04',
     title: 'SafeHer · Women Safety',
     client: 'JavaScript · Real-Time SSE · Maps',
     category: 'Full-Stack & AI',
     year: '2026',
-    aspectRatio: '4:5',
-    coverImage: '/images/projects/project-01.jpg',
+    aspectRatio: '16:10',
+    coverImage: '/images/projects/project-04.jpg',
     coverAlt: 'SafeHer — real-time Women Safety and Emergency Assistance web platform',
     summary:
       'Full-stack real-time Women Safety & Emergency Assistance platform featuring 1-click SOS dispatch, live GPS tracking, verified volunteer coordination, and encrypted safety profiles.',
@@ -169,12 +136,12 @@ export const PROJECTS: ProjectItem[] = [
   },
   {
     id: 'microhub-warehouse-discovery',
-    index: '06',
+    index: '05',
     title: 'MicroHub',
     client: 'JavaScript · Vercel · Full-Stack',
     category: 'Full-Stack Systems',
     year: '2026',
-    aspectRatio: '16:10',
+    aspectRatio: '4:5',
     coverImage: '/images/projects/project-02.jpg',
     coverAlt: 'MicroHub — hyperlocal micro-warehouse discovery and booking platform',
     summary:
@@ -202,36 +169,8 @@ export const PROJECTS: ProjectItem[] = [
     ],
   },
   {
-    id: 'visitor-counter-python',
-    index: '07',
-    title: 'Visitor Counter',
-    client: 'Python · Automation',
-    category: 'Core Java & SQL',
-    year: '2026',
-    aspectRatio: '4:5',
-    coverImage: '/images/projects/project-03.jpg',
-    coverAlt: 'VisitorCounter_sip — Python visitor counting and tracking utility',
-    summary:
-      'Python-based visitor counting and tracking application built for lightweight traffic monitoring and count persistence.',
-    role: 'Python Developer',
-    deliverables: ['Python Core Logic', 'Count Persistence', 'CLI / Web Tracking'],
-    repoUrl: 'https://github.com/sipra32/VisitorCounter_sip',
-    highlights: [
-      'Implemented reliable visitor count tracking and state persistence in Python',
-      'Structured clean modular helper functions for accurate count increments and retrieval',
-      'Published open-source repository on GitHub',
-    ],
-    galleryImages: [
-      {
-        url: '/images/projects/project-03.svg',
-        alt: 'VisitorCounter Python implementation',
-        caption: 'Preview I — Python visitor tracking module',
-      },
-    ],
-  },
-  {
     id: 'library-management-system',
-    index: '08',
+    index: '06',
     title: 'Library Management',
     client: 'Core Systems · GitHub',
     category: 'Core Java & SQL',

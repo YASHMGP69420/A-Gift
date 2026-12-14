@@ -98,7 +98,7 @@ describe('ProjectsShowcase & ProjectDrawer (SHOW-02, SHOW-03, MOTN-05)', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('01 — CASE STUDIES')).toBeInTheDocument();
     expect(screen.getByTestId('projects-counter')).toHaveTextContent(
-      '01 / 08',
+      '01 / 06',
     );
     expect(
       screen.getByTestId('projects-progress-hairline'),
@@ -113,8 +113,8 @@ describe('ProjectsShowcase & ProjectDrawer (SHOW-02, SHOW-03, MOTN-05)', () => {
       expect(screen.getByAltText(project.coverAlt)).toBeInTheDocument();
     }
 
-    expect(container.querySelectorAll('.aspect-\\[4\\/5\\]').length).toBe(4);
-    expect(container.querySelectorAll('.aspect-\\[16\\/10\\]').length).toBe(4);
+    expect(container.querySelectorAll('.aspect-\\[4\\/5\\]').length).toBe(3);
+    expect(container.querySelectorAll('.aspect-\\[16\\/10\\]').length).toBe(3);
     unmount();
 
     mockMedia({ hoverFine: false, reducedMotion: false, desktop: false });
