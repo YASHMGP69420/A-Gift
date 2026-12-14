@@ -28,7 +28,6 @@ import { DecryptedText } from '../react-bits/DecryptedText';
 import GlassSurface from '../react-bits/GlassSurface';
 import { Magnet } from '../react-bits/Magnet';
 import { ShinyText } from '../react-bits/ShinyText';
-import { SplitText } from '../react-bits/SplitText';
 import { SpotlightCard } from '../react-bits/SpotlightCard';
 import { TiltedCard } from '../react-bits/TiltedCard';
 
@@ -59,12 +58,11 @@ const HOLD_INCREMENT = 5; // +5 per 50ms => 1000ms full hold
 const DECAY_DECREMENT = 4;
 const SWEEP_INCREMENT = 10; // +10 per 50ms => 500ms accessible sweep
 const SWIPE_COMPLETE_PX = 120;
-const MIC_AVG_THRESHOLD = 24;
-const MIC_LOW_BAND_THRESHOLD = 42;
+const MIC_AVG_THRESHOLD = 52;
+const MIC_LOW_BAND_THRESHOLD = 72;
 const MIC_LOW_BAND_BINS = 16;
-const MIC_BLOW_RATE_PER_SEC = 115;
-const MIC_IDLE_DECAY_PER_SEC = 14;
-const MIC_GRACE_MS = 180;
+const MIC_BLOW_INCREMENT = 2.8;
+const MIC_IDLE_DECAY = 0.65;
 
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
@@ -298,18 +296,7 @@ export function CandleSurprise() {
       return;
     }
     try {
-      let stream: MediaStream;
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          audio: {
-            echoCancellation: false,
-            noiseSuppression: false,
-            autoGainControl: false,
-          },
-        });
-      } catch {
-        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      }
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const audioCtx = new AudioContext();
       if (audioCtx.state === 'suspended') {
         await audioCtx.resume().catch(() => {});
@@ -317,18 +304,11 @@ export function CandleSurprise() {
       const source = audioCtx.createMediaStreamSource(stream);
       const analyser = audioCtx.createAnalyser();
       analyser.fftSize = 256;
-      analyser.smoothingTimeConstant = 0.35;
       source.connect(analyser);
       const data = new Uint8Array(analyser.frequencyBinCount);
       let rafId = 0;
-      let lastTime = performance.now();
-      let lastBlowTime = 0;
 
       const sample = () => {
-        const now = performance.now();
-        const dt = Math.min(0.08, Math.max(0.004, (now - lastTime) / 1000));
-        lastTime = now;
-
         analyser.getByteFrequencyData(data);
         let sum = 0;
         let lowSum = 0;
@@ -342,17 +322,10 @@ export function CandleSurprise() {
         }
         const avg = sum / Math.max(1, data.length);
         const lowAvg = lowSum / Math.max(1, lowCount);
-
-        if (lowAvg > MIC_LOW_BAND_THRESHOLD && avg > MIC_AVG_THRESHOLD) {
-          lastBlowTime = now;
-          const intensity = Math.min(1.8, (lowAvg - MIC_LOW_BAND_THRESHOLD) / 45 + 0.75);
-          setBreathProgress((prev) =>
-            clamp(prev + MIC_BLOW_RATE_PER_SEC * intensity * dt, 0, 100),
-          );
-        } else if (now - lastBlowTime > MIC_GRACE_MS) {
-          setBreathProgress((prev) =>
-            prev > 0 ? clamp(prev - MIC_IDLE_DECAY_PER_SEC * dt, 0, 100) : 0,
-          );
+        if (avg > MIC_AVG_THRESHOLD && lowAvg > MIC_LOW_BAND_THRESHOLD) {
+          setBreathProgress((prev) => clamp(prev + MIC_BLOW_INCREMENT, 0, 100));
+        } else {
+          setBreathProgress((prev) => (prev > 0 ? clamp(prev - MIC_IDLE_DECAY, 0, 100) : 0));
         }
         rafId = window.requestAnimationFrame(sample);
       };
@@ -567,11 +540,20 @@ export function CandleSurprise() {
           text={BIRTHDAY_DATA.wishEyebrow}
           className="font-label text-[11px] font-semibold uppercase tracking-[0.22em]"
         />
-        <SplitText
-          as="h2"
-          text="Make a Wish"
-          className="mt-1.5 font-display text-[clamp(40px,5.5vw,76px)] leading-[0.92] font-bold uppercase text-[#ffffff]"
-        />
+        <h2 className="mt-1.5 font-display text-[clamp(40px,5.5vw,76px)] leading-[0.92] font-bold uppercase">
+          <ShinyText
+            text="Make a Wish"
+            color="#b5b5b5"
+            shineColor="#ffffff"
+            speed={2}
+            shineWidth={54}
+            softness={0.95}
+            trigger="loop"
+            glow={0.5}
+            yoyo
+            followPointer
+          />
+        </h2>
         <BlurText
           as="p"
           text="Press and hold on the cake, swipe across the flames, or blow into your mic to extinguish all four candles."

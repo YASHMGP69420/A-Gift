@@ -14,7 +14,6 @@ import { DecryptedText } from '../react-bits/DecryptedText';
 import { Magnet } from '../react-bits/Magnet';
 import { OptionWheel } from '../react-bits/OptionWheel';
 import { ShinyText } from '../react-bits/ShinyText';
-import { SplitText } from '../react-bits/SplitText';
 import { SpotlightCard } from '../react-bits/SpotlightCard';
 import { TiltedCard } from '../react-bits/TiltedCard';
 
@@ -162,11 +161,20 @@ export function PracticeShowcase() {
             text={PRACTICE_EYEBROW}
             className="font-label text-xs font-semibold uppercase tracking-[0.22em]"
           />
-          <SplitText
-            as="h2"
-            text={PRACTICE_TITLE}
-            className="mt-3 font-display text-[clamp(36px,5vw,64px)] font-bold uppercase leading-[0.95] tracking-[-0.02em] text-[#ffffff]"
-          />
+          <h2 className="mt-3 font-display text-[clamp(36px,5vw,64px)] font-bold uppercase leading-[0.95] tracking-[-0.02em]">
+            <ShinyText
+              text={PRACTICE_TITLE}
+              color="#b5b5b5"
+              shineColor="#ffffff"
+              speed={2}
+              shineWidth={54}
+              softness={0.95}
+              trigger="loop"
+              glow={0.5}
+              yoyo
+              followPointer
+            />
+          </h2>
           <p className="mt-4 font-sans text-base leading-[1.75] text-[#c6c6c6]">
             {PRACTICE_INTRO}
           </p>

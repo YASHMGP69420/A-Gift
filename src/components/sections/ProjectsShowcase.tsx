@@ -8,7 +8,6 @@ import type { ProjectItem } from '../../data/types';
 import { DecryptedText } from '../react-bits/DecryptedText';
 import { PixelTransition } from '../react-bits/PixelTransition';
 import { ShinyText } from '../react-bits/ShinyText';
-import { SplitText } from '../react-bits/SplitText';
 import { TiltedCard } from '../react-bits/TiltedCard';
 import { ProjectDrawer } from './ProjectDrawer';
 
@@ -215,11 +214,20 @@ export function ProjectsShowcase() {
             <p className="font-label text-[11px] font-normal uppercase tracking-[0.2em]">
               <ShinyText text="01 — CASE STUDIES" />
             </p>
-            <SplitText
-              as="h2"
-              text="Selected Works"
-              className="mt-3 font-display text-[clamp(44px,7vw,112px)] font-bold uppercase leading-[0.9] tracking-[-0.03em] text-[#ffffff]"
-            />
+            <h2 className="mt-3 font-display text-[clamp(44px,7vw,112px)] font-bold uppercase leading-[0.9] tracking-[-0.03em]">
+              <ShinyText
+                text="Selected Works"
+                color="#b5b5b5"
+                shineColor="#ffffff"
+                speed={2}
+                shineWidth={54}
+                softness={0.95}
+                trigger="loop"
+                glow={0.5}
+                yoyo
+                followPointer
+              />
+            </h2>
           </div>
 
           <div className="flex flex-col items-start gap-4 md:items-end">

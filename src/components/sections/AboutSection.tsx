@@ -4,7 +4,6 @@ import { DecryptedText } from '../react-bits/DecryptedText';
 import { Magnet } from '../react-bits/Magnet';
 import { ScrollReveal } from '../react-bits/ScrollReveal';
 import { ShinyText } from '../react-bits/ShinyText';
-import { SplitText } from '../react-bits/SplitText';
 import { SpotlightCard } from '../react-bits/SpotlightCard';
 
 export const ABOUT_BIO =
@@ -72,11 +71,20 @@ export function AboutSection() {
             text="Profile & Background"
             className="font-label text-xs font-semibold uppercase tracking-[0.22em]"
           />
-          <SplitText
-            as="h2"
-            text="About Me"
-            className="mt-2 font-display text-[clamp(44px,7vw,104px)] font-bold uppercase leading-[0.9] tracking-[-0.03em] text-[#ffffff]"
-          />
+          <h2 className="mt-2 font-display text-[clamp(44px,7vw,104px)] font-bold uppercase leading-[0.9] tracking-[-0.03em]">
+            <ShinyText
+              text="About Me"
+              color="#b5b5b5"
+              shineColor="#ffffff"
+              speed={2}
+              shineWidth={54}
+              softness={0.95}
+              trigger="loop"
+              glow={0.5}
+              yoyo
+              followPointer
+            />
+          </h2>
         </div>
 
         <div className="flex flex-wrap gap-2 lg:max-w-[460px] lg:justify-end">

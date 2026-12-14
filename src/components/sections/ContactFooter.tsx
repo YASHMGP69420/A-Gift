@@ -25,7 +25,6 @@ import { PROFILE } from '../../data/profile';
 import { DecryptedText } from '../react-bits/DecryptedText';
 import GlassSurface from '../react-bits/GlassSurface';
 import { ShinyText } from '../react-bits/ShinyText';
-import { VariableProximity } from '../react-bits/VariableProximity';
 
 interface ToastState {
   message: string;
@@ -660,8 +659,19 @@ export function ContactFooter() {
                 <ShinyText text="Connect & Collaborate" />
               </p>
             </div>
-            <h2 className="font-display text-[clamp(38px,5.5vw,76px)] font-bold uppercase tracking-[-0.03em] text-[#ffffff] leading-[0.9]">
-              <VariableProximity text="Let's Connect" />
+            <h2 className="font-display text-[clamp(38px,5.5vw,76px)] font-bold uppercase tracking-[-0.03em] leading-[0.9]">
+              <ShinyText
+                text="Let's Connect"
+                color="#b5b5b5"
+                shineColor="#ffffff"
+                speed={2}
+                shineWidth={54}
+                softness={0.95}
+                trigger="loop"
+                glow={0.5}
+                yoyo
+                followPointer
+              />
             </h2>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 font-label text-xs uppercase tracking-[0.16em] text-[#c6c6c6]">
               <span>{PROFILE.role}</span>

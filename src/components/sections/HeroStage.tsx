@@ -15,7 +15,7 @@ import { Crosshair } from '../react-bits/Crosshair';
 import GlassSurface from '../react-bits/GlassSurface';
 import GooeyNav from '../react-bits/GooeyNav';
 import { Magnet } from '../react-bits/Magnet';
-import { SplitText } from '../react-bits/SplitText';
+import ShinyText from '../react-bits/ShinyText';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -252,18 +252,9 @@ export function HeroStage({
             introActive ? 'opacity-0' : 'opacity-100'
           }`}
         >
-          <button
-            type="button"
-            onClick={(event) => {
-              if (event.detail >= 3) {
-                window.dispatchEvent(new CustomEvent('sip:directors-cut'));
-              }
-            }}
-            aria-label={PROFILE.brandMark}
-            className="font-label text-xs font-semibold uppercase tracking-[0.18em] text-[#ffffff] select-none cursor-default bg-transparent border-0 p-0"
-          >
+          <span className="font-label text-xs font-semibold uppercase tracking-[0.18em] text-[#ffffff]">
             {PROFILE.brandMark}
-          </button>
+          </span>
           <span className="h-8" aria-hidden="true" />
         </header>
 
@@ -380,17 +371,27 @@ export function HeroStage({
                   : undefined
               }
             >
-              <SplitText
-                key={isBirthdayMode ? 'birthday-head' : 'regular-head'}
-                as="h1"
-                text={headline}
-                scrollTrigger={false}
-                className={`font-display font-black uppercase leading-[0.86] tracking-[-0.02em] text-[#ffffff] ${
+              <h1
+                className={`font-display font-black uppercase leading-[0.86] tracking-[-0.02em] ${
                   isBirthdayMode
                     ? 'text-[clamp(44px,8.5vw,122px)]'
                     : 'text-[clamp(56px,11vw,156px)]'
                 }`}
-              />
+              >
+                <ShinyText
+                  key={isBirthdayMode ? 'birthday-head' : 'regular-head'}
+                  text={headline}
+                  color="#c8c8c8"
+                  shineColor="#ffffff"
+                  speed={2}
+                  shineWidth={54}
+                  softness={0.95}
+                  trigger="loop"
+                  glow={0.5}
+                  yoyo
+                  followPointer
+                />
+              </h1>
               <BlurText
                 key={isBirthdayMode ? 'birthday-sub' : 'regular-sub'}
                 as="p"

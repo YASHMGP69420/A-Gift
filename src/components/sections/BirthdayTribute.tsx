@@ -1,6 +1,5 @@
 import { BIRTHDAY_DATA } from '../../data/birthday';
 import { ShinyText } from '../react-bits/ShinyText';
-import { SplitText } from '../react-bits/SplitText';
 import { SpotlightCard } from '../react-bits/SpotlightCard';
 
 export function BirthdayTribute() {
@@ -14,11 +13,20 @@ export function BirthdayTribute() {
         <p className="font-label text-xs font-normal uppercase tracking-[0.18em] text-[#c6c6c6]">
           <ShinyText text={BIRTHDAY_DATA.tributeEyebrow} />
         </p>
-        <SplitText
-          as="h2"
-          text={BIRTHDAY_DATA.tributeTitle}
-          className="mt-3 font-display text-[clamp(44px,7vw,112px)] font-bold uppercase tracking-[-0.03em] text-[#ffffff] leading-[0.9]"
-        />
+        <h2 className="mt-3 font-display text-[clamp(44px,7vw,112px)] font-bold uppercase tracking-[-0.03em] leading-[0.9]">
+          <ShinyText
+            text={BIRTHDAY_DATA.tributeTitle}
+            color="#b5b5b5"
+            shineColor="#ffffff"
+            speed={2}
+            shineWidth={54}
+            softness={0.95}
+            trigger="loop"
+            glow={0.5}
+            yoyo
+            followPointer
+          />
+        </h2>
       </header>
 
       <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">

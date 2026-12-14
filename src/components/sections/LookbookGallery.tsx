@@ -10,7 +10,6 @@ import {
   type FlexCarouselPreset,
 } from '../react-bits/FlexCarousel';
 import { ShinyText } from '../react-bits/ShinyText';
-import { SplitText } from '../react-bits/SplitText';
 import GlassSurface from '../react-bits/GlassSurface';
 import GooeyNav from '../react-bits/GooeyNav';
 
@@ -170,11 +169,21 @@ export function LookbookGallery({
             <span className="font-label text-[11px] font-normal uppercase tracking-[0.2em]">
               <ShinyText text="Editorial Plates" />
             </span>
-            <h2 id="lookbook-heading" className="mt-2">
-              <SplitText
+            <h2
+              id="lookbook-heading"
+              className="mt-2 font-display text-[clamp(44px,7vw,112px)] font-bold uppercase leading-[0.9] tracking-[-0.03em]"
+            >
+              <ShinyText
                 text="Lookbook"
-                as="span"
-                className="block font-display text-[clamp(44px,7vw,112px)] font-bold uppercase leading-[0.9] tracking-[-0.03em] text-[#ffffff]"
+                color="#b5b5b5"
+                shineColor="#ffffff"
+                speed={2}
+                shineWidth={54}
+                softness={0.95}
+                trigger="loop"
+                glow={0.5}
+                yoyo
+                followPointer
               />
             </h2>
           </div>
