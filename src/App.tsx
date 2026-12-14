@@ -218,7 +218,7 @@ function PortfolioShell() {
           setIntroActive(false);
         }}
       />
-      <SilkBackground />
+      <SilkBackground isBirthdayMode={isBirthdayMode} />
       <ScrollProgressHairline />
       <FilmGrainOverlay />
       <TopNav introActive={introActive} />

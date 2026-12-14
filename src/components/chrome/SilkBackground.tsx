@@ -1,6 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTheme } from '../../context/ThemeContext';
 
+const BIRTHDAY_COLLAGE_PHOTOS = [
+  '/images/originals/sip18.jpg',
+  '/images/originals/sip31.jpg',
+  '/images/originals/sip17.jpeg',
+  '/images/originals/sip32.jpeg',
+  '/images/originals/sip11.jpg',
+  '/images/originals/sip4.jpeg',
+  '/images/originals/sip27.jpg',
+  '/images/originals/sip28.jpg',
+  '/images/originals/sip25.jpeg',
+] as const;
+
+export interface SilkBackgroundProps {
+  isBirthdayMode?: boolean;
+}
+
 const SILK_VERTEX_SHADER = `
 attribute vec2 aPosition;
 varying vec2 vUv;
@@ -112,7 +128,7 @@ function compileShader(
   return shader;
 }
 
-export function SilkBackground() {
+export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps = {}) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const silkLayerRef = useRef<HTMLDivElement | null>(null);
   const dotLayerRef = useRef<HTMLDivElement | null>(null);
@@ -457,6 +473,36 @@ export function SilkBackground() {
       >
         <canvas ref={canvasRef} className="block h-full w-full" />
       </div>
+      {isBirthdayMode && (
+        <div
+          aria-hidden="true"
+          data-testid="birthday-collage-backdrop"
+          className="pointer-events-none absolute inset-0 overflow-hidden opacity-[0.22]"
+          style={{
+            filter: 'blur(22px) saturate(1.3)',
+            transform: 'translateZ(0)',
+          }}
+        >
+          <div className="grid h-full w-full -rotate-3 scale-110 grid-cols-3 grid-rows-3 gap-4 p-4">
+            {BIRTHDAY_COLLAGE_PHOTOS.map((src, idx) => (
+              <div
+                key={src}
+                className={`relative h-full w-full overflow-hidden rounded-2xl ${
+                  idx % 2 === 1 ? 'translate-y-4' : '-translate-y-2'
+                }`}
+              >
+                <img
+                  src={src}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover object-[50%_25%]"
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
       <div
         ref={scrimLayerRef}
         className="absolute inset-0 bg-black will-change-[opacity]"
