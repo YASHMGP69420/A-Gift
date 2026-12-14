@@ -168,7 +168,7 @@ export function HeroStage({
               style={{
                 objectPosition: activeLook.objectPosition ?? 'center center',
               }}
-              className={`h-full w-full scale-110 object-cover blur-[56px] saturate-150 select-none transition-[filter] duration-1000 ${
+              className={`absolute inset-0 h-full w-full scale-110 object-cover blur-[56px] saturate-150 select-none transition-[filter] duration-1000 ${
                 introColorized ? 'grayscale-0' : 'grayscale'
               }`}
             />
