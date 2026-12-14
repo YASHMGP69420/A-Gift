@@ -118,6 +118,10 @@ export function TopNav({
               data-cursor="TOP"
               onClick={(event) => {
                 event.preventDefault();
+                if (event.detail >= 3) {
+                  window.dispatchEvent(new CustomEvent('sip:directors-cut'));
+                  return;
+                }
                 if (lenis) {
                   lenis.scrollTo(0, { duration: 1.15 });
                 } else {

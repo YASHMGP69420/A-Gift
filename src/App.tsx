@@ -19,6 +19,7 @@ import { SilkBackground } from './components/chrome/SilkBackground';
 import { TopNav } from './components/chrome/TopNav';
 import { BirthdayParticles } from './components/react-bits/BirthdayParticles';
 import { ClickSpark } from './components/react-bits/ClickSpark';
+import { DirectorsCutModal } from './components/react-bits/DirectorsCutModal';
 import { Dock, type DockItem } from './components/react-bits/Dock';
 import { PolaroidRain } from './components/react-bits/PolaroidRain';
 import { ScrollVelocity } from './components/react-bits/ScrollVelocity';
@@ -47,6 +48,20 @@ function PortfolioShell() {
   const [transitionPulse, setTransitionPulse] = useState(0);
   const [isModeTransitioning, setIsModeTransitioning] = useState(false);
   const [polaroidBurstId, setPolaroidBurstId] = useState(0);
+  const [directorsCutOpen, setDirectorsCutOpen] = useState(false);
+  const [filmGradeActive, setFilmGradeActive] = useState(false);
+
+  useEffect(() => {
+    const onDirectorsCut = () => {
+      setDirectorsCutOpen(true);
+      setFilmGradeActive(true);
+      if (activeLook) {
+        fireEditorialConfetti(activeLook.palette, prefersReducedMotion, 'entry');
+      }
+    };
+    window.addEventListener('sip:directors-cut', onDirectorsCut);
+    return () => window.removeEventListener('sip:directors-cut', onDirectorsCut);
+  }, [activeLook, prefersReducedMotion]);
   const prevBirthdayRef = useRef(isBirthdayMode);
   const mainRef = useRef<HTMLElement | null>(null);
 
@@ -250,6 +265,12 @@ function PortfolioShell() {
       />
       <MagneticCursor />
       <Dock items={dockItems} />
+      <DirectorsCutModal
+        open={directorsCutOpen}
+        filmActive={filmGradeActive}
+        onToggleFilm={() => setFilmGradeActive((prev) => !prev)}
+        onClose={() => setDirectorsCutOpen(false)}
+      />
       <AnimatePresence>
         {transitionPulse > 0 && !prefersReducedMotion && (
           <motion.div
@@ -263,7 +284,12 @@ function PortfolioShell() {
           />
         )}
       </AnimatePresence>
-      <main ref={mainRef} className="relative z-10 overflow-x-clip">
+      <main
+        ref={mainRef}
+        className={`relative z-10 overflow-x-clip transition-[filter] duration-500 ${
+          filmGradeActive ? 'sepia-[0.42] contrast-[1.08]' : ''
+        }`}
+      >
         <HeroStage introActive={introActive} introColorized={introColorized} />
         <section
           aria-label="Editorial Marquee"

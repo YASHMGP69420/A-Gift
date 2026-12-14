@@ -252,9 +252,18 @@ export function HeroStage({
             introActive ? 'opacity-0' : 'opacity-100'
           }`}
         >
-          <span className="font-label text-xs font-semibold uppercase tracking-[0.18em] text-[#ffffff]">
+          <button
+            type="button"
+            onClick={(event) => {
+              if (event.detail >= 3) {
+                window.dispatchEvent(new CustomEvent('sip:directors-cut'));
+              }
+            }}
+            aria-label={PROFILE.brandMark}
+            className="font-label text-xs font-semibold uppercase tracking-[0.18em] text-[#ffffff] select-none cursor-default bg-transparent border-0 p-0"
+          >
             {PROFILE.brandMark}
-          </span>
+          </button>
           <span className="h-8" aria-hidden="true" />
         </header>
 
