@@ -21,9 +21,11 @@ import {
 } from 'motion/react';
 import { useMode } from '../../context/ModeContext';
 import { useOptionalMotion } from '../../context/MotionContext';
+import { GALLERY_ITEMS } from '../../data/gallery';
 import { PROFILE } from '../../data/profile';
 import { DecryptedText } from '../react-bits/DecryptedText';
 import GlassSurface from '../react-bits/GlassSurface';
+import ImageTrail from '../react-bits/ImageTrail';
 import { ScrollReveal } from '../react-bits/ScrollReveal';
 import { ShinyText } from '../react-bits/ShinyText';
 
@@ -1012,11 +1014,36 @@ export function ContactFooter() {
       {/* Full uncropped studio-style watermark anchored to the bottom edge */}
       <div
         aria-hidden="true"
-        className="pointer-events-none select-none overflow-hidden pt-4 pb-1 text-center"
+        className={
+          isBirthdayMode
+            ? 'relative select-none overflow-hidden py-10 md:py-16 text-center'
+            : 'pointer-events-none select-none overflow-hidden pt-4 pb-1 text-center'
+        }
       >
         <p className="font-display text-[clamp(48px,12.5vw,186px)] font-black uppercase leading-[0.95] tracking-[-0.03em] text-white/[0.045] whitespace-nowrap">
           {PROFILE.name}
         </p>
+        {isBirthdayMode && !prefersReducedMotion && (
+          <>
+            <div className="absolute inset-0 z-20">
+              <ImageTrail
+                items={GALLERY_ITEMS.slice(0, 12).map((item) => item.imageUrl)}
+                size={175}
+                aspectRatio={0.85}
+                radius={14}
+                threshold={65}
+                lifetime={0.55}
+                appearScale={0}
+                zoom={2.4}
+                flash={0.6}
+                rotation={8}
+              />
+            </div>
+            <span className="pointer-events-none relative z-10 mt-2 inline-block font-label text-[10px] uppercase tracking-[0.22em] text-white/30">
+              Move cursor across name · 01/07 Trail
+            </span>
+          </>
+        )}
       </div>
 
       {toast ? (
