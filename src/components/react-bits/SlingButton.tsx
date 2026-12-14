@@ -52,6 +52,8 @@ export interface SlingButtonProps {
   recoil?: number;
   flight?: number;
   particles?: number;
+  particleColors?: string[];
+  confettiParticles?: boolean;
   spread?: number;
   axis?: 'any' | 'horizontal' | 'vertical';
   tapSends?: boolean;
@@ -78,6 +80,8 @@ export default function SlingButton({
   recoil = 0.2,
   flight = 120,
   particles = 14,
+  particleColors,
+  confettiParticles = false,
   spread = 60,
   axis = 'any',
   tapSends = true,
@@ -158,12 +162,14 @@ export default function SlingButton({
       const duration = lead ? DOT_MS : DOT_MS * (0.7 + Math.random());
       const delay = lead ? 0 : Math.random() * 70;
       const to = wellR + reach;
+      const spinStart = confettiParticles ? Math.round((Math.random() - 0.5) * 90) : 0;
+      const spinEnd = confettiParticles ? spinStart + Math.round((Math.random() - 0.5) * 420) : 0;
       dot.animate(
         [
-          { transform: `translate(${cx * wellR}px, ${cy * wellR}px) scale(${scale})` },
-          { transform: `translate(${cx * to - cy * drift}px, ${cy * to + cx * drift}px) scale(${shrink})` },
+          { transform: `translate(${cx * wellR}px, ${cy * wellR}px) rotate(${spinStart}deg) scale(${scale})` },
+          { transform: `translate(${cx * to - cy * drift}px, ${cy * to + cx * drift}px) rotate(${spinEnd}deg) scale(${shrink})` },
         ],
-        { duration, delay, easing: EASE_OUT, fill: 'none' },
+        { duration: confettiParticles ? duration * 1.35 : duration, delay, easing: EASE_OUT, fill: 'none' },
       );
       dot.animate(
         [
@@ -416,16 +422,36 @@ export default function SlingButton({
           style={{ opacity: 0 }}
         />
       </svg>
-      {Array.from({ length: count }, (_, i) => (
-        <span
-          key={i}
-          ref={(el) => {
-            dotRefs.current[i] = el;
-          }}
-          className="sling-button__dot"
-          aria-hidden="true"
-        />
-      ))}
+      {Array.from({ length: count }, (_, i) => {
+        const isRibbon = confettiParticles && i % 2 === 1;
+        const dotColor = particleColors?.length
+          ? particleColors[i % particleColors.length]
+          : undefined;
+        return (
+          <span
+            key={i}
+            ref={(el) => {
+              dotRefs.current[i] = el;
+            }}
+            className="sling-button__dot"
+            style={
+              dotColor || isRibbon
+                ? {
+                    background: dotColor,
+                    ...(isRibbon
+                      ? {
+                          width: `${DOT + 3}px`,
+                          height: `${Math.max(4, Math.round(DOT * 0.55))}px`,
+                          borderRadius: '2px',
+                        }
+                      : null),
+                  }
+                : undefined
+            }
+            aria-hidden="true"
+          />
+        );
+      })}
       <motion.span className="sling-button__move" style={{ transform: padT }}>
         <button
           ref={padRef}

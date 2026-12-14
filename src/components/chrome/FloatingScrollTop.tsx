@@ -37,7 +37,7 @@ export function FloatingScrollTop({ onScrollTop }: FloatingScrollTopProps) {
   }, []);
 
   return (
-    <div className="fixed bottom-16 left-7 md:bottom-20 md:left-12 z-40">
+    <div className="fixed bottom-24 left-10 md:bottom-28 md:left-16 z-40">
       <motion.div
         animate={
           rejected && !prefersReducedMotion
@@ -53,7 +53,7 @@ export function FloatingScrollTop({ onScrollTop }: FloatingScrollTopProps) {
           cursorLabel={cursorRejected ? 'PULL DOWN & SLING ↓' : 'PULL & SLING'}
           padColor={rejected ? '#ef4444' : '#f5f5f5'}
           iconColor={rejected ? '#ffffff' : '#18181b'}
-          accentColor={rejected ? '#ef4444' : '#f5f5f5'}
+          accentColor={rejected ? '#ef4444' : 'var(--accent-primary)'}
           wellColor={rejected ? '#7f1d1d' : '#27272a'}
           bandColor="#52525b"
           size={56}
@@ -62,9 +62,16 @@ export function FloatingScrollTop({ onScrollTop }: FloatingScrollTopProps) {
           maxPull={160}
           launchSpeed={2900}
           recoil={0.55}
-          flight={120}
-          particles={14}
-          spread={60}
+          flight={145}
+          particles={18}
+          particleColors={[
+            'var(--accent-primary)',
+            'var(--accent-secondary)',
+            '#F3E5AB',
+            '#FAF8F5',
+          ]}
+          confettiParticles
+          spread={66}
           axis="any"
           tapSends={false}
         />
