@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useReducedMotion } from 'motion/react';
+import { useMode } from '../../context/ModeContext';
 import { useTheme } from '../../context/ThemeContext';
 
 interface Spark {
@@ -8,6 +9,10 @@ interface Spark {
   angle: number;
   startTime: number;
   color: string;
+  radius: number;
+  size: number;
+  durationMs: number;
+  star?: boolean;
 }
 
 export interface ClickSparkProps {
@@ -27,15 +32,21 @@ export function ClickSpark({
   sparkCount = 10,
   duration = 480,
 }: ClickSparkProps) {
+  const { isBirthdayMode } = useMode();
   const { activeLook, accentOverride } = useTheme();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const sparksRef = useRef<Spark[]>([]);
   const resolvedColor =
     sparkColor ?? accentOverride ?? activeLook?.palette.accentPrimary ?? '#E11D48';
+  const secondaryColor = activeLook?.palette.accentSecondary ?? '#F3E5AB';
   const colorRef = useRef(resolvedColor);
+  const secondaryColorRef = useRef(secondaryColor);
+  const birthdayRef = useRef(isBirthdayMode);
   const prefersReducedMotion = Boolean(useReducedMotion());
 
   colorRef.current = resolvedColor;
+  secondaryColorRef.current = secondaryColor;
+  birthdayRef.current = isBirthdayMode;
 
   useEffect(() => {
     if (prefersReducedMotion || typeof window === 'undefined') {
@@ -64,12 +75,12 @@ export function ClickSpark({
 
       sparksRef.current = sparksRef.current.filter((spark) => {
         const elapsed = now - spark.startTime;
-        if (elapsed >= duration) return false;
+        if (elapsed >= spark.durationMs) return false;
 
-        const progress = elapsed / duration;
+        const progress = elapsed / spark.durationMs;
         const eased = 1 - Math.pow(1 - progress, 3);
-        const distance = eased * sparkRadius;
-        const lineLength = sparkSize * (1 - eased);
+        const distance = eased * spark.radius;
+        const lineLength = spark.size * (1 - eased);
 
         const x1 = spark.x + distance * Math.cos(spark.angle);
         const y1 = spark.y + distance * Math.sin(spark.angle);
@@ -77,13 +88,29 @@ export function ClickSpark({
         const y2 = spark.y + (distance + lineLength) * Math.sin(spark.angle);
 
         ctx.strokeStyle = spark.color;
+        ctx.fillStyle = spark.color;
         ctx.globalAlpha = Math.max(0, 1 - eased);
-        ctx.lineWidth = 2.2;
+        ctx.lineWidth = spark.star ? 2.4 : 2.2;
         ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(x1, y1);
         ctx.lineTo(x2, y2);
         ctx.stroke();
+
+        if (spark.star) {
+          const r = 4.2 * (1 - eased * 0.65);
+          ctx.beginPath();
+          ctx.moveTo(x2, y2 - r);
+          ctx.lineTo(x2 + r * 0.35, y2 - r * 0.35);
+          ctx.lineTo(x2 + r, y2);
+          ctx.lineTo(x2 + r * 0.35, y2 + r * 0.35);
+          ctx.lineTo(x2, y2 + r);
+          ctx.lineTo(x2 - r * 0.35, y2 + r * 0.35);
+          ctx.lineTo(x2 - r, y2);
+          ctx.lineTo(x2 - r * 0.35, y2 - r * 0.35);
+          ctx.closePath();
+          ctx.fill();
+        }
 
         return true;
       });
@@ -106,6 +133,37 @@ export function ClickSpark({
           angle: (2 * Math.PI * i) / sparkCount,
           startTime: now,
           color: activeColor,
+          radius: sparkRadius,
+          size: sparkSize,
+          durationMs: duration,
+        });
+      }
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(draw);
+      }
+    };
+
+    const handleDoubleClick = (event: MouseEvent) => {
+      if (!birthdayRef.current) return;
+      const now = performance.now();
+      const palette = [
+        '#F3E5AB',
+        colorRef.current,
+        '#FAF8F5',
+        secondaryColorRef.current,
+      ];
+      const burstCount = 18;
+      for (let i = 0; i < burstCount; i += 1) {
+        sparksRef.current.push({
+          x: event.clientX,
+          y: event.clientY,
+          angle: (2 * Math.PI * i) / burstCount,
+          startTime: now,
+          color: palette[i % palette.length],
+          radius: sparkRadius * 1.9,
+          size: sparkSize * 1.45,
+          durationMs: duration * 1.45,
+          star: i % 2 === 0,
         });
       }
       if (!rafId) {
@@ -114,9 +172,11 @@ export function ClickSpark({
     };
 
     window.addEventListener('pointerdown', handlePointerDown, { passive: true });
+    window.addEventListener('dblclick', handleDoubleClick, { passive: true });
     return () => {
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('dblclick', handleDoubleClick);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, [duration, prefersReducedMotion, sparkCount, sparkRadius, sparkSize]);
