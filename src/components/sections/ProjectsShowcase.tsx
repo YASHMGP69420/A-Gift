@@ -138,6 +138,16 @@ export function ProjectsShowcase() {
       setActiveIndex((prev) => (prev === nextIndex ? prev : nextIndex));
     };
 
+    let scrollRafId = 0;
+
+    const scheduleProgressUpdate = () => {
+      if (scrollRafId) return;
+      scrollRafId = window.requestAnimationFrame(() => {
+        scrollRafId = 0;
+        updateHorizontalProgress();
+      });
+    };
+
     syncWrapperHeight();
     updateHorizontalProgress();
 
@@ -147,8 +157,8 @@ export function ProjectsShowcase() {
     };
 
     window.addEventListener('resize', handleResize, { passive: true });
-    window.addEventListener('scroll', updateHorizontalProgress, { passive: true });
-    lenis?.on('scroll', updateHorizontalProgress);
+    window.addEventListener('scroll', scheduleProgressUpdate, { passive: true });
+    lenis?.on('scroll', scheduleProgressUpdate);
 
     const resizeObserver =
       typeof ResizeObserver !== 'undefined'
@@ -158,9 +168,10 @@ export function ProjectsShowcase() {
     resizeObserver?.observe(stage);
 
     return () => {
+      if (scrollRafId) window.cancelAnimationFrame(scrollRafId);
       window.removeEventListener('resize', handleResize);
-      window.removeEventListener('scroll', updateHorizontalProgress);
-      lenis?.off('scroll', updateHorizontalProgress);
+      window.removeEventListener('scroll', scheduleProgressUpdate);
+      lenis?.off('scroll', scheduleProgressUpdate);
       resizeObserver?.disconnect();
       wrapper.style.height = '';
       track.style.transform = '';

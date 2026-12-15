@@ -30,6 +30,7 @@ export function ShapeGridBackground() {
         clickCascade={!prefersReducedMotion}
         intro={!prefersReducedMotion}
         paused={prefersReducedMotion}
+        dpr={1.25}
         opacity={0.9}
       />
       <div

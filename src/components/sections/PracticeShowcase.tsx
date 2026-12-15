@@ -279,7 +279,7 @@ export function PracticeShowcase() {
               duration: prefersReducedMotion ? 0 : 0.32,
               ease: EDITORIAL_EASE,
             }}
-            className="relative flex flex-col justify-between rounded-[14px] bg-black/35 backdrop-blur-md p-5 md:p-7"
+            className="relative flex flex-col justify-between rounded-[14px] bg-[#09090c]/85 p-5 md:p-7"
           >
             {/* Subtle oversized index watermark behind the open dossier */}
             <span
@@ -416,7 +416,7 @@ export function PracticeShowcase() {
                 }`}
               >
                 <SpotlightCard
-                  className={`h-full rounded-[12px] border bg-black/60 backdrop-blur-md transition-colors duration-300 ${
+                  className={`h-full rounded-[12px] border bg-[#09090c]/88 transition-colors duration-300 ${
                     isActive
                       ? 'border-accent/80 bg-[#343755]/25 shadow-[0_12px_36px_-12px_color-mix(in_srgb,var(--accent-primary)_35%,transparent)]'
                       : 'border-[#4d4d4d] hover:border-white/45'

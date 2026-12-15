@@ -89,13 +89,13 @@ export function MotionProvider({ children }: MotionProviderProps) {
       attachLenis(initialLenis);
     }
 
-    const update = () => {
+    const update = (time: number) => {
       const lenis = lenisRef.current?.lenis;
       if (!lenis) {
         return;
       }
       attachLenis(lenis);
-      lenis.raf(performance.now());
+      lenis.raf(time * 1000);
     };
 
     gsap.ticker.add(update);
@@ -151,7 +151,7 @@ export function MotionProvider({ children }: MotionProviderProps) {
           root
           options={{
             autoRaf: false,
-            lerp: 0.11,
+            lerp: 0.085,
             wheelMultiplier: 1,
             smoothWheel: true,
           }}

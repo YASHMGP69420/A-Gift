@@ -129,7 +129,7 @@ describe('MotionContext', () => {
       root: true,
       options: {
         autoRaf: false,
-        lerp: 0.11,
+        lerp: 0.085,
         wheelMultiplier: 1,
         smoothWheel: true,
       },
