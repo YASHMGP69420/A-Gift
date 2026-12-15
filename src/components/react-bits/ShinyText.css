@@ -1,8 +1,6 @@
 .shiny-text {
   position: relative;
   display: inline-block;
-  contain: layout paint;
-  will-change: background-image;
   background-repeat: no-repeat;
   background-size: 100% 100%;
   -webkit-background-clip: text;
