@@ -1,8 +1,6 @@
 import { motion, useScroll } from 'motion/react';
-import { useTheme } from '../../context/ThemeContext';
 
 export function ScrollProgressHairline() {
-  const { prefersReducedMotion } = useTheme();
   const { scrollYProgress } = useScroll();
   const scaleX = scrollYProgress;
 
