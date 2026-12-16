@@ -250,7 +250,7 @@ export function LookbookGallery({
         </ScrollReveal>
 
         <div
-          className="relative -mt-4 md:-mt-8 h-[80dvh] min-h-[520px] w-full"
+          className="lookbook-carousel-stage relative -mt-4 md:-mt-8 w-full"
           style={{
             WebkitMaskImage:
               'linear-gradient(to bottom, transparent 0%, black 7%, black 93%, transparent 100%)',
