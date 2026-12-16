@@ -175,8 +175,7 @@ export function TopNav({
           spread={52}
           animationTime={540}
           className="font-label text-[11px] md:text-xs font-normal md:font-medium uppercase tracking-[0.14em] [&_.gooey-nav__list]:flex-nowrap"
-          itemClassName="max-[380px]:!px-1.5"
-          itemClassName="!px-2.5 !py-1 md:!px-3.5"
+          itemClassName="!px-2.5 !py-1 md:!px-3.5 max-[380px]:!px-1.5"
           items={navLinks.map((item) => ({
             label: item.label,
             href: item.href,
