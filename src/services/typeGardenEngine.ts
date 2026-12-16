@@ -2088,7 +2088,7 @@ export function updateAndRenderGarden(
       const offscreen = document.createElement('canvas');
       offscreen.width = Math.max(1, Math.round(scene.width * dpr));
       offscreen.height = Math.max(1, Math.round(scene.height * dpr));
-      const offCtx = offscreen.getContext('2d');
+      const offCtx = offscreen.getContext('2d', { willReadFrequently: true });
       if (offCtx) {
         offCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         drawLayer(offCtx, 0);
