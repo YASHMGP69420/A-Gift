@@ -88,7 +88,7 @@ describe('HeroStage & Dress-Palette Engine', () => {
     ).toHaveAttribute('href', '#lookbook');
   });
 
-  it('auto-advances every 2000ms and syncs :root dress-palette CSS variables (MODE-04, MODE-05)', () => {
+  it('auto-advances every 3000ms and syncs :root dress-palette CSS variables (MODE-04, MODE-05)', () => {
     renderHeroStage();
 
     expect(
@@ -96,7 +96,7 @@ describe('HeroStage & Dress-Palette Engine', () => {
     ).toBe('#0D0608');
 
     act(() => {
-      vi.advanceTimersByTime(2000);
+      vi.advanceTimersByTime(3000);
     });
 
     expect(
@@ -125,13 +125,15 @@ describe('HeroStage & Dress-Palette Engine', () => {
     expect(screen.getByText('Electric Cobalt')).toBeInTheDocument();
   });
 
-  it('continues 2000ms auto-advance on hover/focus and pauses only via the Pause/Play toggle (MODE-04)', () => {
+  it('continues 3000ms auto-advance on hover/focus and pauses only via the Pause/Play toggle (MODE-04)', () => {
     renderHeroStage();
 
     const heroSection = screen.getByRole('region', { name: 'Hero Stage' });
 
-    // Hover does not silently pause auto-advance
-    fireEvent.mouseEnter(heroSection);
+    // Pointer hover remains visual-only and does not pause auto-advance.
+    const heroFrame = heroSection.querySelector('.hero-stage-frame');
+    expect(heroFrame).not.toBeNull();
+    fireEvent.pointerEnter(heroFrame!, { pointerType: 'mouse' });
     act(() => {
       vi.advanceTimersByTime(2000);
     });
@@ -185,12 +187,12 @@ describe('HeroStage & Dress-Palette Engine', () => {
     }
   });
 
-  it('disables 2000ms auto-advance under prefers-reduced-motion: reduce while keeping manual selection functional (MOTN-05)', () => {
+  it('disables 3000ms auto-advance under prefers-reduced-motion: reduce while keeping manual selection functional (MOTN-05)', () => {
     mockMatchMedia(true);
     renderHeroStage();
 
     act(() => {
-      vi.advanceTimersByTime(6000);
+      vi.advanceTimersByTime(9000);
     });
 
     // Still Look 01
