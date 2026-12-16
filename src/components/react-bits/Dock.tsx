@@ -57,7 +57,7 @@ export function Dock({ items, className = '' }: DockProps) {
             duration: prefersReducedMotion ? 0 : 0.3,
             ease: [0.22, 1, 0.36, 1],
           }}
-          className={`fixed bottom-3 left-1/2 z-30 max-w-[calc(100vw-24px)] -translate-x-1/2 md:bottom-4 ${className}`}
+          className={`fixed bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] left-1/2 z-30 max-w-[calc(100vw-16px)] -translate-x-1/2 md:bottom-[calc(env(safe-area-inset-bottom)+1rem)] ${className}`}
         >
           <GlassSurface
             width="fit-content"
