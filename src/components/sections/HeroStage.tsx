@@ -333,7 +333,7 @@ export function HeroStage({
                       }
                     : undefined),
                 }}
-                className={`absolute inset-0 h-full w-full object-cover select-none transition-[filter] duration-1000 ease-out ${
+                className={`hero-portrait-image absolute inset-0 h-full w-full object-cover select-none transition-[filter] duration-1000 ease-out ${
                   activeLook.rightAnchored ? 'md:left-auto md:w-[54%]' : ''
                 } ${
                   introColorized
