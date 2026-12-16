@@ -159,7 +159,7 @@ export function HeroStage({
       ref={sectionRef}
       aria-label="Hero Stage"
       style={{ overflowAnchor: 'none' }}
-      className="relative min-h-dvh text-ink p-4 pb-8 md:p-6 md:pb-12 flex flex-col overflow-x-clip"
+      className="relative min-h-dvh text-ink p-3 pb-6 sm:p-4 sm:pb-8 md:p-6 md:pb-12 flex flex-col overflow-x-clip"
     >
       {/* Ambient Light-Leak Bleed behind Hero Frame & flowing into Marquee */}
       <div
@@ -216,7 +216,7 @@ export function HeroStage({
         onPointerMove={handleFramePointerMove}
         onPointerEnter={handleFramePointerEnter}
         onPointerLeave={handleFramePointerLeave}
-        className="group/hud relative z-10 flex-1 min-h-[calc(100dvh-2rem)] md:min-h-[calc(100dvh-3rem)] rounded-[18px] border border-white/[0.12] flex flex-col justify-between overflow-visible transition-[box-shadow,border-color] duration-700 hover:border-white/[0.2]"
+        className="hero-stage-frame group/hud relative z-10 flex-1 rounded-[18px] border border-white/[0.12] flex flex-col justify-between overflow-visible transition-[box-shadow,border-color] duration-700 hover:border-white/[0.2]"
       >
         {/* Cursor-reactive glass specular edge sheen */}
         {!introActive && !prefersReducedMotion && (
@@ -267,7 +267,7 @@ export function HeroStage({
         {/* Portrait Canvas: mobile 62dvh portrait-first, desktop full-bleed backdrop */}
         <div
           ref={portraitContainerRef}
-          className="relative h-[62dvh] md:absolute md:inset-0 md:h-auto rounded-[18px] overflow-hidden"
+          className="hero-portrait-frame relative md:absolute md:inset-0 md:h-auto rounded-[18px] overflow-hidden"
         >
           <AnimatePresence mode="sync">
             {hasImageError ? (
@@ -377,8 +377,8 @@ export function HeroStage({
                 prefersReducedMotion={prefersReducedMotion}
                 className={`font-display font-black uppercase tracking-[-0.02em] ${
                   isBirthdayMode
-                    ? 'leading-[0.96] text-[clamp(40px,8.6vw,132px)]'
-                    : 'leading-[0.86] text-[clamp(44px,9.5vw,136px)]'
+                    ? 'leading-[0.96] text-[clamp(36px,8.6vw,132px)]'
+                    : 'leading-[0.86] text-[clamp(38px,9.5vw,136px)]'
                 }`}
                 onCelebrateClick={
                   isBirthdayMode
