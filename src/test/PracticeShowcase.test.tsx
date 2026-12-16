@@ -1,6 +1,7 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MotionConfig } from 'motion/react';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { OptionWheel } from '../components/react-bits/OptionWheel';
 import { PracticeShowcase } from '../components/sections/PracticeShowcase';
 import { ModeProvider } from '../context/ModeContext';
 import { ThemeProvider } from '../context/ThemeContext';
@@ -40,12 +41,22 @@ function renderPracticeShowcase() {
 }
 
 describe('PracticeShowcase (#practice)', () => {
+  const originalAudioContext = window.AudioContext;
+  const originalFetch = globalThis.fetch;
+
   beforeEach(() => {
     mockMatchMedia(false);
   });
 
   afterEach(() => {
     cleanup();
+    Object.defineProperty(window, 'AudioContext', {
+      writable: true,
+      configurable: true,
+      value: originalAudioContext,
+    });
+    globalThis.fetch = originalFetch;
+    vi.restoreAllMocks();
   });
 
   it('renders #practice heading, 4 interactive OptionWheel disciplines (01..04), and default active discipline panel', () => {
@@ -113,5 +124,109 @@ describe('PracticeShowcase (#practice)', () => {
       expect(screen.getByText(cert.title)).toBeInTheDocument();
       expect(screen.getByText(cert.summary)).toBeInTheDocument();
     }
+  });
+
+  it('handles user interactions with soundUrl cleanly in jsdom without calling fetch when AudioContext is unavailable', () => {
+    Object.defineProperty(window, 'AudioContext', {
+      writable: true,
+      configurable: true,
+      value: undefined,
+    });
+    const fetchMock = vi.fn();
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    renderPracticeShowcase();
+
+    const listbox = screen.getByRole('listbox', {
+      name: 'Creative disciplines',
+    });
+    const second = PRACTICE_DISCIPLINES[1];
+    const secondOption = screen.getByRole('option', {
+      name: new RegExp(`^${second.index}\\b`, 'i'),
+    });
+
+    fireEvent.click(secondOption);
+    expect(secondOption).toHaveAttribute('aria-selected', 'true');
+
+    fireEvent.keyDown(listbox, { key: 'ArrowDown' });
+    const third = PRACTICE_DISCIPLINES[2];
+    const thirdOption = screen.getByRole('option', {
+      name: new RegExp(`^${third.index}\\b`, 'i'),
+    });
+    expect(thirdOption).toHaveAttribute('aria-selected', 'true');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('unlocks AudioContext and plays tick on user interaction, but stays silent on external selectedIndex updates', async () => {
+    const sourceStart = vi.fn();
+    const resume = vi.fn().mockResolvedValue(undefined);
+    const close = vi.fn().mockResolvedValue(undefined);
+    const decodeAudioData = vi.fn().mockResolvedValue({} as AudioBuffer);
+    const createBufferSource = vi.fn(() => ({
+      buffer: null as AudioBuffer | null,
+      connect: vi.fn(),
+      start: sourceStart,
+    }));
+    const createGain = vi.fn(() => ({
+      gain: { value: 0 },
+      connect: vi.fn(),
+    }));
+
+    class MockAudioContext {
+      state: AudioContextState = 'suspended';
+      destination = {} as AudioDestinationNode;
+      resume = resume;
+      close = close;
+      decodeAudioData = decodeAudioData;
+      createBufferSource = createBufferSource;
+      createGain = createGain;
+    }
+
+    Object.defineProperty(window, 'AudioContext', {
+      writable: true,
+      configurable: true,
+      value: MockAudioContext,
+    });
+
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      arrayBuffer: vi.fn().mockResolvedValue(new ArrayBuffer(16)),
+    });
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    const { rerender } = render(
+      <OptionWheel
+        items={['01 Core CS', '02 Languages', '03 Backend & DB']}
+        selectedIndex={0}
+        soundUrl="/sounds/wheel-tick.wav"
+        soundVolume={0.45}
+        ariaLabel="Test wheel"
+      />,
+    );
+
+    const listbox = screen.getByRole('listbox', { name: 'Test wheel' });
+    const secondOption = screen.getByRole('option', { name: '02 Languages' });
+
+    // First gesture unlocks AudioContext and fetches/decodes the WAV buffer
+    fireEvent.click(secondOption);
+    expect(resume).toHaveBeenCalled();
+    await waitFor(() => expect(decodeAudioData).toHaveBeenCalledTimes(1));
+
+    // Subsequent user gesture plays the decoded buffer via AudioBufferSourceNode
+    fireEvent.keyDown(listbox, { key: 'ArrowDown' });
+    expect(sourceStart).toHaveBeenCalledWith(0);
+
+    // External selectedIndex update (GSAP ScrollTrigger path) must remain silent
+    sourceStart.mockClear();
+    rerender(
+      <OptionWheel
+        items={['01 Core CS', '02 Languages', '03 Backend & DB']}
+        selectedIndex={0}
+        soundUrl="/sounds/wheel-tick.wav"
+        soundVolume={0.45}
+        ariaLabel="Test wheel"
+      />,
+    );
+    expect(sourceStart).not.toHaveBeenCalled();
   });
 });

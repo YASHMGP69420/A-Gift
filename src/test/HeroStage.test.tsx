@@ -230,4 +230,29 @@ describe('HeroStage & Dress-Palette Engine', () => {
       screen.getByText(/Portrait failed to load — displaying curated fallback frame/),
     ).toBeInTheDocument();
   });
+
+  it('renders floral-hero-canvas in both Regular Mode and Birthday Mode', () => {
+    const { unmount } = renderHeroStage();
+    const regularCanvas = screen.getByTestId('floral-hero-canvas');
+    expect(regularCanvas).toBeInTheDocument();
+    expect(regularCanvas.className).toContain('-inset-x-6');
+    expect(regularCanvas.className).toContain('-bottom-14');
+    expect(regularCanvas.parentElement?.className).toContain('isolate');
+    expect(regularCanvas.parentElement?.className).toContain('z-10');
+    expect(
+      screen.getByRole('heading', { name: 'Sipra Mohanty' }),
+    ).toBeInTheDocument();
+    const regularSubtitle = screen.getByText(/Software Engineering Portfolio/);
+    expect(regularSubtitle.className).toContain('z-30');
+    unmount();
+
+    window.history.pushState({}, '', '/?preview=birthday');
+    renderHeroStage();
+    expect(screen.getByTestId('floral-hero-canvas')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Happy Birthday, Sipra Mohanty!' }),
+    ).toBeInTheDocument();
+    const birthdaySubtitle = screen.getByText(/01\/07 Edition — A year of quiet poise/);
+    expect(birthdaySubtitle.className).toContain('z-30');
+  });
 });

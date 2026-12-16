@@ -258,6 +258,8 @@ export function PracticeShowcase() {
               inset={56}
               loop={false}
               draggable
+              soundUrl={`${import.meta.env.BASE_URL}sounds/wheel-tick.wav`}
+              soundVolume={0.45}
               className="!overflow-visible"
               itemClassName="font-display uppercase tracking-[-0.02em]"
             />

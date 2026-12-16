@@ -67,6 +67,16 @@ interface WheelConfig {
   soundVolume: number;
 }
 
+function getAudioContextCtor(): typeof AudioContext | null {
+  if (typeof window === 'undefined') return null;
+  return (
+    window.AudioContext ||
+    (window as typeof window & { webkitAudioContext?: typeof AudioContext })
+      .webkitAudioContext ||
+    null
+  );
+}
+
 export function OptionWheel({
   items = DEFAULT_ITEMS,
   defaultSelected = 3,
@@ -120,8 +130,10 @@ export function OptionWheel({
   const wheelTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dragRef = useRef<{ y: number; start: number; id: number } | null>(null);
   const dragMovedRef = useRef(false);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const audioUrlRef = useRef('');
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const audioBufferRef = useRef<AudioBuffer | null>(null);
+  const audioLoadedUrlRef = useRef('');
+  const audioLoadingRef = useRef(false);
   const lastTickRef = useRef(0);
   const [selectedIndex, setSelectedIndex] = useState(initialIndex);
   const [isDragging, setIsDragging] = useState(false);
@@ -208,21 +220,69 @@ export function OptionWheel({
     rafRef.current = requestAnimationFrame(runFrame);
   }, [runFrame]);
 
+  const unlockAndLoadAudio = useCallback(() => {
+    const url = cfgRef.current.soundUrl;
+    if (!url) return;
+    const AudioCtx = getAudioContextCtor();
+    if (!AudioCtx) return;
+
+    if (!audioCtxRef.current) {
+      try {
+        audioCtxRef.current = new AudioCtx();
+      } catch {
+        return;
+      }
+    }
+
+    const ctx = audioCtxRef.current;
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+
+    if (audioLoadedUrlRef.current !== url && !audioLoadingRef.current) {
+      audioLoadingRef.current = true;
+      fetch(url)
+        .then((res) => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.arrayBuffer();
+        })
+        .then((buf) => ctx.decodeAudioData(buf))
+        .then((decoded) => {
+          if (audioCtxRef.current === ctx) {
+            audioBufferRef.current = decoded;
+            audioLoadedUrlRef.current = url;
+          }
+        })
+        .catch(() => {})
+        .finally(() => {
+          audioLoadingRef.current = false;
+        });
+    }
+  }, []);
+
   const playTick = useCallback(() => {
     const { soundUrl: url, soundVolume: volume } = cfgRef.current;
     if (!url) return;
+    const ctx = audioCtxRef.current;
+    const buffer = audioBufferRef.current;
+    if (!ctx || !buffer) return;
     const now = performance.now();
     if (now - lastTickRef.current < 70) return;
     lastTickRef.current = now;
-    if (!audioRef.current || audioUrlRef.current !== url) {
-      audioRef.current = new Audio(url);
-      audioRef.current.preload = 'auto';
-      audioUrlRef.current = url;
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
     }
-    const audio = audioRef.current;
-    audio.volume = Math.min(Math.max(volume, 0), 1);
-    audio.currentTime = 0;
-    audio.play()?.catch(() => {});
+    try {
+      const source = ctx.createBufferSource();
+      const gain = ctx.createGain();
+      gain.gain.value = Math.min(Math.max(volume, 0), 1);
+      source.buffer = buffer;
+      source.connect(gain);
+      gain.connect(ctx.destination);
+      source.start(0);
+    } catch {
+      // Ignore playback errors in restricted audio environments
+    }
   }, []);
 
   const applyTarget = useCallback(
@@ -261,6 +321,7 @@ export function OptionWheel({
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
       e.stopPropagation();
+      unlockAndLoadAudio();
       const cfg = cfgRef.current;
       const delta = e.deltaMode === 1 ? e.deltaY * 24 : e.deltaY;
       const step = Math.max(-1, Math.min(1, delta / cfg.rowH));
@@ -276,14 +337,18 @@ export function OptionWheel({
       el.removeEventListener('wheel', onWheel);
       if (wheelTimerRef.current) clearTimeout(wheelTimerRef.current);
     };
-  }, [applyTarget]);
+  }, [applyTarget, unlockAndLoadAudio]);
 
-  const handlePointerDown = useCallback((e: PointerEvent<HTMLDivElement>) => {
-    if (!cfgRef.current.draggable) return;
-    dragRef.current = { y: e.clientY, start: targetRef.current, id: e.pointerId };
-    dragMovedRef.current = false;
-    setIsDragging(true);
-  }, []);
+  const handlePointerDown = useCallback(
+    (e: PointerEvent<HTMLDivElement>) => {
+      if (!cfgRef.current.draggable) return;
+      unlockAndLoadAudio();
+      dragRef.current = { y: e.clientY, start: targetRef.current, id: e.pointerId };
+      dragMovedRef.current = false;
+      setIsDragging(true);
+    },
+    [unlockAndLoadAudio],
+  );
 
   const handlePointerMove = useCallback(
     (e: PointerEvent<HTMLDivElement>) => {
@@ -311,6 +376,7 @@ export function OptionWheel({
   const handleItemClick = useCallback(
     (index: number) => {
       if (dragMovedRef.current) return;
+      unlockAndLoadAudio();
       const cfg = cfgRef.current;
       const cur = targetRef.current;
       let d = index - (((cur % cfg.count) + cfg.count) % cfg.count);
@@ -320,7 +386,7 @@ export function OptionWheel({
       }
       applyTarget(cur + d, true);
     },
-    [applyTarget],
+    [applyTarget, unlockAndLoadAudio],
   );
 
   const handleKeyDown = useCallback(
@@ -330,9 +396,10 @@ export function OptionWheel({
       else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') delta = 1;
       if (delta == null) return;
       e.preventDefault();
+      unlockAndLoadAudio();
       applyTarget(Math.round(targetRef.current) + delta, true);
     },
-    [applyTarget],
+    [applyTarget, unlockAndLoadAudio],
   );
 
   useEffect(() => {
@@ -356,7 +423,11 @@ export function OptionWheel({
     () => () => {
       if (rafRef.current != null) cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
-      audioRef.current?.pause();
+      audioCtxRef.current?.close().catch(() => {});
+      audioCtxRef.current = null;
+      audioBufferRef.current = null;
+      audioLoadedUrlRef.current = '';
+      audioLoadingRef.current = false;
     },
     [],
   );

@@ -333,7 +333,7 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
     ];
     const currentMouse: [number, number] = [0.5, 0.5];
     const targetMouse: [number, number] = [0.5, 0.5];
-    let currentBlur = prefersReducedMotion ? 0.6 : targetBlurRef.current;
+    let currentBlur = prefersReducedMotion ? 0.6 : Math.max(0.28, targetBlurRef.current);
 
     const handleResize = () => {
       const width = Math.max(1, Math.floor(window.innerWidth * dpr));
@@ -432,7 +432,7 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
       }
 
       const blurLerp = 1 - Math.exp(-dt * 8.0);
-      currentBlur += (targetBlurRef.current - currentBlur) * blurLerp;
+      currentBlur += (Math.max(0.28, targetBlurRef.current) - currentBlur) * blurLerp;
 
       drawFrame(time * 0.001);
 
@@ -494,7 +494,6 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
         className="absolute inset-0 scale-105 will-change-[opacity]"
         style={{
           opacity: silkOpacity,
-          filter: 'blur(24px)',
           transform: 'translateZ(0)',
           ...(webglReady
             ? undefined
@@ -510,9 +509,8 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
         <div
           aria-hidden="true"
           data-testid="birthday-collage-backdrop"
-          className="pointer-events-none absolute inset-0 overflow-hidden opacity-[0.24]"
+          className="pointer-events-none absolute inset-0 overflow-hidden opacity-[0.14]"
           style={{
-            filter: 'blur(8px) saturate(1.25)',
             transform: 'translateZ(0)',
           }}
         >

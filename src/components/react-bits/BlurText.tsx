@@ -8,6 +8,7 @@ export interface BlurTextProps {
   as?: 'p' | 'span' | 'h2' | 'h3';
   className?: string;
   delay?: number;
+  immediate?: boolean;
 }
 
 const MOTION_TAGS = {
@@ -22,6 +23,7 @@ export function BlurText({
   as = 'p',
   className,
   delay = 0.1,
+  immediate = false,
 }: BlurTextProps) {
   const { prefersReducedMotion } = useTheme();
 
@@ -35,8 +37,12 @@ export function BlurText({
   return (
     <MotionTag
       initial={{ opacity: 0, filter: 'blur(8px)', y: 6 }}
-      whileInView={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
+      {...(immediate
+        ? { animate: { opacity: 1, filter: 'blur(0px)', y: 0 } }
+        : {
+            whileInView: { opacity: 1, filter: 'blur(0px)', y: 0 },
+            viewport: { once: true, amount: 0.2 },
+          })}
       transition={{ duration: 0.7, delay, ease: EDITORIAL_EASE }}
       className={className}
     >

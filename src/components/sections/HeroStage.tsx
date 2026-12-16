@@ -11,11 +11,10 @@ import { BIRTHDAY_DATA } from '../../data/birthday';
 import { PROFILE } from '../../data/profile';
 import { fireEditorialConfetti } from '../../services/editorialConfetti';
 import { BlurText } from '../react-bits/BlurText';
-import { Crosshair } from '../react-bits/Crosshair';
+import { FloralHeroText } from '../birthday/FloralHeroText';
 import GlassSurface from '../react-bits/GlassSurface';
 import GooeyNav from '../react-bits/GooeyNav';
 import { Magnet } from '../react-bits/Magnet';
-import { SplitText } from '../react-bits/SplitText';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -117,7 +116,7 @@ export function HeroStage({
   };
 
   const headline = isBirthdayMode
-    ? `Happy Birthday, ${PROFILE.name}!`
+    ? `Happy Birthday,\n${PROFILE.name}!`
     : PROFILE.name;
 
   const subtitle = isBirthdayMode
@@ -181,6 +180,7 @@ export function HeroStage({
               key={`${activeLook.id}-glow`}
               src={activeLook.imageUrl}
               alt=""
+              decoding="async"
               initial={{ opacity: 0 }}
               animate={{ opacity: introColorized ? 0.52 : 0.24 }}
               exit={{ opacity: 0 }}
@@ -204,7 +204,7 @@ export function HeroStage({
         onPointerMove={handleFramePointerMove}
         onPointerEnter={handleFramePointerEnter}
         onPointerLeave={handleFramePointerLeave}
-        className="group/hud relative z-10 flex-1 min-h-[calc(100dvh-2rem)] md:min-h-[calc(100dvh-3rem)] rounded-[18px] border border-white/[0.12] flex flex-col justify-between overflow-hidden transition-colors duration-500 hover:border-white/[0.2]"
+        className="group/hud relative z-10 flex-1 min-h-[calc(100dvh-2rem)] md:min-h-[calc(100dvh-3rem)] rounded-[18px] border border-white/[0.12] flex flex-col justify-between overflow-visible transition-colors duration-500 hover:border-white/[0.2]"
       >
         {/* Cursor-reactive glass specular edge sheen */}
         {!introActive && !prefersReducedMotion && (
@@ -220,12 +220,6 @@ export function HeroStage({
               WebkitMaskComposite: 'xor',
               maskComposite: 'exclude',
             }}
-          />
-        )}
-        {!introActive && (
-          <Crosshair
-            containerRef={frameRef}
-            color={`${activeLook.palette.accentPrimary}22`}
           />
         )}
         {/* Curved architectural corner highlights */}
@@ -261,7 +255,7 @@ export function HeroStage({
         {/* Portrait Canvas: mobile 62dvh portrait-first, desktop full-bleed backdrop */}
         <div
           ref={portraitContainerRef}
-          className="relative h-[62dvh] md:absolute md:inset-0 md:h-auto overflow-hidden"
+          className="relative h-[62dvh] md:absolute md:inset-0 md:h-auto rounded-[18px] overflow-hidden"
         >
           <AnimatePresence mode="sync">
             {hasImageError ? (
@@ -358,40 +352,44 @@ export function HeroStage({
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             {/* Headline & Subtitle */}
             <div
-              className={`max-w-4xl ${isBirthdayMode ? 'cursor-pointer' : ''}`}
+              className={`min-w-0 flex-1 ${
+                isBirthdayMode ? 'max-w-5xl cursor-pointer' : 'max-w-4xl'
+              }`}
               data-cursor={isBirthdayMode ? 'CELEBRATE' : undefined}
-              onClick={
-                isBirthdayMode
-                  ? () =>
-                      fireEditorialConfetti(
-                        activeLook.palette,
-                        prefersReducedMotion,
-                        'entry',
-                      )
-                  : undefined
-              }
             >
-              <SplitText
+              <FloralHeroText
                 key={isBirthdayMode ? 'birthday-head' : 'regular-head'}
-                as="h1"
                 text={headline}
-                scrollTrigger={false}
-                className={`font-display font-black uppercase leading-[0.86] tracking-[-0.02em] text-[#ffffff] ${
+                activeLook={activeLook}
+                introActive={introActive}
+                prefersReducedMotion={prefersReducedMotion}
+                className={`font-display font-black uppercase tracking-[-0.02em] ${
                   isBirthdayMode
-                    ? 'text-[clamp(44px,8.5vw,122px)]'
-                    : 'text-[clamp(56px,11vw,156px)]'
+                    ? 'leading-[0.96] text-[clamp(40px,8.6vw,132px)]'
+                    : 'leading-[0.86] text-[clamp(44px,9.5vw,136px)]'
                 }`}
+                onCelebrateClick={
+                  isBirthdayMode
+                    ? () =>
+                        fireEditorialConfetti(
+                          activeLook.palette,
+                          prefersReducedMotion,
+                          'entry',
+                        )
+                    : undefined
+                }
               />
               <BlurText
                 key={isBirthdayMode ? 'birthday-sub' : 'regular-sub'}
                 as="p"
                 text={subtitle}
-                className="mt-4 font-serif text-[16px] leading-[1.88] text-[#c6c6c6]"
+                immediate={!introActive}
+                className="relative z-30 mt-5 md:mt-6 font-serif text-[16px] leading-[1.88] text-[#c6c6c6] [text-shadow:0_2px_10px_rgba(0,0,0,0.65)]"
               />
             </div>
 
             {/* Right Metadata & 500px Pill Look Switcher */}
-            <div className="flex flex-col items-start md:items-end gap-3">
+            <div className="relative z-30 flex flex-col items-start md:items-end gap-3">
               <div className="hidden md:flex items-center gap-3 font-label text-[11px] font-normal uppercase tracking-[0.18em] text-[#c6c6c6]">
                 <span>{PROFILE.role}</span>
                 <span aria-hidden="true">·</span>
@@ -427,11 +425,11 @@ export function HeroStage({
                     frame={false}
                     activeIndex={activeLookIndex}
                     onChange={(idx) => selectLook(idx)}
-                    particleCount={15}
-                    spread={56}
+                    particleCount={18}
+                    spread={64}
                     animationTime={520}
-                    gooeyness={0.55}
-                    wobble={0.5}
+                    gooeyness={0.78}
+                    wobble={0.72}
                     className="[&_.gooey-nav__list]:flex-nowrap"
                     itemClassName="min-h-[44px] min-w-[44px] justify-center !px-2.5 !py-0 font-label text-[12px] font-bold uppercase tracking-[0.16em]"
                     items={looks.map((look) => ({
@@ -529,7 +527,7 @@ export function HeroStage({
           </div>
 
           {/* Scroll Cue */}
-          <div className="flex items-center justify-between pt-2 border-t border-[#4d4d4d]">
+          <div className="relative z-30 flex items-center justify-between pt-2 border-t border-[#4d4d4d]">
             <Magnet maxPull={10}>
               <a
                 href={isBirthdayMode ? '#lookbook' : '#about'}
