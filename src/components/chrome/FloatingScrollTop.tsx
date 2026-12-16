@@ -107,7 +107,7 @@ export function FloatingScrollTop({ onScrollTop }: FloatingScrollTopProps) {
               ? { duration: 0 }
               : { type: 'spring', stiffness: 420, damping: 24 }
           }
-          className="fixed bottom-24 left-10 md:bottom-28 md:left-16 z-40"
+          className="fixed bottom-[calc(env(safe-area-inset-bottom)+6rem)] left-3 z-40 sm:left-6 md:bottom-[calc(env(safe-area-inset-bottom)+7rem)] md:left-16"
         >
           <motion.div
             animate={
