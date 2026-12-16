@@ -409,13 +409,13 @@ export function FloralHeroText({
       <h1
         ref={headingRef}
         aria-label={text.replace(/\n/g, ' ')}
-        className={`relative ${isLargeText ? 'z-0' : 'z-10'} ${className} text-[#ffffff] [text-shadow:0_2px_12px_rgba(0,0,0,0.45)]`}
+        className={`relative w-full min-w-0 max-w-full ${isLargeText ? 'z-0' : 'z-10'} ${className} text-[#ffffff] [text-shadow:0_2px_12px_rgba(0,0,0,0.45)]`}
       >
         <span aria-hidden="true">
           {(() => {
             let flatIdx = 0;
             return text.split('\n').map((line, lineIdx) => (
-              <span key={lineIdx} className="block whitespace-nowrap">
+              <span key={lineIdx} className="block whitespace-normal sm:whitespace-nowrap">
                 {line.split('').map((ch) => {
                   const charIdx = flatIdx++;
                   return (
