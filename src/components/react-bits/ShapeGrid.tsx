@@ -855,7 +855,6 @@ export function ShapeGrid({
         ? Math.min(0.05, (now - state.last) / 1000)
         : 1 / 60;
       state.last = now;
-      resize();
       if (!state.started) {
         state.started = true;
         state.startedAt = state.time;
@@ -952,15 +951,19 @@ export function ShapeGrid({
       wake();
     };
 
+    const handleResize = () => {
+      resize();
+      draw();
+      wake();
+    };
     const resizeObserver =
       typeof ResizeObserver !== 'undefined'
-        ? new ResizeObserver(() => {
-            resize();
-            draw();
-            wake();
-          })
+        ? new ResizeObserver(handleResize)
         : null;
     resizeObserver?.observe(container);
+    if (!resizeObserver) {
+      window.addEventListener('resize', handleResize, { passive: true });
+    }
 
     const visibility =
       typeof IntersectionObserver !== 'undefined'
@@ -991,6 +994,9 @@ export function ShapeGrid({
       state.alive = false;
       cancelAnimationFrame(state.raf);
       resizeObserver?.disconnect();
+      if (!resizeObserver) {
+        window.removeEventListener('resize', handleResize);
+      }
       visibility?.disconnect();
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerdown', onDown);
