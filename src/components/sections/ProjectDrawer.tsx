@@ -142,9 +142,9 @@ export function ProjectDrawer({
             animate={prefersReducedMotion ? { opacity: 1 } : { x: 0 }}
             exit={prefersReducedMotion ? { opacity: 0 } : { x: '100%' }}
             transition={{ duration: transitionDuration, ease: DRAWER_EASE }}
-            className="relative z-10 flex h-full w-full flex-col border-l border-[#4d4d4d] bg-black/90 text-[#ffffff] backdrop-blur-xl focus:outline-none md:w-[65vw] md:max-w-4xl"
+            className="relative z-10 flex h-[100dvh] w-full flex-col border-l border-[#4d4d4d] bg-black/90 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-[#ffffff] backdrop-blur-xl focus:outline-none md:w-[65vw] md:max-w-4xl"
           >
-            <header className="flex items-center justify-between gap-4 border-b border-[#4d4d4d] px-6 py-5 md:px-10">
+            <header className="flex items-center justify-between gap-4 border-b border-[#4d4d4d] px-4 py-4 sm:px-6 md:px-10 md:py-5">
               <div className="flex items-center gap-3 font-label text-[11px] font-normal uppercase tracking-[0.18em] text-[#c6c6c6]">
                 <span>{project.index}</span>
                 <span aria-hidden="true">/</span>
@@ -164,7 +164,7 @@ export function ProjectDrawer({
 
             <div
               data-lenis-prevent=""
-              className="flex-1 space-y-8 overflow-y-auto overscroll-contain px-6 py-8 md:px-10 md:py-10"
+              className="min-h-0 flex-1 space-y-8 overflow-y-auto overscroll-contain px-4 py-6 sm:px-6 md:px-10 md:py-10"
             >
               <div>
                 <h2
@@ -276,7 +276,7 @@ export function ProjectDrawer({
                         className="h-auto w-full object-cover"
                       />
                       {plate.caption ? (
-                        <figcaption className="border-t border-[#4d4d4d] px-[28px] py-3 font-serif text-[14px] leading-[1.7] text-[#c6c6c6]">
+                        <figcaption className="border-t border-[#4d4d4d] px-4 py-3 font-serif text-[14px] leading-[1.7] text-[#c6c6c6] sm:px-6">
                           {plate.caption}
                         </figcaption>
                       ) : null}
