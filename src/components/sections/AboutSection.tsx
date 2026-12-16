@@ -111,7 +111,7 @@ export function AboutSection() {
 
       <SpotlightCard
         spotlightColor={spotlightTint}
-        className="w-full rounded-[12px] border border-[#4d4d4d] bg-[#09090c]/88 p-6 md:p-8 lg:p-10"
+        className="w-full rounded-[12px] border border-[#4d4d4d] bg-[#09090c]/88 p-4 sm:p-6 md:p-8 lg:p-10"
       >
             <ScrollReveal
               as="p"
