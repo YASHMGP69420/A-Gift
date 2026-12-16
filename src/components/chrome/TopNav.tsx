@@ -147,7 +147,7 @@ export function TopNav({
                 } else {
                   window.scrollTo({
                     top: 0,
-                    behavior: prefersReducedMotion ? 'auto' : 'rawProgress',
+                    behavior: prefersReducedMotion ? 'auto' : 'smooth',
                   });
                 }
               }}
@@ -178,7 +178,7 @@ export function TopNav({
                 lenis.scrollTo(item.href, { duration: 1.15 });
               } else {
                 document.querySelector(item.href)?.scrollIntoView({
-                  behavior: prefersReducedMotion ? 'auto' : 'rawProgress',
+                  behavior: prefersReducedMotion ? 'auto' : 'smooth',
                 });
               }
             },
