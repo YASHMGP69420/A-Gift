@@ -521,7 +521,7 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
               return (
                 <div key={row.id} className="relative h-1/3 w-full overflow-hidden">
                   <motion.div
-                    initial={false}
+                    initial={{ x: prefersReducedMotion ? '0%' : fromX }}
                     animate={
                       prefersReducedMotion
                         ? { x: '0%' }
