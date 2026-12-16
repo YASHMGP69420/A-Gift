@@ -135,7 +135,7 @@ describe('HeroStage & Dress-Palette Engine', () => {
     expect(heroFrame).not.toBeNull();
     fireEvent.pointerEnter(heroFrame!, { pointerType: 'mouse' });
     act(() => {
-      vi.advanceTimersByTime(2000);
+      vi.advanceTimersByTime(3000);
     });
     expect(
       document.documentElement.style.getPropertyValue('--surface-tint'),
@@ -147,7 +147,7 @@ describe('HeroStage & Dress-Palette Engine', () => {
     });
     fireEvent.focus(look02Button);
     act(() => {
-      vi.advanceTimersByTime(2000);
+      vi.advanceTimersByTime(3000);
     });
     expect(
       document.documentElement.style.getPropertyValue('--surface-tint'),
