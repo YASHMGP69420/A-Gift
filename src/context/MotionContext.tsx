@@ -151,7 +151,7 @@ export function MotionProvider({ children }: MotionProviderProps) {
           root
           options={{
             autoRaf: false,
-            lerp: 0.12,
+            lerp: 0.085,
             wheelMultiplier: 1,
             smoothWheel: true,
           }}
