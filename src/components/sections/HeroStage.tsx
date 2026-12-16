@@ -197,14 +197,26 @@ export function HeroStage({
             />
           </AnimatePresence>
         )}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 transition-all duration-1000"
+          style={{
+            background: `radial-gradient(ellipse 84% 78% at 50% 48%, ${activeLook.palette.accentPrimary}2E 0%, ${activeLook.palette.accentSecondary}14 48%, transparent 80%)`,
+          }}
+        />
       </div>
 
       <div
         ref={frameRef}
+        style={{
+          boxShadow: introActive
+            ? 'none'
+            : `0 0 72px -18px ${activeLook.palette.accentPrimary}38`,
+        }}
         onPointerMove={handleFramePointerMove}
         onPointerEnter={handleFramePointerEnter}
         onPointerLeave={handleFramePointerLeave}
-        className="group/hud relative z-10 flex-1 min-h-[calc(100dvh-2rem)] md:min-h-[calc(100dvh-3rem)] rounded-[18px] border border-white/[0.12] flex flex-col justify-between overflow-visible transition-colors duration-500 hover:border-white/[0.2]"
+        className="group/hud relative z-10 flex-1 min-h-[calc(100dvh-2rem)] md:min-h-[calc(100dvh-3rem)] rounded-[18px] border border-white/[0.12] flex flex-col justify-between overflow-visible transition-[box-shadow,border-color] duration-700 hover:border-white/[0.2]"
       >
         {/* Cursor-reactive glass specular edge sheen */}
         {!introActive && !prefersReducedMotion && (
