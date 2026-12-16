@@ -198,6 +198,33 @@
   }
 }
 
+/* The photo collage loops independently of the WebGL silk shader and React animation runtime. */
+.birthday-collage-track {
+  animation-duration: var(--collage-duration, 44s);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+  backface-visibility: hidden;
+}
+
+.birthday-collage-track--left {
+  animation-name: birthday-collage-drift-left;
+}
+
+.birthday-collage-track--right {
+  animation-name: birthday-collage-drift-right;
+}
+
+@keyframes birthday-collage-drift-left {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes birthday-collage-drift-right {
+  from { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
 /* Short landscape phones should retain a visible portrait without forcing an oversized hero. */
 @media (max-height: 520px) and (orientation: landscape) and (max-width: 900px) {
   .hero-stage-frame {
@@ -223,7 +250,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-shiny-sweep {
+  .animate-shiny-sweep,
+  .birthday-collage-track {
     animation: none;
+    transform: none;
   }
 }
