@@ -1,8 +1,15 @@
-import { motion, useScroll } from 'motion/react';
+import { motion, useScroll, useSpring } from 'motion/react';
+import { useTheme } from '../../context/ThemeContext';
 
 export function ScrollProgressHairline() {
+  const { prefersReducedMotion } = useTheme();
   const { scrollYProgress } = useScroll();
-  const scaleX = scrollYProgress;
+  const scaleX = useSpring(
+    scrollYProgress,
+    prefersReducedMotion
+      ? { stiffness: 1000, damping: 100 }
+      : { stiffness: 220, damping: 30, mass: 0.35 },
+  );
 
   return (
     <div
