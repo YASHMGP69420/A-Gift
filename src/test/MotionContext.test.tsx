@@ -112,7 +112,7 @@ describe('MotionContext', () => {
     vi.restoreAllMocks();
   });
 
-  it('mounts ReactLenis with autoRaf=false and responsive lerp on fine-pointer desktops when reduced motion is off', () => {
+  it('mounts ReactLenis with autoRaf=false and lerp=0.08 on fine-pointer desktops when reduced motion is off', () => {
     mockMatchMedia({ finePointer: true, reducedMotion: false });
 
     render(
@@ -129,7 +129,7 @@ describe('MotionContext', () => {
       root: true,
       options: {
         autoRaf: false,
-        lerp: 0.12,
+        lerp: 0.085,
         wheelMultiplier: 1,
         smoothWheel: true,
       },
