@@ -60,7 +60,7 @@ export function getSelectionForeground(
 export function ThemeProvider({
   children,
   looks = HERO_LOOKS,
-  intervalMs = 2000,
+  intervalMs = 3000,
 }: ThemeProviderProps) {
   const [activeLookIndex, setActiveLookIndex] = useState(0);
   const [isManuallyPaused, setIsManuallyPaused] = useState(false);
@@ -152,7 +152,7 @@ export function ThemeProvider({
     };
   }, []);
 
-  // StrictMode-safe 2000ms auto-advance timer; resets on activeLookIndex change
+  // StrictMode-safe 3000ms auto-advance timer; resets on activeLookIndex change
   useEffect(() => {
     if (!isAutoAdvanceActive) {
       return;
