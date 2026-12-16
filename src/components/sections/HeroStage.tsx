@@ -49,11 +49,16 @@ export function HeroStage({
   const portraitContainerRef = useRef<HTMLDivElement | null>(null);
   const [isFrameHovered, setIsFrameHovered] = useState(false);
 
-  // Keep the photo timer and its progress indicator paused for the same reasons.
+  // Pause auto-advance only while the intro is active.
+  // Pointer hover is visual-only; scroll movement can place the hero beneath a
+  // stationary cursor and must never leave the photo rotation stuck.
   useEffect(() => {
-    setHoverPaused(introActive || isFrameHovered);
-    return () => setHoverPaused(false);
-  }, [introActive, isFrameHovered, setHoverPaused]);
+    if (introActive) {
+      setHoverPaused(true);
+      return () => setHoverPaused(false);
+    }
+    return undefined;
+  }, [introActive, setHoverPaused]);
 
   const handleFramePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     if (prefersReducedMotion || event.pointerType !== 'mouse') return;
