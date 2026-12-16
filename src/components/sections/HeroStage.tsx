@@ -36,18 +36,11 @@ export function HeroStage({
     activeLook,
     activeLookIndex,
     isManuallyPaused,
+    isAutoAdvanceActive,
     selectLook,
     togglePause,
     setHoverPaused,
   } = useTheme();
-
-  useEffect(() => {
-    if (introActive) {
-      setHoverPaused(true);
-      return () => setHoverPaused(false);
-    }
-    return undefined;
-  }, [introActive, setHoverPaused]);
 
   const prefersReducedMotion = Boolean(useReducedMotion());
   const [failedLookIds, setFailedLookIds] = useState<Record<string, boolean>>({});
@@ -55,6 +48,12 @@ export function HeroStage({
   const frameRef = useRef<HTMLDivElement | null>(null);
   const portraitContainerRef = useRef<HTMLDivElement | null>(null);
   const [isFrameHovered, setIsFrameHovered] = useState(false);
+
+  // Keep the photo timer and its progress indicator paused for the same reasons.
+  useEffect(() => {
+    setHoverPaused(introActive || isFrameHovered);
+    return () => setHoverPaused(false);
+  }, [introActive, isFrameHovered, setHoverPaused]);
 
   const handleFramePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     if (prefersReducedMotion || event.pointerType !== 'mouse') return;
@@ -457,33 +456,25 @@ export function HeroStage({
                   />
 
                   <div className="hidden sm:flex flex-col items-center px-2">
-                    <span className="w-[138px] truncate text-center font-label text-[11px] font-normal uppercase tracking-[0.18em] text-[#c6c6c6]">
+                    <div className="w-[138px] truncate text-center font-label text-[11px] font-normal uppercase tracking-[0.18em] text-[#c6c6c6]">
                       {activeLook.title}
-                    </span>
-                    <span
+                    </div>
+                    <div
                       aria-hidden="true"
-                      className="mt-1 h-[1.5px] w-full overflow-hidden rounded-full bg-white/10"
+                      className="mt-1 block h-[1.5px] w-[138px] overflow-hidden rounded-full bg-white/10"
                     >
-                      <motion.span
-                        key={`${activeLook.id}-${isManuallyPaused || introActive || isFrameHovered ? 'paused' : 'live'}`}
+                      <motion.div
+                        key={`${activeLook.id}-${isAutoAdvanceActive ? 'live' : 'paused'}`}
                         initial={{ scaleX: 0 }}
-                        animate={{
-                          scaleX:
-                            isManuallyPaused || introActive || isFrameHovered || prefersReducedMotion
-                              ? 0.25
-                              : 1,
-                        }}
+                        animate={{ scaleX: isAutoAdvanceActive ? 1 : 0.25 }}
                         transition={{
-                          duration:
-                            isManuallyPaused || introActive || isFrameHovered || prefersReducedMotion
-                              ? 0.25
-                              : 3,
+                          duration: isAutoAdvanceActive ? 3 : 0.2,
                           ease: 'linear',
                         }}
                         style={{ transformOrigin: 'left' }}
-                        className="block h-full w-full bg-accent-soft"
+                        className="h-full w-full bg-accent-soft"
                       />
-                    </span>
+                    </div>
                   </div>
 
                   <Magnet maxPull={8}>
