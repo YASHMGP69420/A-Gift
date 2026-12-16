@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTheme } from '../../context/ThemeContext';
 
 const BIRTHDAY_COLLAGE_ROWS: ReadonlyArray<{
@@ -525,18 +525,16 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
         >
           <div className="flex h-full w-full -rotate-6 scale-125 flex-col justify-center gap-4">
             {BIRTHDAY_COLLAGE_ROWS.map((row) => {
-              const fromX = row.direction === 'left' ? '0%' : '-50%';
-              const toX = row.direction === 'left' ? '-50%' : '0%';
               return (
                 <div key={row.id} className="relative h-1/3 w-full overflow-hidden">
                   <div
                     data-testid="birthday-collage-track"
                     data-direction={row.direction}
-                    className={`birthday-collage-track flex h-full w-max gap-4 will-change-transform ${row.direction === 'right' ? 'birthday-collage-track--right' : 'birthday-collage-track--left'}`}
-                    style={{ '--collage-duration': `${row.duration}s` } as React.CSSProperties}
+                    className={`birthday-collage-track flex h-full w-max gap-0 will-change-transform ${row.direction === 'right' ? 'birthday-collage-track--right' : 'birthday-collage-track--left'}`}
+                    style={{ '--collage-duration': `${row.duration}s` } as CSSProperties}
                   >
                     {[0, 1].map((dup) => (
-                      <div key={dup} className="flex h-full shrink-0 gap-4">
+                      <div key={dup} className="flex h-full shrink-0 gap-4 pr-4">
                         {row.photos.map((src) => (
                           <div
                             key={`${row.id}-${dup}-${src}`}
