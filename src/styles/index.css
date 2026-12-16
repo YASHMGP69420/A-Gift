@@ -183,9 +183,14 @@
   height: clamp(18rem, 62svh, 38rem);
 }
 
+.lookbook-gallery-section {
+  min-height: 100svh;
+  min-height: 100dvh;
+}
+
 .lookbook-carousel-stage {
-  height: clamp(26rem, 72svh, 52rem);
-  min-height: 26rem;
+  height: clamp(28rem, calc(100svh - 15rem), 60rem);
+  min-height: 28rem;
 }
 
 @media (min-width: 768px) {
