@@ -477,7 +477,7 @@ export function HeroStage({
                           duration:
                             isManuallyPaused || introActive || isFrameHovered || prefersReducedMotion
                               ? 0.25
-                              : 2,
+                              : 3,
                           ease: 'linear',
                         }}
                         style={{ transformOrigin: 'left' }}
