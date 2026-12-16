@@ -119,7 +119,7 @@ export function AboutSection() {
               className="font-sans text-lg leading-[1.75] text-[#f5f3ef] md:text-2xl md:leading-[1.6]"
             />
 
-            <div className="mt-8 grid grid-cols-3 gap-4 border-t border-[#4d4d4d] pt-6">
+            <div className="mt-8 grid grid-cols-1 min-[420px]:grid-cols-3 gap-4 border-t border-[#4d4d4d] pt-6">
               <div>
                 <CountUp
                   to={4}
