@@ -182,7 +182,7 @@ export function HeroStage({
               alt=""
               decoding="async"
               initial={{ opacity: 0 }}
-              animate={{ opacity: introColorized ? 0.52 : 0.24 }}
+              animate={{ opacity: introColorized ? 0.8 : 0.24 }}
               exit={{ opacity: 0 }}
               transition={{
                 duration: prefersReducedMotion ? 0 : 0.8,
@@ -197,10 +197,22 @@ export function HeroStage({
             />
           </AnimatePresence>
         )}
+        {/* Soft tint in the active look's accent colours */}
+        <div
+          className="absolute inset-0 transition-all duration-1000"
+          style={{
+            background: `radial-gradient(ellipse 84% 78% at 50% 48%, ${activeLook.palette.accentPrimary}55 0%, ${activeLook.palette.accentSecondary}33 48%, transparent 90%)`,
+          }}
+        />
       </div>
 
       <div
         ref={frameRef}
+        style={{
+          boxShadow: introActive
+            ? 'none'
+            : `0 0 72px -8px ${activeLook.palette.accentPrimary}88`,
+        }}
         onPointerMove={handleFramePointerMove}
         onPointerEnter={handleFramePointerEnter}
         onPointerLeave={handleFramePointerLeave}
