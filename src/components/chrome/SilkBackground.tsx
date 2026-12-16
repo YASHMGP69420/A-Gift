@@ -166,6 +166,7 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
   const silkLayerRef = useRef<HTMLDivElement | null>(null);
   const dotLayerRef = useRef<HTMLDivElement | null>(null);
   const scrimLayerRef = useRef<HTMLDivElement | null>(null);
+  const collageLayerRef = useRef<HTMLDivElement | null>(null);
   const { activeLook, accentOverride, prefersReducedMotion } = useTheme();
   const [webglReady, setWebglReady] = useState(true);
   const targetBlurRef = useRef(0);
@@ -178,6 +179,13 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
     const threshold = Math.max(window.innerHeight * 0.65, 320);
     const factor = Math.min(Math.max(window.scrollY / threshold, 0), 1);
     targetBlurRef.current = factor;
+    if (collageLayerRef.current) {
+      const heroExitProgress = Math.min(
+        Math.max(window.scrollY / Math.max(window.innerHeight * 0.95, 1), 0),
+        1,
+      );
+      collageLayerRef.current.style.opacity = (heroExitProgress * 0.14).toFixed(3);
+    }
     if (Math.abs(factor - lastFactorRef.current) < 0.001) {
       return;
     }
@@ -509,7 +517,8 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
         <div
           aria-hidden="true"
           data-testid="birthday-collage-backdrop"
-          className="pointer-events-none absolute inset-0 overflow-hidden opacity-[0.14]"
+          ref={collageLayerRef}
+          className="pointer-events-none absolute inset-0 overflow-hidden opacity-0"
           style={{
             transform: 'translateZ(0)',
           }}
