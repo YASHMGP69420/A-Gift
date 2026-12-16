@@ -509,7 +509,7 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
         <div
           aria-hidden="true"
           data-testid="birthday-collage-backdrop"
-          className="pointer-events-none absolute inset-0 overflow-hidden opacity-[0.24]"
+          className="pointer-events-none absolute inset-0 overflow-hidden opacity-[0.14]"
           style={{
             transform: 'translateZ(0)',
           }}
@@ -550,7 +550,7 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
                               alt=""
                               loading="lazy"
                               decoding="async"
-                              className="h-full w-full scale-110 object-cover object-[50%_25%] blur-[8px] saturate-125"
+                              className="h-full w-full object-cover object-[50%_25%]"
                             />
                           </div>
                         ))}
@@ -561,6 +561,8 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
               );
             })}
           </div>
+          {/* Single soft-focus layer over the whole collage */}
+          <div className="absolute inset-0 backdrop-blur-[8px]" />
         </div>
       )}
       <div
