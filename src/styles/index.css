@@ -183,13 +183,6 @@
   height: clamp(18rem, 62svh, 38rem);
 }
 
-/* Recenter the portrait crop on narrow screens; desktop keeps each look's art-directed focal point. */
-@media (max-width: 767px) {
-  .hero-portrait-image {
-    object-position: center center !important;
-  }
-}
-
 .lookbook-carousel-stage {
   height: clamp(26rem, 72svh, 52rem);
   min-height: 26rem;
