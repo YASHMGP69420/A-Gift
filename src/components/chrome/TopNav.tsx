@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
 import { Sparkles } from 'lucide-react';
 import { useMode } from '../../context/ModeContext';
@@ -32,6 +32,15 @@ export function TopNav({
   const prefersReducedMotion = Boolean(useReducedMotion());
   const [showSideChrome, setShowSideChrome] = useState(false);
   const [activeNavIndex, setActiveNavIndex] = useState(0);
+  const [viewportWidth, setViewportWidth] = useState(() =>
+    typeof window === 'undefined' ? 1280 : window.innerWidth,
+  );
+
+  useEffect(() => {
+    const syncViewportWidth = () => setViewportWidth(window.innerWidth);
+    window.addEventListener('resize', syncViewportWidth, { passive: true });
+    return () => window.removeEventListener('resize', syncViewportWidth);
+  }, []);
 
   const { scrollY } = useScroll();
   const rawProgress = useTransform(scrollY, [0, 140], [0, 1], { clamp: true });
@@ -47,8 +56,8 @@ export function TopNav({
     setShowSideChrome((prev) => (prev === shouldShow ? prev : shouldShow));
   });
 
-  const isMobileViewport =
-    typeof window !== 'undefined' && window.innerWidth < 768;
+  const isMobileViewport = viewportWidth < 768;
+  const isNarrowViewport = viewportWidth < 380;
   const baseWidth = isBirthdayMode
     ? isMobileViewport
       ? 356
@@ -56,7 +65,7 @@ export function TopNav({
     : isMobileViewport
       ? 286
       : 344;
-  const clampedBase = `min(calc(100vw - 24px), ${baseWidth}px)`;
+  const clampedBase = `min(calc(100vw - 16px), ${baseWidth}px)`;
   const pillInset = isMobileViewport ? 12 : 28;
   const translateY = useTransform(smooth, [0, 1], [pillInset, 0]);
   const translateX = useTransform(smooth, [0, 1], [-pillInset, 0]);
@@ -76,20 +85,40 @@ export function TopNav({
     [0, 1],
     ['rgba(255, 255, 255, 0.16)', 'rgba(255, 255, 255, 0.08)'],
   );
-  const leftSlotWidth = useTransform(smooth, [0, 1], [0, isMobileViewport ? 48 : 120]);
+  const leftSlotWidth = useTransform(
+    smooth,
+    [0, 1],
+    [0, isNarrowViewport ? 0 : isMobileViewport ? 44 : 120],
+  );
   const leftSlotOpacity = useTransform(smooth, [0.25, 0.85], [0, 1]);
   const rightSlotWidth = useTransform(
     smooth,
     [0, 1],
     [
-      isBirthdayMode ? (isMobileViewport ? 98 : 128) : 0,
-      isBirthdayMode ? (isMobileViewport ? 104 : 140) : isMobileViewport ? 48 : 140,
+      isBirthdayMode
+        ? isNarrowViewport
+          ? 0
+          : isMobileViewport
+            ? 86
+            : 128
+        : 0,
+      isBirthdayMode
+        ? isNarrowViewport
+          ? 0
+          : isMobileViewport
+            ? 94
+            : 140
+        : isNarrowViewport
+          ? 0
+          : isMobileViewport
+            ? 44
+            : 140,
     ],
   );
 
   return (
     <div
-      className={`fixed top-0 inset-x-0 z-30 pointer-events-none flex justify-end transition-opacity duration-700 ease-out ${
+      className={`fixed top-0 inset-x-0 z-30 pointer-events-none flex justify-end pt-[env(safe-area-inset-top)] transition-opacity duration-700 ease-out ${
         introActive ? 'opacity-0' : 'opacity-100'
       }`}
     >
@@ -107,7 +136,7 @@ export function TopNav({
           borderColor,
           contain: 'layout style',
         }}
-        className="pointer-events-auto relative flex items-center justify-between border px-3.5 backdrop-blur-md overflow-visible will-change-[transform,width,height,border-radius] md:px-6"
+        className="pointer-events-auto relative flex items-center justify-between border px-2.5 backdrop-blur-md overflow-visible will-change-[transform,width,height,border-radius] max-[380px]:px-1.5 md:px-6"
       >
         <motion.div
           style={{ width: leftSlotWidth, opacity: leftSlotOpacity }}
@@ -146,6 +175,7 @@ export function TopNav({
           spread={52}
           animationTime={540}
           className="font-label text-[11px] md:text-xs font-normal md:font-medium uppercase tracking-[0.14em] [&_.gooey-nav__list]:flex-nowrap"
+          itemClassName="max-[380px]:!px-1.5"
           itemClassName="!px-2.5 !py-1 md:!px-3.5"
           items={navLinks.map((item) => ({
             label: item.label,
