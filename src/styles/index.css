@@ -73,17 +73,25 @@
 @layer base {
   html,
   body {
+    width: 100%;
+    min-height: 100%;
     background-color: var(--color-void-black);
     color: var(--color-ghost-white);
     font-family: var(--font-sans);
     font-size: 16px;
     line-height: 1.6;
     overflow-anchor: none;
+    overflow-x: clip;
     overscroll-behavior-y: none;
     scrollbar-width: none;
     -ms-overflow-style: none;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  #root {
+    min-height: 100%;
+    overflow-x: clip;
   }
 
   html::-webkit-scrollbar,
@@ -163,6 +171,55 @@
 
 .animate-shiny-sweep {
   animation: shiny-sweep 4.5s linear infinite;
+}
+
+/* Shared viewport-aware sizing for the cinematic hero and editorial carousel. */
+.hero-stage-frame {
+  min-height: calc(100svh - 1.5rem);
+  min-height: calc(100dvh - 1.5rem);
+}
+
+.hero-portrait-frame {
+  height: clamp(18rem, 62svh, 38rem);
+}
+
+.lookbook-carousel-stage {
+  height: clamp(26rem, 72svh, 52rem);
+  min-height: 26rem;
+}
+
+@media (min-width: 768px) {
+  .hero-stage-frame {
+    min-height: calc(100dvh - 3rem);
+  }
+
+  .hero-portrait-frame {
+    height: auto;
+  }
+}
+
+/* Short landscape phones should retain a visible portrait without forcing an oversized hero. */
+@media (max-height: 520px) and (orientation: landscape) and (max-width: 900px) {
+  .hero-stage-frame {
+    min-height: calc(100svh - 1rem);
+  }
+
+  .hero-portrait-frame {
+    height: min(54svh, 22rem);
+    min-height: 13rem;
+  }
+
+  .lookbook-carousel-stage {
+    height: min(72svh, 26rem);
+    min-height: 18rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .gooey-nav--sm .gooey-nav__link {
+    padding-inline: 0.45rem;
+    font-size: 12px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
