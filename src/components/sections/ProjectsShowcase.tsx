@@ -157,8 +157,13 @@ export function ProjectsShowcase() {
     };
 
     window.addEventListener('resize', handleResize, { passive: true });
-    window.addEventListener('scroll', scheduleProgressUpdate, { passive: true });
-    lenis?.on('scroll', scheduleProgressUpdate);
+    // Lenis emits for every managed scroll frame; don't also subscribe to the
+    // native event in that case, or the same geometry work is scheduled twice.
+    if (lenis) {
+      lenis.on('scroll', scheduleProgressUpdate);
+    } else {
+      window.addEventListener('scroll', scheduleProgressUpdate, { passive: true });
+    }
 
     const resizeObserver =
       typeof ResizeObserver !== 'undefined'
@@ -170,8 +175,11 @@ export function ProjectsShowcase() {
     return () => {
       if (scrollRafId) window.cancelAnimationFrame(scrollRafId);
       window.removeEventListener('resize', handleResize);
-      window.removeEventListener('scroll', scheduleProgressUpdate);
-      lenis?.off('scroll', scheduleProgressUpdate);
+      if (lenis) {
+        lenis.off('scroll', scheduleProgressUpdate);
+      } else {
+        window.removeEventListener('scroll', scheduleProgressUpdate);
+      }
       resizeObserver?.disconnect();
       wrapper.style.height = '';
       track.style.transform = '';
