@@ -521,7 +521,7 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
               return (
                 <div key={row.id} className="relative h-1/3 w-full overflow-hidden">
                   <motion.div
-                    initial={{ x: prefersReducedMotion ? '0%' : fromX }}
+                    initial={false}
                     animate={
                       prefersReducedMotion
                         ? { x: '0%' }
@@ -561,8 +561,6 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
               );
             })}
           </div>
-          {/* Single soft-focus layer over the whole collage */}
-          <div className="absolute inset-0 backdrop-blur-[8px]" />
         </div>
       )}
       <div
