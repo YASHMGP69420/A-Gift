@@ -117,7 +117,7 @@ export function LookbookGallery({
       ref={sectionRef}
       id="lookbook"
       aria-labelledby="lookbook-heading"
-      className="relative z-10 overflow-x-clip pt-4 pb-12 md:pt-5 md:pb-16 text-[#ffffff]"
+      className="lookbook-gallery-section relative z-10 overflow-x-clip pt-5 pb-8 md:pt-6 md:pb-10 text-[#ffffff]"
     >
       {/* Dimmed theater backdrop + subtle blurred light leak from the centered plate */}
       <div
@@ -176,7 +176,7 @@ export function LookbookGallery({
           blurStrength={4}
         >
           <div className="relative z-20 mb-0 flex flex-col gap-4 px-4 sm:flex-row sm:items-end sm:justify-between md:px-8 lg:px-10">
-            <div className="translate-y-4 md:translate-y-6">
+            <div className="translate-y-0">
               <span className="font-label text-[11px] font-normal uppercase tracking-[0.2em]">
                 <ShinyText text="Editorial Plates" />
               </span>
@@ -269,7 +269,7 @@ export function LookbookGallery({
             items={flexItems}
             preset={preset}
             intro="rise"
-            cardHeight={0.56}
+            cardHeight={0.76}
             gap={18}
             radius={10}
             squeeze={0.2}
