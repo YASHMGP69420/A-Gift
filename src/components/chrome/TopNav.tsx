@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'motion/react';
+import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
 import { Sparkles } from 'lucide-react';
 import { useMode } from '../../context/ModeContext';
 import { useOptionalMotion } from '../../context/MotionContext';
@@ -44,8 +44,14 @@ export function TopNav({
 
   const { scrollY } = useScroll();
   const rawProgress = useTransform(scrollY, [0, 140], [0, 1], { clamp: true });
-  // Lenis already smooths scroll; avoid stacking another spring on the navbar.
-  useMotionValueEvent(rawProgress, 'change', (latest) => {
+  const smooth = useSpring(
+    rawProgress,
+    prefersReducedMotion
+      ? { stiffness: 1000, damping: 100 }
+      : { stiffness: 190, damping: 28, mass: 0.55 },
+  );
+
+  useMotionValueEvent(smooth, 'change', (latest) => {
     const shouldShow = latest > 0.28;
     setShowSideChrome((prev) => (prev === shouldShow ? prev : shouldShow));
   });
@@ -61,32 +67,32 @@ export function TopNav({
       : 344;
   const clampedBase = `min(calc(100vw - 16px), ${baseWidth}px)`;
   const pillInset = isMobileViewport ? 12 : 28;
-  const translateY = useTransform(rawProgress, [0, 1], [pillInset, 0]);
-  const translateX = useTransform(rawProgress, [0, 1], [-pillInset, 0]);
+  const translateY = useTransform(smooth, [0, 1], [pillInset, 0]);
+  const translateX = useTransform(smooth, [0, 1], [-pillInset, 0]);
   const width = useTransform(
-    rawProgress,
+    smooth,
     (v) => `calc(${clampedBase} + (100% - ${clampedBase}) * ${v.toFixed(4)})`,
   );
-  const height = useTransform(rawProgress, [0, 1], [isMobileViewport ? 40 : 38, 64]);
-  const borderRadius = useTransform(rawProgress, [0, 1], [999, 0]);
+  const height = useTransform(smooth, [0, 1], [isMobileViewport ? 40 : 38, 64]);
+  const borderRadius = useTransform(smooth, [0, 1], [999, 0]);
   const backgroundColor = useTransform(
-    rawProgress,
+    smooth,
     [0, 1],
     ['rgba(0, 0, 0, 0.45)', 'rgba(0, 0, 0, 0.68)'],
   );
   const borderColor = useTransform(
-    rawProgress,
+    smooth,
     [0, 1],
     ['rgba(255, 255, 255, 0.16)', 'rgba(255, 255, 255, 0.08)'],
   );
   const leftSlotWidth = useTransform(
-    rawProgress,
+    smooth,
     [0, 1],
     [0, isNarrowViewport ? 0 : isMobileViewport ? 44 : 120],
   );
-  const leftSlotOpacity = useTransform(rawProgress, [0.25, 0.85], [0, 1]);
+  const leftSlotOpacity = useTransform(smooth, [0.25, 0.85], [0, 1]);
   const rightSlotWidth = useTransform(
-    rawProgress,
+    smooth,
     [0, 1],
     [
       isBirthdayMode
