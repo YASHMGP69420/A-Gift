@@ -520,7 +520,8 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
           ref={collageLayerRef}
           className="pointer-events-none absolute inset-0 overflow-hidden opacity-0"
           style={{
-            transform: 'translateZ(0)',
+            transform: 'translateZ(0) scale(1.015)',
+            filter: 'blur(2px)',
           }}
         >
           <div className="flex h-full w-full -rotate-6 scale-125 flex-col justify-center gap-4">
