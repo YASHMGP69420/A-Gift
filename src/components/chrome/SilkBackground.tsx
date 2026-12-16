@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion } from 'motion/react';
 import { useTheme } from '../../context/ThemeContext';
 
 const BIRTHDAY_COLLAGE_ROWS: ReadonlyArray<{
@@ -173,7 +172,7 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
   const lastFactorRef = useRef(-1);
 
   const syncScrollOverlays = () => {
-    if (typeof window === 'undefined' || prefersReducedMotion) {
+    if (typeof window === 'undefined') {
       return;
     }
     const threshold = Math.max(window.innerHeight * 0.65, 320);
@@ -203,7 +202,7 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
 
   useEffect(() => {
     syncScrollOverlays();
-    if (typeof window === 'undefined' || prefersReducedMotion) {
+    if (typeof window === 'undefined') {
       return undefined;
     }
     let scrollRaf = 0;
@@ -530,23 +529,11 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
               const toX = row.direction === 'left' ? '-50%' : '0%';
               return (
                 <div key={row.id} className="relative h-1/3 w-full overflow-hidden">
-                  <motion.div
-                    initial={false}
-                    animate={
-                      prefersReducedMotion
-                        ? { x: '0%' }
-                        : { x: [fromX, toX] }
-                    }
-                    transition={
-                      prefersReducedMotion
-                        ? { duration: 0 }
-                        : {
-                            duration: row.duration,
-                            ease: 'linear',
-                            repeat: Infinity,
-                          }
-                    }
-                    className="flex h-full w-max gap-4 will-change-transform"
+                  <div
+                    data-testid="birthday-collage-track"
+                    data-direction={row.direction}
+                    className={`birthday-collage-track flex h-full w-max gap-4 will-change-transform ${row.direction === 'right' ? 'birthday-collage-track--right' : 'birthday-collage-track--left'}`}
+                    style={{ '--collage-duration': `${row.duration}s` } as React.CSSProperties}
                   >
                     {[0, 1].map((dup) => (
                       <div key={dup} className="flex h-full shrink-0 gap-4">
@@ -566,7 +553,7 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
                         ))}
                       </div>
                     ))}
-                  </motion.div>
+                  </div>
                 </div>
               );
             })}
