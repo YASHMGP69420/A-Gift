@@ -8,8 +8,10 @@ export const HERO_LOOKS: HeroLook[] = [
     subtitle: 'Riverside Profile · Editorial Study',
     dressColorName: 'Deep Rust Organza',
     imageUrl: '/images/originals/hero-01-expanded.jpg',
+    mobileImageUrl: '/images/originals/hero-01-mobile.jpg',
     imageAlt: 'Sipra Mohanty riverside profile in embroidered rust-crimson organza',
     objectPosition: 'center 24%',
+    mobileObjectPosition: 'center 28%',
     palette: {
       surfaceTint: '#0D0608',
       surfaceGlass: '#180D10',
@@ -25,8 +27,10 @@ export const HERO_LOOKS: HeroLook[] = [
     subtitle: 'Riverside Candid · Sage Linen',
     dressColorName: 'Sage Green Linen',
     imageUrl: '/images/originals/hero-02-expanded.jpg',
+    mobileImageUrl: '/images/originals/hero-02-mobile.jpg',
     imageAlt: 'Sipra Mohanty candid riverside portrait in sage green top',
     objectPosition: 'center 22%',
+    mobileObjectPosition: 'center 20%',
     palette: {
       surfaceTint: '#060C0A',
       surfaceGlass: '#0E1915',
@@ -42,8 +46,10 @@ export const HERO_LOOKS: HeroLook[] = [
     subtitle: 'Sunlit Frame · Silver Jhumkas',
     dressColorName: 'Deep Cobalt Kurta',
     imageUrl: '/images/originals/hero-03-expanded.jpg',
+    mobileImageUrl: '/images/originals/hero-03-mobile.jpg',
     imageAlt: 'Sipra Mohanty sunlit portrait in deep cobalt blue with silver jhumkas',
     objectPosition: 'center 22%',
+    mobileObjectPosition: 'center 22%',
     palette: {
       surfaceTint: '#070A12',
       surfaceGlass: '#101624',
@@ -59,8 +65,10 @@ export const HERO_LOOKS: HeroLook[] = [
     subtitle: 'Sunlit Palms · Mirrorwork Study',
     dressColorName: 'Periwinkle Mirrorwork Lehenga',
     imageUrl: '/images/originals/sip35.jpeg',
+    mobileImageUrl: '/images/originals/hero-04-mobile.jpg',
     imageAlt: 'Sipra Mohanty in a periwinkle blue embroidered lehenga with soft sunlit palm bokeh',
     objectPosition: 'center 25%',
+    mobileObjectPosition: 'center 15%',
     palette: {
       surfaceTint: '#08090F',
       surfaceGlass: '#111422',

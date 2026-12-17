@@ -13,8 +13,10 @@ export interface HeroLook {
   subtitle: string;
   dressColorName: string;
   imageUrl: string;
+  mobileImageUrl?: string;
   imageAlt: string;
   objectPosition?: string;
+  mobileObjectPosition?: string;
   rightAnchored?: boolean;
   focalScale?: number;
   focalShiftX?: string;

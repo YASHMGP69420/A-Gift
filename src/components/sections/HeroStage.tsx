@@ -48,6 +48,22 @@ export function HeroStage({
   const frameRef = useRef<HTMLDivElement | null>(null);
   const portraitContainerRef = useRef<HTMLDivElement | null>(null);
   const [isFrameHovered, setIsFrameHovered] = useState(false);
+  const [isMobileViewport, setIsMobileViewport] = useState(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(max-width: 767px)').matches
+      : false,
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return undefined;
+    }
+    const mql = window.matchMedia('(max-width: 767px)');
+    const sync = () => setIsMobileViewport(mql.matches);
+    sync();
+    mql.addEventListener('change', sync);
+    return () => mql.removeEventListener('change', sync);
+  }, []);
 
   // Pause auto-advance only while the intro is active.
   // Pointer hover is visual-only; scroll movement can place the hero beneath a
@@ -157,6 +173,15 @@ export function HeroStage({
   }
 
   const hasImageError = Boolean(failedLookIds[activeLook.id]);
+  const activeImageUrl =
+    isMobileViewport && activeLook.mobileImageUrl
+      ? activeLook.mobileImageUrl
+      : activeLook.imageUrl;
+  const desktopObjectPos = activeLook.objectPosition ?? 'center center';
+  const mobileObjectPos =
+    isMobileViewport && activeLook.mobileObjectPosition
+      ? activeLook.mobileObjectPosition
+      : desktopObjectPos.replace(/^center\b/i, '85%');
 
   return (
     <section
@@ -182,7 +207,7 @@ export function HeroStage({
           <AnimatePresence mode="sync">
             <motion.img
               key={`${activeLook.id}-glow`}
-              src={activeLook.imageUrl}
+              src={activeImageUrl}
               alt=""
               decoding="async"
               initial={{ opacity: 0 }}
@@ -193,11 +218,8 @@ export function HeroStage({
                 ease: EDITORIAL_EASE,
               }}
               style={{
-                '--hero-object-pos-desktop': activeLook.objectPosition ?? 'center center',
-                '--hero-object-pos-mobile': (activeLook.objectPosition ?? 'center center').replace(
-                  /^center\b/i,
-                  '85%',
-                ),
+                '--hero-object-pos-desktop': desktopObjectPos,
+                '--hero-object-pos-mobile': mobileObjectPos,
               } as React.CSSProperties}
               className={`hero-portrait-img absolute inset-0 h-full w-full scale-110 object-cover blur-[56px] saturate-150 select-none transition-[filter] duration-1000 ${
                 introColorized ? 'grayscale-0' : 'grayscale'
@@ -310,7 +332,7 @@ export function HeroStage({
             ) : (
               <motion.img
                 key={activeLook.id}
-                src={activeLook.imageUrl}
+                src={activeImageUrl}
                 alt={activeLook.imageAlt}
                 onError={() => handleImageError(activeLook.id)}
                 initial={{
@@ -331,12 +353,9 @@ export function HeroStage({
                   ease: EDITORIAL_EASE,
                 }}
                 style={{
-                  '--hero-object-pos-desktop': activeLook.objectPosition ?? 'center center',
-                  '--hero-object-pos-mobile': (activeLook.objectPosition ?? 'center center').replace(
-                    /^center\b/i,
-                    '85%',
-                  ),
-                  ...(activeLook.rightAnchored
+                  '--hero-object-pos-desktop': desktopObjectPos,
+                  '--hero-object-pos-mobile': mobileObjectPos,
+                  ...(activeLook.rightAnchored && !isMobileViewport
                     ? {
                         WebkitMaskImage:
                           'linear-gradient(to right, transparent 0%, black 28%, black 100%)',
