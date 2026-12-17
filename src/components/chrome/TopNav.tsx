@@ -103,7 +103,7 @@ export function TopNav({
   const backgroundColor = useTransform(
     smooth,
     [0, 1],
-    ['rgba(0, 0, 0, 0.45)', 'rgba(0, 0, 0, 0.68)'],
+    ['rgba(14, 14, 18, 0.42)', 'rgba(12, 12, 16, 0.58)'],
   );
   const leftSlotOpacity = useTransform(smooth, [0.25, 0.85], [0, 1]);
   const leftSlotX = useTransform(smooth, [0.25, 0.85], [-10, 0]);
@@ -139,8 +139,12 @@ export function TopNav({
           style={{
             clipPath: backdropClip,
             backgroundColor,
+            backgroundImage:
+              'linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 48%, rgba(0, 0, 0, 0.10) 100%)',
+            boxShadow:
+              'inset 0 1px 0 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 0 rgba(255, 255, 255, 0.08)',
           }}
-          className="pointer-events-none absolute inset-0 -z-10 backdrop-blur-md [transform:translateZ(0)] will-change-[clip-path,background-color]"
+          className="pointer-events-none absolute inset-0 -z-10 backdrop-blur-xl backdrop-saturate-150 [transform:translateZ(0)] will-change-[clip-path,background-color]"
         />
         <motion.div
           style={{
