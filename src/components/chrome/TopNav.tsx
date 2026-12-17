@@ -59,9 +59,11 @@ export function TopNav({
   const isMobileViewport = viewportWidth < 768;
   const isNarrowViewport = viewportWidth < 380;
   const baseWidth = isBirthdayMode
-    ? isMobileViewport
-      ? 356
-      : 472
+    ? isNarrowViewport
+      ? 316
+      : isMobileViewport
+        ? 356
+        : 472
     : isMobileViewport
       ? 286
       : 344;
@@ -97,14 +99,14 @@ export function TopNav({
     [
       isBirthdayMode
         ? isNarrowViewport
-          ? 0
+          ? 76
           : isMobileViewport
             ? 86
             : 128
         : 0,
       isBirthdayMode
         ? isNarrowViewport
-          ? 0
+          ? 80
           : isMobileViewport
             ? 94
             : 140
@@ -136,7 +138,7 @@ export function TopNav({
           borderColor,
           contain: 'layout style',
         }}
-        className="pointer-events-auto relative flex items-center justify-between border px-2.5 backdrop-blur-md overflow-visible will-change-[transform,width,height,border-radius] max-[380px]:px-1.5 md:px-6"
+        className="pointer-events-auto relative flex items-center justify-between border px-2 backdrop-blur-md overflow-visible will-change-[transform,width,height,border-radius] max-[380px]:px-1 md:px-6"
       >
         <motion.div
           style={{ width: leftSlotWidth, opacity: leftSlotOpacity }}
@@ -175,7 +177,7 @@ export function TopNav({
           spread={52}
           animationTime={540}
           className="font-label text-[11px] md:text-xs font-normal md:font-medium uppercase tracking-[0.14em] [&_.gooey-nav__list]:flex-nowrap"
-          itemClassName="!px-2.5 !py-1 md:!px-3.5 max-[380px]:!px-1.5"
+          itemClassName="max-lg:min-h-[44px] max-lg:inline-flex max-lg:items-center !px-2 !py-1 max-[380px]:!px-1.5 md:!px-3.5 lg:!py-1"
           items={navLinks.map((item) => ({
             label: item.label,
             href: item.href,
@@ -208,7 +210,7 @@ export function TopNav({
                 animate={{ opacity: 1, scale: 1 }}
                 exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.9 }}
                 transition={{ duration: prefersReducedMotion ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
-                className={`relative overflow-hidden inline-flex items-center gap-1.5 rounded-[500px] border px-2.5 py-0.5 font-label text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/95 whitespace-nowrap cursor-pointer transition-all duration-200 hover:scale-[1.03] hover:border-accent hover:bg-accent/25 focus-visible:outline-2 focus-visible:outline-accent-soft ${
+                className={`relative overflow-hidden inline-flex items-center gap-1.5 rounded-[500px] border max-lg:min-h-[44px] max-[380px]:px-2 max-[380px]:text-[9px] px-2.5 py-0.5 font-label text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/95 whitespace-nowrap cursor-pointer transition-all duration-200 hover:scale-[1.03] hover:border-accent hover:bg-accent/25 focus-visible:outline-2 focus-visible:outline-accent-soft ${
                   polaroidActive
                     ? 'border-accent bg-accent/25 shadow-[0_0_20px_rgba(244,114,182,0.55)]'
                     : 'border-accent/80 bg-gradient-to-r from-black/55 via-white/[0.12] to-black/55 shadow-[0_0_14px_color-mix(in_srgb,var(--accent-primary)_35%,transparent)]'

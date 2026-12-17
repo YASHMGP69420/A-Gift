@@ -180,7 +180,7 @@
 }
 
 .hero-portrait-frame {
-  height: clamp(18rem, 62svh, 38rem);
+  height: clamp(18rem, 52dvh, 28rem);
 }
 
 .lookbook-carousel-stage {

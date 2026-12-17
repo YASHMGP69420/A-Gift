@@ -268,7 +268,7 @@ export function HeroStage({
           <span className="h-8" aria-hidden="true" />
         </header>
 
-        {/* Portrait Canvas: mobile 62dvh portrait-first, desktop full-bleed backdrop */}
+        {/* Portrait Canvas: mobile 52dvh portrait-first, desktop full-bleed backdrop */}
         <div
           ref={portraitContainerRef}
           className="hero-portrait-frame relative md:absolute md:inset-0 md:h-auto rounded-[18px] overflow-hidden"
@@ -361,11 +361,11 @@ export function HeroStage({
 
         {/* Bottom Editorial Overlay */}
         <div
-          className={`relative z-20 mt-auto flex flex-col gap-6 p-4 md:p-6 -mt-12 md:mt-auto transition-opacity duration-700 ease-out ${
+          className={`relative z-20 mt-4 md:mt-auto flex flex-col gap-4 md:gap-6 p-4 md:p-6 transition-opacity duration-700 ease-out ${
             introActive ? 'opacity-0' : 'opacity-100'
           }`}
         >
-          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div className="flex flex-col gap-4 md:gap-6 md:flex-col md:items-start lg:flex-row lg:items-end lg:justify-between">
             {/* Headline & Subtitle */}
             <div
               className={`min-w-0 flex-1 ${
@@ -381,8 +381,8 @@ export function HeroStage({
                 prefersReducedMotion={prefersReducedMotion}
                 className={`font-display font-black uppercase tracking-[-0.02em] ${
                   isBirthdayMode
-                    ? 'leading-[0.96] text-[clamp(36px,8.6vw,132px)]'
-                    : 'leading-[0.86] text-[clamp(38px,9.5vw,136px)]'
+                    ? 'leading-[0.96] text-[clamp(36px,8.6vw,132px)] md:text-[clamp(44px,6.5vw,76px)] lg:text-[clamp(36px,8.6vw,132px)]'
+                    : 'leading-[0.86] text-[clamp(38px,9.5vw,136px)] md:text-[clamp(48px,7.2vw,84px)] lg:text-[clamp(38px,9.5vw,136px)]'
                 }`}
                 onCelebrateClick={
                   isBirthdayMode
