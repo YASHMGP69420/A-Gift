@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
-import { Sparkles } from 'lucide-react';
+import { Menu, Sparkles, X } from 'lucide-react';
 import { useMode } from '../../context/ModeContext';
 import { useOptionalMotion } from '../../context/MotionContext';
 import { BIRTHDAY_DATA } from '../../data/birthday';
@@ -14,22 +14,193 @@ interface TopNavProps {
   polaroidActive?: boolean;
 }
 
-export function TopNav({
-  introActive = false,
+interface NavLinkItem {
+  readonly href: string;
+  readonly label: string;
+}
+
+interface SubNavProps {
+  introActive: boolean;
+  onPolaroidRain?: () => void;
+  polaroidActive: boolean;
+  isBirthdayMode: boolean;
+  navLinks: readonly NavLinkItem[];
+  lenis: NonNullable<ReturnType<typeof useOptionalMotion>>['lenis'];
+  prefersReducedMotion: boolean;
+}
+
+function scrollToTop(
+  lenis: SubNavProps['lenis'],
+  prefersReducedMotion: boolean,
+) {
+  if (lenis) {
+    lenis.scrollTo(0, { duration: 1.15 });
+  } else {
+    window.scrollTo({
+      top: 0,
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+    });
+  }
+}
+
+function scrollToSection(
+  href: string,
+  lenis: SubNavProps['lenis'],
+  prefersReducedMotion: boolean,
+) {
+  if (lenis) {
+    lenis.scrollTo(href, { duration: 1.15 });
+  } else {
+    document.querySelector(href)?.scrollIntoView({
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+    });
+  }
+}
+
+function MobileTopNav({
+  introActive,
   onPolaroidRain,
-  polaroidActive = false,
-}: TopNavProps) {
-  const { isBirthdayMode } = useMode();
-  const navLinks = [
-    { href: '#projects', label: 'Works' },
-    isBirthdayMode
-      ? { href: '#lookbook', label: 'Lookbook' }
-      : { href: '#practice', label: 'Practice' },
-    { href: '#contact', label: 'Connect' },
-  ] as const;
-  const motionCtx = useOptionalMotion();
-  const lenis = motionCtx?.lenis ?? null;
-  const prefersReducedMotion = Boolean(useReducedMotion());
+  polaroidActive,
+  isBirthdayMode,
+  navLinks,
+  lenis,
+  prefersReducedMotion,
+}: SubNavProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+      }
+    };
+
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      if (containerRef.current && target && !containerRef.current.contains(target)) {
+        setMenuOpen(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('pointerdown', handlePointerDown);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('pointerdown', handlePointerDown);
+    };
+  }, [menuOpen]);
+
+  return (
+    <div
+      ref={containerRef}
+      className={`fixed top-0 inset-x-0 z-30 pt-[env(safe-area-inset-top)] transition-opacity duration-700 ease-out ${
+        introActive ? 'opacity-0 pointer-events-none' : 'opacity-100'
+      }`}
+    >
+      <header
+        aria-label="Primary navigation"
+        className="flex h-14 w-full items-center justify-between border-b border-white/10 bg-[#0a0a0e]/90 px-3"
+      >
+        <a
+          href="#"
+          data-cursor="TOP"
+          onClick={(event) => {
+            event.preventDefault();
+            setMenuOpen(false);
+            scrollToTop(lenis, prefersReducedMotion);
+          }}
+          className="inline-flex min-h-[48px] min-w-[48px] items-center font-label text-xs font-semibold uppercase tracking-[0.18em] text-[#ffffff] transition-colors hover:text-accent-soft whitespace-nowrap"
+        >
+          {PROFILE.brandMark}
+        </a>
+
+        <div className="flex items-center gap-2">
+          {isBirthdayMode && (
+            <button
+              type="button"
+              data-cursor="POLAROID"
+              aria-label="Trigger Polaroid Rain"
+              aria-pressed={polaroidActive}
+              onClick={onPolaroidRain}
+              className={`relative inline-flex min-h-[48px] items-center gap-1.5 overflow-hidden rounded-[500px] border px-3 py-1 font-label text-[11px] font-semibold uppercase tracking-[0.14em] text-ink/95 whitespace-nowrap cursor-pointer transition-all duration-200 focus-visible:outline-2 focus-visible:outline-accent-soft ${
+                polaroidActive
+                  ? 'border-accent bg-accent/25 shadow-[0_0_20px_rgba(244,114,182,0.55)]'
+                  : 'border-accent/80 bg-gradient-to-r from-black/55 via-white/[0.12] to-black/55 shadow-[0_0_14px_color-mix(in_srgb,var(--accent-primary)_35%,transparent)]'
+              }`}
+            >
+              <Sparkles className="h-3.5 w-3.5 shrink-0 text-accent-soft" aria-hidden="true" />
+              <ShinyText text={BIRTHDAY_DATA.editionBadge} speedSec={3.2} />
+            </button>
+          )}
+
+          <button
+            type="button"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-nav-menu"
+            aria-label="Toggle navigation menu"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            className="inline-flex min-h-[48px] min-w-[48px] items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-white transition-colors hover:border-white/30 hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-accent-soft cursor-pointer"
+          >
+            {menuOpen ? (
+              <X className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            )}
+          </button>
+        </div>
+      </header>
+
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.nav
+            id="mobile-nav-menu"
+            aria-label="Mobile sections"
+            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+            transition={{
+              duration: prefersReducedMotion ? 0 : 0.18,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            className="border-b border-white/12 bg-[#0a0a0e]/95 px-3 py-2 backdrop-blur-md"
+          >
+            <ul className="flex flex-col gap-1">
+              {navLinks.map((item) => (
+                <li key={item.href}>
+                  <a
+                    href={item.href}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      setMenuOpen(false);
+                      scrollToSection(item.href, lenis, prefersReducedMotion);
+                    }}
+                    className="flex min-h-[48px] w-full items-center rounded-lg px-3 font-label text-[13px] font-medium uppercase tracking-[0.14em] text-white/90 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline-2 focus-visible:outline-accent-soft"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </motion.nav>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function DesktopTopNav({
+  introActive,
+  onPolaroidRain,
+  polaroidActive,
+  isBirthdayMode,
+  navLinks,
+  lenis,
+  prefersReducedMotion,
+}: SubNavProps) {
   const [activeNavIndex, setActiveNavIndex] = useState(0);
   const [viewportWidth, setViewportWidth] = useState(() =>
     typeof window === 'undefined' ? 1280 : window.innerWidth,
@@ -160,14 +331,7 @@ export function TopNav({
             data-cursor="TOP"
             onClick={(event) => {
               event.preventDefault();
-              if (lenis) {
-                lenis.scrollTo(0, { duration: 1.15 });
-              } else {
-                window.scrollTo({
-                  top: 0,
-                  behavior: prefersReducedMotion ? 'auto' : 'smooth',
-                });
-              }
+              scrollToTop(lenis, prefersReducedMotion);
             }}
             className="font-label text-xs font-semibold uppercase tracking-[0.18em] text-[#ffffff] hover:text-accent-soft transition-colors whitespace-nowrap"
           >
@@ -181,30 +345,22 @@ export function TopNav({
           className="pointer-events-auto flex items-center shrink-0 will-change-transform"
         >
           <GooeyNav
-          ariaLabel="Primary sections"
-          theme="dark"
-          size="sm"
-          frame={false}
-          activeIndex={activeNavIndex}
-          onChange={(idx) => setActiveNavIndex(idx)}
-          particleCount={14}
-          spread={52}
-          animationTime={540}
-          className="font-label text-[11px] md:text-xs font-normal md:font-medium uppercase tracking-[0.14em] [&_.gooey-nav__list]:flex-nowrap"
-          itemClassName="max-lg:min-h-[44px] max-lg:inline-flex max-lg:items-center !px-2 !py-1 max-[380px]:!px-1.5 md:!px-3.5 lg:!py-1"
-          items={navLinks.map((item) => ({
-            label: item.label,
-            href: item.href,
-            onClick: () => {
-              if (lenis) {
-                lenis.scrollTo(item.href, { duration: 1.15 });
-              } else {
-                document.querySelector(item.href)?.scrollIntoView({
-                  behavior: prefersReducedMotion ? 'auto' : 'smooth',
-                });
-              }
-            },
-          }))}
+            ariaLabel="Primary sections"
+            theme="dark"
+            size="sm"
+            frame={false}
+            activeIndex={activeNavIndex}
+            onChange={(idx) => setActiveNavIndex(idx)}
+            particleCount={14}
+            spread={52}
+            animationTime={540}
+            className="font-label text-[11px] md:text-xs font-normal md:font-medium uppercase tracking-[0.14em] [&_.gooey-nav__list]:flex-nowrap"
+            itemClassName="max-lg:min-h-[44px] max-lg:inline-flex max-lg:items-center !px-2 !py-1 max-[380px]:!px-1.5 md:!px-3.5 lg:!py-1"
+            items={navLinks.map((item) => ({
+              label: item.label,
+              href: item.href,
+              onClick: () => scrollToSection(item.href, lenis, prefersReducedMotion),
+            }))}
           />
         </motion.div>
 
@@ -239,5 +395,74 @@ export function TopNav({
         </motion.div>
       </motion.header>
     </div>
+  );
+}
+
+function getIsMobileViewport(): boolean {
+  if (typeof window === 'undefined') return false;
+  if (typeof window.matchMedia === 'function') {
+    const mq = window.matchMedia('(max-width: 767px)');
+    if (mq.matches) return true;
+  }
+  return window.innerWidth < 768;
+}
+
+export function TopNav({
+  introActive = false,
+  onPolaroidRain,
+  polaroidActive = false,
+}: TopNavProps) {
+  const { isBirthdayMode } = useMode();
+  const navLinks: readonly NavLinkItem[] = [
+    { href: '#projects', label: 'Works' },
+    isBirthdayMode
+      ? { href: '#lookbook', label: 'Lookbook' }
+      : { href: '#practice', label: 'Practice' },
+    { href: '#contact', label: 'Connect' },
+  ];
+  const motionCtx = useOptionalMotion();
+  const lenis = motionCtx?.lenis ?? null;
+  const prefersReducedMotion = Boolean(useReducedMotion());
+  const [isMobileViewport, setIsMobileViewport] = useState<boolean>(getIsMobileViewport);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return undefined;
+    }
+
+    const mq = window.matchMedia('(max-width: 767px)');
+    const syncViewport = () => setIsMobileViewport(mq.matches || window.innerWidth < 768);
+    syncViewport();
+
+    mq.addEventListener?.('change', syncViewport);
+    return () => {
+      mq.removeEventListener?.('change', syncViewport);
+    };
+  }, []);
+
+  if (isMobileViewport) {
+    return (
+      <MobileTopNav
+        introActive={introActive}
+        onPolaroidRain={onPolaroidRain}
+        polaroidActive={polaroidActive}
+        isBirthdayMode={isBirthdayMode}
+        navLinks={navLinks}
+        lenis={lenis}
+        prefersReducedMotion={prefersReducedMotion}
+      />
+    );
+  }
+
+  return (
+    <DesktopTopNav
+      introActive={introActive}
+      onPolaroidRain={onPolaroidRain}
+      polaroidActive={polaroidActive}
+      isBirthdayMode={isBirthdayMode}
+      navLinks={navLinks}
+      lenis={lenis}
+      prefersReducedMotion={prefersReducedMotion}
+    />
   );
 }
