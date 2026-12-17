@@ -177,7 +177,7 @@ export function FloatingScrollTop({ onScrollTop }: FloatingScrollTopProps) {
                     duration: prefersReducedMotion ? 0 : 0.18,
                     ease: 'easeOut',
                   }}
-                  className="pointer-events-none absolute left-full ml-2.5 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-[500px] border border-[#4d4d4d] bg-black/85 px-3 py-1 font-label text-[10px] font-semibold uppercase tracking-[0.14em] text-[#ffffff] backdrop-blur-md"
+                  className="pointer-events-none absolute left-full ml-2.5 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-[500px] border border-[#4d4d4d] bg-black/85 px-3 py-1 font-label text-[12px] md:text-[10px] font-semibold uppercase tracking-[0.14em] text-[#ffffff] backdrop-blur-md"
                 >
                   Pull down &amp; sling
                 </motion.span>

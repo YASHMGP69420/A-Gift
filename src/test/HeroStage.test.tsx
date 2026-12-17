@@ -227,9 +227,7 @@ describe('HeroStage & Dress-Palette Engine', () => {
       screen.getByRole('heading', { name: 'No looks configured' }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(
-        /Add at least one look entry in src\/data\/looks\.ts to render the Hero Stage\./,
-      ),
+      screen.getByText(/Portfolio visuals are currently unavailable\./),
     ).toBeInTheDocument();
     unmount();
 
@@ -238,7 +236,7 @@ describe('HeroStage & Dress-Palette Engine', () => {
     fireEvent.error(img);
 
     expect(
-      screen.getByText(/Portrait failed to load — displaying curated fallback frame/),
+      screen.getByText(/Media unavailable — displaying fallback frame\./),
     ).toBeInTheDocument();
   });
 

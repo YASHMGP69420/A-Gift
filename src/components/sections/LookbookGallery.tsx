@@ -38,6 +38,7 @@ export function LookbookGallery({
   const [preset, setPreset] = useState<FlexCarouselPreset>('liquid');
   const [isInView, setIsInView] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [failedIds, setFailedIds] = useState<Record<string, boolean>>({});
   const [activeAccent, setActiveAccent] = useState<string>(
     GALLERY_ITEMS[0]?.accentColor ?? '#E11D48',
   );
@@ -269,12 +270,21 @@ export function LookbookGallery({
                     : 'border-[#4d4d4d] hover:border-white/50'
                 }`}
               >
-                <img
-                  src={item.imageUrl}
-                  alt={item.imageAlt}
-                  loading="lazy"
-                  className="h-full w-full object-cover object-[50%_22%]"
-                />
+                {failedIds[item.id] ? (
+                  <div className="flex h-full w-full items-center justify-center bg-[#141416] p-5 text-center font-sans text-xs text-[#c6c6c6]">
+                    Media unavailable — displaying fallback frame.
+                  </div>
+                ) : (
+                  <img
+                    src={item.imageUrl}
+                    alt={item.imageAlt}
+                    loading="lazy"
+                    onError={() =>
+                      setFailedIds((prev) => ({ ...prev, [item.id]: true }))
+                    }
+                    className="h-full w-full object-cover object-[50%_22%]"
+                  />
+                )}
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/92 via-black/50 to-transparent"

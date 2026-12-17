@@ -165,7 +165,7 @@ export function HeroStage({
               No looks configured
             </h1>
             <p className="mt-4 font-sans text-base text-ink/80 leading-relaxed">
-              Add at least one look entry in src/data/looks.ts to render the Hero Stage.
+              Portfolio visuals are currently unavailable.
             </p>
           </div>
         </div>
@@ -329,7 +329,7 @@ export function HeroStage({
                   role="status"
                   className="mt-4 max-w-md rounded-[12px] border border-[#EF4444]/70 bg-black/60 px-3 py-2 font-serif text-xs text-[#ffffff]"
                 >
-                  Portrait failed to load — displaying curated fallback frame and palette. Check image URL in src/data/looks.ts.
+                  Media unavailable — displaying fallback frame.
                 </p>
               </motion.div>
             ) : (
