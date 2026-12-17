@@ -220,7 +220,7 @@ describe('ProjectsShowcase & ProjectDrawer (SHOW-02, SHOW-03, MOTN-05)', () => {
     // 1. Close via Escape
     fireEvent.click(triggerButton);
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByLabelText('Close case study')).toHaveFocus();
+    expect(screen.getByLabelText('Close project details')).toHaveFocus();
 
     fireEvent.keyDown(document, { key: 'Escape' });
     await waitFor(() => {
@@ -242,7 +242,7 @@ describe('ProjectsShowcase & ProjectDrawer (SHOW-02, SHOW-03, MOTN-05)', () => {
     // 3. Close via close button
     fireEvent.click(triggerButton);
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    fireEvent.click(screen.getByLabelText('Close case study'));
+    fireEvent.click(screen.getByLabelText('Close project details'));
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
@@ -259,7 +259,7 @@ describe('ProjectsShowcase & ProjectDrawer (SHOW-02, SHOW-03, MOTN-05)', () => {
       .closest('button') as HTMLButtonElement;
     fireEvent.click(triggerButton);
 
-    const closeButton = screen.getByLabelText('Close case study');
+    const closeButton = screen.getByLabelText('Close project details');
     expect(closeButton).toHaveFocus();
 
     fireEvent.keyDown(document, { key: 'Tab' });

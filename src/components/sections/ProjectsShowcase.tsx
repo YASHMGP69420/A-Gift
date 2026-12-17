@@ -272,7 +272,7 @@ export function ProjectsShowcase() {
                       type="button"
                       aria-pressed={isSelected}
                       onClick={() => setActiveCategory(cat)}
-                      className={`relative min-h-[34px] rounded-[500px] border border-[#4d4d4d] px-3 py-1 font-label text-[10px] font-semibold uppercase tracking-[0.14em] transition-colors ${
+                      className={`relative min-h-[44px] lg:min-h-[34px] rounded-[500px] border border-[#4d4d4d] px-3 py-1 font-label text-[10px] font-semibold uppercase tracking-[0.14em] transition-colors ${
                         isSelected
                           ? 'border-accent/70 text-[#ffffff]'
                           : 'bg-black/50 text-[#c6c6c6] hover:text-[#ffffff]'
@@ -340,7 +340,7 @@ export function ProjectsShowcase() {
                 className={
                   isDesktopStage
                     ? 'sticky top-0 flex min-h-[100dvh] flex-col justify-center overflow-hidden pt-20 pb-8'
-                    : 'flex overflow-x-auto snap-x snap-mandatory pb-6'
+                    : 'flex overflow-x-auto snap-x snap-mandatory [-webkit-overflow-scrolling:touch] pr-6 md:pr-0 pb-6'
                 }
               >
               <div
@@ -353,13 +353,13 @@ export function ProjectsShowcase() {
                     ? 'aspect-[4/5]'
                     : 'aspect-[16/10]';
                   const widthClass = isPortrait
-                    ? 'w-[80vw] sm:w-[62vw] md:w-[36vw] lg:w-[30vw]'
-                    : 'w-[86vw] sm:w-[70vw] md:w-[48vw] lg:w-[40vw]';
+                    ? 'w-[82vw] sm:w-[76vw] md:w-[36vw] lg:w-[30vw]'
+                    : 'w-[82vw] sm:w-[76vw] md:w-[48vw] lg:w-[40vw]';
 
                   return (
                     <article
                       key={project.id}
-                      className={`snap-center shrink-0 ${widthClass}`}
+                      className={`snap-start md:snap-center shrink-0 ${widthClass}`}
                     >
                       <TiltedCard
                         data-cursor={project.title}

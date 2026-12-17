@@ -1,10 +1,47 @@
-import { useEffect, useRef, type RefObject } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { ExternalLink, X } from 'lucide-react';
 import { useMotion } from '../../context/MotionContext';
 import { useTheme } from '../../context/ThemeContext';
 import type { ProjectItem } from '../../data/types';
+
+const MOBILE_DRAWER_QUERY = '(max-width: 767px)';
+
+function useIsMobileDrawer(): boolean {
+  const [isMobile, setIsMobile] = useState<boolean>(() => {
+    if (
+      typeof window === 'undefined' ||
+      typeof window.matchMedia !== 'function'
+    ) {
+      return false;
+    }
+    return window.matchMedia(MOBILE_DRAWER_QUERY).matches;
+  });
+
+  useEffect(() => {
+    if (
+      typeof window === 'undefined' ||
+      typeof window.matchMedia !== 'function'
+    ) {
+      return;
+    }
+
+    const mql = window.matchMedia(MOBILE_DRAWER_QUERY);
+    setIsMobile(mql.matches);
+
+    const handleChange = (event: MediaQueryListEvent) => {
+      setIsMobile(event.matches);
+    };
+
+    mql.addEventListener?.('change', handleChange);
+    return () => {
+      mql.removeEventListener?.('change', handleChange);
+    };
+  }, []);
+
+  return isMobile;
+}
 
 const FOCUSABLE_SELECTOR = [
   'a[href]',
@@ -30,6 +67,7 @@ export function ProjectDrawer({
 }: ProjectDrawerProps) {
   const { stopScroll, startScroll } = useMotion();
   const { prefersReducedMotion } = useTheme();
+  const isMobile = useIsMobileDrawer();
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const wasOpenRef = useRef(false);
@@ -114,11 +152,21 @@ export function ProjectDrawer({
   }
 
   const transitionDuration = prefersReducedMotion ? 0 : 0.35;
+  const closedMotionState = prefersReducedMotion
+    ? { opacity: 0 }
+    : isMobile
+      ? { y: '100%' }
+      : { x: '100%' };
+  const openMotionState = prefersReducedMotion
+    ? { opacity: 1 }
+    : isMobile
+      ? { y: 0 }
+      : { x: 0 };
 
   return createPortal(
     <AnimatePresence>
       {project ? (
-        <div className="fixed inset-0 z-40 flex justify-end">
+        <div className="fixed inset-0 z-40 flex items-end md:items-stretch md:justify-end">
           <motion.div
             key="project-drawer-backdrop"
             data-testid="project-drawer-backdrop"
@@ -138,12 +186,19 @@ export function ProjectDrawer({
             aria-modal="true"
             aria-labelledby="project-drawer-title"
             tabIndex={-1}
-            initial={prefersReducedMotion ? { opacity: 0 } : { x: '100%' }}
-            animate={prefersReducedMotion ? { opacity: 1 } : { x: 0 }}
-            exit={prefersReducedMotion ? { opacity: 0 } : { x: '100%' }}
+            initial={closedMotionState}
+            animate={openMotionState}
+            exit={closedMotionState}
             transition={{ duration: transitionDuration, ease: DRAWER_EASE }}
-            className="relative z-10 flex h-[100dvh] w-full flex-col border-l border-[#4d4d4d] bg-black/90 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-[#ffffff] backdrop-blur-xl focus:outline-none md:w-[65vw] md:max-w-4xl"
+            className="relative z-10 flex max-h-[88dvh] w-full flex-col rounded-t-2xl border-t border-[#4d4d4d] bg-black/90 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] text-[#ffffff] backdrop-blur-xl focus:outline-none md:h-[100dvh] md:max-h-none md:w-[65vw] md:max-w-4xl md:rounded-none md:border-t-0 md:border-l md:pt-[env(safe-area-inset-top)] md:pb-[env(safe-area-inset-bottom)]"
           >
+            <div
+              aria-hidden="true"
+              className="flex justify-center pt-3 pb-1 md:hidden"
+            >
+              <span className="h-1 w-10 rounded-full bg-white/30" />
+            </div>
+
             <header className="flex items-center justify-between gap-4 border-b border-[#4d4d4d] px-4 py-4 sm:px-6 md:px-10 md:py-5">
               <div className="flex items-center gap-3 font-label text-[11px] font-normal uppercase tracking-[0.18em] text-[#c6c6c6]">
                 <span>{project.index}</span>
@@ -155,7 +210,7 @@ export function ProjectDrawer({
                 ref={closeButtonRef}
                 type="button"
                 onClick={onClose}
-                aria-label="Close case study"
+                aria-label="Close project details"
                 className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[5px] border-2 border-white/60 text-[#ffffff] transition-colors hover:border-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
