@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MotionConfig } from 'motion/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../App';
+import { TopNav } from '../components/chrome/TopNav';
 import { HeroStage } from '../components/sections/HeroStage';
 import { ModeProvider } from '../context/ModeContext';
 import { ThemeProvider } from '../context/ThemeContext';
@@ -38,6 +39,8 @@ function renderHeroStage(looks?: readonly HeroLook[]) {
 }
 
 describe('HeroStage & Dress-Palette Engine', () => {
+  const initialInnerWidth = window.innerWidth;
+
   beforeEach(() => {
     vi.useFakeTimers();
     mockMatchMedia(false);
@@ -49,6 +52,11 @@ describe('HeroStage & Dress-Palette Engine', () => {
     cleanup();
     vi.useRealTimers();
     window.history.pushState({}, '', '/');
+    Object.defineProperty(window, 'innerWidth', {
+      writable: true,
+      configurable: true,
+      value: initialInnerWidth,
+    });
   });
 
   it('renders Regular Mode headline, subtitle, header mark, glass nav pill, and SCROLL cue (SHOW-01)', () => {
@@ -256,5 +264,52 @@ describe('HeroStage & Dress-Palette Engine', () => {
     ).toBeInTheDocument();
     const birthdaySubtitle = screen.getByText(/01\/07 Edition — A year of quiet poise/);
     expect(birthdaySubtitle.className).toContain('z-30');
+  });
+
+  it('keeps TopNav single-row with visible 01/07 toggle at 375px in Birthday Mode (D-01)', () => {
+    Object.defineProperty(window, 'innerWidth', {
+      writable: true,
+      configurable: true,
+      value: 375,
+    });
+    window.history.pushState({}, '', '/?preview=birthday');
+
+    render(
+      <MotionConfig reducedMotion="user">
+        <ModeProvider>
+          <TopNav />
+        </ModeProvider>
+      </MotionConfig>,
+    );
+
+    const header = screen.getByRole('banner', { name: 'Primary navigation' });
+    expect(header.className).toContain('px-2');
+    expect(header.className).toContain('max-[380px]:px-1');
+
+    const nav = screen.getByRole('navigation', { name: 'Primary sections' });
+    expect(nav.className).toContain('flex-nowrap');
+
+    const polaroidBtn = screen.getByRole('button', {
+      name: 'Trigger Polaroid Rain',
+    });
+    expect(polaroidBtn).toBeInTheDocument();
+    expect(polaroidBtn.className).toContain('max-lg:min-h-[44px]');
+    expect(polaroidBtn.parentElement?.style.width).not.toBe('0px');
+  });
+
+  it('stacks HeroStage on mobile without -mt-12 overlap and preserves lg:+ desktop classes (D-02, D-03, D-11)', () => {
+    renderHeroStage();
+
+    const heroSection = screen.getByRole('region', { name: 'Hero Stage' });
+    expect(heroSection.querySelector('.-mt-12')).toBeNull();
+
+    const heading = screen.getByRole('heading', { name: 'Sipra Mohanty' });
+    expect(heading.className).toContain('md:text-[clamp(48px,7.2vw,84px)]');
+    expect(heading.className).toContain('lg:text-[clamp(38px,9.5vw,136px)]');
+
+    const switcherRow = heroSection.querySelector('.lg\\:flex-row');
+    expect(switcherRow).not.toBeNull();
+    expect(switcherRow?.className).toContain('md:flex-col');
+    expect(switcherRow?.className).toContain('lg:items-end');
   });
 });
