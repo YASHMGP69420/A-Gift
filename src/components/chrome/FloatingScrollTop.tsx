@@ -22,6 +22,10 @@ export interface FloatingScrollTopProps {
  */
 export function FloatingScrollTop({ onScrollTop }: FloatingScrollTopProps) {
   const prefersReducedMotion = Boolean(useReducedMotion());
+  const isCoarsePointer =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(pointer: coarse)').matches;
   const { activeLook } = useTheme();
   const { scrollY } = useScroll();
   const [visible, setVisible] = useState<boolean>(() =>
@@ -141,7 +145,7 @@ export function FloatingScrollTop({ onScrollTop }: FloatingScrollTopProps) {
                 bandColor="#52525b"
                 size={56}
                 strokeWidth={3}
-                armAt={48}
+                armAt={isCoarsePointer ? 28 : 48}
                 maxPull={160}
                 launchSpeed={2900}
                 recoil={0.55}

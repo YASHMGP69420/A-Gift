@@ -69,6 +69,7 @@
 .sling-button__move {
   position: absolute;
   inset: 0;
+  touch-action: none;
 }
 
 .sling-button .sling-button__pad {
@@ -119,6 +120,7 @@
   border-radius: 50%;
   background: var(--sl-pad);
   color: var(--sl-icon);
+  pointer-events: none;
   transition: transform 160ms var(--sl-ease-out);
 }
 
@@ -138,6 +140,7 @@
 
 .sling-button__icon {
   display: inline-flex;
+  pointer-events: none;
   will-change: transform;
 }
 

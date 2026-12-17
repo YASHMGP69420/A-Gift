@@ -240,10 +240,34 @@ function PortfolioShell() {
         easing: (t) => Math.pow(t, 1.7),
         onComplete: landBounce,
       });
+    } else if (prefersReducedMotion || typeof window === 'undefined') {
+      if (typeof window !== 'undefined') {
+        window.scrollTo(0, 0);
+      }
     } else {
-      jumpTo(0, 0.14);
-      if (!prefersReducedMotion && typeof window !== 'undefined') {
-        window.setTimeout(landBounce, 140);
+      const startY =
+        window.scrollY ||
+        window.pageYOffset ||
+        document.documentElement.scrollTop ||
+        0;
+      if (startY <= 0) {
+        landBounce();
+      } else {
+        const durationMs = 180;
+        const startTime = performance.now();
+        const step = (now: number) => {
+          const t = Math.min(1, (now - startTime) / durationMs);
+          const eased = Math.pow(t, 1.7);
+          const nextY = Math.round(startY * (1 - eased));
+          window.scrollTo(0, nextY);
+          if (t < 1) {
+            window.requestAnimationFrame(step);
+          } else {
+            window.scrollTo(0, 0);
+            landBounce();
+          }
+        };
+        window.requestAnimationFrame(step);
       }
     }
 

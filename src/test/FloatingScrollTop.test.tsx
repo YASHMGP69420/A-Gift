@@ -5,12 +5,14 @@ import { Dock } from '../components/react-bits/Dock';
 import { ModeProvider } from '../context/ModeContext';
 import { ThemeProvider } from '../context/ThemeContext';
 
-function mockMatchMedia(reducedMotion = false) {
+function mockMatchMedia(reducedMotion = false, coarsePointer = false) {
   Object.defineProperty(window, 'matchMedia', {
     writable: true,
     configurable: true,
     value: (query: string) => ({
-      matches: reducedMotion && query.includes('prefers-reduced-motion: reduce'),
+      matches:
+        (reducedMotion && query.includes('prefers-reduced-motion: reduce')) ||
+        (coarsePointer && query.includes('pointer: coarse')),
       media: query,
       onchange: null,
       addListener: () => {},
@@ -123,5 +125,38 @@ describe('FloatingScrollTop & Dock mobile touch UX (D-07, D-08)', () => {
 
     expect(worksBtn).toHaveClass('min-h-[48px]', 'min-w-[48px]');
     expect(fallbackBtn).toHaveClass('min-h-[48px]', 'min-w-[48px]');
+  });
+
+  it('triggers onScrollTop when pulled down ~40px and released on a coarse touch pointer', () => {
+    mockMatchMedia(false, true);
+    const onScrollTop = vi.fn();
+
+    renderWithProviders(<FloatingScrollTop onScrollTop={onScrollTop} />);
+
+    const slingBtn = screen.getByRole('button', {
+      name: 'Drag and sling to scroll to top',
+    });
+
+    fireEvent.pointerDown(slingBtn, {
+      button: 0,
+      pointerId: 2,
+      pointerType: 'touch',
+      clientX: 40,
+      clientY: 660,
+    });
+    fireEvent.pointerMove(slingBtn, {
+      pointerId: 2,
+      pointerType: 'touch',
+      clientX: 40,
+      clientY: 700,
+    });
+    fireEvent.pointerUp(slingBtn, {
+      pointerId: 2,
+      pointerType: 'touch',
+      clientX: 40,
+      clientY: 700,
+    });
+
+    expect(onScrollTop).toHaveBeenCalledTimes(1);
   });
 });
