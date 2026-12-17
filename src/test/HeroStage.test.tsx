@@ -66,7 +66,7 @@ describe('HeroStage & Dress-Palette Engine', () => {
       screen.getByRole('heading', { name: 'Sipra Mohanty' }),
     ).toBeInTheDocument();
     expect(screen.getByText(new RegExp(PROFILE.subtitle))).toBeInTheDocument();
-    expect(screen.getByText('SM')).toBeInTheDocument();
+    expect(screen.getAllByText('SM')[0]).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Works' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Practice' })).toHaveAttribute(
       'href',

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
 import { Sparkles } from 'lucide-react';
 import { useMode } from '../../context/ModeContext';
 import { useOptionalMotion } from '../../context/MotionContext';
@@ -30,7 +30,6 @@ export function TopNav({
   const motionCtx = useOptionalMotion();
   const lenis = motionCtx?.lenis ?? null;
   const prefersReducedMotion = Boolean(useReducedMotion());
-  const [showSideChrome, setShowSideChrome] = useState(false);
   const [activeNavIndex, setActiveNavIndex] = useState(0);
   const [viewportWidth, setViewportWidth] = useState(() =>
     typeof window === 'undefined' ? 1280 : window.innerWidth,
@@ -64,13 +63,8 @@ export function TopNav({
     rawProgress,
     prefersReducedMotion
       ? { stiffness: 1000, damping: 100 }
-      : { stiffness: 160, damping: 26, mass: 0.6 },
+      : { stiffness: 320, damping: 34, mass: 0.45 },
   );
-
-  useMotionValueEvent(smooth, 'change', (latest) => {
-    const shouldShow = latest > 0.28;
-    setShowSideChrome((prev) => (prev === shouldShow ? prev : shouldShow));
-  });
 
   const isMobileViewport = viewportWidth < 768;
   const isNarrowViewport = viewportWidth < 380;
@@ -96,14 +90,16 @@ export function TopNav({
   const barHeight = 64;
   const pillVInset = isMobileViewport ? 11 : 13;
   const headerY = useTransform(smooth, [0, 1], [isMobileViewport ? 0 : 15, 0]);
+  const leftInsetMax = Math.max(0, viewportWidth - baseWidth - pillInset);
   const backdropClip = useTransform(smooth, (v) => {
     const inv = 1 - v;
     const tb = (inv * pillVInset).toFixed(2);
     const r = (inv * pillInset).toFixed(2);
-    const l = `calc((100% - ${baseWidth}px - ${pillInset}px) * ${inv.toFixed(4)})`;
+    const l = (inv * leftInsetMax).toFixed(2);
     const rad = (inv * 999).toFixed(1);
-    return `inset(${tb}px ${r}px ${tb}px ${l} round ${rad}px)`;
+    return `inset(${tb}px ${r}px ${tb}px ${l}px round ${rad}px)`;
   });
+  const leftSlotPointerEvents = useTransform(smooth, (v) => (v > 0.28 ? 'auto' : 'none'));
   const backgroundColor = useTransform(
     smooth,
     [0, 1],
@@ -159,31 +155,28 @@ export function TopNav({
             width: leftSlotWidth,
             opacity: leftSlotOpacity,
             x: leftSlotX,
+            pointerEvents: leftSlotPointerEvents,
           }}
-          className={`flex items-center overflow-hidden shrink-0 ${
-            showSideChrome ? 'pointer-events-auto' : 'pointer-events-none'
-          }`}
+          className="flex items-center overflow-hidden shrink-0 will-change-[transform,opacity]"
         >
-          {showSideChrome && (
-            <a
-              href="#"
-              data-cursor="TOP"
-              onClick={(event) => {
-                event.preventDefault();
-                if (lenis) {
-                  lenis.scrollTo(0, { duration: 1.15 });
-                } else {
-                  window.scrollTo({
-                    top: 0,
-                    behavior: prefersReducedMotion ? 'auto' : 'smooth',
-                  });
-                }
-              }}
-              className="font-label text-xs font-semibold uppercase tracking-[0.18em] text-[#ffffff] hover:text-accent-soft transition-colors whitespace-nowrap"
-            >
-              {PROFILE.brandMark}
-            </a>
-          )}
+          <a
+            href="#"
+            data-cursor="TOP"
+            onClick={(event) => {
+              event.preventDefault();
+              if (lenis) {
+                lenis.scrollTo(0, { duration: 1.15 });
+              } else {
+                window.scrollTo({
+                  top: 0,
+                  behavior: prefersReducedMotion ? 'auto' : 'smooth',
+                });
+              }
+            }}
+            className="font-label text-xs font-semibold uppercase tracking-[0.18em] text-[#ffffff] hover:text-accent-soft transition-colors whitespace-nowrap"
+          >
+            {PROFILE.brandMark}
+          </a>
         </motion.div>
 
         <motion.div
