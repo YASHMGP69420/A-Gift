@@ -217,10 +217,10 @@ function PortfolioShell() {
     if (prefersReducedMotion || !mainRef.current) return;
     animate(
       mainRef.current,
-      { y: [0, 36, -15, 6, -2, 0] },
+      { y: [0, 42, -16, 7, -2, 0] },
       {
-        duration: 0.52,
-        times: [0, 0.22, 0.48, 0.72, 0.88, 1],
+        duration: 0.46,
+        times: [0, 0.2, 0.46, 0.72, 0.88, 1],
         ease: [0.22, 1, 0.36, 1],
       },
     );
@@ -236,14 +236,14 @@ function PortfolioShell() {
 
     if (lenis && !prefersReducedMotion) {
       lenis.scrollTo(0, {
-        duration: 0.28,
-        easing: (t) => Math.pow(t, 1.5),
+        duration: 0.14,
+        easing: (t) => Math.pow(t, 1.7),
         onComplete: landBounce,
       });
     } else {
-      jumpTo(0, 0.28);
+      jumpTo(0, 0.14);
       if (!prefersReducedMotion && typeof window !== 'undefined') {
-        window.setTimeout(landBounce, 280);
+        window.setTimeout(landBounce, 140);
       }
     }
 
@@ -271,7 +271,7 @@ function PortfolioShell() {
     };
 
     window.addEventListener('scroll', onScrollCheck, { passive: true });
-    fallbackId = window.setTimeout(fireMiniShower, 340);
+    fallbackId = window.setTimeout(fireMiniShower, 180);
   };
 
   return (
