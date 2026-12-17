@@ -179,8 +179,8 @@
   min-height: calc(100dvh - 1.5rem);
 }
 
-.hero-portrait-frame {
-  height: clamp(18rem, 52dvh, 28rem);
+.hero-stage-frame {
+  min-height: calc(100dvh - 1.5rem);
 }
 
 .hero-portrait-img {
@@ -201,10 +201,6 @@
 @media (min-width: 768px) {
   .hero-stage-frame {
     min-height: calc(100dvh - 3rem);
-  }
-
-  .hero-portrait-frame {
-    height: auto;
   }
 }
 
@@ -239,11 +235,6 @@
 @media (max-height: 520px) and (orientation: landscape) and (max-width: 900px) {
   .hero-stage-frame {
     min-height: calc(100svh - 1rem);
-  }
-
-  .hero-portrait-frame {
-    height: min(54svh, 22rem);
-    min-height: 13rem;
   }
 
   .lookbook-carousel-stage {

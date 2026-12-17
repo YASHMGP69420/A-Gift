@@ -294,10 +294,10 @@ export function HeroStage({
           <span className="h-8" aria-hidden="true" />
         </header>
 
-        {/* Portrait Canvas: mobile 52dvh portrait-first, desktop full-bleed backdrop */}
+        {/* Portrait Canvas: full-bleed backdrop from top to SCROLL cue */}
         <div
           ref={portraitContainerRef}
-          className="hero-portrait-frame relative md:absolute md:inset-0 md:h-auto rounded-[18px] overflow-hidden"
+          className="hero-portrait-frame absolute inset-0 rounded-[18px] overflow-hidden"
         >
           <AnimatePresence mode="sync">
             {hasImageError ? (
@@ -378,17 +378,13 @@ export function HeroStage({
           {/* Bottom gradient scrim for razor-sharp typography over any dress color */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 z-10"
-            style={{
-              background:
-                'linear-gradient(to top, rgba(0, 0, 0, 0.58) 0%, transparent 100%)',
-            }}
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[58%] md:h-1/2 z-10 bg-gradient-to-t from-black/82 via-black/38 to-transparent md:from-black/58 md:via-transparent"
           />
         </div>
 
         {/* Bottom Editorial Overlay */}
         <div
-          className={`relative z-20 mt-4 md:mt-auto flex flex-col gap-4 md:gap-6 p-4 md:p-6 transition-opacity duration-700 ease-out ${
+          className={`relative z-20 mt-auto flex flex-col gap-4 md:gap-6 p-4 md:p-6 transition-opacity duration-700 ease-out ${
             introActive ? 'opacity-0' : 'opacity-100'
           }`}
         >
