@@ -63,7 +63,7 @@ export function AboutSection() {
     <section
       id="about"
       aria-label="About Me"
-      className="relative mx-auto max-w-[1440px] border-b border-[#4d4d4d] px-5 py-12 text-[#ffffff] md:px-10 md:py-16 lg:px-14"
+      className="relative mx-auto max-w-[1440px] border-b border-[#4d4d4d] px-5 py-12 text-[#ffffff] md:px-10 md:py-16 lg:px-14 [content-visibility:auto] [contain-intrinsic-size:auto_700px]"
     >
       <ScrollReveal
         as="div"

@@ -33,13 +33,16 @@ export function Crosshair({
     }
 
     let cachedRect = el.getBoundingClientRect();
+    let hovered = false;
 
     const updateRect = () => {
+      if (!hovered) return;
       cachedRect = el.getBoundingClientRect();
     };
 
     const onEnter = (event: PointerEvent) => {
-      updateRect();
+      hovered = true;
+      cachedRect = el.getBoundingClientRect();
       rawX.set(event.clientX - cachedRect.left);
       rawY.set(event.clientY - cachedRect.top);
       setVisible(true);
@@ -51,6 +54,7 @@ export function Crosshair({
     };
 
     const onLeave = () => {
+      hovered = false;
       setVisible(false);
     };
 

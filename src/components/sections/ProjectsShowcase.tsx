@@ -211,14 +211,17 @@ export function ProjectsShowcase() {
     setSelectedProject(null);
   }, []);
 
-  const formattedCurrent = String(activeIndex + 1).padStart(2, '0');
+  const formattedCurrent =
+    filteredProjects.length === 0
+      ? '00'
+      : String(activeIndex + 1).padStart(2, '0');
   const formattedTotal = String(filteredProjects.length).padStart(2, '0');
 
   return (
     <section
       id="projects"
       aria-label="Selected Works"
-      className="relative z-10 overflow-x-clip border-t border-[#4d4d4d] bg-black px-5 py-12 text-[#ffffff] md:px-10 md:py-16 lg:px-14"
+      className="relative z-10 overflow-x-clip border-t border-[#4d4d4d] bg-black px-5 py-12 text-[#ffffff] md:px-10 md:py-16 lg:px-14 [content-visibility:auto] [contain-intrinsic-size:auto_760px]"
     >
       <div className="relative mx-auto max-w-[1440px]">
         <ScrollReveal
@@ -347,7 +350,24 @@ export function ProjectsShowcase() {
                 ref={trackRef}
                 className="flex w-max items-center gap-6 md:gap-10 pl-2 pr-8 md:pr-16 will-change-transform"
               >
-                {filteredProjects.map((project) => {
+                {filteredProjects.length === 0 ? (
+                  <div className="w-[82vw] max-w-md rounded-[14px] border border-[#4d4d4d] bg-[#141416] p-6 text-left">
+                    <h3 className="font-display text-2xl font-bold uppercase tracking-[-0.01em] text-[#ffffff]">
+                      No works in this category
+                    </h3>
+                    <p className="mt-2 font-sans text-sm leading-relaxed text-[#c6c6c6]">
+                      Select &quot;All&quot; above to view the complete portfolio.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setActiveCategory('All')}
+                      className="mt-4 inline-flex min-h-[48px] md:min-h-[40px] items-center rounded-[500px] border border-white/25 bg-white/10 px-5 py-2 font-label text-xs font-semibold uppercase tracking-[0.14em] text-[#ffffff] transition-colors hover:border-white/50"
+                    >
+                      All
+                    </button>
+                  </div>
+                ) : (
+                  filteredProjects.map((project) => {
                   const isPortrait = project.aspectRatio === '4:5';
                   const aspectClass = isPortrait
                     ? 'aspect-[4/5]'
@@ -430,7 +450,8 @@ export function ProjectsShowcase() {
                       </TiltedCard>
                     </article>
                   );
-                })}
+                })
+                )}
               </div>
               </div>
             </div>

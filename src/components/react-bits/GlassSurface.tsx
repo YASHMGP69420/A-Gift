@@ -1109,7 +1109,6 @@ const createMirror = (glass: HTMLElement, host: HTMLElement, pick: () => HTMLEle
     frame = 0;
     waiting = false;
     if (!alive || !visible || document.hidden) return;
-    wake();
     if (!source?.isConnected || beat % 30 === 0) {
       const next = pick();
       if (next && next !== source) attach(next);
@@ -1122,10 +1121,12 @@ const createMirror = (glass: HTMLElement, host: HTMLElement, pick: () => HTMLEle
     if (!box) return;
     paint(box);
     if (beat++ % 4 === 0) follow();
+    if (beat < 2 || stale) wake();
   };
 
   const onMove = () => {
-    if (alive && visible && !stale) place();
+    if (!alive || !visible) return;
+    if (!stale) place();
     wake();
   };
 

@@ -616,7 +616,7 @@ export function ContactFooter() {
       id="contact"
       aria-label="Contact and Footer"
       style={{ contain: 'layout style' }}
-      className="relative overflow-hidden border-t border-[#4d4d4d] bg-black px-5 md:px-10 lg:px-14 pt-10 pb-28 md:pt-12 md:pb-10"
+      className="relative overflow-hidden border-t border-[#4d4d4d] bg-black px-5 md:px-10 lg:px-14 pt-10 pb-28 md:pt-12 md:pb-10 [content-visibility:auto] [contain-intrinsic-size:auto_560px]"
     >
       {/* Subtle GPU-only radial editorial aurora + masked dot grid */}
       <div

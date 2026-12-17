@@ -154,7 +154,7 @@ export function PracticeShowcase() {
       id="practice"
       aria-label="Practice & Capabilities"
       style={{ contain: 'layout style' }}
-      className="relative mx-auto max-w-[1440px] overflow-x-clip px-5 py-12 md:px-10 md:py-16 lg:px-14 text-[#ffffff] border-b border-[#4d4d4d]"
+      className="relative mx-auto max-w-[1440px] overflow-x-clip px-5 py-12 md:px-10 md:py-16 lg:px-14 text-[#ffffff] border-b border-[#4d4d4d] [content-visibility:auto] [contain-intrinsic-size:auto_700px]"
     >
       <ScrollReveal
         as="div"
