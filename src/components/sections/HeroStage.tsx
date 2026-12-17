@@ -204,7 +204,7 @@ export function HeroStage({
             'radial-gradient(ellipse 92% 84% at 50% 42%, black 46%, transparent 96%)',
         }}
       >
-        {!hasImageError && (
+        {!hasImageError && !isMobileViewport && (
           <AnimatePresence mode="sync">
             <motion.img
               key={`${activeLook.id}-glow`}
@@ -232,7 +232,9 @@ export function HeroStage({
           aria-hidden="true"
           className="absolute inset-0 transition-opacity duration-1000"
           style={{
-            background: `radial-gradient(ellipse 84% 78% at 50% 48%, ${activeLook.palette.accentPrimary}2E 0%, ${activeLook.palette.accentSecondary}14 48%, transparent 80%)`,
+            background: isMobileViewport
+              ? `radial-gradient(ellipse 90% 80% at 50% 42%, ${activeLook.palette.accentPrimary}47 0%, ${activeLook.palette.accentSecondary}24 46%, transparent 80%)`
+              : `radial-gradient(ellipse 84% 78% at 50% 48%, ${activeLook.palette.accentPrimary}2E 0%, ${activeLook.palette.accentSecondary}14 48%, transparent 80%)`,
           }}
         />
       </div>
@@ -471,7 +473,7 @@ export function HeroStage({
                     gooeyness={0.78}
                     wobble={0.72}
                     className="[&_.gooey-nav__list]:flex-nowrap"
-                    itemClassName="min-h-[44px] min-w-[44px] justify-center !px-2.5 !py-0 font-label text-[12px] font-bold uppercase tracking-[0.16em]"
+                    itemClassName="min-h-[48px] min-w-[48px] md:min-h-[44px] md:min-w-[44px] justify-center !px-2.5 !py-0 font-label text-[13px] md:text-[12px] font-bold uppercase tracking-[0.16em]"
                     items={looks.map((look) => ({
                       label: look.index,
                       ariaLabel: `Select look ${look.index}: ${look.title}`,
@@ -517,7 +519,7 @@ export function HeroStage({
                           : 'Pause look auto-advance'
                       }
                       aria-pressed={isManuallyPaused}
-                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[500px] text-[#c6c6c6] hover:text-[#ffffff] transition-colors duration-200 ease-out focus-visible:outline-2 focus-visible:outline-accent-soft"
+                      className="inline-flex min-h-[48px] min-w-[48px] md:min-h-[44px] md:min-w-[44px] items-center justify-center rounded-[500px] text-[#c6c6c6] hover:text-[#ffffff] transition-colors duration-200 ease-out focus-visible:outline-2 focus-visible:outline-accent-soft"
                     >
                       {isManuallyPaused ? (
                         <Play className="h-4 w-4" aria-hidden="true" />
@@ -545,7 +547,7 @@ export function HeroStage({
                             )
                           }
                           aria-label="Pop celebration confetti"
-                          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-[500px] px-2.5 font-label text-[11px] font-bold uppercase tracking-[0.14em] text-accent-soft hover:text-[#ffffff] transition-colors duration-200 ease-out focus-visible:outline-2 focus-visible:outline-accent-soft"
+                          className="inline-flex min-h-[48px] min-w-[48px] md:min-h-[44px] md:min-w-[44px] items-center justify-center gap-1.5 rounded-[500px] px-2.5 font-label text-[12px] md:text-[11px] font-bold uppercase tracking-[0.14em] text-accent-soft hover:text-[#ffffff] transition-colors duration-200 ease-out focus-visible:outline-2 focus-visible:outline-accent-soft"
                         >
                           <PartyPopper className="h-3.5 w-3.5" aria-hidden="true" />
                           <span className="hidden sm:inline">Pop</span>
@@ -577,7 +579,7 @@ export function HeroStage({
                 aria-label={
                   isBirthdayMode ? 'Explore Lookbook' : 'Explore About Me'
                 }
-                className="inline-flex items-center gap-2 font-label text-[11px] font-normal uppercase tracking-[0.18em] text-[#c6c6c6] hover:text-[#ffffff] transition-colors duration-200 ease-out focus-visible:outline-2 focus-visible:outline-accent-soft py-1"
+                className="inline-flex min-h-[48px] md:min-h-0 md:py-1 items-center gap-2 font-label text-[12px] md:text-[11px] font-normal uppercase tracking-[0.18em] text-[#c6c6c6] hover:text-[#ffffff] transition-colors duration-200 ease-out focus-visible:outline-2 focus-visible:outline-accent-soft"
               >
                 <ArrowDown size={14} aria-hidden="true" />
                 <span>SCROLL</span>

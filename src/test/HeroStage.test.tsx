@@ -9,12 +9,13 @@ import { ThemeProvider } from '../context/ThemeContext';
 import { PROFILE } from '../data/profile';
 import type { HeroLook } from '../data/types';
 
-function mockMatchMedia(reducedMotion: boolean) {
+function mockMatchMedia(reducedMotion: boolean, mobileViewport = false) {
   Object.defineProperty(window, 'matchMedia', {
     writable: true,
     value: (query: string) => ({
       matches:
-        reducedMotion && query.includes('prefers-reduced-motion: reduce'),
+        (reducedMotion && query.includes('prefers-reduced-motion: reduce')) ||
+        (mobileViewport && query.includes('max-width: 767px')),
       media: query,
       onchange: null,
       addListener: () => {},
@@ -311,5 +312,68 @@ describe('HeroStage & Dress-Palette Engine', () => {
     expect(switcherRow).not.toBeNull();
     expect(switcherRow?.className).toContain('md:flex-col');
     expect(switcherRow?.className).toContain('lg:items-end');
+  });
+
+  it('skips blur-[56px] ambient image on < 768px and renders dress-palette radial-gradient glow (D-02, D-06)', () => {
+    mockMatchMedia(false, true);
+    renderHeroStage();
+
+    const heroSection = screen.getByRole('region', { name: 'Hero Stage' });
+    expect(heroSection.querySelector('img[class*="blur-[56px]"]')).toBeNull();
+
+    const ambientWrapper = heroSection.querySelector('[aria-hidden="true"]');
+    const gradientDiv = ambientWrapper?.querySelector('div[style*="radial-gradient"]');
+    expect(gradientDiv).not.toBeNull();
+    expect(gradientDiv?.getAttribute('style')).toContain('0.28');
+  });
+
+  it('renders blur-[56px] ambient image on >= 768px desktop (D-02, D-06)', () => {
+    mockMatchMedia(false, false);
+    renderHeroStage();
+
+    const heroSection = screen.getByRole('region', { name: 'Hero Stage' });
+    expect(heroSection.querySelector('img[class*="blur-[56px]"]')).not.toBeNull();
+  });
+
+  it('enforces 48px+ mobile touch targets with 12px-13px labels and md: desktop restoration on HeroStage controls (D-05, D-06)', () => {
+    window.history.pushState({}, '', '/?preview=birthday');
+    renderHeroStage();
+
+    const lookButtons = ['01', '02', '03', '04'].map((idx) =>
+      screen.getByRole('button', { name: new RegExp(`Select look ${idx}:`, 'i') }),
+    );
+    for (const button of lookButtons) {
+      expect(button.className).toContain('min-h-[48px]');
+      expect(button.className).toContain('min-w-[48px]');
+      expect(button.className).toContain('md:min-h-[44px]');
+      expect(button.className).toContain('md:min-w-[44px]');
+      expect(button.className).toContain('text-[13px]');
+      expect(button.className).toContain('md:text-[12px]');
+    }
+
+    const pauseButton = screen.getByRole('button', {
+      name: 'Pause look auto-advance',
+    });
+    expect(pauseButton.className).toContain('min-h-[48px]');
+    expect(pauseButton.className).toContain('min-w-[48px]');
+    expect(pauseButton.className).toContain('md:min-h-[44px]');
+    expect(pauseButton.className).toContain('md:min-w-[44px]');
+
+    const popButton = screen.getByRole('button', {
+      name: 'Pop celebration confetti',
+    });
+    expect(popButton.className).toContain('min-h-[48px]');
+    expect(popButton.className).toContain('min-w-[48px]');
+    expect(popButton.className).toContain('md:min-h-[44px]');
+    expect(popButton.className).toContain('md:min-w-[44px]');
+    expect(popButton.className).toContain('text-[12px]');
+    expect(popButton.className).toContain('md:text-[11px]');
+
+    const scrollLink = screen.getByRole('link', { name: 'Explore Lookbook' });
+    expect(scrollLink.className).toContain('min-h-[48px]');
+    expect(scrollLink.className).toContain('md:min-h-0');
+    expect(scrollLink.className).toContain('md:py-1');
+    expect(scrollLink.className).toContain('text-[12px]');
+    expect(scrollLink.className).toContain('md:text-[11px]');
   });
 });
