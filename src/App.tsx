@@ -217,9 +217,9 @@ function PortfolioShell() {
     if (prefersReducedMotion || !mainRef.current) return;
     animate(
       mainRef.current,
-      { y: [0, 34, -14, 6, -2, 0] },
+      { y: [0, 36, -15, 6, -2, 0] },
       {
-        duration: 0.58,
+        duration: 0.52,
         times: [0, 0.22, 0.48, 0.72, 0.88, 1],
         ease: [0.22, 1, 0.36, 1],
       },
@@ -236,14 +236,14 @@ function PortfolioShell() {
 
     if (lenis && !prefersReducedMotion) {
       lenis.scrollTo(0, {
-        duration: 0.45,
-        easing: (t) => Math.pow(t, 1.35),
+        duration: 0.28,
+        easing: (t) => Math.pow(t, 1.5),
         onComplete: landBounce,
       });
     } else {
-      jumpTo(0, 0.45);
+      jumpTo(0, 0.28);
       if (!prefersReducedMotion && typeof window !== 'undefined') {
-        window.setTimeout(landBounce, 420);
+        window.setTimeout(landBounce, 280);
       }
     }
 
@@ -271,7 +271,7 @@ function PortfolioShell() {
     };
 
     window.addEventListener('scroll', onScrollCheck, { passive: true });
-    fallbackId = window.setTimeout(fireMiniShower, 520);
+    fallbackId = window.setTimeout(fireMiniShower, 340);
   };
 
   return (
