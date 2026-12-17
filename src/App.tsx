@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, MotionConfig, animate, motion, useReducedMotion } from 'motion/react';
 import {
   Briefcase,
   Images,
@@ -213,8 +213,39 @@ function PortfolioShell() {
     },
   ];
 
+  const triggerHeroElasticBounce = () => {
+    if (prefersReducedMotion || !mainRef.current) return;
+    animate(
+      mainRef.current,
+      { y: [0, 26, -10, 4, 0] },
+      {
+        duration: 0.56,
+        times: [0, 0.28, 0.58, 0.82, 1],
+        ease: 'easeOut',
+      },
+    );
+  };
+
   const triggerSlingTopShower = () => {
-    jumpTo(0);
+    let bounced = false;
+    const landBounce = () => {
+      if (bounced) return;
+      bounced = true;
+      triggerHeroElasticBounce();
+    };
+
+    if (lenis && !prefersReducedMotion) {
+      lenis.scrollTo(0, {
+        duration: 0.85,
+        easing: (t) => 1 - Math.pow(1 - t, 3.5),
+        onComplete: landBounce,
+      });
+    } else {
+      jumpTo(0, 0.85);
+      if (!prefersReducedMotion && typeof window !== 'undefined') {
+        window.setTimeout(landBounce, 650);
+      }
+    }
 
     if (!isBirthdayMode || typeof window === 'undefined' || prefersReducedMotion) return;
 
@@ -240,7 +271,7 @@ function PortfolioShell() {
     };
 
     window.addEventListener('scroll', onScrollCheck, { passive: true });
-    fallbackId = window.setTimeout(fireMiniShower, 1150);
+    fallbackId = window.setTimeout(fireMiniShower, 900);
   };
 
   return (
