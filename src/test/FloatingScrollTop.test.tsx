@@ -121,7 +121,7 @@ describe('FloatingScrollTop & Dock mobile touch UX (D-07, D-08)', () => {
     const worksBtn = screen.getByRole('button', { name: 'Works' });
     const fallbackBtn = screen.getByRole('button', { name: 'Section' });
 
-    expect(worksBtn).toHaveClass('min-h-[44px]', 'min-w-[44px]');
-    expect(fallbackBtn).toHaveClass('min-h-[44px]', 'min-w-[44px]');
+    expect(worksBtn).toHaveClass('min-h-[48px]', 'min-w-[48px]');
+    expect(fallbackBtn).toHaveClass('min-h-[48px]', 'min-w-[48px]');
   });
 });
