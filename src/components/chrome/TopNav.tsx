@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
 import { Sparkles } from 'lucide-react';
 import { useMode } from '../../context/ModeContext';
@@ -35,12 +35,28 @@ export function TopNav({
   const [viewportWidth, setViewportWidth] = useState(() =>
     typeof window === 'undefined' ? 1280 : window.innerWidth,
   );
+  const navWrapRef = useRef<HTMLDivElement | null>(null);
+  const [measuredNavWidth, setMeasuredNavWidth] = useState<number>(336);
 
   useEffect(() => {
     const syncViewportWidth = () => setViewportWidth(window.innerWidth);
     window.addEventListener('resize', syncViewportWidth, { passive: true });
     return () => window.removeEventListener('resize', syncViewportWidth);
   }, []);
+
+  useEffect(() => {
+    const el = navWrapRef.current;
+    if (!el) return undefined;
+    const measure = () => {
+      const w = el.offsetWidth;
+      if (w > 0) setMeasuredNavWidth(w);
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [isBirthdayMode, viewportWidth]);
 
   const { scrollY } = useScroll();
   const rawProgress = useTransform(scrollY, [0, 140], [0, 1], { clamp: true });
@@ -58,48 +74,14 @@ export function TopNav({
 
   const isMobileViewport = viewportWidth < 768;
   const isNarrowViewport = viewportWidth < 380;
-  const baseWidth = isBirthdayMode
-    ? isNarrowViewport
-      ? 316
-      : isMobileViewport
-        ? 356
-        : 472
-    : isMobileViewport
-      ? 286
-      : 344;
-  const pillInset = isMobileViewport ? 12 : 28;
-  const barHeight = 64;
-  const pillVInset = isMobileViewport ? 12 : 13;
-  const headerY = useTransform(smooth, [0, 1], [isMobileViewport ? 0 : 15, 0]);
-  const backdropClip = useTransform(smooth, (v) => {
-    const inv = 1 - v;
-    const tb = (inv * pillVInset).toFixed(2);
-    const r = (inv * pillInset).toFixed(2);
-    const l = `calc((100% - min(calc(100vw - 16px), ${baseWidth}px) - ${pillInset}px) * ${inv.toFixed(4)})`;
-    const rad = (inv * 999).toFixed(1);
-    return `inset(${tb}px ${r}px ${tb}px ${l} round ${rad}px)`;
-  });
-  const backgroundColor = useTransform(
-    smooth,
-    [0, 1],
-    ['rgba(0, 0, 0, 0.45)', 'rgba(0, 0, 0, 0.68)'],
-  );
-  const borderOpacity = useTransform(smooth, [0, 1], [0.16, 0.08]);
-  const leftSlotOpacity = useTransform(smooth, [0.25, 0.85], [0, 1]);
-  const leftSlotX = useTransform(smooth, [0.25, 0.85], [-10, 0]);
-  const navShiftX = useTransform(smooth, (v) => {
-    const inv = 1 - v;
-    const rightOffset = isBirthdayMode
-      ? isMobileViewport
-        ? 16
-        : 24
-      : isMobileViewport
-        ? 18
-        : 48;
-    const maxShift = Math.max(0, viewportWidth / 2 - baseWidth / 2 - pillInset + rightOffset);
-    return maxShift * inv;
-  });
-  const rightSlotX = useTransform(smooth, [0, 1], [-pillInset, 0]);
+  const headerPaddingX = isNarrowViewport ? 4 : isMobileViewport ? 8 : 24;
+  const pillInset = isMobileViewport ? 10 : 28;
+  const pillPadX = isNarrowViewport ? 10 : isMobileViewport ? 14 : 22;
+  const badgeWidth = isBirthdayMode ? (isNarrowViewport ? 76 : isMobileViewport ? 88 : 114) : 0;
+  const badgeGap = isBirthdayMode ? (isNarrowViewport ? 6 : 10) : 0;
+  const rawPillWidth = measuredNavWidth + badgeWidth + badgeGap + pillPadX * 2;
+  const baseWidth = Math.min(Math.max(viewportWidth - pillInset * 2, 240), rawPillWidth);
+  const leftSlotWidth = isNarrowViewport ? 0 : isMobileViewport ? 44 : 120;
   const rightSlotWidth = isBirthdayMode
     ? isNarrowViewport
       ? 80
@@ -111,6 +93,36 @@ export function TopNav({
       : isMobileViewport
         ? 44
         : 140;
+  const barHeight = 64;
+  const pillVInset = isMobileViewport ? 11 : 13;
+  const headerY = useTransform(smooth, [0, 1], [isMobileViewport ? 0 : 15, 0]);
+  const backdropClip = useTransform(smooth, (v) => {
+    const inv = 1 - v;
+    const tb = (inv * pillVInset).toFixed(2);
+    const r = (inv * pillInset).toFixed(2);
+    const l = `calc((100% - ${baseWidth}px - ${pillInset}px) * ${inv.toFixed(4)})`;
+    const rad = (inv * 999).toFixed(1);
+    return `inset(${tb}px ${r}px ${tb}px ${l} round ${rad}px)`;
+  });
+  const backgroundColor = useTransform(
+    smooth,
+    [0, 1],
+    ['rgba(0, 0, 0, 0.45)', 'rgba(0, 0, 0, 0.68)'],
+  );
+  const borderOpacity = useTransform(smooth, [0, 1], [0.16, 0.08]);
+  const leftSlotOpacity = useTransform(smooth, [0.25, 0.85], [0, 1]);
+  const leftSlotX = useTransform(smooth, [0.25, 0.85], [-10, 0]);
+  const naturalNavCenter =
+    headerPaddingX +
+    leftSlotWidth +
+    Math.max(0, viewportWidth - headerPaddingX * 2 - leftSlotWidth - rightSlotWidth) / 2;
+  const pillNavCenter = isBirthdayMode
+    ? viewportWidth - pillInset - pillPadX - badgeWidth - badgeGap - measuredNavWidth / 2
+    : viewportWidth - pillInset - baseWidth / 2;
+  const navShiftMax = Math.max(0, pillNavCenter - naturalNavCenter);
+  const navShiftX = useTransform(smooth, [0, 1], [navShiftMax, 0]);
+  const rightSlotShift = -(pillInset + pillPadX - headerPaddingX);
+  const rightSlotX = useTransform(smooth, [0, 1], [rightSlotShift, 0]);
 
   return (
     <div
@@ -144,7 +156,7 @@ export function TopNav({
         />
         <motion.div
           style={{
-            width: isNarrowViewport ? 0 : isMobileViewport ? 44 : 120,
+            width: leftSlotWidth,
             opacity: leftSlotOpacity,
             x: leftSlotX,
           }}
@@ -175,8 +187,9 @@ export function TopNav({
         </motion.div>
 
         <motion.div
+          ref={navWrapRef}
           style={{ x: navShiftX }}
-          className="pointer-events-auto flex items-center will-change-transform"
+          className="pointer-events-auto flex items-center shrink-0 will-change-transform"
         >
           <GooeyNav
           ariaLabel="Primary sections"
