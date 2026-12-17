@@ -105,7 +105,6 @@ export function TopNav({
     [0, 1],
     ['rgba(0, 0, 0, 0.45)', 'rgba(0, 0, 0, 0.68)'],
   );
-  const borderOpacity = useTransform(smooth, [0, 1], [0.16, 0.08]);
   const leftSlotOpacity = useTransform(smooth, [0.25, 0.85], [0, 1]);
   const leftSlotX = useTransform(smooth, [0.25, 0.85], [-10, 0]);
   const naturalNavCenter =
@@ -142,13 +141,6 @@ export function TopNav({
             backgroundColor,
           }}
           className="pointer-events-none absolute inset-0 -z-10 backdrop-blur-md [transform:translateZ(0)] will-change-[clip-path,background-color]"
-        />
-        <motion.span
-          aria-hidden="true"
-          style={{
-            opacity: borderOpacity,
-          }}
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-white -z-10"
         />
         <motion.div
           style={{
