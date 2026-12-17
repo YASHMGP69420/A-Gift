@@ -299,4 +299,19 @@ describe('Phase 4: BirthdayExperience & CandleSurprise (BDAY-01..04, MODE-03)', 
     }
     expect(confettiMock).toHaveBeenCalledTimes(3);
   });
+
+  it('D-09: CandleSurprise section includes overflow-x-clip and 44px+ touch targets', () => {
+    renderWithProviders(<CandleSurprise />);
+
+    const section = document.getElementById('candle-surprise');
+    expect(section).not.toBeNull();
+    expect(section).toHaveClass('overflow-x-clip');
+
+    const micBtn = screen.getByRole('button', { name: /Blow via Mic/i });
+    const blowBtn = screen.getByRole('button', {
+      name: /Hold or Press to Blow Out Candles/i,
+    });
+    expect(micBtn).toHaveClass('min-h-[44px]', 'min-w-[44px]');
+    expect(blowBtn).toHaveClass('min-h-[44px]', 'min-w-[44px]');
+  });
 });
