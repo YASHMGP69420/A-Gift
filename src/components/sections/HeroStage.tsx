@@ -193,9 +193,13 @@ export function HeroStage({
                 ease: EDITORIAL_EASE,
               }}
               style={{
-                objectPosition: activeLook.objectPosition ?? 'center center',
-              }}
-              className={`absolute inset-0 h-full w-full scale-110 object-cover blur-[56px] saturate-150 select-none transition-[filter] duration-1000 ${
+                '--hero-object-pos-desktop': activeLook.objectPosition ?? 'center center',
+                '--hero-object-pos-mobile': (activeLook.objectPosition ?? 'center center').replace(
+                  /^center\b/i,
+                  '70%',
+                ),
+              } as React.CSSProperties}
+              className={`hero-portrait-img absolute inset-0 h-full w-full scale-110 object-cover blur-[56px] saturate-150 select-none transition-[filter] duration-1000 ${
                 introColorized ? 'grayscale-0' : 'grayscale'
               }`}
             />
@@ -327,7 +331,11 @@ export function HeroStage({
                   ease: EDITORIAL_EASE,
                 }}
                 style={{
-                  objectPosition: activeLook.objectPosition ?? 'center center',
+                  '--hero-object-pos-desktop': activeLook.objectPosition ?? 'center center',
+                  '--hero-object-pos-mobile': (activeLook.objectPosition ?? 'center center').replace(
+                    /^center\b/i,
+                    '70%',
+                  ),
                   ...(activeLook.rightAnchored
                     ? {
                         WebkitMaskImage:
@@ -336,8 +344,8 @@ export function HeroStage({
                           'linear-gradient(to right, transparent 0%, black 28%, black 100%)',
                       }
                     : undefined),
-                }}
-                className={`absolute inset-0 h-full w-full object-cover select-none transition-[filter] duration-1000 ease-out ${
+                } as React.CSSProperties}
+                className={`hero-portrait-img absolute inset-0 h-full w-full object-cover select-none transition-[filter] duration-1000 ease-out ${
                   activeLook.rightAnchored ? 'md:left-auto md:w-[54%]' : ''
                 } ${
                   introColorized

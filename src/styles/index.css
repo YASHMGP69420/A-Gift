@@ -183,6 +183,16 @@
   height: clamp(18rem, 52dvh, 28rem);
 }
 
+.hero-portrait-img {
+  object-position: var(--hero-object-pos-desktop, center center);
+}
+
+@media (max-width: 1023px) {
+  .hero-portrait-img {
+    object-position: var(--hero-object-pos-mobile, 70% 23%);
+  }
+}
+
 .lookbook-carousel-stage {
   height: clamp(26rem, 72svh, 52rem);
   min-height: 26rem;
