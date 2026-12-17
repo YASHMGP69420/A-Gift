@@ -591,11 +591,13 @@ export function CandleSurprise() {
             aria-hidden="true"
             className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center"
           >
-            <CircularText
-              text="MAKE A WISH · 01 / 07 · SIPRA MOHANTY · "
-              size={340}
-              className="text-white/[0.08]"
-            />
+            <div className="scale-[0.82] sm:scale-100 origin-center">
+              <CircularText
+                text="MAKE A WISH · 01 / 07 · SIPRA MOHANTY · "
+                size={340}
+                className="text-white/[0.08]"
+              />
+            </div>
           </div>
           <div
             aria-hidden="true"
@@ -939,7 +941,7 @@ export function CandleSurprise() {
               redOffset={0}
               greenOffset={8}
               blueOffset={16}
-              className="border border-white/20 px-2 py-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
+              className="rounded-3xl sm:rounded-full border border-white/20 px-3 py-2 sm:px-4 shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
             >
               <div className="flex flex-wrap items-center justify-center gap-2.5">
                 {!isExtinguished ? (
@@ -949,7 +951,7 @@ export function CandleSurprise() {
                         type="button"
                         onClick={handleToggleMic}
                         aria-pressed={micActive || micCountdown !== null}
-                        className={`min-h-[44px] inline-flex items-center gap-2.5 rounded-[500px] px-[20px] py-[10px] font-label text-[12px] font-bold uppercase tracking-[0.1em] transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                        className={`min-h-[44px] min-w-[44px] inline-flex items-center gap-2.5 rounded-[500px] px-[20px] py-[10px] font-label text-[12px] font-bold uppercase tracking-[0.1em] transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                           micActive || micCountdown !== null
                             ? 'bg-accent text-[#ffffff] shadow-[0_0_24px_rgba(253,164,175,0.45)]'
                             : 'bg-[#343755] hover:bg-accent text-[#ffffff]'
@@ -975,7 +977,7 @@ export function CandleSurprise() {
                       onClick={startAccessibleSweep}
                       onKeyDown={handleBlowButtonKeyDown}
                       aria-pressed={isHolding}
-                      className="min-h-[44px] inline-flex items-center gap-2 rounded-[500px] border border-white/15 bg-black/40 px-4 py-2 font-label text-[11px] font-normal uppercase tracking-[0.14em] text-[#d4d4d4] hover:border-accent hover:text-[#ffffff] transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      className="min-h-[44px] min-w-[44px] inline-flex items-center gap-2 rounded-[500px] border border-white/15 bg-black/40 px-4 py-2 font-label text-[11px] font-normal uppercase tracking-[0.14em] text-[#d4d4d4] hover:border-accent hover:text-[#ffffff] transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     >
                       <Wind className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
                       <span>Hold or Press to Blow Out Candles</span>
@@ -986,7 +988,7 @@ export function CandleSurprise() {
                     <button
                       type="button"
                       onClick={handleRelight}
-                      className="min-h-[44px] inline-flex items-center gap-2.5 rounded-[500px] bg-[#343755] hover:bg-accent px-[20px] py-[10px] font-label text-[13px] font-bold uppercase tracking-[0.1em] text-[#ffffff] transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      className="min-h-[44px] min-w-[44px] inline-flex items-center gap-2.5 rounded-[500px] bg-[#343755] hover:bg-accent px-[20px] py-[10px] font-label text-[13px] font-bold uppercase tracking-[0.1em] text-[#ffffff] transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     >
                       <RotateCcw className="h-4 w-4 text-[#ffffff]" aria-hidden="true" />
                       <span>{BIRTHDAY_DATA.relightLabel}</span>
