@@ -127,7 +127,7 @@ export function AboutSection() {
                   suffix="+"
                   className="font-display text-3xl font-black tracking-[-0.02em] text-accent-soft md:text-4xl"
                 />
-                <p className="mt-1 font-label text-[10px] uppercase tracking-[0.18em] text-[#808080]">
+                <p className="mt-1 font-label text-[11px] md:text-[10px] uppercase tracking-[0.18em] text-[#808080]">
                   Production Systems
                 </p>
               </div>
@@ -137,7 +137,7 @@ export function AboutSection() {
                   padTo={2}
                   className="font-display text-3xl font-black tracking-[-0.02em] text-[#ffffff] md:text-4xl"
                 />
-                <p className="mt-1 font-label text-[10px] uppercase tracking-[0.18em] text-[#808080]">
+                <p className="mt-1 font-label text-[11px] md:text-[10px] uppercase tracking-[0.18em] text-[#808080]">
                   Core CS Pillars
                 </p>
               </div>
@@ -147,7 +147,7 @@ export function AboutSection() {
                   suffix="%"
                   className="font-display text-3xl font-black tracking-[-0.02em] text-[#ffffff] md:text-4xl"
                 />
-                <p className="mt-1 font-label text-[10px] uppercase tracking-[0.18em] text-[#808080]">
+                <p className="mt-1 font-label text-[11px] md:text-[10px] uppercase tracking-[0.18em] text-[#808080]">
                   Cloud &amp; API Focus
                 </p>
               </div>
@@ -178,7 +178,7 @@ export function AboutSection() {
                     key={edu.degree}
                     className="rounded-[10px] border border-[#4d4d4d]/80 bg-[#09090c]/85 p-4"
                   >
-                    <p className="font-label text-[10px] uppercase tracking-[0.16em] text-accent-soft">
+                    <p className="font-label text-[11px] md:text-[10px] uppercase tracking-[0.16em] text-accent-soft">
                       {edu.period}
                     </p>
                     <p className="mt-1.5 font-display text-base font-bold uppercase leading-tight text-[#ffffff]">

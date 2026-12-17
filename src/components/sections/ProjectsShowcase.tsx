@@ -387,7 +387,7 @@ export function ProjectsShowcase() {
                               }
                               secondContent={
                                 <div className="flex h-full w-full flex-col justify-end bg-gradient-to-t from-black/90 via-black/55 to-transparent p-5">
-                                  <span className="font-label text-[10px] font-semibold uppercase tracking-[0.2em] text-accent-soft">
+                                  <span className="font-label text-[11px] md:text-[10px] font-semibold uppercase tracking-[0.2em] text-accent-soft">
                                     Open Case Study
                                   </span>
                                   <p className="mt-1.5 line-clamp-2 font-sans text-sm leading-relaxed text-[#e5e5e5]">

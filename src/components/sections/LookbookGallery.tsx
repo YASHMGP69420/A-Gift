@@ -175,7 +175,7 @@ export function LookbookGallery({
           enableBlur
           blurStrength={4}
         >
-          <div className="relative z-20 mb-0 flex flex-col gap-4 px-4 sm:flex-row sm:items-end sm:justify-between md:px-8 lg:px-10">
+          <div className="relative z-20 mb-0 flex flex-col gap-4 px-5 sm:flex-row sm:items-end sm:justify-between md:px-8 lg:px-10">
             <div className="translate-y-4 md:translate-y-6">
               <span className="font-label text-[11px] font-normal uppercase tracking-[0.2em]">
                 <ShinyText text="Editorial Plates" />
@@ -253,7 +253,7 @@ export function LookbookGallery({
 
         <div
           data-testid="lookbook-mobile-rail"
-          className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-pl-4 px-4 pt-6 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:scroll-pl-8 md:gap-5 md:px-8 lg:hidden"
+          className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-pl-5 px-5 pt-6 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:scroll-pl-8 md:gap-5 md:px-8 lg:hidden"
         >
           {GALLERY_ITEMS.map((item, idx) => {
             const isSelected = activeIndex === idx;
@@ -280,7 +280,7 @@ export function LookbookGallery({
                   className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/92 via-black/50 to-transparent"
                 />
                 <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col gap-1.5 p-4">
-                  <div className="flex items-center justify-between gap-2 font-label text-[10px] uppercase tracking-[0.18em] text-[#d4d4d4]">
+                  <div className="flex items-center justify-between gap-2 font-label text-[11px] md:text-[10px] uppercase tracking-[0.18em] text-[#d4d4d4]">
                     <span className="font-semibold text-accent-soft">
                       {String(idx + 1).padStart(2, '0')}
                     </span>
@@ -330,7 +330,7 @@ export function LookbookGallery({
           />
         </div>
 
-        <div className="pointer-events-none relative z-20 mt-6 flex justify-end px-4 pb-2 md:px-8 lg:-mt-14 lg:px-10">
+        <div className="pointer-events-none relative z-20 mt-6 flex justify-end px-5 pb-2 md:px-8 lg:-mt-14 lg:px-10">
           <div className="pointer-events-auto">
             <GlassSurface
               width="fit-content"

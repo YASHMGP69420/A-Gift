@@ -189,7 +189,7 @@ export function HeroStage({
       ref={sectionRef}
       aria-label="Hero Stage"
       style={{ overflowAnchor: 'none' }}
-      className="relative min-h-dvh text-ink p-3 pb-6 sm:p-4 sm:pb-8 md:p-6 md:pb-12 flex flex-col overflow-x-clip"
+      className="relative min-h-dvh text-ink p-3 pb-24 sm:p-4 sm:pb-24 md:p-6 md:pb-12 flex flex-col overflow-x-clip"
     >
       {/* Ambient Light-Leak Bleed behind Hero Frame & flowing into Marquee */}
       <div
