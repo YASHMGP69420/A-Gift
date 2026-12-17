@@ -255,42 +255,13 @@ export default function SlingButton({
     animY.current = animate(py, 0, { type: 'spring', duration: 0.65, bounce: recoil, velocity: v0.y });
   };
 
-  const onPointerDown = (e: PointerEvent<HTMLButtonElement>) => {
-    if (disabled || grip.current || (e.pointerType === 'mouse' && e.button !== 0)) return;
-    const el = rootRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const scale = rect.width / (el.offsetWidth || rect.width) || 1;
-    animX.current?.stop();
-    animY.current?.stop();
-    const x = px.get();
-    const y = py.get();
-    const dNow = Math.hypot(x, y);
-    const dClamped = Math.min(dNow, 0.95 * R);
-    const rawNow = dNow > 0.5 ? (R * dClamped) / (R - dClamped) : 0;
-    grip.current = {
-      id: e.pointerId,
-      startX: e.clientX,
-      startY: e.clientY,
-      scale,
-      moved: false,
-      hist: [],
-      rawOrigin: dNow > 0.5 ? { x: (rawNow * x) / dNow, y: (rawNow * y) / dNow } : { x: 0, y: 0 },
-      slop: e.pointerType === 'touch' ? SLOP.coarse : SLOP.fine,
-    };
-    try {
-      e.currentTarget.setPointerCapture(e.pointerId);
-    } catch {
-      // ignore capture failures in synthetic environments
-    }
-    setHeld(true);
-  };
+  const cleanupWindowListeners = useRef<(() => void) | null>(null);
 
-  const onPointerMove = (e: PointerEvent<HTMLButtonElement>) => {
+  const handleMove = (pointerId: number, clientX: number, clientY: number) => {
     const g = grip.current;
-    if (!g || g.id !== e.pointerId) return;
-    const dx = (e.clientX - g.startX) / g.scale;
-    const dy = (e.clientY - g.startY) / g.scale;
+    if (!g || g.id !== pointerId) return;
+    const dx = (clientX - g.startX) / g.scale;
+    const dy = (clientY - g.startY) / g.scale;
     let rx = g.rawOrigin.x + dx;
     let ry = g.rawOrigin.y + dy;
     if (axis === 'horizontal') ry = rubberband(ry, size / 4);
@@ -314,16 +285,66 @@ export default function SlingButton({
     }
   };
 
+  const onPointerDown = (e: PointerEvent<HTMLButtonElement>) => {
+    if (disabled || grip.current || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    const el = rootRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const scale = rect.width / (el.offsetWidth || rect.width) || 1;
+    animX.current?.stop();
+    animY.current?.stop();
+    const x = px.get();
+    const y = py.get();
+    const dNow = Math.hypot(x, y);
+    const dClamped = Math.min(dNow, 0.95 * R);
+    const rawNow = dNow > 0.5 ? (R * dClamped) / (R - dClamped) : 0;
+    grip.current = {
+      id: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      scale,
+      moved: false,
+      hist: [],
+      rawOrigin: dNow > 0.5 ? { x: (rawNow * x) / dNow, y: (rawNow * y) / dNow } : { x: 0, y: 0 },
+      slop: e.pointerType === 'touch' ? SLOP.coarse : SLOP.fine,
+    };
+
+    const onWinMove = (ev: globalThis.PointerEvent) => {
+      handleMove(ev.pointerId, ev.clientX, ev.clientY);
+    };
+    const onWinUp = (ev: globalThis.PointerEvent) => {
+      release(ev.pointerId, false);
+    };
+    const onWinCancel = (ev: globalThis.PointerEvent) => {
+      release(ev.pointerId, true);
+    };
+    const onWinTouchMove = (ev: globalThis.TouchEvent) => {
+      if (grip.current && ev.cancelable) {
+        ev.preventDefault();
+      }
+    };
+
+    window.addEventListener('pointermove', onWinMove);
+    window.addEventListener('pointerup', onWinUp);
+    window.addEventListener('pointercancel', onWinCancel);
+    window.addEventListener('touchmove', onWinTouchMove, { passive: false });
+    cleanupWindowListeners.current = () => {
+      window.removeEventListener('pointermove', onWinMove);
+      window.removeEventListener('pointerup', onWinUp);
+      window.removeEventListener('pointercancel', onWinCancel);
+      window.removeEventListener('touchmove', onWinTouchMove);
+    };
+
+    setHeld(true);
+  };
+
   const release = (pointerId: number, cancelled: boolean) => {
     const g = grip.current;
     if (!g || g.id !== pointerId) return;
     grip.current = null;
+    cleanupWindowListeners.current?.();
+    cleanupWindowListeners.current = null;
     skipClick.current = true;
-    try {
-      padRef.current?.releasePointerCapture(pointerId);
-    } catch {
-      // ignore
-    }
     const d = Math.hypot(px.get(), py.get());
     const p = d / ARM;
     const { ux, uy } = dir.current;
@@ -380,6 +401,8 @@ export default function SlingButton({
 
   useEffect(
     () => () => {
+      cleanupWindowListeners.current?.();
+      cleanupWindowListeners.current = null;
       animX.current?.stop();
       animY.current?.stop();
       window.clearTimeout(dotTimer.current);
@@ -464,10 +487,6 @@ export default function SlingButton({
           data-held={held ? '' : undefined}
           data-armed={armed ? '' : undefined}
           onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={(e) => release(e.pointerId, false)}
-          onPointerCancel={(e) => release(e.pointerId, true)}
-          onLostPointerCapture={(e) => release(e.pointerId, true)}
           onKeyDown={(e) => {
             if (e.key === 'Escape' && grip.current) release(grip.current.id, true);
           }}
