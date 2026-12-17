@@ -194,7 +194,7 @@
 }
 
 @media (max-width: 767px) {
-  button,
+  button:not(.sling-pad),
   a,
   [role='button'] {
     touch-action: manipulation;
