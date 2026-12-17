@@ -48,9 +48,11 @@ function createMockWebGLContext() {
 function mockMatchMedia({
   finePointer,
   reducedMotion,
+  mobileViewport = false,
 }: {
   finePointer: boolean;
   reducedMotion: boolean;
+  mobileViewport?: boolean;
 }) {
   Object.defineProperty(window, 'matchMedia', {
     writable: true,
@@ -60,7 +62,9 @@ function mockMatchMedia({
           ? finePointer
           : query === '(prefers-reduced-motion: reduce)'
             ? reducedMotion
-            : false,
+            : query === '(max-width: 767px)'
+              ? mobileViewport
+              : false,
       media: query,
       onchange: null,
       addListener: () => {},
@@ -194,5 +198,24 @@ describe('SilkBackground (Pure WebGL2 Silk Shader)', () => {
 
     expect(gl.drawArrays).toHaveBeenCalledTimes(1);
     expect(rafSpy).not.toHaveBeenCalled();
+  });
+
+  it('skips WebGL context creation and omits <canvas> on < 768px mobile viewports', () => {
+    mockMatchMedia({ finePointer: false, reducedMotion: false, mobileViewport: true });
+    const getContextSpy = vi.spyOn(HTMLCanvasElement.prototype, 'getContext');
+    const rafSpy = vi.spyOn(window, 'requestAnimationFrame');
+
+    const { container } = render(
+      <ThemeProvider>
+        <SilkBackground />
+      </ThemeProvider>,
+    );
+
+    expect(container.querySelector('canvas')).toBeNull();
+    expect(getContextSpy).not.toHaveBeenCalled();
+    expect(rafSpy).not.toHaveBeenCalled();
+    const wrapper = screen.getByTestId('silk-background');
+    const silkLayer = wrapper.firstElementChild as HTMLElement;
+    expect(silkLayer.style.background).toContain('radial-gradient');
   });
 });

@@ -175,11 +175,12 @@ export function ScrollReveal({
     const scrub = smoothing > 0 ? smoothing : true;
     const span = mode === 'enter' ? Math.max(0.05, duration) : SCRUB_SPAN;
     const gap = Math.max(0, stagger);
+    const isMobileViewport = window.matchMedia?.('(max-width: 767px)').matches ?? false;
     const look: PaintLook = {
       effect,
       masked: effect === 'rise' && wrappers.length > 0,
       baseOpacity,
-      blur: enableBlur ? blurStrength : 0,
+      blur: enableBlur && !isMobileViewport ? blurStrength : 0,
       offset: baseOffset,
       highlightColor: highlightColor ?? '',
     };

@@ -32,15 +32,33 @@ function getNoiseTileUrl(): string | null {
 }
 
 export function FilmGrainOverlay() {
+  const [isMobileViewport, setIsMobileViewport] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+    return window.matchMedia('(max-width: 767px)').matches;
+  });
   const [tileUrl, setTileUrl] = useState<string | null>(cachedGrainUrl);
 
   useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
+    const mq = window.matchMedia('(max-width: 767px)');
+    setIsMobileViewport(mq.matches);
+    const onChange = (event: MediaQueryListEvent) => setIsMobileViewport(event.matches);
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', onChange);
+      return () => mq.removeEventListener('change', onChange);
+    }
+    mq.addListener(onChange);
+    return () => mq.removeListener(onChange);
+  }, []);
+
+  useEffect(() => {
+    if (isMobileViewport) return;
     if (!tileUrl) {
       setTileUrl(getNoiseTileUrl());
     }
-  }, [tileUrl]);
+  }, [isMobileViewport, tileUrl]);
 
-  if (!tileUrl) {
+  if (isMobileViewport || !tileUrl) {
     return null;
   }
 

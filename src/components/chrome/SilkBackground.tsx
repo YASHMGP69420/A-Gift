@@ -168,8 +168,25 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
   const collageLayerRef = useRef<HTMLDivElement | null>(null);
   const { activeLook, accentOverride, prefersReducedMotion } = useTheme();
   const [webglReady, setWebglReady] = useState(true);
+  const [isMobileViewport, setIsMobileViewport] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+    return window.matchMedia('(max-width: 767px)').matches;
+  });
   const targetBlurRef = useRef(0);
   const lastFactorRef = useRef(-1);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
+    const mq = window.matchMedia('(max-width: 767px)');
+    setIsMobileViewport(mq.matches);
+    const onChange = (event: MediaQueryListEvent) => setIsMobileViewport(event.matches);
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', onChange);
+      return () => mq.removeEventListener('change', onChange);
+    }
+    mq.addListener(onChange);
+    return () => mq.removeListener(onChange);
+  }, []);
 
   const syncScrollOverlays = () => {
     if (typeof window === 'undefined') {
@@ -250,6 +267,10 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
   }, [activeLook, accentOverride]);
 
   useEffect(() => {
+    if (isMobileViewport) {
+      setWebglReady(false);
+      return undefined;
+    }
     const canvas = canvasRef.current;
     if (!canvas || typeof window === 'undefined') {
       return;
@@ -485,7 +506,7 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
       gl?.deleteShader(vert);
       gl?.deleteShader(frag);
     };
-  }, [prefersReducedMotion]);
+  }, [prefersReducedMotion, isMobileViewport]);
 
   const silkOpacity = prefersReducedMotion ? 0.36 : 0.44;
   const dotOpacity = prefersReducedMotion ? 0.25 : 0;
@@ -502,7 +523,7 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
         style={{
           opacity: silkOpacity,
           transform: 'translateZ(0)',
-          ...(webglReady
+          ...(webglReady && !isMobileViewport
             ? undefined
             : {
                 background:
@@ -510,7 +531,7 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
               }),
         }}
       >
-        <canvas ref={canvasRef} className="block h-full w-full" />
+        {!isMobileViewport && <canvas ref={canvasRef} className="block h-full w-full" />}
       </div>
       {isBirthdayMode && (
         <div
