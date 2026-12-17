@@ -231,7 +231,7 @@ describe('Phase 4: BirthdayExperience & CandleSurprise (BDAY-01..04, MODE-03)', 
     const relightBtn = screen.getByRole('button', {
       name: new RegExp(BIRTHDAY_DATA.relightLabel, 'i'),
     });
-    expect(relightBtn).toHaveClass('min-h-[44px]');
+    expect(relightBtn).toHaveClass('min-h-[48px]', 'md:min-h-[44px]');
 
     // Click Relight to reset
     fireEvent.click(relightBtn);
@@ -264,7 +264,7 @@ describe('Phase 4: BirthdayExperience & CandleSurprise (BDAY-01..04, MODE-03)', 
     const blowBtn = screen.getByRole('button', {
       name: /Hold or Press to Blow Out Candles/i,
     });
-    expect(blowBtn).toHaveClass('min-h-[44px]');
+    expect(blowBtn).toHaveClass('min-h-[48px]', 'md:min-h-[44px]');
 
     fireEvent.keyDown(blowBtn, { key: 'Enter' });
     act(() => {
@@ -311,7 +311,7 @@ describe('Phase 4: BirthdayExperience & CandleSurprise (BDAY-01..04, MODE-03)', 
     const blowBtn = screen.getByRole('button', {
       name: /Hold or Press to Blow Out Candles/i,
     });
-    expect(micBtn).toHaveClass('min-h-[44px]', 'min-w-[44px]');
-    expect(blowBtn).toHaveClass('min-h-[44px]', 'min-w-[44px]');
+    expect(micBtn).toHaveClass('min-h-[48px]', 'min-w-[48px]', 'md:min-h-[44px]');
+    expect(blowBtn).toHaveClass('min-h-[48px]', 'min-w-[48px]', 'md:min-h-[44px]');
   });
 });

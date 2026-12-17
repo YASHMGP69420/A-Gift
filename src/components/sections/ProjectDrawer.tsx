@@ -211,7 +211,7 @@ export function ProjectDrawer({
                 type="button"
                 onClick={onClose}
                 aria-label="Close project details"
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[5px] border-2 border-white/60 text-[#ffffff] transition-colors hover:border-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft"
+                className="inline-flex min-h-[48px] min-w-[48px] md:min-h-[44px] md:min-w-[44px] items-center justify-center rounded-[5px] border-2 border-white/60 text-[#ffffff] transition-colors hover:border-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -219,7 +219,7 @@ export function ProjectDrawer({
 
             <div
               data-lenis-prevent=""
-              className="min-h-0 flex-1 space-y-8 overflow-y-auto overscroll-contain px-4 py-6 sm:px-6 md:px-10 md:py-10"
+              className="min-h-0 flex-1 space-y-8 overflow-y-auto overscroll-contain px-5 pt-6 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] sm:px-6 md:px-10 md:py-10"
             >
               <div>
                 <h2
@@ -294,7 +294,7 @@ export function ProjectDrawer({
                       href={project.repoUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-[500px] border border-[#4d4d4d] bg-black/70 px-5 py-2 font-label text-[11px] font-semibold uppercase tracking-[0.16em] text-[#ffffff] transition-colors hover:border-accent"
+                      className="inline-flex min-h-[48px] md:min-h-[44px] items-center gap-2 rounded-[500px] border border-[#4d4d4d] bg-black/70 px-5 py-2 font-label text-[12px] md:text-[11px] font-semibold uppercase tracking-[0.16em] text-[#ffffff] transition-colors hover:border-accent"
                     >
                       <span>GitHub Repo</span>
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -305,7 +305,7 @@ export function ProjectDrawer({
                       href={project.liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-[500px] bg-[#343755] px-5 py-2 font-label text-[11px] font-semibold uppercase tracking-[0.16em] text-[#ffffff] transition-colors hover:bg-accent"
+                      className="inline-flex min-h-[48px] md:min-h-[44px] items-center gap-2 rounded-[500px] bg-[#343755] px-5 py-2 font-label text-[12px] md:text-[11px] font-semibold uppercase tracking-[0.16em] text-[#ffffff] transition-colors hover:bg-accent"
                     >
                       <span>Live Demo</span>
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />

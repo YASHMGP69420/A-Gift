@@ -216,7 +216,7 @@ export function PracticeShowcase() {
       </div>
 
       <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-12 md:gap-5 lg:grid-cols-12 lg:gap-4">
-        <div className="md:col-span-5 lg:col-span-6 relative min-h-[420px] sm:min-h-[480px] lg:min-h-[560px] flex items-center">
+        <div className="md:col-span-5 lg:col-span-6 relative min-h-[340px] sm:min-h-[480px] lg:min-h-[560px] flex items-center">
           {/* Subtle accent radial glow behind the active wheel row */}
           <div
             aria-hidden="true"

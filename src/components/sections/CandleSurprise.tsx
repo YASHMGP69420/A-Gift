@@ -951,7 +951,7 @@ export function CandleSurprise() {
                         type="button"
                         onClick={handleToggleMic}
                         aria-pressed={micActive || micCountdown !== null}
-                        className={`min-h-[44px] min-w-[44px] inline-flex items-center gap-2.5 rounded-[500px] px-[20px] py-[10px] font-label text-[12px] font-bold uppercase tracking-[0.1em] transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                        className={`min-h-[48px] min-w-[48px] md:min-h-[44px] md:min-w-[44px] inline-flex items-center gap-2.5 rounded-[500px] px-[20px] py-[10px] font-label text-[12px] font-bold uppercase tracking-[0.1em] transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                           micActive || micCountdown !== null
                             ? 'bg-accent text-[#ffffff] shadow-[0_0_24px_rgba(253,164,175,0.45)]'
                             : 'bg-[#343755] hover:bg-accent text-[#ffffff]'
@@ -977,7 +977,7 @@ export function CandleSurprise() {
                       onClick={startAccessibleSweep}
                       onKeyDown={handleBlowButtonKeyDown}
                       aria-pressed={isHolding}
-                      className="min-h-[44px] min-w-[44px] inline-flex items-center gap-2 rounded-[500px] border border-white/15 bg-black/40 px-4 py-2 font-label text-[11px] font-normal uppercase tracking-[0.14em] text-[#d4d4d4] hover:border-accent hover:text-[#ffffff] transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      className="min-h-[48px] min-w-[48px] md:min-h-[44px] md:min-w-[44px] inline-flex items-center gap-2 rounded-[500px] border border-white/15 bg-black/40 px-4 py-2 font-label text-[12px] md:text-[11px] font-normal uppercase tracking-[0.14em] text-[#d4d4d4] hover:border-accent hover:text-[#ffffff] transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     >
                       <Wind className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
                       <span>Hold or Press to Blow Out Candles</span>
@@ -988,7 +988,7 @@ export function CandleSurprise() {
                     <button
                       type="button"
                       onClick={handleRelight}
-                      className="min-h-[44px] min-w-[44px] inline-flex items-center gap-2.5 rounded-[500px] bg-[#343755] hover:bg-accent px-[20px] py-[10px] font-label text-[13px] font-bold uppercase tracking-[0.1em] text-[#ffffff] transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      className="min-h-[48px] min-w-[48px] md:min-h-[44px] md:min-w-[44px] inline-flex items-center gap-2.5 rounded-[500px] bg-[#343755] hover:bg-accent px-[20px] py-[10px] font-label text-[13px] font-bold uppercase tracking-[0.1em] text-[#ffffff] transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     >
                       <RotateCcw className="h-4 w-4 text-[#ffffff]" aria-hidden="true" />
                       <span>{BIRTHDAY_DATA.relightLabel}</span>
@@ -1049,7 +1049,7 @@ export function CandleSurprise() {
                         className="h-full rounded-[14px] border border-[#FDA4AF]/35 bg-gradient-to-br from-[#F3E5AB]/10 via-black/55 to-[#FDA4AF]/10 p-5 backdrop-blur-md"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-label text-[10px] font-bold uppercase tracking-[0.18em] text-[#F3E5AB]">
+                          <span className="font-label text-[11px] md:text-[10px] font-bold uppercase tracking-[0.18em] text-[#F3E5AB]">
                             {blessing.index} · {blessing.label}
                           </span>
                           <Heart className="h-3.5 w-3.5 fill-[#FDA4AF] text-[#FDA4AF]" aria-hidden="true" />
