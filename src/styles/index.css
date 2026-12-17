@@ -189,7 +189,7 @@
 
 @media (max-width: 1023px) {
   .hero-portrait-img {
-    object-position: var(--hero-object-pos-mobile, 85% 23%);
+    object-position: var(--hero-object-pos-mobile, 100% 23%);
   }
 }
 
