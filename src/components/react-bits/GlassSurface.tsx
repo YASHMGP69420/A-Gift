@@ -1194,6 +1194,10 @@ export const GlassSurface = ({
   const blueGradId = `blue-grad-${uniqueId}`;
   const softId = `soft-${uniqueId}`;
 
+  const [isMobileOrCoarse, setIsMobileOrCoarse] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+    return window.matchMedia('(max-width: 767px), (pointer: coarse)').matches;
+  });
   const [engine, setEngine] = useState<EngineInfo | null>(null);
   const [kind, setKind] = useState<'none' | 'motion' | 'still' | 'element'>('none');
   const [webglFailed, setWebglFailed] = useState(false);
@@ -1273,11 +1277,25 @@ export const GlassSurface = ({
   };
 
   useEffect(() => {
-    updateDisplacementMap();
-  }, [boxSize, width, height, borderRadius, borderWidth, brightness, opacity, blur, mixBlendMode]);
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
+    const mq = window.matchMedia('(max-width: 767px), (pointer: coarse)');
+    setIsMobileOrCoarse(mq.matches);
+    const onChange = (event: MediaQueryListEvent) => setIsMobileOrCoarse(event.matches);
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', onChange);
+      return () => mq.removeEventListener('change', onChange);
+    }
+    mq.addListener(onChange);
+    return () => mq.removeListener(onChange);
+  }, []);
 
   useEffect(() => {
-    if (!containerRef.current) return;
+    if (isMobileOrCoarse) return;
+    updateDisplacementMap();
+  }, [isMobileOrCoarse, boxSize, width, height, borderRadius, borderWidth, brightness, opacity, blur, mixBlendMode]);
+
+  useEffect(() => {
+    if (isMobileOrCoarse || !containerRef.current) return;
 
     if (typeof ResizeObserver === 'undefined') return;
     const resizeObserver = new ResizeObserver(() => {
@@ -1290,10 +1308,10 @@ export const GlassSurface = ({
     return () => {
       resizeObserver.disconnect();
     };
-  }, []);
+  }, [isMobileOrCoarse]);
 
   useEffect(() => {
-    if (!shape) return undefined;
+    if (isMobileOrCoarse || !shape) return undefined;
     let alive = true;
     const image = new Image();
     image.crossOrigin = 'anonymous';
@@ -1304,11 +1322,12 @@ export const GlassSurface = ({
     return () => {
       alive = false;
     };
-  }, [shape]);
+  }, [isMobileOrCoarse, shape]);
 
   const shapeImage = shape && loaded.src === shape ? loaded.image : null;
 
   useEffect(() => {
+    if (isMobileOrCoarse) return;
     const element = containerRef.current;
     const w = element?.offsetWidth || 0;
     const h = element?.offsetHeight || 0;
@@ -1332,17 +1351,19 @@ export const GlassSurface = ({
     updateDisplacementMap();
     if (shape && trace) setArt({ src: shape, box: trace.box, line: trace.line, glow: trace.glow });
     else if (shape && loaded.src === shape) setArt({ src: shape, failed: true });
-  }, [shape, loaded, boxSize, borderWidth, blur, opacity, brightness]);
+  }, [isMobileOrCoarse, shape, loaded, boxSize, borderWidth, blur, opacity, brightness]);
 
   useEffect(() => {
+    if (isMobileOrCoarse) return undefined;
     const measure = () => setDensity(window.devicePixelRatio || 1);
     setEngine(readEngine());
     measure();
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
-  }, []);
+  }, [isMobileOrCoarse]);
 
   useEffect(() => {
+    if (isMobileOrCoarse) return;
     const node = backdropNode(backdrop);
     setKind(
       !node
@@ -1361,7 +1382,7 @@ export const GlassSurface = ({
       ? renderer === 'webgl' || (renderer === 'auto' && !engine?.backdrop && kind === 'motion')
       : false;
   const mode =
-    !engine || !refraction
+    isMobileOrCoarse || !engine || !refraction
       ? 'frosted'
       : wantsWebgl && !webglFailed
         ? 'webgl'
@@ -1420,6 +1441,7 @@ export const GlassSurface = ({
   }, [mirror, webgl, mapUrl, reach, xChannel, yChannel, density]);
 
   useEffect(() => {
+    if (isMobileOrCoarse) return undefined;
     const map = mirror ? folded : mapUrl;
     const image = feImageRef.current;
     const element = containerRef.current;
@@ -1458,6 +1480,7 @@ export const GlassSurface = ({
     const timers = [60, 250, 700].map(delay => setTimeout(stamp, delay));
     return () => timers.forEach(clearTimeout);
   }, [
+    isMobileOrCoarse,
     engine,
     mirror,
     mapUrl,
@@ -1718,7 +1741,7 @@ export const GlassSurface = ({
     borderRadius: `${borderRadius}px`,
     '--glass-frost': backgroundOpacity,
     '--glass-saturation': saturation,
-    '--filter-id': `url(#${filterId})`,
+    ...(isMobileOrCoarse ? {} : { '--filter-id': `url(#${filterId})` }),
     ...shapeStyle
   };
 
@@ -1728,7 +1751,8 @@ export const GlassSurface = ({
       className={`glass-surface glass-surface--${webgl || mirror ? 'webgl' : refractive ? 'svg' : 'fallback'} ${className}`}
       style={containerStyle}
     >
-      <svg className="glass-surface__filter" xmlns="http://www.w3.org/2000/svg">
+      {!isMobileOrCoarse && (
+        <svg className="glass-surface__filter" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <filter
             ref={filterRef}
@@ -1797,6 +1821,7 @@ export const GlassSurface = ({
           </filter>
         </defs>
       </svg>
+      )}
 
       {mirror && <div ref={lensRef} className="glass-surface__lens" data-glass-lens="" aria-hidden="true" />}
       {webgl && <canvas ref={canvasRef} className="glass-surface__canvas" aria-hidden="true" />}
