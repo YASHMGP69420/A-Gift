@@ -256,7 +256,7 @@ export default function SlingButton({
   };
 
   const onPointerDown = (e: PointerEvent<HTMLButtonElement>) => {
-    if (disabled || grip.current || e.button !== 0) return;
+    if (disabled || grip.current || (e.pointerType === 'mouse' && e.button !== 0)) return;
     const el = rootRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
