@@ -165,4 +165,32 @@ describe('ContactFooter (SHOW-05 & MODE-02)', () => {
 
     replaceStateSpy.mockRestore();
   });
+
+  it('uses md:grid-cols-2 lg:grid-cols-3 info band, 44px+ mobile nav buttons, and Dock-safe toast positioning', async () => {
+    renderFooter('regular');
+
+    const navEl = screen.getByRole('navigation', { name: 'Footer section links' });
+    const infoBand = navEl.closest('div.grid');
+    expect(infoBand).not.toBeNull();
+    expect(infoBand?.className).toContain('md:grid-cols-2');
+    expect(infoBand?.className).toContain('lg:grid-cols-3');
+
+    const navButtons = navEl.querySelectorAll('button');
+    expect(navButtons.length).toBeGreaterThan(0);
+    for (const btn of navButtons) {
+      expect(btn.className).toContain('min-h-[44px]');
+      expect(btn.className).toContain('lg:min-h-0');
+    }
+
+    const emailBtn = screen.getByRole('button', {
+      name: `Copy booking email ${PROFILE.bookingEmail}`,
+    });
+    await act(async () => {
+      fireEvent.click(emailBtn);
+    });
+
+    const toast = screen.getByRole('status');
+    expect(toast.className).toContain('bottom-[calc(env(safe-area-inset-bottom)+5.5rem)]');
+    expect(toast.className).toContain('lg:bottom-6');
+  });
 });

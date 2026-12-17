@@ -34,4 +34,25 @@ describe('AboutSection (#about)', () => {
     expect(screen.getByLabelText('RESTful APIs & SQL/NoSQL')).toBeInTheDocument();
     expect(screen.getByText('ITER, SOA University')).toBeInTheDocument();
   });
+
+  it('uses balanced md:grid-cols-2 tablet splits and preserves lg:grid-cols-3 on desktop', () => {
+    const { container } = renderAboutSection();
+
+    const statsGrid = container.querySelector('.min-\\[420px\\]\\:grid-cols-2');
+    expect(statsGrid).not.toBeNull();
+    expect(statsGrid?.className).toContain('md:grid-cols-2');
+    expect(statsGrid?.className).toContain('lg:grid-cols-3');
+
+    const highlightsGrid = screen
+      .getByLabelText('RESTful APIs & SQL/NoSQL')
+      .closest('div.grid');
+    expect(highlightsGrid).not.toBeNull();
+    expect(highlightsGrid?.className).toContain('md:grid-cols-2');
+    expect(highlightsGrid?.className).toContain('lg:grid-cols-3');
+
+    const educationGrid = screen.getByText('ITER, SOA University').closest('div.grid');
+    expect(educationGrid).not.toBeNull();
+    expect(educationGrid?.className).toContain('md:grid-cols-2');
+    expect(educationGrid?.className).toContain('lg:grid-cols-3');
+  });
 });

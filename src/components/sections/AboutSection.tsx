@@ -119,7 +119,7 @@ export function AboutSection() {
               className="font-sans text-lg leading-[1.75] text-[#f5f3ef] md:text-2xl md:leading-[1.6]"
             />
 
-            <div className="mt-8 grid grid-cols-1 min-[420px]:grid-cols-3 gap-4 border-t border-[#4d4d4d] pt-6">
+            <div className="mt-8 grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-4 border-t border-[#4d4d4d] pt-6">
               <div>
                 <CountUp
                   to={4}
@@ -153,7 +153,7 @@ export function AboutSection() {
               </div>
             </div>
 
-            <div className="mt-6 grid grid-cols-1 gap-4 border-t border-[#4d4d4d] pt-6 sm:grid-cols-3">
+            <div className="mt-6 grid grid-cols-1 gap-4 border-t border-[#4d4d4d] pt-6 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3">
               {ABOUT_HIGHLIGHTS.map((item) => (
                 <div key={item.index} className="space-y-1">
                   <div className="flex items-center gap-2 font-label text-[11px] font-semibold uppercase tracking-[0.18em] text-[#808080]">
@@ -172,7 +172,7 @@ export function AboutSection() {
               <p className="font-label text-[11px] font-semibold uppercase tracking-[0.18em] text-[#808080]">
                 Education
               </p>
-              <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
+              <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
                 {EDUCATION_TIMELINE.map((edu) => (
                   <div
                     key={edu.degree}

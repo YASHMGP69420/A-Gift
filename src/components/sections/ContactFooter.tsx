@@ -900,7 +900,7 @@ export function ContactFooter() {
         </AnimatePresence>
 
         {/* 3-Column Editorial Studio Info Band */}
-        <div className="grid gap-6 border-t border-white/10 pt-7 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 border-t border-white/10 pt-7 md:grid-cols-2 lg:grid-cols-3">
           {/* Column 1: Live Status & Local Time */}
           <div className="space-y-3">
             <p className="font-label text-[10px] font-semibold uppercase tracking-[0.22em] text-[#808080]">
@@ -942,7 +942,7 @@ export function ContactFooter() {
                   key={item.target}
                   type="button"
                   onClick={() => jumpToSection(item.target)}
-                  className="inline-flex items-center gap-1.5 text-left font-label text-xs uppercase tracking-[0.14em] text-[#c6c6c6] hover:text-[#ffffff] transition-colors"
+                  className="inline-flex min-h-[44px] lg:min-h-0 items-center gap-1.5 text-left font-label text-xs uppercase tracking-[0.14em] text-[#c6c6c6] hover:text-[#ffffff] transition-colors"
                 >
                   <span className="h-1 w-1 rounded-full bg-accent/70" aria-hidden="true" />
                   <span>{item.label}</span>
@@ -951,7 +951,7 @@ export function ContactFooter() {
               <button
                 type="button"
                 onClick={() => jumpToSection(0)}
-                className="inline-flex items-center gap-1.5 text-left font-label text-xs uppercase tracking-[0.14em] text-accent-soft hover:text-[#ffffff] transition-colors"
+                className="inline-flex min-h-[44px] lg:min-h-0 items-center gap-1.5 text-left font-label text-xs uppercase tracking-[0.14em] text-accent-soft hover:text-[#ffffff] transition-colors"
               >
                 <ArrowUp className="h-3 w-3" aria-hidden="true" />
                 <span>Back to Top</span>
@@ -1023,7 +1023,7 @@ export function ContactFooter() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 right-6 z-40 inline-flex items-center gap-2.5 rounded-[500px] border border-[#4d4d4d] bg-black/80 px-5 py-3 font-label text-xs uppercase tracking-[0.16em] text-[#ffffff]"
+          className="fixed bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] right-4 lg:bottom-6 lg:right-6 z-40 inline-flex items-center gap-2.5 rounded-[500px] border border-[#4d4d4d] bg-black/80 px-5 py-3 font-label text-xs uppercase tracking-[0.16em] text-[#ffffff]"
         >
           <Check className="h-4 w-4 text-[#ffffff]" aria-hidden="true" />
           <span>{toast.message}</span>

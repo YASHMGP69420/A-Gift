@@ -8,7 +8,7 @@ export function BirthdayTribute() {
     <section
       id="birthday-tribute"
       aria-label="Birthday Tribute"
-      className="relative mx-auto max-w-[1440px] px-5 py-12 md:px-10 md:py-16 lg:px-14 text-[#ffffff] border-b border-[#4d4d4d]"
+      className="relative mx-auto max-w-[1440px] overflow-x-clip px-5 py-12 md:px-10 md:py-16 lg:px-14 text-[#ffffff] border-b border-[#4d4d4d]"
     >
       <ScrollReveal
         as="div"
@@ -66,7 +66,7 @@ export function BirthdayTribute() {
               key={item.id}
               className="rounded-[12px] border border-[#4d4d4d] bg-black/70 transition-transform duration-300 ease-out hover:-translate-y-1"
             >
-              <article className="px-[28px] py-7 flex flex-col justify-between gap-4 h-full">
+              <article className="px-5 py-6 md:px-[28px] md:py-7 flex flex-col justify-between gap-4 h-full">
                 <div className="flex items-center justify-between gap-2 font-label text-[11px] uppercase tracking-[0.16em] text-[#999999]">
                   <span>{item.index}</span>
                   <span>{item.dateLabel}</span>
