@@ -251,7 +251,10 @@ export function LookbookGallery({
           </div>
         </ScrollReveal>
 
-        <div className="grid grid-cols-1 gap-5 px-4 pt-6 md:grid-cols-2 md:px-8 lg:hidden">
+        <div
+          data-testid="lookbook-mobile-rail"
+          className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-pl-4 px-4 pt-6 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:scroll-pl-8 md:gap-5 md:px-8 lg:hidden"
+        >
           {GALLERY_ITEMS.map((item, idx) => {
             const isSelected = activeIndex === idx;
             return (
@@ -260,35 +263,35 @@ export function LookbookGallery({
                 type="button"
                 aria-pressed={isSelected}
                 onClick={() => handleCarouselChange(idx)}
-                className={`group flex min-h-[44px] flex-col overflow-hidden rounded-[12px] border bg-black/60 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                className={`group relative aspect-[4/5] w-[78vw] max-w-[340px] shrink-0 snap-start overflow-hidden rounded-[14px] border bg-black text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:w-[44vw] md:max-w-[380px] ${
                   isSelected
-                    ? 'border-accent/80'
+                    ? 'border-accent/80 ring-1 ring-accent/40'
                     : 'border-[#4d4d4d] hover:border-white/50'
                 }`}
               >
-                <div className="relative aspect-[4/5] w-full overflow-hidden bg-black">
-                  <img
-                    src={item.imageUrl}
-                    alt={item.imageAlt}
-                    loading="lazy"
-                    className="h-full w-full object-cover object-[50%_22%]"
-                  />
-                </div>
-                <div className="flex flex-1 flex-col justify-between gap-2 border-t border-[#4d4d4d]/80 px-4 py-3.5">
-                  <div className="flex items-center justify-between gap-2 font-label text-[10px] uppercase tracking-[0.18em] text-[#c6c6c6]">
+                <img
+                  src={item.imageUrl}
+                  alt={item.imageAlt}
+                  loading="lazy"
+                  className="h-full w-full object-cover object-[50%_22%]"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/92 via-black/50 to-transparent"
+                />
+                <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col gap-1.5 p-4">
+                  <div className="flex items-center justify-between gap-2 font-label text-[10px] uppercase tracking-[0.18em] text-[#d4d4d4]">
                     <span className="font-semibold text-accent-soft">
                       {String(idx + 1).padStart(2, '0')}
                     </span>
                     <span>{item.shootDate}</span>
                   </div>
-                  <div>
-                    <h3 className="font-display text-2xl font-bold uppercase leading-[0.95] tracking-[-0.01em] text-[#ffffff]">
-                      {item.title}
-                    </h3>
-                    <p className="mt-1 font-label text-[11px] uppercase tracking-[0.14em] text-[#999999]">
-                      {item.lookTitle}
-                    </p>
-                  </div>
+                  <h3 className="font-display text-2xl font-bold uppercase leading-[0.95] tracking-[-0.01em] text-[#ffffff]">
+                    {item.title}
+                  </h3>
+                  <p className="font-label text-[11px] uppercase tracking-[0.14em] text-white/75">
+                    {item.lookTitle}
+                  </p>
                 </div>
               </button>
             );
@@ -349,7 +352,7 @@ export function LookbookGallery({
                 type="button"
                 aria-label="Scroll past Lookbook to Selected Works"
                 onClick={handleScrollPastLookbook}
-                className="inline-flex min-h-[36px] items-center gap-2 rounded-[500px] px-3.5 py-1.5 font-label text-[10px] font-semibold uppercase tracking-[0.16em] text-white/90 transition-colors hover:text-[#ffffff]"
+                className="inline-flex min-h-[44px] lg:min-h-[36px] items-center gap-2 rounded-[500px] px-3.5 py-1.5 font-label text-[10px] font-semibold uppercase tracking-[0.16em] text-white/90 transition-colors hover:text-[#ffffff]"
               >
                 <span>Next · Selected Works</span>
                 <ArrowDown className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />

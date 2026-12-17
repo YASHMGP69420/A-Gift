@@ -140,4 +140,21 @@ describe('LookbookGallery with FlexCarousel (SHOW-04)', () => {
       document.documentElement.style.getPropertyValue('--accent-primary'),
     ).toBe(HERO_LOOKS[0]!.palette.accentPrimary);
   });
+
+  it('renders mobile/tablet horizontal snap carousel with bottom overlay cards and lg:hidden scoping', () => {
+    renderLookbook();
+
+    const mobileRail = screen.getByTestId('lookbook-mobile-rail');
+    expect(mobileRail.className).toContain('snap-x');
+    expect(mobileRail.className).toContain('snap-mandatory');
+    expect(mobileRail.className).toContain('lg:hidden');
+
+    const cards = mobileRail.querySelectorAll('button');
+    expect(cards.length).toBe(GALLERY_ITEMS.length);
+    expect(cards[0]?.className).toContain('w-[78vw]');
+    expect(cards[0]?.className).toContain('snap-start');
+
+    fireEvent.click(cards[1]!);
+    expect(cards[1]).toHaveAttribute('aria-pressed', 'true');
+  });
 });
