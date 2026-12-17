@@ -35,13 +35,16 @@ function mockMedia({
   hoverFine,
   reducedMotion,
   desktop = true,
+  mobileDrawer = false,
 }: {
   hoverFine: boolean;
   reducedMotion: boolean;
   desktop?: boolean;
+  mobileDrawer?: boolean;
 }) {
   Object.defineProperty(window, 'matchMedia', {
     writable: true,
+    configurable: true,
     value: (query: string) => {
       let matches = false;
       if (query.includes('hover: hover') && query.includes('pointer: fine')) {
@@ -50,6 +53,8 @@ function mockMedia({
         matches = reducedMotion;
       } else if (query.includes('min-width: 768px')) {
         matches = desktop;
+      } else if (query.includes('max-width: 767px')) {
+        matches = mobileDrawer;
       }
 
       return {
@@ -79,6 +84,8 @@ function renderShowcase() {
 }
 
 describe('ProjectsShowcase & ProjectDrawer (SHOW-02, SHOW-03, MOTN-05)', () => {
+  const originalMatchMedia = window.matchMedia;
+
   beforeEach(() => {
     stopScrollSpy.mockClear();
     startScrollSpy.mockClear();
@@ -87,6 +94,11 @@ describe('ProjectsShowcase & ProjectDrawer (SHOW-02, SHOW-03, MOTN-05)', () => {
 
   afterEach(() => {
     cleanup();
+    Object.defineProperty(window, 'matchMedia', {
+      writable: true,
+      configurable: true,
+      value: originalMatchMedia,
+    });
     vi.restoreAllMocks();
   });
 
@@ -267,5 +279,54 @@ describe('ProjectsShowcase & ProjectDrawer (SHOW-02, SHOW-03, MOTN-05)', () => {
 
     fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
     expect(closeButton).toHaveFocus();
+  });
+
+  it('renders ProjectDrawer as a mobile bottom sheet when (max-width: 767px) matches', () => {
+    mockMedia({
+      hoverFine: false,
+      reducedMotion: false,
+      desktop: false,
+      mobileDrawer: true,
+    });
+    renderShowcase();
+
+    const triggerButton = screen
+      .getByText(PROJECTS[0].title)
+      .closest('button') as HTMLButtonElement;
+    fireEvent.click(triggerButton);
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.className).toContain('max-h-[88dvh]');
+    expect(dialog.className).toContain('rounded-t-2xl');
+
+    const closeButton = within(dialog).getByLabelText('Close project details');
+    expect(closeButton).toBeInTheDocument();
+    expect(closeButton.className).toContain('min-h-[44px]');
+  });
+
+  it('renders mobile snap-start w-[82vw] cards and 44px+ filter chips in ProjectsShowcase', () => {
+    mockMedia({
+      hoverFine: false,
+      reducedMotion: false,
+      desktop: false,
+      mobileDrawer: true,
+    });
+    const { container } = renderShowcase();
+
+    const articles = container.querySelectorAll('article');
+    expect(articles.length).toBe(PROJECTS.length);
+    for (const article of articles) {
+      expect(article.className).toContain('snap-start');
+      expect(article.className).toContain('w-[82vw]');
+    }
+
+    const filterGroup = screen.getByRole('group', {
+      name: 'Filter projects by category',
+    });
+    const filterButtons = within(filterGroup).getAllByRole('button');
+    expect(filterButtons.length).toBeGreaterThan(0);
+    for (const button of filterButtons) {
+      expect(button.className).toContain('min-h-[44px]');
+    }
   });
 });
