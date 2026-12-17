@@ -272,7 +272,7 @@ export function ProjectsShowcase() {
                       type="button"
                       aria-pressed={isSelected}
                       onClick={() => setActiveCategory(cat)}
-                      className={`relative min-h-[44px] lg:min-h-[34px] rounded-[500px] border border-[#4d4d4d] px-3 py-1 font-label text-[10px] font-semibold uppercase tracking-[0.14em] transition-colors ${
+                      className={`relative min-h-[48px] md:min-h-[44px] lg:min-h-[34px] rounded-[500px] border border-[#4d4d4d] px-3 py-1 font-label text-[12px] md:text-[10px] font-semibold uppercase tracking-[0.14em] transition-colors ${
                         isSelected
                           ? 'border-accent/70 text-[#ffffff]'
                           : 'bg-black/50 text-[#c6c6c6] hover:text-[#ffffff]'

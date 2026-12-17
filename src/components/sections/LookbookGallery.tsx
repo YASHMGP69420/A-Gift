@@ -352,7 +352,7 @@ export function LookbookGallery({
                 type="button"
                 aria-label="Scroll past Lookbook to Selected Works"
                 onClick={handleScrollPastLookbook}
-                className="inline-flex min-h-[44px] lg:min-h-[36px] items-center gap-2 rounded-[500px] px-3.5 py-1.5 font-label text-[10px] font-semibold uppercase tracking-[0.16em] text-white/90 transition-colors hover:text-[#ffffff]"
+                className="inline-flex min-h-[48px] md:min-h-[44px] lg:min-h-[36px] items-center gap-2 rounded-[500px] px-3.5 py-1.5 font-label text-[12px] md:text-[10px] font-semibold uppercase tracking-[0.16em] text-white/90 transition-colors hover:text-[#ffffff]"
               >
                 <span>Next · Selected Works</span>
                 <ArrowDown className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />

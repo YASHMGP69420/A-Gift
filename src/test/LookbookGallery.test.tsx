@@ -157,4 +157,17 @@ describe('LookbookGallery with FlexCarousel (SHOW-04)', () => {
     fireEvent.click(cards[1]!);
     expect(cards[1]).toHaveAttribute('aria-pressed', 'true');
   });
+
+  it('enforces 48px+ mobile touch target with 12px label on Next · Selected Works button and preserves md:/lg: desktop sizes (D-05, D-06)', () => {
+    renderLookbook();
+
+    const nextBtn = screen.getByRole('button', {
+      name: 'Scroll past Lookbook to Selected Works',
+    });
+    expect(nextBtn.className).toContain('min-h-[48px]');
+    expect(nextBtn.className).toContain('md:min-h-[44px]');
+    expect(nextBtn.className).toContain('lg:min-h-[36px]');
+    expect(nextBtn.className).toContain('text-[12px]');
+    expect(nextBtn.className).toContain('md:text-[10px]');
+  });
 });

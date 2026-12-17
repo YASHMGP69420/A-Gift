@@ -329,4 +329,21 @@ describe('ProjectsShowcase & ProjectDrawer (SHOW-02, SHOW-03, MOTN-05)', () => {
       expect(button.className).toContain('min-h-[44px]');
     }
   });
+
+  it('enforces 48px+ mobile touch targets with 12px labels on category filter chips and preserves md:/lg: desktop sizes (D-05, D-06)', () => {
+    renderShowcase();
+
+    const filterGroup = screen.getByRole('group', {
+      name: 'Filter projects by category',
+    });
+    const filterButtons = within(filterGroup).getAllByRole('button');
+    expect(filterButtons.length).toBeGreaterThan(0);
+    for (const button of filterButtons) {
+      expect(button.className).toContain('min-h-[48px]');
+      expect(button.className).toContain('md:min-h-[44px]');
+      expect(button.className).toContain('lg:min-h-[34px]');
+      expect(button.className).toContain('text-[12px]');
+      expect(button.className).toContain('md:text-[10px]');
+    }
+  });
 });
