@@ -44,3 +44,19 @@
 .option-wheel__item--selected {
   font-weight: 700;
 }
+
+@media (max-width: 639px) {
+  .option-wheel {
+    --ow-inset: 12px !important;
+  }
+
+  .option-wheel__item {
+    font-size: clamp(1.35rem, 6vw, 2.15rem);
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .option-wheel {
+    --ow-inset: 28px !important;
+  }
+}

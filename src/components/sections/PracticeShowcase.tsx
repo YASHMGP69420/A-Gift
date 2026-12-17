@@ -154,7 +154,7 @@ export function PracticeShowcase() {
       id="practice"
       aria-label="Practice & Capabilities"
       style={{ contain: 'layout style' }}
-      className="relative mx-auto max-w-[1440px] px-5 py-12 md:px-10 md:py-16 lg:px-14 text-[#ffffff] border-b border-[#4d4d4d]"
+      className="relative mx-auto max-w-[1440px] overflow-x-clip px-5 py-12 md:px-10 md:py-16 lg:px-14 text-[#ffffff] border-b border-[#4d4d4d]"
     >
       <ScrollReveal
         as="div"
@@ -215,8 +215,8 @@ export function PracticeShowcase() {
         />
       </div>
 
-      <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12 lg:gap-4">
-        <div className="lg:col-span-6 relative min-h-[420px] sm:min-h-[480px] lg:min-h-[560px] flex items-center">
+      <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-12 md:gap-5 lg:grid-cols-12 lg:gap-4">
+        <div className="md:col-span-5 lg:col-span-6 relative min-h-[420px] sm:min-h-[480px] lg:min-h-[560px] flex items-center">
           {/* Subtle accent radial glow behind the active wheel row */}
           <div
             aria-hidden="true"
@@ -260,13 +260,13 @@ export function PracticeShowcase() {
               draggable
               soundUrl={`${import.meta.env.BASE_URL}sounds/wheel-tick.wav`}
               soundVolume={0.45}
-              className="!overflow-visible"
+              className="overflow-hidden lg:!overflow-visible"
               itemClassName="font-display uppercase tracking-[-0.02em]"
             />
           </div>
         </div>
 
-        <div className="lg:col-span-6 relative flex flex-col justify-center lg:border-l lg:border-white/15 lg:pl-10">
+        <div className="md:col-span-7 lg:col-span-6 relative flex flex-col justify-center lg:border-l lg:border-white/15 lg:pl-10">
           {/* Active row connector accent tick on the vertical divider */}
           <span
             aria-hidden="true"

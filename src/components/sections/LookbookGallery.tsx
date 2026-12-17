@@ -205,52 +205,98 @@ export function LookbookGallery({
                 <span>{String(GALLERY_ITEMS.length).padStart(2, '0')} PLATES</span>
               </div>
 
-              <GlassSurface
-              width="fit-content"
-              height="auto"
-              borderRadius={999}
-              borderWidth={0.07}
-              blur={10}
-              opacity={0.92}
-              displace={0.5}
-              backgroundOpacity={0.36}
-              saturation={1.25}
-              distortionScale={-120}
-              redOffset={0}
-              greenOffset={8}
-              blueOffset={16}
-              style={{ overflow: 'visible' }}
-              className="border border-white/20 px-1 py-0.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
-            >
-              <GooeyNav
-                ariaLabel="Lookbook lens preset"
-                theme="dark"
-                size="sm"
-                frame={false}
-                activeIndex={Math.max(
-                  0,
-                  PRESET_OPTIONS.findIndex((o) => o.id === preset),
-                )}
-                onChange={(idx) => {
-                  const chosen = PRESET_OPTIONS[idx];
-                  if (chosen) setPreset(chosen.id);
-                }}
-                particleCount={12}
-                spread={42}
-                animationTime={520}
-                className="font-label text-[10px] font-semibold uppercase tracking-[0.15em]"
-                itemClassName="!px-3.5 !py-1.5 min-h-[34px]"
-                items={PRESET_OPTIONS.map((option) => ({
-                  label: option.label,
-                }))}
-              />
-            </GlassSurface>
+              <div className="hidden lg:block">
+                <GlassSurface
+                  width="fit-content"
+                  height="auto"
+                  borderRadius={999}
+                  borderWidth={0.07}
+                  blur={10}
+                  opacity={0.92}
+                  displace={0.5}
+                  backgroundOpacity={0.36}
+                  saturation={1.25}
+                  distortionScale={-120}
+                  redOffset={0}
+                  greenOffset={8}
+                  blueOffset={16}
+                  style={{ overflow: 'visible' }}
+                  className="border border-white/20 px-1 py-0.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
+                >
+                  <GooeyNav
+                    ariaLabel="Lookbook lens preset"
+                    theme="dark"
+                    size="sm"
+                    frame={false}
+                    activeIndex={Math.max(
+                      0,
+                      PRESET_OPTIONS.findIndex((o) => o.id === preset),
+                    )}
+                    onChange={(idx) => {
+                      const chosen = PRESET_OPTIONS[idx];
+                      if (chosen) setPreset(chosen.id);
+                    }}
+                    particleCount={12}
+                    spread={42}
+                    animationTime={520}
+                    className="font-label text-[10px] font-semibold uppercase tracking-[0.15em]"
+                    itemClassName="!px-3.5 !py-1.5 min-h-[34px]"
+                    items={PRESET_OPTIONS.map((option) => ({
+                      label: option.label,
+                    }))}
+                  />
+                </GlassSurface>
+              </div>
           </div>
           </div>
         </ScrollReveal>
 
+        <div className="grid grid-cols-1 gap-5 px-4 pt-6 md:grid-cols-2 md:px-8 lg:hidden">
+          {GALLERY_ITEMS.map((item, idx) => {
+            const isSelected = activeIndex === idx;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() => handleCarouselChange(idx)}
+                className={`group flex min-h-[44px] flex-col overflow-hidden rounded-[12px] border bg-black/60 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                  isSelected
+                    ? 'border-accent/80'
+                    : 'border-[#4d4d4d] hover:border-white/50'
+                }`}
+              >
+                <div className="relative aspect-[4/5] w-full overflow-hidden bg-black">
+                  <img
+                    src={item.imageUrl}
+                    alt={item.imageAlt}
+                    loading="lazy"
+                    className="h-full w-full object-cover object-[50%_22%]"
+                  />
+                </div>
+                <div className="flex flex-1 flex-col justify-between gap-2 border-t border-[#4d4d4d]/80 px-4 py-3.5">
+                  <div className="flex items-center justify-between gap-2 font-label text-[10px] uppercase tracking-[0.18em] text-[#c6c6c6]">
+                    <span className="font-semibold text-accent-soft">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <span>{item.shootDate}</span>
+                  </div>
+                  <div>
+                    <h3 className="font-display text-2xl font-bold uppercase leading-[0.95] tracking-[-0.01em] text-[#ffffff]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-1 font-label text-[11px] uppercase tracking-[0.14em] text-[#999999]">
+                      {item.lookTitle}
+                    </p>
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
         <div
-          className="lookbook-carousel-stage relative -mt-4 md:-mt-8 w-full"
+          className="lookbook-carousel-stage hidden lg:block relative -mt-4 md:-mt-8 w-full"
           style={{
             WebkitMaskImage:
               'linear-gradient(to bottom, transparent 0%, black 7%, black 93%, transparent 100%)',
@@ -281,7 +327,7 @@ export function LookbookGallery({
           />
         </div>
 
-        <div className="pointer-events-none relative z-20 -mt-12 flex justify-end px-4 pb-2 md:-mt-14 md:px-8 lg:px-10">
+        <div className="pointer-events-none relative z-20 mt-6 flex justify-end px-4 pb-2 md:px-8 lg:-mt-14 lg:px-10">
           <div className="pointer-events-auto">
             <GlassSurface
               width="fit-content"
