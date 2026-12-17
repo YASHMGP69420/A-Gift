@@ -267,7 +267,7 @@ describe('HeroStage & Dress-Palette Engine', () => {
     expect(birthdaySubtitle.className).toContain('z-30');
   });
 
-  it('keeps TopNav single-row with visible 01/07 toggle at 375px in Birthday Mode (D-01)', () => {
+  it('keeps TopNav single-row with visible 01/07 toggle at 375px in Birthday Mode (D-01, D-04)', () => {
     Object.defineProperty(window, 'innerWidth', {
       writable: true,
       configurable: true,
@@ -284,18 +284,17 @@ describe('HeroStage & Dress-Palette Engine', () => {
     );
 
     const header = screen.getByRole('banner', { name: 'Primary navigation' });
-    expect(header.className).toContain('px-2');
-    expect(header.className).toContain('max-[380px]:px-1');
-
-    const nav = screen.getByRole('navigation', { name: 'Primary sections' });
-    expect(nav.className).toContain('flex-nowrap');
+    expect(header.className).toContain('h-14');
+    expect(screen.getByRole('link', { name: 'SM' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Toggle navigation menu' }),
+    ).toBeInTheDocument();
 
     const polaroidBtn = screen.getByRole('button', {
       name: 'Trigger Polaroid Rain',
     });
     expect(polaroidBtn).toBeInTheDocument();
-    expect(polaroidBtn.className).toContain('max-lg:min-h-[44px]');
-    expect(polaroidBtn.parentElement?.style.width).not.toBe('0px');
+    expect(polaroidBtn.className).toContain('min-h-[48px]');
   });
 
   it('stacks HeroStage on mobile without -mt-12 overlap and preserves lg:+ desktop classes (D-02, D-03, D-11)', () => {

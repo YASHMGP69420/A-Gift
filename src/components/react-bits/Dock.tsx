@@ -89,7 +89,7 @@ export function Dock({ items, className = '' }: DockProps) {
               animationTime={520}
               gooeyness={0.55}
               wobble={0.55}
-              itemClassName="min-h-[44px] min-w-[44px] flex items-center justify-center !px-2 !py-2 md:!px-3 md:!py-2 lg:min-h-0 lg:min-w-0"
+              itemClassName="min-h-[48px] min-w-[48px] flex items-center justify-center !px-2 !py-2 md:min-h-[44px] md:min-w-[44px] md:!px-3 md:!py-2 lg:min-h-0 lg:min-w-0"
             />
           </GlassSurface>
         </motion.div>
