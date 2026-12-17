@@ -119,6 +119,7 @@ export function HeroStage({
       gsap.to(portraitContainerRef.current, {
         yPercent: 10,
         scale: 1.04,
+        force3D: true,
         ease: 'none',
         scrollTrigger: {
           trigger: sectionRef.current,
@@ -193,7 +194,7 @@ export function HeroStage({
       {/* Ambient Light-Leak Bleed behind Hero Frame & flowing into Marquee */}
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-x-0 -top-4 -bottom-36 z-0 overflow-x-clip transition-opacity duration-1000 ease-out ${
+        className={`pointer-events-none absolute inset-x-0 -top-4 -bottom-36 z-0 overflow-x-clip [contain:layout_paint] [transform:translateZ(0)] transition-opacity duration-1000 ease-out ${
           introActive ? 'opacity-0' : 'opacity-100'
         }`}
         style={{
@@ -221,7 +222,7 @@ export function HeroStage({
                 '--hero-object-pos-desktop': desktopObjectPos,
                 '--hero-object-pos-mobile': mobileObjectPos,
               } as React.CSSProperties}
-              className={`hero-portrait-img absolute inset-0 h-full w-full scale-110 object-cover blur-[56px] saturate-150 select-none transition-[filter] duration-1000 ${
+              className={`hero-portrait-img absolute inset-0 h-full w-full scale-110 object-cover blur-[56px] saturate-150 select-none will-change-transform [transform:translateZ(0)] transition-[filter] duration-1000 ${
                 introColorized ? 'grayscale-0' : 'grayscale'
               }`}
             />
@@ -229,7 +230,7 @@ export function HeroStage({
         )}
         <div
           aria-hidden="true"
-          className="absolute inset-0 transition-all duration-1000"
+          className="absolute inset-0 transition-opacity duration-1000"
           style={{
             background: `radial-gradient(ellipse 84% 78% at 50% 48%, ${activeLook.palette.accentPrimary}2E 0%, ${activeLook.palette.accentSecondary}14 48%, transparent 80%)`,
           }}
@@ -297,7 +298,7 @@ export function HeroStage({
         {/* Portrait Canvas: full-bleed backdrop from top to SCROLL cue */}
         <div
           ref={portraitContainerRef}
-          className="hero-portrait-frame absolute inset-0 rounded-[18px] overflow-hidden"
+          className="hero-portrait-frame absolute inset-0 rounded-[18px] overflow-hidden will-change-transform [transform:translateZ(0)]"
         >
           <AnimatePresence mode="sync">
             {hasImageError ? (

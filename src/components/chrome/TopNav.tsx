@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
+import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react';
 import { Sparkles } from 'lucide-react';
 import { useMode } from '../../context/ModeContext';
 import { useOptionalMotion } from '../../context/MotionContext';
@@ -43,16 +43,9 @@ export function TopNav({
   }, []);
 
   const { scrollY } = useScroll();
-  const rawProgress = useTransform(scrollY, [0, 140], [0, 1], { clamp: true });
-  const smooth = useSpring(
-    rawProgress,
-    prefersReducedMotion
-      ? { stiffness: 1000, damping: 100 }
-      : { stiffness: 190, damping: 28, mass: 0.55 },
-  );
 
-  useMotionValueEvent(smooth, 'change', (latest) => {
-    const shouldShow = latest > 0.28;
+  useMotionValueEvent(scrollY, 'change', (latest) => {
+    const shouldShow = latest > 40;
     setShowSideChrome((prev) => (prev === shouldShow ? prev : shouldShow));
   });
 
@@ -69,54 +62,33 @@ export function TopNav({
       : 344;
   const clampedBase = `min(calc(100vw - 16px), ${baseWidth}px)`;
   const pillInset = isMobileViewport ? 12 : 28;
-  const translateY = useTransform(smooth, [0, 1], [pillInset, 0]);
-  const translateX = useTransform(smooth, [0, 1], [-pillInset, 0]);
-  const width = useTransform(
-    smooth,
-    (v) => `calc(${clampedBase} + (100% - ${clampedBase}) * ${v.toFixed(4)})`,
-  );
-  const height = useTransform(smooth, [0, 1], [isMobileViewport ? 40 : 38, 64]);
-  const borderRadius = useTransform(smooth, [0, 1], [999, 0]);
-  const backgroundColor = useTransform(
-    smooth,
-    [0, 1],
-    ['rgba(0, 0, 0, 0.45)', 'rgba(0, 0, 0, 0.68)'],
-  );
-  const borderColor = useTransform(
-    smooth,
-    [0, 1],
-    ['rgba(255, 255, 255, 0.16)', 'rgba(255, 255, 255, 0.08)'],
-  );
-  const leftSlotWidth = useTransform(
-    smooth,
-    [0, 1],
-    [0, isNarrowViewport ? 0 : isMobileViewport ? 44 : 120],
-  );
-  const leftSlotOpacity = useTransform(smooth, [0.25, 0.85], [0, 1]);
-  const rightSlotWidth = useTransform(
-    smooth,
-    [0, 1],
-    [
-      isBirthdayMode
-        ? isNarrowViewport
-          ? 76
-          : isMobileViewport
-            ? 86
-            : 128
-        : 0,
-      isBirthdayMode
-        ? isNarrowViewport
-          ? 80
-          : isMobileViewport
-            ? 94
-            : 140
-        : isNarrowViewport
-          ? 0
-          : isMobileViewport
-            ? 44
-            : 140,
-    ],
-  );
+  const docked = showSideChrome;
+  const leftSlotWidth = docked
+    ? isNarrowViewport
+      ? 0
+      : isMobileViewport
+        ? 44
+        : 120
+    : 0;
+  const rightSlotWidth = docked
+    ? isBirthdayMode
+      ? isNarrowViewport
+        ? 80
+        : isMobileViewport
+          ? 94
+          : 140
+      : isNarrowViewport
+        ? 0
+        : isMobileViewport
+          ? 44
+          : 140
+    : isBirthdayMode
+      ? isNarrowViewport
+        ? 76
+        : isMobileViewport
+          ? 86
+          : 128
+      : 0;
 
   return (
     <div
@@ -124,25 +96,39 @@ export function TopNav({
         introActive ? 'opacity-0' : 'opacity-100'
       }`}
     >
-      <motion.header
+      <header
         aria-label="Primary navigation"
         style={{
-          y: translateY,
-          x: translateX,
-          width,
+          transform: docked
+            ? 'translate3d(0px, 0px, 0px)'
+            : `translate3d(${-pillInset}px, ${pillInset}px, 0px)`,
+          width: docked ? '100%' : clampedBase,
           minWidth: clampedBase,
           maxWidth: '100%',
-          height,
-          borderRadius,
-          backgroundColor,
-          borderColor,
+          height: docked ? 64 : isMobileViewport ? 40 : 38,
+          borderRadius: docked ? 0 : 999,
+          backgroundColor: docked ? 'rgba(0, 0, 0, 0.68)' : 'rgba(0, 0, 0, 0.45)',
+          borderColor: docked ? 'rgba(255, 255, 255, 0.08)' : 'rgba(255, 255, 255, 0.16)',
           contain: 'layout style',
         }}
-        className="pointer-events-auto relative flex items-center justify-between border px-2 backdrop-blur-md overflow-visible will-change-[transform,width,height,border-radius] max-[380px]:px-1 md:px-6"
+        className={`pointer-events-auto relative flex items-center justify-between border px-2 overflow-visible max-[380px]:px-1 md:px-6 ${
+          prefersReducedMotion
+            ? ''
+            : 'transition-[transform,width,height,border-radius,background-color,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]'
+        }`}
       >
-        <motion.div
-          style={{ width: leftSlotWidth, opacity: leftSlotOpacity }}
-          className="flex items-center overflow-hidden shrink-0"
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit] backdrop-blur-md [transform:translateZ(0)]"
+        />
+        <div
+          style={{
+            width: `${leftSlotWidth}px`,
+            opacity: docked ? 1 : 0,
+          }}
+          className={`flex items-center overflow-hidden shrink-0 ${
+            prefersReducedMotion ? '' : 'transition-[width,opacity] duration-300 ease-out'
+          }`}
         >
           {showSideChrome && (
             <a
@@ -164,7 +150,7 @@ export function TopNav({
               {PROFILE.brandMark}
             </a>
           )}
-        </motion.div>
+        </div>
 
         <GooeyNav
           ariaLabel="Primary sections"
@@ -193,9 +179,11 @@ export function TopNav({
           }))}
         />
 
-        <motion.div
-          style={{ width: rightSlotWidth }}
-          className="flex items-center justify-end overflow-hidden shrink-0 transition-[width] duration-300 ease-out"
+        <div
+          style={{ width: `${rightSlotWidth}px` }}
+          className={`flex items-center justify-end overflow-hidden shrink-0 ${
+            prefersReducedMotion ? '' : 'transition-[width] duration-300 ease-out'
+          }`}
         >
           <AnimatePresence initial={false}>
             {isBirthdayMode && (
@@ -221,8 +209,8 @@ export function TopNav({
               </motion.button>
             )}
           </AnimatePresence>
-        </motion.div>
-      </motion.header>
+        </div>
+      </header>
     </div>
   );
 }
