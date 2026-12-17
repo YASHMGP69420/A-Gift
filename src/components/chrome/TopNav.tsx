@@ -103,7 +103,7 @@ export function TopNav({
   const backgroundColor = useTransform(
     smooth,
     [0, 1],
-    ['rgba(14, 14, 18, 0.42)', 'rgba(12, 12, 16, 0.58)'],
+    ['rgba(10, 10, 14, 0.58)', 'rgba(8, 8, 12, 0.74)'],
   );
   const leftSlotOpacity = useTransform(smooth, [0.25, 0.85], [0, 1]);
   const leftSlotX = useTransform(smooth, [0.25, 0.85], [-10, 0]);
