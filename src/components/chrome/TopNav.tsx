@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react';
+import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
 import { Sparkles } from 'lucide-react';
 import { useMode } from '../../context/ModeContext';
 import { useOptionalMotion } from '../../context/MotionContext';
@@ -43,9 +43,16 @@ export function TopNav({
   }, []);
 
   const { scrollY } = useScroll();
+  const rawProgress = useTransform(scrollY, [0, 140], [0, 1], { clamp: true });
+  const smooth = useSpring(
+    rawProgress,
+    prefersReducedMotion
+      ? { stiffness: 1000, damping: 100 }
+      : { stiffness: 160, damping: 26, mass: 0.6 },
+  );
 
-  useMotionValueEvent(scrollY, 'change', (latest) => {
-    const shouldShow = latest > 40;
+  useMotionValueEvent(smooth, 'change', (latest) => {
+    const shouldShow = latest > 0.28;
     setShowSideChrome((prev) => (prev === shouldShow ? prev : shouldShow));
   });
 
@@ -60,35 +67,50 @@ export function TopNav({
     : isMobileViewport
       ? 286
       : 344;
-  const clampedBase = `min(calc(100vw - 16px), ${baseWidth}px)`;
   const pillInset = isMobileViewport ? 12 : 28;
-  const docked = showSideChrome;
-  const leftSlotWidth = docked
+  const barHeight = 64;
+  const pillVInset = isMobileViewport ? 12 : 13;
+  const headerY = useTransform(smooth, [0, 1], [isMobileViewport ? 0 : 15, 0]);
+  const backdropClip = useTransform(smooth, (v) => {
+    const inv = 1 - v;
+    const tb = (inv * pillVInset).toFixed(2);
+    const r = (inv * pillInset).toFixed(2);
+    const l = `calc((100% - min(calc(100vw - 16px), ${baseWidth}px) - ${pillInset}px) * ${inv.toFixed(4)})`;
+    const rad = (inv * 999).toFixed(1);
+    return `inset(${tb}px ${r}px ${tb}px ${l} round ${rad}px)`;
+  });
+  const backgroundColor = useTransform(
+    smooth,
+    [0, 1],
+    ['rgba(0, 0, 0, 0.45)', 'rgba(0, 0, 0, 0.68)'],
+  );
+  const borderOpacity = useTransform(smooth, [0, 1], [0.16, 0.08]);
+  const leftSlotOpacity = useTransform(smooth, [0.25, 0.85], [0, 1]);
+  const leftSlotX = useTransform(smooth, [0.25, 0.85], [-10, 0]);
+  const navShiftX = useTransform(smooth, (v) => {
+    const inv = 1 - v;
+    const rightOffset = isBirthdayMode
+      ? isMobileViewport
+        ? 16
+        : 24
+      : isMobileViewport
+        ? 18
+        : 48;
+    const maxShift = Math.max(0, viewportWidth / 2 - baseWidth / 2 - pillInset + rightOffset);
+    return maxShift * inv;
+  });
+  const rightSlotX = useTransform(smooth, [0, 1], [-pillInset, 0]);
+  const rightSlotWidth = isBirthdayMode
     ? isNarrowViewport
+      ? 80
+      : isMobileViewport
+        ? 94
+        : 140
+    : isNarrowViewport
       ? 0
       : isMobileViewport
         ? 44
-        : 120
-    : 0;
-  const rightSlotWidth = docked
-    ? isBirthdayMode
-      ? isNarrowViewport
-        ? 80
-        : isMobileViewport
-          ? 94
-          : 140
-      : isNarrowViewport
-        ? 0
-        : isMobileViewport
-          ? 44
-          : 140
-    : isBirthdayMode
-      ? isNarrowViewport
-        ? 76
-        : isMobileViewport
-          ? 86
-          : 128
-      : 0;
+        : 140;
 
   return (
     <div
@@ -96,38 +118,38 @@ export function TopNav({
         introActive ? 'opacity-0' : 'opacity-100'
       }`}
     >
-      <header
+      <motion.header
         aria-label="Primary navigation"
         style={{
-          transform: docked
-            ? 'translate3d(0px, 0px, 0px)'
-            : `translate3d(${-pillInset}px, ${pillInset}px, 0px)`,
-          width: docked ? '100%' : clampedBase,
-          minWidth: clampedBase,
-          maxWidth: '100%',
-          height: docked ? 64 : isMobileViewport ? 40 : 38,
-          borderRadius: docked ? 0 : 999,
-          backgroundColor: docked ? 'rgba(0, 0, 0, 0.68)' : 'rgba(0, 0, 0, 0.45)',
-          borderColor: docked ? 'rgba(255, 255, 255, 0.08)' : 'rgba(255, 255, 255, 0.16)',
+          y: headerY,
+          height: barHeight,
           contain: 'layout style',
         }}
-        className={`pointer-events-auto relative flex items-center justify-between border px-2 overflow-visible max-[380px]:px-1 md:px-6 ${
-          prefersReducedMotion
-            ? ''
-            : 'transition-[transform,width,height,border-radius,background-color,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]'
-        }`}
+        className="pointer-events-none relative flex w-full items-center justify-between px-2 overflow-visible max-[380px]:px-1 md:px-6 will-change-transform"
       >
-        <span
+        <motion.span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit] backdrop-blur-md [transform:translateZ(0)]"
-        />
-        <div
           style={{
-            width: `${leftSlotWidth}px`,
-            opacity: docked ? 1 : 0,
+            clipPath: backdropClip,
+            backgroundColor,
+          }}
+          className="pointer-events-none absolute inset-0 -z-10 backdrop-blur-md [transform:translateZ(0)] will-change-[clip-path,background-color]"
+        />
+        <motion.span
+          aria-hidden="true"
+          style={{
+            opacity: borderOpacity,
+          }}
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-white -z-10"
+        />
+        <motion.div
+          style={{
+            width: isNarrowViewport ? 0 : isMobileViewport ? 44 : 120,
+            opacity: leftSlotOpacity,
+            x: leftSlotX,
           }}
           className={`flex items-center overflow-hidden shrink-0 ${
-            prefersReducedMotion ? '' : 'transition-[width,opacity] duration-300 ease-out'
+            showSideChrome ? 'pointer-events-auto' : 'pointer-events-none'
           }`}
         >
           {showSideChrome && (
@@ -150,9 +172,13 @@ export function TopNav({
               {PROFILE.brandMark}
             </a>
           )}
-        </div>
+        </motion.div>
 
-        <GooeyNav
+        <motion.div
+          style={{ x: navShiftX }}
+          className="pointer-events-auto flex items-center will-change-transform"
+        >
+          <GooeyNav
           ariaLabel="Primary sections"
           theme="dark"
           size="sm"
@@ -177,13 +203,12 @@ export function TopNav({
               }
             },
           }))}
-        />
+          />
+        </motion.div>
 
-        <div
-          style={{ width: `${rightSlotWidth}px` }}
-          className={`flex items-center justify-end overflow-hidden shrink-0 ${
-            prefersReducedMotion ? '' : 'transition-[width] duration-300 ease-out'
-          }`}
+        <motion.div
+          style={{ width: `${rightSlotWidth}px`, x: rightSlotX }}
+          className="pointer-events-auto flex items-center justify-end overflow-hidden shrink-0 will-change-transform"
         >
           <AnimatePresence initial={false}>
             {isBirthdayMode && (
@@ -209,8 +234,8 @@ export function TopNav({
               </motion.button>
             )}
           </AnimatePresence>
-        </div>
-      </header>
+        </motion.div>
+      </motion.header>
     </div>
   );
 }
