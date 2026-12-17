@@ -30,8 +30,10 @@ export function FloatingScrollTop({ onScrollTop }: FloatingScrollTopProps) {
       : false,
   );
   const [rejected, setRejected] = useState(false);
+  const [showTouchHint, setShowTouchHint] = useState(false);
   const shakeTimerRef = useRef<number | null>(null);
   const cursorTimerRef = useRef<number | null>(null);
+  const hintTimerRef = useRef<number | null>(null);
   const hideTimerRef = useRef<number | null>(null);
   const slingUsedRef = useRef(false);
   const [cursorRejected, setCursorRejected] = useState(false);
@@ -71,14 +73,20 @@ export function FloatingScrollTop({ onScrollTop }: FloatingScrollTopProps) {
   const handleReject = () => {
     setRejected(true);
     setCursorRejected(true);
+    setShowTouchHint(true);
 
     if (shakeTimerRef.current) window.clearTimeout(shakeTimerRef.current);
     if (cursorTimerRef.current) window.clearTimeout(cursorTimerRef.current);
+    if (hintTimerRef.current) window.clearTimeout(hintTimerRef.current);
 
     shakeTimerRef.current = window.setTimeout(() => setRejected(false), 620);
     cursorTimerRef.current = window.setTimeout(
       () => setCursorRejected(false),
       1600,
+    );
+    hintTimerRef.current = window.setTimeout(
+      () => setShowTouchHint(false),
+      1500,
     );
   };
 
@@ -86,6 +94,7 @@ export function FloatingScrollTop({ onScrollTop }: FloatingScrollTopProps) {
     return () => {
       if (shakeTimerRef.current) window.clearTimeout(shakeTimerRef.current);
       if (cursorTimerRef.current) window.clearTimeout(cursorTimerRef.current);
+      if (hintTimerRef.current) window.clearTimeout(hintTimerRef.current);
       if (hideTimerRef.current) window.clearTimeout(hideTimerRef.current);
     };
   }, []);
@@ -109,46 +118,72 @@ export function FloatingScrollTop({ onScrollTop }: FloatingScrollTopProps) {
           }
           className="fixed bottom-[calc(env(safe-area-inset-bottom)+6rem)] left-3 z-40 sm:left-6 md:bottom-[calc(env(safe-area-inset-bottom)+7rem)] md:left-16"
         >
-          <motion.div
-            animate={
-              rejected && !prefersReducedMotion
-                ? { x: [0, -7, 7, -6, 6, -3, 3, 0] }
-                : { x: 0 }
-            }
-            transition={{ duration: 0.42, ease: 'easeOut' }}
-          >
-            <SlingButton
-              onSend={handleSlingSend}
-              onReject={handleReject}
-              ariaLabel="Drag and sling to scroll to top"
-              cursorLabel={
-                cursorRejected ? 'PULL DOWN & SLING ↓' : 'PULL & SLING'
+          <div className="relative flex items-center">
+            <motion.div
+              animate={
+                rejected && !prefersReducedMotion
+                  ? { x: [0, -7, 7, -6, 6, -3, 3, 0] }
+                  : { x: 0 }
               }
-              padColor={rejected ? '#ef4444' : '#f5f5f5'}
-              iconColor={rejected ? '#ffffff' : '#18181b'}
-              accentColor={rejected ? '#ef4444' : 'var(--accent-primary)'}
-              wellColor={rejected ? '#7f1d1d' : '#27272a'}
-              bandColor="#52525b"
-              size={56}
-              strokeWidth={3}
-              armAt={48}
-              maxPull={160}
-              launchSpeed={2900}
-              recoil={0.55}
-              flight={180}
-              particles={32}
-              particleColors={[
-                'var(--accent-primary)',
-                'var(--accent-secondary)',
-                '#F3E5AB',
-                '#FAF8F5',
-              ]}
-              confettiParticles
-              spread={66}
-              axis="any"
-              tapSends={false}
-            />
-          </motion.div>
+              transition={{ duration: 0.42, ease: 'easeOut' }}
+            >
+              <SlingButton
+                onSend={handleSlingSend}
+                onReject={handleReject}
+                ariaLabel="Drag and sling to scroll to top"
+                cursorLabel={
+                  cursorRejected ? 'PULL DOWN & SLING ↓' : 'PULL & SLING'
+                }
+                padColor={rejected ? '#ef4444' : '#f5f5f5'}
+                iconColor={rejected ? '#ffffff' : '#18181b'}
+                accentColor={rejected ? '#ef4444' : 'var(--accent-primary)'}
+                wellColor={rejected ? '#7f1d1d' : '#27272a'}
+                bandColor="#52525b"
+                size={56}
+                strokeWidth={3}
+                armAt={48}
+                maxPull={160}
+                launchSpeed={2900}
+                recoil={0.55}
+                flight={180}
+                particles={32}
+                particleColors={[
+                  'var(--accent-primary)',
+                  'var(--accent-secondary)',
+                  '#F3E5AB',
+                  '#FAF8F5',
+                ]}
+                confettiParticles
+                spread={66}
+                axis="any"
+                tapSends={false}
+              />
+            </motion.div>
+
+            <AnimatePresence>
+              {showTouchHint && (
+                <motion.span
+                  key="sling-touch-hint"
+                  role="status"
+                  aria-live="polite"
+                  initial={
+                    prefersReducedMotion ? { opacity: 1 } : { opacity: 0, x: -6 }
+                  }
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={
+                    prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: -4 }
+                  }
+                  transition={{
+                    duration: prefersReducedMotion ? 0 : 0.18,
+                    ease: 'easeOut',
+                  }}
+                  className="pointer-events-none absolute left-full ml-2.5 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-[500px] border border-[#4d4d4d] bg-black/85 px-3 py-1 font-label text-[10px] font-semibold uppercase tracking-[0.14em] text-[#ffffff] backdrop-blur-md"
+                >
+                  Pull down &amp; sling
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>

@@ -38,8 +38,8 @@ export function Dock({ items, className = '' }: DockProps) {
     () =>
       items.map((item) => ({
         icon: item.icon,
-        ariaLabel: item.label,
-        dataCursor: item.label.toUpperCase(),
+        ariaLabel: item.label || 'Section',
+        dataCursor: (item.label || 'Section').toUpperCase(),
         onClick: item.onClick,
       })),
     [items],
@@ -74,7 +74,7 @@ export function Dock({ items, className = '' }: DockProps) {
             greenOffset={10}
             blueOffset={20}
             style={{ overflow: 'visible' }}
-            className="border border-white/25 px-1.5 py-0.5 shadow-[0_12px_40px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.22)] md:px-2 md:py-0.5"
+            className="border border-white/25 px-1 py-0.5 shadow-[0_12px_40px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.22)] md:px-2 md:py-0.5"
           >
             <GooeyNav
               items={gooeyItems}
@@ -89,7 +89,7 @@ export function Dock({ items, className = '' }: DockProps) {
               animationTime={520}
               gooeyness={0.55}
               wobble={0.55}
-              itemClassName="!px-2.5 !py-2 md:!px-3 md:!py-2"
+              itemClassName="min-h-[44px] min-w-[44px] flex items-center justify-center !px-2 !py-2 md:!px-3 md:!py-2 lg:min-h-0 lg:min-w-0"
             />
           </GlassSurface>
         </motion.div>
