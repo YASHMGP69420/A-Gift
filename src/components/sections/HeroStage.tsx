@@ -285,9 +285,9 @@ export function HeroStage({
           className="pointer-events-none absolute bottom-0 right-0 h-5 w-5 rounded-br-[18px] border-b border-r border-accent/45 z-20 transition-colors duration-500"
         />
 
-        {/* Edge-pinned header (top-right pill & 01/07 badge are rendered continuously by TopNav) */}
+        {/* Edge-pinned header (hidden on <768px where MobileTopNav already renders SM) */}
         <header
-          className={`relative z-20 flex items-center justify-between gap-3 p-4 md:p-6 transition-opacity duration-700 ease-out ${
+          className={`relative z-20 hidden md:flex items-center justify-between gap-3 p-4 md:p-6 transition-opacity duration-700 ease-out ${
             introActive ? 'opacity-0' : 'opacity-100'
           }`}
         >

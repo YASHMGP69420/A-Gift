@@ -561,7 +561,7 @@ export function GooeyPreloader({
         className="gp_skip font-label"
         aria-label="Skip intro preloader"
       >
-        Skip · Esc
+        Skip<span className="hidden md:inline"> · Esc</span>
       </button>
     </div>
   );

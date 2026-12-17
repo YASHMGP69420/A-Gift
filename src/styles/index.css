@@ -193,6 +193,14 @@
   }
 }
 
+@media (max-width: 767px) {
+  button,
+  a,
+  [role='button'] {
+    touch-action: manipulation;
+  }
+}
+
 .lookbook-carousel-stage {
   height: clamp(26rem, 72svh, 52rem);
   min-height: 26rem;

@@ -458,7 +458,7 @@ function FloatingSocialPill({
           rel="noopener noreferrer"
           draggable={false}
           data-cursor={social.label}
-          className="group inline-flex min-h-[42px] select-none items-center gap-2 rounded-[500px] px-3.5 py-1.5 no-underline text-[#c6c6c6] hover:text-[#ffffff] transition-colors focus-visible:outline-2 focus-visible:outline-accent"
+          className="group inline-flex min-h-[48px] md:min-h-[42px] select-none items-center gap-2 rounded-[500px] px-3.5 py-1.5 no-underline text-[#c6c6c6] hover:text-[#ffffff] transition-colors focus-visible:outline-2 focus-visible:outline-accent"
         >
           <span className="text-accent-soft transition-transform duration-200 group-hover:scale-110">
             <SocialIcon label={social.label} />
@@ -616,7 +616,7 @@ export function ContactFooter() {
       id="contact"
       aria-label="Contact and Footer"
       style={{ contain: 'layout style' }}
-      className="relative overflow-hidden border-t border-[#4d4d4d] bg-black px-5 md:px-10 lg:px-14 pt-10 pb-8 md:pt-12 md:pb-10"
+      className="relative overflow-hidden border-t border-[#4d4d4d] bg-black px-5 md:px-10 lg:px-14 pt-10 pb-28 md:pt-12 md:pb-10"
     >
       {/* Subtle GPU-only radial editorial aurora + masked dot grid */}
       <div
@@ -732,7 +732,7 @@ export function ContactFooter() {
                     data-cursor="COPY EMAIL"
                     onClick={handleCopyEmail}
                     aria-label={`Copy booking email ${PROFILE.bookingEmail}`}
-                    className="group inline-flex min-h-[42px] w-full sm:w-auto items-center justify-between gap-3 rounded-[500px] px-3.5 py-1.5 font-label text-[13px] font-bold text-[#ffffff] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    className="group inline-flex min-h-[48px] md:min-h-[42px] w-full sm:w-auto items-center justify-between gap-3 rounded-[500px] px-3.5 py-1.5 font-label text-[13px] font-bold text-[#ffffff] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
                     <span className="font-label text-[13px] font-bold tracking-normal text-[#ffffff]">
                       {PROFILE.bookingEmail}
@@ -775,7 +775,7 @@ export function ContactFooter() {
                     draggable={false}
                     data-cursor="MAIL"
                     aria-label={`Open mail client for ${PROFILE.bookingEmail}`}
-                    className="inline-flex min-h-[42px] w-full sm:w-auto items-center justify-center gap-2 rounded-[500px] px-3.5 py-1.5 font-label text-[11px] font-semibold uppercase tracking-[0.16em] text-[#e5e5e5] hover:text-[#ffffff] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    className="inline-flex min-h-[48px] md:min-h-[42px] w-full sm:w-auto items-center justify-center gap-2 rounded-[500px] px-3.5 py-1.5 font-label text-[12px] md:text-[11px] font-semibold uppercase tracking-[0.16em] text-[#e5e5e5] hover:text-[#ffffff] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
                     <Mail className="h-4 w-4 text-accent-soft" aria-hidden="true" />
                     <span>Send Email</span>
@@ -813,7 +813,7 @@ export function ContactFooter() {
                     type="button"
                     onClick={() => setComposerOpen((prev) => !prev)}
                     aria-expanded={composerOpen}
-                    className={`inline-flex min-h-[42px] w-full sm:w-auto items-center justify-center gap-2 rounded-[500px] px-3.5 py-1.5 font-label text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                    className={`inline-flex min-h-[48px] md:min-h-[42px] w-full sm:w-auto items-center justify-center gap-2 rounded-[500px] px-3.5 py-1.5 font-label text-[12px] md:text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                       composerOpen
                         ? 'text-[#ffffff]'
                         : 'text-[#e5e5e5] hover:text-[#ffffff]'
@@ -865,7 +865,7 @@ export function ContactFooter() {
                     onChange={(e) => setNoteSender(e.target.value)}
                     placeholder="Your name or company"
                     aria-label="Your name or company"
-                    className="md:col-span-3 min-h-[42px] rounded-[10px] border border-white/15 bg-black/55 px-3.5 py-2 font-sans text-sm text-[#ffffff] placeholder:text-[#808080] focus:border-accent/70 focus:outline-none"
+                    className="md:col-span-3 min-h-[48px] md:min-h-[42px] rounded-[10px] border border-white/15 bg-black/55 px-3.5 py-2 font-sans text-sm text-[#ffffff] placeholder:text-[#808080] focus:border-accent/70 focus:outline-none"
                   />
                   <input
                     type="text"
@@ -873,21 +873,21 @@ export function ContactFooter() {
                     onChange={(e) => setNoteBody(e.target.value)}
                     placeholder="Write a quick note, role, or project idea..."
                     aria-label="Quick message"
-                    className="md:col-span-6 min-h-[42px] rounded-[10px] border border-white/15 bg-black/55 px-3.5 py-2 font-sans text-sm text-[#ffffff] placeholder:text-[#808080] focus:border-accent/70 focus:outline-none"
+                    className="md:col-span-6 min-h-[48px] md:min-h-[42px] rounded-[10px] border border-white/15 bg-black/55 px-3.5 py-2 font-sans text-sm text-[#ffffff] placeholder:text-[#808080] focus:border-accent/70 focus:outline-none"
                   />
                   <div className="md:col-span-3 flex items-center justify-end gap-2">
                     <button
                       type="button"
                       onClick={handleCopyNote}
                       disabled={!noteBody.trim()}
-                      className="inline-flex min-h-[42px] items-center gap-1.5 rounded-[10px] border border-white/15 bg-black/60 px-3 py-2 font-label text-[10px] font-semibold uppercase tracking-[0.14em] text-[#c6c6c6] transition-colors hover:border-white/35 hover:text-[#ffffff] disabled:opacity-40"
+                      className="inline-flex min-h-[48px] md:min-h-[42px] items-center gap-1.5 rounded-[10px] border border-white/15 bg-black/60 px-3 py-2 font-label text-[12px] md:text-[10px] font-semibold uppercase tracking-[0.14em] text-[#c6c6c6] transition-colors hover:border-white/35 hover:text-[#ffffff] disabled:opacity-40"
                     >
                       <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Copy</span>
                     </button>
                     <a
                       href={mailtoHref}
-                      className="inline-flex min-h-[42px] items-center gap-1.5 rounded-[10px] bg-[#343755] hover:bg-accent px-3.5 py-2 font-label text-[10px] font-semibold uppercase tracking-[0.14em] text-[#ffffff] transition-colors"
+                      className="inline-flex min-h-[48px] md:min-h-[42px] items-center gap-1.5 rounded-[10px] bg-[#343755] hover:bg-accent px-3.5 py-2 font-label text-[12px] md:text-[10px] font-semibold uppercase tracking-[0.14em] text-[#ffffff] transition-colors"
                     >
                       <Send className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Open Mail</span>
