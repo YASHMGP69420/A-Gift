@@ -31,6 +31,7 @@ import { ModeProvider, useMode } from './context/ModeContext';
 import { MotionProvider, useOptionalMotion } from './context/MotionContext';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { fireEditorialConfetti } from './services/editorialConfetti';
+import { warmShowcaseAssets } from './services/preloadWarmup';
 
 const loadBirthdayExperience = () =>
   import('./components/sections/BirthdayExperience');
@@ -53,6 +54,12 @@ function PortfolioShell() {
   }>({ burstId: 0, count: 14, simultaneous: false });
   const prevBirthdayRef = useRef(isBirthdayMode);
   const mainRef = useRef<HTMLElement | null>(null);
+  const warmupRef = useRef<ReturnType<typeof warmShowcaseAssets> | null>(null);
+  if (!warmupRef.current && typeof window !== 'undefined') {
+    warmupRef.current = warmShowcaseAssets({
+      preloadBirthday: loadBirthdayExperience,
+    });
+  }
 
   const jumpTo = (target: string | number, duration = 1.15) => {
     if (lenis) {
@@ -301,10 +308,15 @@ function PortfolioShell() {
   return (
     <ClickSpark>
       <GooeyPreloader
+        getWarmupProgress={() => warmupRef.current?.getProgress() ?? 1}
         onDeveloping={() => setIntroColorized(true)}
         onComplete={() => {
           setIntroColorized(true);
           setIntroActive(false);
+          requestAnimationFrame(() => {
+            ScrollTrigger.sort();
+            ScrollTrigger.refresh();
+          });
         }}
       />
       {isBirthdayMode ? (

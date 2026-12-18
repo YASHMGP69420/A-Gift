@@ -77,4 +77,31 @@ describe('GooeyPreloader', () => {
     expect(window.sessionStorage.getItem(INTRO_STORAGE_KEY)).toBe('1');
     expect(screen.queryByTestId('gooey-preloader')).not.toBeInTheDocument();
   });
+
+  it('accepts getWarmupProgress callback without stalling skip or render', async () => {
+    const { warmShowcaseAssets } = await import('../services/preloadWarmup');
+    const warmup = warmShowcaseAssets({
+      preloadBirthday: () => Promise.resolve(),
+      maxWaitMs: 50,
+    });
+    expect(warmup.getProgress()).toBeGreaterThanOrEqual(0);
+    expect(warmup.getProgress()).toBeLessThanOrEqual(1);
+
+    const onComplete = vi.fn();
+
+    render(
+      <GooeyPreloader
+        getWarmupProgress={warmup.getProgress}
+        onComplete={onComplete}
+      />,
+    );
+
+    expect(screen.getByTestId('gooey-preloader')).toBeInTheDocument();
+
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Skip intro preloader' }));
+    });
+
+    expect(onComplete).toHaveBeenCalledTimes(1);
+  });
 });

@@ -36,6 +36,7 @@ export interface GooeyPreloaderProps {
   goo?: number;
   blobs?: number;
   revealDuration?: number;
+  getWarmupProgress?: () => number;
   onDeveloping?: () => void;
   onComplete?: () => void;
 }
@@ -90,6 +91,7 @@ export function GooeyPreloader({
   goo = 14,
   blobs = 5,
   revealDuration = 1.1,
+  getWarmupProgress,
   onDeveloping,
   onComplete,
 }: GooeyPreloaderProps) {
@@ -104,9 +106,11 @@ export function GooeyPreloader({
   const markRef = useRef<SVGSVGElement | null>(null);
   const countRef = useRef<HTMLParagraphElement | null>(null);
 
+  const getWarmupProgressRef = useRef(getWarmupProgress);
   const onDevelopingRef = useRef(onDeveloping);
   const onCompleteRef = useRef(onComplete);
   const hasCompletedRef = useRef(false);
+  getWarmupProgressRef.current = getWarmupProgress;
   onDevelopingRef.current = onDeveloping;
   onCompleteRef.current = onComplete;
 
@@ -177,12 +181,15 @@ export function GooeyPreloader({
 
     function assetProgress(elapsedSec: number): number {
       if (elapsedSec >= cfgMinDuration * 1.8) return 1;
-      if (typeof document === 'undefined') return 1;
+      const warmupProgress = getWarmupProgressRef.current?.() ?? 1;
+      if (typeof document === 'undefined') return warmupProgress;
       const imgs = Array.from(document.images).filter(
         (img) => !container?.contains(img) && img.loading !== 'lazy',
       );
-      if (!imgs.length) return 1;
-      return imgs.filter((img) => img.complete).length / imgs.length;
+      const domProgress = imgs.length
+        ? imgs.filter((img) => img.complete).length / imgs.length
+        : 1;
+      return Math.min(domProgress, warmupProgress);
     }
 
     function applyBlur() {
