@@ -30,7 +30,7 @@ export const HERO_LOOKS: HeroLook[] = [
     mobileImageUrl: '/images/originals/hero-02-mobile.jpg',
     imageAlt: 'Sipra Mohanty candid riverside portrait in sage green top',
     objectPosition: '25% 22%',
-    mobileObjectPosition: '25% 20%',
+    mobileObjectPosition: 'center 20%',
     palette: {
       surfaceTint: '#060C0A',
       surfaceGlass: '#0E1915',
