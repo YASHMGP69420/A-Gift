@@ -59,11 +59,11 @@ const HOLD_INCREMENT = 5; // +5 per 50ms => 1000ms full hold
 const DECAY_DECREMENT = 4;
 const SWEEP_INCREMENT = 10; // +10 per 50ms => 500ms accessible sweep
 const SWIPE_COMPLETE_PX = 120;
-const MIC_AVG_THRESHOLD = 52;
-const MIC_LOW_BAND_THRESHOLD = 72;
+const MIC_AVG_THRESHOLD = 14;
+const MIC_LOW_BAND_THRESHOLD = 36;
 const MIC_LOW_BAND_BINS = 16;
-const MIC_BLOW_INCREMENT = 2.8;
-const MIC_IDLE_DECAY = 0.65;
+const MIC_BLOW_INCREMENT = 4.2;
+const MIC_IDLE_DECAY = 0.45;
 
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
@@ -297,7 +297,18 @@ export function CandleSurprise() {
       return;
     }
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      let stream: MediaStream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: false,
+            noiseSuppression: false,
+            autoGainControl: false,
+          },
+        });
+      } catch {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      }
       const audioCtx = new AudioContext();
       if (audioCtx.state === 'suspended') {
         await audioCtx.resume().catch(() => {});
@@ -305,6 +316,7 @@ export function CandleSurprise() {
       const source = audioCtx.createMediaStreamSource(stream);
       const analyser = audioCtx.createAnalyser();
       analyser.fftSize = 256;
+      analyser.smoothingTimeConstant = 0.65;
       source.connect(analyser);
       const data = new Uint8Array(analyser.frequencyBinCount);
       let rafId = 0;
@@ -323,10 +335,15 @@ export function CandleSurprise() {
         }
         const avg = sum / Math.max(1, data.length);
         const lowAvg = lowSum / Math.max(1, lowCount);
-        if (avg > MIC_AVG_THRESHOLD && lowAvg > MIC_LOW_BAND_THRESHOLD) {
-          setBreathProgress((prev) => clamp(prev + MIC_BLOW_INCREMENT, 0, 100));
+        if (lowAvg > MIC_LOW_BAND_THRESHOLD && avg > MIC_AVG_THRESHOLD) {
+          const intensity = lowAvg > 72 ? 1.45 : 1;
+          setBreathProgress((prev) =>
+            clamp(prev + MIC_BLOW_INCREMENT * intensity, 0, 100),
+          );
         } else {
-          setBreathProgress((prev) => (prev > 0 ? clamp(prev - MIC_IDLE_DECAY, 0, 100) : 0));
+          setBreathProgress((prev) =>
+            prev > 0 ? clamp(prev - MIC_IDLE_DECAY, 0, 100) : 0,
+          );
         }
         rafId = window.requestAnimationFrame(sample);
       };
