@@ -78,6 +78,8 @@ export function CandleSurprise() {
   const [pointerOffset, setPointerOffset] = useState(0);
   const [micActive, setMicActive] = useState(false);
   const [micCountdown, setMicCountdown] = useState<number | null>(null);
+  const [micLevel, setMicLevel] = useState(0);
+  const [micTargetPct, setMicTargetPct] = useState(72);
   const [micStatus, setMicStatus] = useState<string | null>(null);
   const [isInView, setIsInView] = useState(true);
 
@@ -122,6 +124,8 @@ export function CandleSurprise() {
     micCleanupRef.current?.();
     micCleanupRef.current = null;
     setMicActive(false);
+    setMicLevel(0);
+    setMicTargetPct(72);
   }, []);
 
   useEffect(() => {
@@ -321,8 +325,15 @@ export function CandleSurprise() {
       const data = new Uint8Array(analyser.frequencyBinCount);
       const timeData = new Uint8Array(analyser.fftSize);
       let rafId = 0;
+      let baseAvgSum = 0;
+      let baseLowSum = 0;
+      let basePeakSum = 0;
+      let baseSamples = 0;
+      let targetLevel = MIC_LEVEL_THRESHOLD;
+      let minAvg = MIC_AVG_THRESHOLD;
+      let lastMeterPct = -1;
 
-      const sample = () => {
+      const readFrame = () => {
         analyser.getByteFrequencyData(data);
         analyser.getByteTimeDomainData(timeData);
         let sum = 0;
@@ -343,8 +354,27 @@ export function CandleSurprise() {
         const avg = sum / Math.max(1, data.length);
         const lowAvg = lowSum / Math.max(1, lowCount);
         const level = Math.max(lowAvg / 255, timePeak);
-        if (level >= MIC_LEVEL_THRESHOLD && avg >= MIC_AVG_THRESHOLD) {
-          const intensity = level > 0.86 ? 1.35 : 1;
+        return { avg, lowAvg, timePeak, level };
+      };
+
+      const calibrate = () => {
+        const { avg, lowAvg, timePeak } = readFrame();
+        baseAvgSum += avg;
+        baseLowSum += lowAvg;
+        basePeakSum += timePeak;
+        baseSamples += 1;
+        rafId = window.requestAnimationFrame(calibrate);
+      };
+
+      const sample = () => {
+        const { avg, level } = readFrame();
+        const pct = Math.round(clamp(level * 100, 0, 100));
+        if (Math.abs(pct - lastMeterPct) >= 2) {
+          lastMeterPct = pct;
+          setMicLevel(pct);
+        }
+        if (level >= targetLevel && avg >= minAvg) {
+          const intensity = level > Math.min(0.95, targetLevel + 0.14) ? 1.35 : 1;
           setBreathProgress((prev) =>
             clamp(prev + MIC_BLOW_INCREMENT * intensity, 0, 100),
           );
@@ -365,6 +395,7 @@ export function CandleSurprise() {
       setMicStatus(null);
       let remaining = 3;
       setMicCountdown(remaining);
+      rafId = window.requestAnimationFrame(calibrate);
       countdownTimerRef.current = window.setInterval(() => {
         remaining -= 1;
         if (remaining > 0) {
@@ -375,6 +406,21 @@ export function CandleSurprise() {
           window.clearInterval(countdownTimerRef.current);
           countdownTimerRef.current = null;
         }
+        window.cancelAnimationFrame(rafId);
+        if (baseSamples > 0) {
+          const baseAvg = baseAvgSum / baseSamples;
+          const baseLow = baseLowSum / baseSamples;
+          const basePeak = basePeakSum / baseSamples;
+          if (basePeak < 0.08 && baseLow < 20) {
+            // Driver/OS noise cancellation (e.g. ASUS AI NC) squashes the floor near 0
+            targetLevel = 0.28;
+            minAvg = Math.max(8, baseAvg + 6);
+          } else {
+            targetLevel = clamp(Math.max(MIC_LEVEL_THRESHOLD, basePeak + 0.35), MIC_LEVEL_THRESHOLD, 0.88);
+            minAvg = Math.max(MIC_AVG_THRESHOLD, baseAvg + 14);
+          }
+        }
+        setMicTargetPct(Math.round(targetLevel * 100));
         setMicCountdown(null);
         setMicActive(true);
         rafId = window.requestAnimationFrame(sample);
@@ -1023,6 +1069,32 @@ export function CandleSurprise() {
               </div>
             </GlassSurface>
           </div>
+
+          {(micCountdown !== null || micActive) && !isExtinguished && (
+            <div className="mt-3 flex flex-col items-center gap-1.5">
+              <div
+                aria-label="Microphone breath level"
+                className="relative h-2 w-56 overflow-hidden rounded-full border border-white/15 bg-black/50"
+              >
+                <div
+                  className={`h-full transition-[width] duration-75 ${
+                    micLevel >= micTargetPct ? 'bg-accent' : 'bg-[#FDA4AF]/75'
+                  }`}
+                  style={{ width: `${micCountdown !== null ? 0 : micLevel}%` }}
+                />
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-y-0 w-0.5 bg-[#ffffff]/85"
+                  style={{ left: `${micTargetPct}%` }}
+                />
+              </div>
+              <span className="font-label text-[10px] uppercase tracking-[0.16em] text-[#c6c6c6]">
+                {micCountdown !== null
+                  ? 'Calibrating room noise…'
+                  : `Mic ${micLevel}% · Target ${micTargetPct}%`}
+              </span>
+            </div>
+          )}
 
           {micStatus && (
             <p role="status" className="mt-3 text-center font-sans text-xs text-[#FDA4AF]">
