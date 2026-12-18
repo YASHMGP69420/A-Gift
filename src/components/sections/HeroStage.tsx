@@ -340,15 +340,17 @@ export function HeroStage({
                 onError={() => handleImageError(activeLook.id)}
                 initial={{
                   opacity: 0,
-                  x: activeLook.focalShiftX ?? '0%',
-                  scale: prefersReducedMotion
-                    ? (activeLook.focalScale ?? 1)
-                    : (activeLook.focalScale ?? 1) * 1.03,
+                  x: !isMobileViewport ? (activeLook.focalShiftX ?? '0%') : '0%',
+                  scale: !isMobileViewport
+                    ? prefersReducedMotion
+                      ? (activeLook.focalScale ?? 1)
+                      : (activeLook.focalScale ?? 1) * 1.03
+                    : 1,
                 }}
                 animate={{
                   opacity: 1,
-                  x: activeLook.focalShiftX ?? '0%',
-                  scale: activeLook.focalScale ?? 1,
+                  x: !isMobileViewport ? (activeLook.focalShiftX ?? '0%') : '0%',
+                  scale: !isMobileViewport ? (activeLook.focalScale ?? 1) : 1,
                 }}
                 exit={{ opacity: 0 }}
                 transition={{
@@ -358,6 +360,9 @@ export function HeroStage({
                 style={{
                   '--hero-object-pos-desktop': desktopObjectPos,
                   '--hero-object-pos-mobile': mobileObjectPos,
+                  ...(activeLook.focalScale && !isMobileViewport
+                    ? { transformOrigin: desktopObjectPos }
+                    : undefined),
                   ...(activeLook.rightAnchored && !isMobileViewport
                     ? {
                         WebkitMaskImage:
