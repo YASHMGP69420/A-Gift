@@ -159,7 +159,7 @@ export function LookbookGallery({
                   duration: prefersReducedMotion ? 0 : 0.75,
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                className="absolute inset-0 h-full w-full scale-110 object-cover object-[50%_28%] blur-[38px] saturate-150 brightness-110 select-none"
+                className="absolute inset-0 h-full w-full scale-110 object-cover object-[50%_28%] blur-[26px] saturate-150 brightness-110 select-none"
               />
             </AnimatePresence>
           </div>
