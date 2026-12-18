@@ -1,78 +1,11 @@
-// Procedural zero-asset Web Audio engine for 01/07 Birthday Mode.
-// Strictly user-gesture gated: soft ambient synth pads + cracker/confetti SFX.
+// Procedural zero-asset Web Audio SFX for 01/07 Birthday Mode.
+// Strictly user-gesture gated.
 
 const WISH_CHORD_FREQS = [329.63, 415.3, 493.88, 622.25, 739.99] as const;
 
-// Warm dreamy editorial progression: Emaj7 -> C#m9 -> Amaj9 -> B6
-const PAD_CHORDS: ReadonlyArray<ReadonlyArray<number>> = [
-  [164.81, 207.65, 246.94, 311.13], // Emaj7
-  [138.59, 207.65, 246.94, 329.63], // C#m9 (open voicing)
-  [110.0, 164.81, 207.65, 246.94],  // Amaj9
-  [123.47, 185.0, 207.65, 311.13],  // B6
-];
-
-const PAD_CHORD_MS = 5200;
-const PAD_FADE_SEC = 1.6;
-const PAD_TARGET_GAIN = 0.06;
-
-type MuteListener = (muted: boolean) => void;
-
 let sharedAudioCtx: AudioContext | null = null;
-let isMuted = false;
-const muteListeners = new Set<MuteListener>();
 
-let padMasterGain: GainNode | null = null;
-let padTimerId: number | null = null;
-let padChordIndex = 0;
-let padRunning = false;
-let gestureHookAttached = false;
-let activePadStops: Array<() => void> = [];
-
-function notifyMuteListeners(): void {
-  muteListeners.forEach((listener) => listener(isMuted));
-}
-
-export function isBirthdayAudioMuted(): boolean {
-  return isMuted;
-}
-
-export function subscribeBirthdayAudio(listener: MuteListener): () => void {
-  muteListeners.add(listener);
-  return () => {
-    muteListeners.delete(listener);
-  };
-}
-
-export function setBirthdayAudioMuted(nextMuted: boolean): void {
-  isMuted = nextMuted;
-  notifyMuteListeners();
-
-  if (padMasterGain && sharedAudioCtx) {
-    try {
-      const now = sharedAudioCtx.currentTime;
-      padMasterGain.gain.cancelScheduledValues(now);
-      padMasterGain.gain.setValueAtTime(padMasterGain.gain.value, now);
-      padMasterGain.gain.linearRampToValueAtTime(
-        nextMuted ? 0.0001 : PAD_TARGET_GAIN,
-        now + 0.35,
-      );
-    } catch {
-      // Ignore gain ramp failures in restricted environments
-    }
-  }
-
-  if (!nextMuted && padRunning) {
-    void ensurePadsPlaying();
-  }
-}
-
-export function toggleBirthdayAudioMute(): boolean {
-  const next = !isMuted;
-  setBirthdayAudioMuted(next);
-  return next;
-}
-
-async function getReadyAudioContext(allowCreate = true): Promise<AudioContext | null> {
+async function getReadyAudioContext(): Promise<AudioContext | null> {
   if (typeof window === 'undefined') {
     return null;
   }
@@ -85,7 +18,6 @@ async function getReadyAudioContext(allowCreate = true): Promise<AudioContext | 
   }
   try {
     if (!sharedAudioCtx) {
-      if (!allowCreate) return null;
       sharedAudioCtx = new Ctx();
     }
     if (sharedAudioCtx.state === 'suspended') {
@@ -97,152 +29,12 @@ async function getReadyAudioContext(allowCreate = true): Promise<AudioContext | 
   }
 }
 
-function detachGestureHook(): void {
-  if (!gestureHookAttached || typeof window === 'undefined') return;
-  gestureHookAttached = false;
-  window.removeEventListener('pointerdown', onFirstGesture);
-  window.removeEventListener('keydown', onFirstGesture);
-}
-
-function onFirstGesture(): void {
-  detachGestureHook();
-  if (padRunning && !isMuted) {
-    void ensurePadsPlaying();
-  }
-}
-
-function attachGestureHook(): void {
-  if (gestureHookAttached || typeof window === 'undefined') return;
-  gestureHookAttached = true;
-  window.addEventListener('pointerdown', onFirstGesture, { passive: true });
-  window.addEventListener('keydown', onFirstGesture, { passive: true });
-}
-
-function schedulePadChord(ctx: AudioContext, master: GainNode, freqs: ReadonlyArray<number>): void {
-  const now = ctx.currentTime;
-  const holdSec = PAD_CHORD_MS / 1000 + PAD_FADE_SEC;
-  const stopHandles: Array<() => void> = [];
-
-  freqs.forEach((freq, idx) => {
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(620 + idx * 55, now);
-    filter.Q.setValueAtTime(0.7, now);
-
-    const voiceGain = ctx.createGain();
-    voiceGain.gain.setValueAtTime(0.0001, now);
-    voiceGain.gain.linearRampToValueAtTime(0.24 / freqs.length, now + PAD_FADE_SEC);
-    voiceGain.gain.setValueAtTime(0.24 / freqs.length, now + holdSec - PAD_FADE_SEC);
-    voiceGain.gain.exponentialRampToValueAtTime(0.0001, now + holdSec + 0.15);
-
-    const oscA = ctx.createOscillator();
-    oscA.type = 'sine';
-    oscA.frequency.setValueAtTime(freq, now);
-    oscA.detune.setValueAtTime(-5, now);
-
-    const oscB = ctx.createOscillator();
-    oscB.type = 'triangle';
-    oscB.frequency.setValueAtTime(freq, now);
-    oscB.detune.setValueAtTime(5, now);
-
-    const subGain = ctx.createGain();
-    subGain.gain.setValueAtTime(0.32, now);
-
-    oscA.connect(filter);
-    oscB.connect(subGain);
-    subGain.connect(filter);
-    filter.connect(voiceGain);
-    voiceGain.connect(master);
-
-    oscA.start(now);
-    oscB.start(now);
-    oscA.stop(now + holdSec + 0.25);
-    oscB.stop(now + holdSec + 0.25);
-
-    stopHandles.push(() => {
-      try {
-        oscA.stop();
-        oscB.stop();
-      } catch {
-        // Already stopped
-      }
-    });
-  });
-
-  activePadStops = [...activePadStops.slice(-8), ...stopHandles];
-}
-
-async function ensurePadsPlaying(): Promise<void> {
-  if (!padRunning || isMuted) return;
-  const ctx = await getReadyAudioContext();
-  if (!ctx || ctx.state !== 'running') {
-    attachGestureHook();
-    return;
-  }
-
-  if (!padMasterGain) {
-    padMasterGain = ctx.createGain();
-    padMasterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
-    padMasterGain.connect(ctx.destination);
-  }
-
-  const now = ctx.currentTime;
-  padMasterGain.gain.cancelScheduledValues(now);
-  padMasterGain.gain.setValueAtTime(Math.max(0.0001, padMasterGain.gain.value), now);
-  padMasterGain.gain.linearRampToValueAtTime(PAD_TARGET_GAIN, now + 1.8);
-
-  if (padTimerId === null) {
-    const triggerNext = () => {
-      if (!padRunning || isMuted || !padMasterGain || !sharedAudioCtx) return;
-      const chord = PAD_CHORDS[padChordIndex % PAD_CHORDS.length]!;
-      padChordIndex += 1;
-      schedulePadChord(sharedAudioCtx, padMasterGain, chord);
-    };
-    triggerNext();
-    padTimerId = window.setInterval(triggerNext, PAD_CHORD_MS);
-  }
-}
-
-export function startBirthdayPads(): void {
-  padRunning = true;
-  if (!isMuted) {
-    void ensurePadsPlaying();
-  }
-}
-
-export function stopBirthdayPads(): void {
-  padRunning = false;
-  detachGestureHook();
-  if (padTimerId !== null && typeof window !== 'undefined') {
-    window.clearInterval(padTimerId);
-    padTimerId = null;
-  }
-  if (padMasterGain && sharedAudioCtx) {
-    try {
-      const now = sharedAudioCtx.currentTime;
-      padMasterGain.gain.cancelScheduledValues(now);
-      padMasterGain.gain.setValueAtTime(Math.max(0.0001, padMasterGain.gain.value), now);
-      padMasterGain.gain.linearRampToValueAtTime(0.0001, now + 0.5);
-    } catch {
-      // Ignore
-    }
-  }
-  const stops = activePadStops;
-  activePadStops = [];
-  if (typeof window !== 'undefined') {
-    window.setTimeout(() => {
-      stops.forEach((stop) => stop());
-    }, 550);
-  }
-}
-
 async function playEditorialNote(
   freq: number,
   delaySec = 0,
   durationSec = 1.6,
   peakGain = 0.24,
 ): Promise<void> {
-  if (isMuted) return;
   const ctx = await getReadyAudioContext();
   if (!ctx || ctx.state !== 'running') return;
 
@@ -320,7 +112,6 @@ export function unlockBirthdayAudio(): void {
 }
 
 export function playTaperExtinguishChime(taperIndex: number): void {
-  if (isMuted) return;
   const freq =
     WISH_CHORD_FREQS[
       Math.max(0, Math.min(WISH_CHORD_FREQS.length - 1, taperIndex))
@@ -329,14 +120,12 @@ export function playTaperExtinguishChime(taperIndex: number): void {
 }
 
 export function playWishChord(): void {
-  if (isMuted) return;
   WISH_CHORD_FREQS.forEach((freq, idx) => {
     void playEditorialNote(freq, idx * 0.085, 1.9, 0.16);
   });
 }
 
 export async function playConfettiPopSound(): Promise<void> {
-  if (isMuted) return;
   const ctx = await getReadyAudioContext();
   if (!ctx || ctx.state !== 'running') return;
 
@@ -365,13 +154,11 @@ export async function playConfettiPopSound(): Promise<void> {
 }
 
 export async function playCrackerBurstSound(): Promise<void> {
-  if (isMuted) return;
   const ctx = await getReadyAudioContext();
   if (!ctx || ctx.state !== 'running') return;
 
   try {
     const now = ctx.currentTime;
-    // Initial party cracker thump
     const thump = ctx.createOscillator();
     const thumpGain = ctx.createGain();
     thump.type = 'sine';
@@ -397,7 +184,6 @@ export async function playCrackerBurstSound(): Promise<void> {
 }
 
 export async function playSlingConfettiSound(): Promise<void> {
-  if (isMuted) return;
   const ctx = await getReadyAudioContext();
   if (!ctx || ctx.state !== 'running') return;
 

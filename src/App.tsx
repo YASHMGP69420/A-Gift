@@ -9,7 +9,6 @@ import {
   Sparkles,
   User,
 } from 'lucide-react';
-import { BirthdayAudioPill } from './components/chrome/BirthdayAudioPill';
 import { FilmGrainOverlay } from './components/chrome/FilmGrainOverlay';
 import { FloatingScrollTop } from './components/chrome/FloatingScrollTop';
 import { MagneticCursor } from './components/chrome/MagneticCursor';
@@ -31,11 +30,7 @@ import { ProjectsShowcase } from './components/sections/ProjectsShowcase';
 import { ModeProvider, useMode } from './context/ModeContext';
 import { MotionProvider, useOptionalMotion } from './context/MotionContext';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
-import {
-  playConfettiPopSound,
-  startBirthdayPads,
-  stopBirthdayPads,
-} from './services/birthdayAudio';
+import { playConfettiPopSound } from './services/birthdayAudio';
 import { fireEditorialConfetti } from './services/editorialConfetti';
 import { warmShowcaseAssets } from './services/preloadWarmup';
 
@@ -78,17 +73,6 @@ function PortfolioShell() {
       document.querySelector(target)?.scrollIntoView({ behavior: 'smooth' });
     }
   };
-
-  useEffect(() => {
-    if (isBirthdayMode) {
-      startBirthdayPads();
-    } else {
-      stopBirthdayPads();
-    }
-    return () => {
-      stopBirthdayPads();
-    };
-  }, [isBirthdayMode]);
 
   useEffect(() => {
     if (isBirthdayMode || typeof window === 'undefined') {
@@ -369,7 +353,6 @@ function PortfolioShell() {
       />
       <MagneticCursor />
       <FloatingScrollTop onScrollTop={triggerSlingTopShower} />
-      {isBirthdayMode && <BirthdayAudioPill />}
       <Dock items={dockItems} />
       <AnimatePresence>
         {transitionPulse > 0 && !prefersReducedMotion && (
