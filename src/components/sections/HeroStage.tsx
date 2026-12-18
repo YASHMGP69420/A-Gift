@@ -9,6 +9,7 @@ import { useOptionalMotion } from '../../context/MotionContext';
 import { useTheme } from '../../context/ThemeContext';
 import { BIRTHDAY_DATA } from '../../data/birthday';
 import { PROFILE } from '../../data/profile';
+import { playConfettiPopSound } from '../../services/birthdayAudio';
 import { fireEditorialConfetti } from '../../services/editorialConfetti';
 import { BlurText } from '../react-bits/BlurText';
 import { FloralHeroText } from '../birthday/FloralHeroText';
@@ -412,12 +413,14 @@ export function HeroStage({
                 }`}
                 onCelebrateClick={
                   isBirthdayMode
-                    ? () =>
+                    ? () => {
+                        void playConfettiPopSound();
                         fireEditorialConfetti(
                           activeLook.palette,
                           prefersReducedMotion,
                           'entry',
-                        )
+                        );
+                      }
                     : undefined
                 }
               />
@@ -539,13 +542,14 @@ export function HeroStage({
                         <button
                           type="button"
                           data-cursor="POP"
-                          onClick={() =>
+                          onClick={() => {
+                            void playConfettiPopSound();
                             fireEditorialConfetti(
                               activeLook.palette,
                               prefersReducedMotion,
                               'entry',
-                            )
-                          }
+                            );
+                          }}
                           aria-label="Pop celebration confetti"
                           className="inline-flex min-h-[48px] min-w-[48px] md:min-h-[44px] md:min-w-[44px] items-center justify-center gap-1.5 rounded-[500px] px-2.5 font-label text-[12px] md:text-[11px] font-bold uppercase tracking-[0.14em] text-accent-soft hover:text-[#ffffff] transition-colors duration-200 ease-out focus-visible:outline-2 focus-visible:outline-accent-soft"
                         >

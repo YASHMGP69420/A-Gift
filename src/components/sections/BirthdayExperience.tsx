@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { motion } from 'motion/react';
 import { useTheme } from '../../context/ThemeContext';
+import { playCrackerBurstSound } from '../../services/birthdayAudio';
 import {
   fireEditorialConfetti,
   resetEditorialConfetti,
@@ -38,6 +39,7 @@ export default function BirthdayExperience({
     const burstTimerId = window.setTimeout(() => {
       if (hasFiredEntryRef.current || !activeLookRef.current) return;
       hasFiredEntryRef.current = true;
+      void playCrackerBurstSound();
       fireEditorialConfetti(
         activeLookRef.current.palette,
         reducedMotionRef.current,

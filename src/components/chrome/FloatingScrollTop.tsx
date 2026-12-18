@@ -6,7 +6,9 @@ import {
   useReducedMotion,
   useScroll,
 } from 'motion/react';
+import { useMode } from '../../context/ModeContext';
 import { useTheme } from '../../context/ThemeContext';
+import { playSlingConfettiSound } from '../../services/birthdayAudio';
 import { fireSlingConfetti } from '../../services/editorialConfetti';
 import SlingButton from '../react-bits/SlingButton';
 
@@ -26,6 +28,7 @@ export function FloatingScrollTop({ onScrollTop }: FloatingScrollTopProps) {
     typeof window !== 'undefined' &&
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(pointer: coarse)').matches;
+  const { isBirthdayMode } = useMode();
   const { activeLook } = useTheme();
   const { scrollY } = useScroll();
   const [visible, setVisible] = useState<boolean>(() =>
@@ -68,6 +71,9 @@ export function FloatingScrollTop({ onScrollTop }: FloatingScrollTopProps) {
 
   const handleSlingSend = () => {
     slingUsedRef.current = true;
+    if (isBirthdayMode) {
+      void playSlingConfettiSound();
+    }
     if (activeLook) {
       fireSlingConfetti(activeLook.palette, prefersReducedMotion);
     }
