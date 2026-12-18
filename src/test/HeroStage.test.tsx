@@ -102,7 +102,7 @@ describe('HeroStage & Dress-Palette Engine', () => {
 
     expect(
       document.documentElement.style.getPropertyValue('--surface-tint'),
-    ).toBe('#0D0608');
+    ).toBe('#070A12');
 
     act(() => {
       vi.advanceTimersByTime(3000);
@@ -121,17 +121,17 @@ describe('HeroStage & Dress-Palette Engine', () => {
     renderHeroStage();
 
     const look03Button = screen.getByRole('button', {
-      name: /Select look 03: Electric Cobalt/i,
+      name: /Select look 03: Crimson Organza/i,
     });
     fireEvent.click(look03Button);
 
     expect(
       document.documentElement.style.getPropertyValue('--surface-tint'),
-    ).toBe('#070A12');
+    ).toBe('#0D0608');
     expect(
       document.documentElement.style.getPropertyValue('--accent-primary'),
-    ).toBe('#3B82F6');
-    expect(screen.getByText('Electric Cobalt')).toBeInTheDocument();
+    ).toBe('#E11D48');
+    expect(screen.getByText('Crimson Organza')).toBeInTheDocument();
   });
 
   it('continues 3000ms auto-advance on hover/focus and pauses only via the Pause/Play toggle (MODE-04)', () => {
@@ -160,7 +160,7 @@ describe('HeroStage & Dress-Palette Engine', () => {
     });
     expect(
       document.documentElement.style.getPropertyValue('--surface-tint'),
-    ).toBe('#070A12');
+    ).toBe('#0D0608');
 
     // Manual Pause button freezes auto-advance and updates aria-label
     const pauseButton = screen.getByRole('button', {
@@ -177,7 +177,7 @@ describe('HeroStage & Dress-Palette Engine', () => {
     });
     expect(
       document.documentElement.style.getPropertyValue('--surface-tint'),
-    ).toBe('#070A12');
+    ).toBe('#0D0608');
   });
 
   it('enforces >= 44px touch targets on look index buttons and Pause/Play button (UI-SPEC)', () => {
@@ -207,7 +207,7 @@ describe('HeroStage & Dress-Palette Engine', () => {
     // Still Look 01
     expect(
       document.documentElement.style.getPropertyValue('--surface-tint'),
-    ).toBe('#0D0608');
+    ).toBe('#070A12');
 
     // Manual selection still works
     fireEvent.click(
