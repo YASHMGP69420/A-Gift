@@ -59,11 +59,11 @@ const HOLD_INCREMENT = 5; // +5 per 50ms => 1000ms full hold
 const DECAY_DECREMENT = 4;
 const SWEEP_INCREMENT = 10; // +10 per 50ms => 500ms accessible sweep
 const SWIPE_COMPLETE_PX = 120;
-const MIC_AVG_THRESHOLD = 36;
-const MIC_LOW_BAND_THRESHOLD = 62;
+const MIC_AVG_THRESHOLD = 110;
+const MIC_LOW_BAND_THRESHOLD = 190;
 const MIC_LOW_BAND_BINS = 16;
-const MIC_BLOW_INCREMENT = 3.4;
-const MIC_IDLE_DECAY = 0.65;
+const MIC_BLOW_INCREMENT = 3.6;
+const MIC_IDLE_DECAY = 0.75;
 
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
@@ -335,8 +335,8 @@ export function CandleSurprise() {
         }
         const avg = sum / Math.max(1, data.length);
         const lowAvg = lowSum / Math.max(1, lowCount);
-        if (lowAvg > MIC_LOW_BAND_THRESHOLD && avg > MIC_AVG_THRESHOLD) {
-          const intensity = lowAvg > 90 ? 1.35 : 1;
+        if (lowAvg >= MIC_LOW_BAND_THRESHOLD && avg >= MIC_AVG_THRESHOLD) {
+          const intensity = lowAvg > 220 ? 1.35 : 1;
           setBreathProgress((prev) =>
             clamp(prev + MIC_BLOW_INCREMENT * intensity, 0, 100),
           );
