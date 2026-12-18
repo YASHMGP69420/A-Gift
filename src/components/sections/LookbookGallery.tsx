@@ -120,21 +120,21 @@ export function LookbookGallery({
       aria-labelledby="lookbook-heading"
       className="relative z-10 overflow-x-clip pt-4 pb-12 md:pt-5 md:pb-16 text-[#ffffff]"
     >
-      {/* Ultra-subtle mist backdrop + feathered top/bottom fade from the centered plate */}
+      {/* Subtle theater backdrop + feathered blurred light leak from the centered plate */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
         style={{
           WebkitMaskImage:
-            'linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.38) 12%, black 28%, black 72%, rgba(0, 0, 0, 0.38) 88%, transparent 100%)',
+            'linear-gradient(to bottom, transparent 0%, black 24%, black 76%, transparent 100%)',
           maskImage:
-            'linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.38) 12%, black 28%, black 72%, rgba(0, 0, 0, 0.38) 88%, transparent 100%)',
+            'linear-gradient(to bottom, transparent 0%, black 24%, black 76%, transparent 100%)',
         }}
       >
         <div
           className="absolute inset-0"
           style={{
-            background: 'rgba(0, 0, 0, 0.30)',
+            background: 'rgba(0, 0, 0, 0.36)',
           }}
         />
         {activeItem && !suppressEffects && (
@@ -142,9 +142,9 @@ export function LookbookGallery({
             className="absolute inset-0"
             style={{
               WebkitMaskImage:
-                'radial-gradient(ellipse 96% 82% at 50% 52%, black 20%, transparent 90%)',
+                'radial-gradient(ellipse 96% 86% at 50% 52%, black 22%, transparent 94%)',
               maskImage:
-                'radial-gradient(ellipse 96% 82% at 50% 52%, black 20%, transparent 90%)',
+                'radial-gradient(ellipse 96% 86% at 50% 52%, black 22%, transparent 94%)',
             }}
           >
             <AnimatePresence mode="sync">
@@ -153,13 +153,13 @@ export function LookbookGallery({
                 src={activeItem.imageUrl}
                 alt=""
                 initial={{ opacity: 0 }}
-                animate={{ opacity: 0.18 }}
+                animate={{ opacity: 0.26 }}
                 exit={{ opacity: 0 }}
                 transition={{
                   duration: prefersReducedMotion ? 0 : 0.75,
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                className="absolute inset-0 h-full w-full scale-110 object-cover object-[50%_28%] blur-[52px] saturate-125 brightness-100 select-none"
+                className="absolute inset-0 h-full w-full scale-110 object-cover object-[50%_28%] blur-[44px] saturate-125 brightness-100 select-none"
               />
             </AnimatePresence>
           </div>
@@ -312,16 +312,16 @@ export function LookbookGallery({
           className="lookbook-carousel-stage hidden lg:block relative -mt-4 md:-mt-8 w-full"
           style={{
             WebkitMaskImage:
-              'linear-gradient(to bottom, transparent 0%, black 7%, black 93%, transparent 100%)',
+              'linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%)',
             maskImage:
-              'linear-gradient(to bottom, transparent 0%, black 7%, black 93%, transparent 100%)',
+              'linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%)',
           }}
         >
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -inset-y-16 inset-x-0 transition-all duration-700"
             style={{
-              background: `radial-gradient(ellipse 76% 68% at 50% 50%, ${activeAccent}10 0%, transparent 82%)`,
+              background: `radial-gradient(ellipse 72% 64% at 50% 50%, ${activeAccent}10 0%, transparent 76%)`,
             }}
           />
           <FlexCarousel
