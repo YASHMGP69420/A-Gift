@@ -153,13 +153,13 @@ export function LookbookGallery({
                 src={activeItem.imageUrl}
                 alt=""
                 initial={{ opacity: 0 }}
-                animate={{ opacity: 0.26 }}
+                animate={{ opacity: 0.42 }}
                 exit={{ opacity: 0 }}
                 transition={{
                   duration: prefersReducedMotion ? 0 : 0.75,
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                className="absolute inset-0 h-full w-full scale-110 object-cover object-[50%_28%] blur-[44px] saturate-125 brightness-100 select-none"
+                className="absolute inset-0 h-full w-full scale-110 object-cover object-[50%_28%] blur-[38px] saturate-150 brightness-110 select-none"
               />
             </AnimatePresence>
           </div>
@@ -321,7 +321,7 @@ export function LookbookGallery({
             aria-hidden="true"
             className="pointer-events-none absolute -inset-y-16 inset-x-0 transition-all duration-700"
             style={{
-              background: `radial-gradient(ellipse 72% 64% at 50% 50%, ${activeAccent}10 0%, transparent 76%)`,
+              background: `radial-gradient(ellipse 72% 64% at 50% 50%, ${activeAccent}1a 0%, transparent 78%)`,
             }}
           />
           <FlexCarousel
