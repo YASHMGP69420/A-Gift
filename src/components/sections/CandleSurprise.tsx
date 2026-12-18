@@ -993,6 +993,32 @@ export function CandleSurprise() {
             </div>
           </div>
 
+          {(micCountdown !== null || micActive) && !isExtinguished && (
+            <div className="relative z-30 mt-3 flex flex-col items-center gap-1.5">
+              <div
+                aria-label="Microphone breath level"
+                className="relative h-2 w-56 overflow-hidden rounded-full border border-white/15 bg-black/50"
+              >
+                <div
+                  className={`h-full transition-[width] duration-75 ${
+                    micLevel >= micTargetPct ? 'bg-accent' : 'bg-[#FDA4AF]/75'
+                  }`}
+                  style={{ width: `${micCountdown !== null ? 0 : micLevel}%` }}
+                />
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-y-0 w-0.5 bg-[#ffffff]/85"
+                  style={{ left: `${micTargetPct}%` }}
+                />
+              </div>
+              <span className="font-label text-[10px] uppercase tracking-[0.16em] text-[#c6c6c6]">
+                {micCountdown !== null
+                  ? 'Calibrating room noise…'
+                  : `Mic ${micLevel}% · Target ${micTargetPct}%`}
+              </span>
+            </div>
+          )}
+
           {/* Floating GlassSurface Interactive Controls */}
           <div
             onPointerDown={(e) => e.stopPropagation()}
@@ -1069,32 +1095,6 @@ export function CandleSurprise() {
               </div>
             </GlassSurface>
           </div>
-
-          {(micCountdown !== null || micActive) && !isExtinguished && (
-            <div className="mt-3 flex flex-col items-center gap-1.5">
-              <div
-                aria-label="Microphone breath level"
-                className="relative h-2 w-56 overflow-hidden rounded-full border border-white/15 bg-black/50"
-              >
-                <div
-                  className={`h-full transition-[width] duration-75 ${
-                    micLevel >= micTargetPct ? 'bg-accent' : 'bg-[#FDA4AF]/75'
-                  }`}
-                  style={{ width: `${micCountdown !== null ? 0 : micLevel}%` }}
-                />
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-y-0 w-0.5 bg-[#ffffff]/85"
-                  style={{ left: `${micTargetPct}%` }}
-                />
-              </div>
-              <span className="font-label text-[10px] uppercase tracking-[0.16em] text-[#c6c6c6]">
-                {micCountdown !== null
-                  ? 'Calibrating room noise…'
-                  : `Mic ${micLevel}% · Target ${micTargetPct}%`}
-              </span>
-            </div>
-          )}
 
           {micStatus && (
             <p role="status" className="mt-3 text-center font-sans text-xs text-[#FDA4AF]">
