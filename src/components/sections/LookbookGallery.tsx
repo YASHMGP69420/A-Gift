@@ -142,9 +142,9 @@ export function LookbookGallery({
             className="absolute inset-0"
             style={{
               WebkitMaskImage:
-                'radial-gradient(ellipse 96% 86% at 50% 52%, black 22%, transparent 94%)',
+                'radial-gradient(ellipse 135% 120% at 50% 52%, black 38%, transparent 100%)',
               maskImage:
-                'radial-gradient(ellipse 96% 86% at 50% 52%, black 22%, transparent 94%)',
+                'radial-gradient(ellipse 135% 120% at 50% 52%, black 38%, transparent 100%)',
             }}
           >
             <AnimatePresence mode="sync">
@@ -321,7 +321,7 @@ export function LookbookGallery({
             aria-hidden="true"
             className="pointer-events-none absolute -inset-y-16 inset-x-0 transition-all duration-700"
             style={{
-              background: `radial-gradient(ellipse 72% 64% at 50% 50%, ${activeAccent}1a 0%, transparent 78%)`,
+              background: `radial-gradient(ellipse 96% 88% at 50% 50%, ${activeAccent}1a 0%, transparent 88%)`,
             }}
           />
           <FlexCarousel
