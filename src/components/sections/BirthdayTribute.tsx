@@ -169,28 +169,38 @@ export function BirthdayTribute() {
     <section
       id="birthday-tribute"
       aria-label="Birthday Tribute"
-      className={`relative overflow-x-clip border-b border-[#F3E5AB]/20 text-[#FAF8F5] ${
+      className={`relative overflow-x-clip text-[#FAF8F5] ${
         prefersReducedMotion ? 'twilight-reduced-motion' : ''
       }`}
     >
-      {/* Layer 1: Static deep twilight sky backdrop (no animated filters) */}
+      {/* Layer 1: Static deep twilight sky backdrop & warm amber horizon wash, feathered to transparent */}
       <div
         aria-hidden="true"
+        data-testid="tribute-backdrop"
         className="pointer-events-none absolute inset-0"
         style={{
-          background:
-            'linear-gradient(180deg, #070B1A 0%, #121936 30%, #242146 60%, #4A2C4A 84%, #2B1A2E 100%)',
+          maskImage:
+            'linear-gradient(to bottom, #000 0%, #000 calc(100% - 260px), rgba(0, 0, 0, 0.55) calc(100% - 140px), transparent 100%)',
+          WebkitMaskImage:
+            'linear-gradient(to bottom, #000 0%, #000 calc(100% - 260px), rgba(0, 0, 0, 0.55) calc(100% - 140px), transparent 100%)',
         }}
-      />
-      {/* Static warm amber horizon wash */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(ellipse 85% 48% at 50% 100%, rgba(245, 166, 35, 0.26) 0%, rgba(243, 229, 171, 0.14) 36%, transparent 74%)',
-        }}
-      />
+      >
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(180deg, #070B1A 0%, #121936 30%, #242146 60%, #4A2C4A 84%, #2B1A2E 100%)',
+          }}
+        />
+        {/* Static warm amber horizon wash */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 85% 46% at 50% 84%, rgba(245, 166, 35, 0.26) 0%, rgba(243, 229, 171, 0.14) 36%, transparent 74%)',
+          }}
+        />
+      </div>
 
       {/* Layer 2: Deterministic twinkling starfield */}
       <div
@@ -217,6 +227,12 @@ export function BirthdayTribute() {
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
+        style={{
+          maskImage:
+            'linear-gradient(to bottom, #000 0%, #000 calc(100% - 160px), transparent 100%)',
+          WebkitMaskImage:
+            'linear-gradient(to bottom, #000 0%, #000 calc(100% - 160px), transparent 100%)',
+        }}
       >
         {AMBIENT_LANTERNS.map((orb) => {
           const style = {
@@ -251,6 +267,12 @@ export function BirthdayTribute() {
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
+        style={{
+          maskImage:
+            'linear-gradient(to bottom, #000 0%, #000 calc(100% - 160px), transparent 100%)',
+          WebkitMaskImage:
+            'linear-gradient(to bottom, #000 0%, #000 calc(100% - 160px), transparent 100%)',
+        }}
       >
         {releasedLanterns.map((lantern, idx) => {
           const style = {

@@ -139,4 +139,19 @@ describe('BirthdayTribute (Interactive Twilight Sky Lanterns)', () => {
     fireEvent.click(releaseBtn);
     expect(screen.getByText('1 wish released')).toBeInTheDocument();
   });
+
+  it('removes the hard bottom border and feathers the twilight backdrop smoothly', () => {
+    renderTribute();
+
+    const section = document.getElementById('birthday-tribute');
+    expect(section).not.toBeNull();
+    expect(section).not.toHaveClass('border-b');
+    expect(section).not.toHaveClass('border-[#F3E5AB]/20');
+
+    const backdrop = screen.getByTestId('tribute-backdrop');
+    expect(backdrop).toHaveAttribute('aria-hidden', 'true');
+    expect(backdrop).toHaveClass('pointer-events-none');
+    expect(backdrop.style.maskImage).toContain('transparent');
+    expect(backdrop.style.maskImage).toContain('260px');
+  });
 });
