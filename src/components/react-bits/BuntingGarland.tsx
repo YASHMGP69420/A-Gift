@@ -177,7 +177,7 @@ export function BuntingGarland({ palette, visible = true }: BuntingGarlandProps)
 
   const flagColors = [
     palette.accentPrimary,
-    '#FAF8F5',
+    '#E8DFD1',
     palette.accentSecondary,
     '#F3E5AB',
   ] as const;
@@ -187,57 +187,53 @@ export function BuntingGarland({ palette, visible = true }: BuntingGarlandProps)
       ref={containerRef}
       aria-hidden="true"
       data-testid="bunting-garland"
-      className={`pointer-events-none absolute inset-x-0 top-0 z-[15] h-28 overflow-hidden rounded-t-[18px] transition-opacity duration-1000 ease-out ${
+      className={`pointer-events-none absolute inset-x-0 top-0 z-[15] h-24 overflow-hidden rounded-t-[18px] transition-opacity duration-1000 ease-out ${
         visible ? 'opacity-100' : 'opacity-0'
       }`}
     >
-      {/* Draped braided champagne garland cord */}
+      {/* Soft top-edge atmospheric vignette so the garland sits inside the photo lighting */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/40 via-black/15 to-transparent"
+      />
+
+      {/* Fine draped twine cord */}
       <svg
         viewBox="0 0 1200 72"
         preserveAspectRatio="none"
         className="absolute inset-x-0 top-0 h-[72px] w-full"
       >
         <path
-          d="M 0,5.5 Q 300,35.5 600,8.5 Q 900,35.5 1200,5.5"
+          d="M 0,5 Q 300,35 600,8 Q 900,35 1200,5"
           fill="none"
-          stroke="rgba(0, 0, 0, 0.36)"
-          strokeWidth="2.4"
+          stroke="rgba(0, 0, 0, 0.42)"
+          strokeWidth="1.6"
         />
         <path
           d="M 0,4 Q 300,34 600,7 Q 900,34 1200,4"
           fill="none"
-          stroke="rgba(243, 229, 171, 0.68)"
-          strokeWidth="1.8"
-        />
-        <path
-          d="M 0,4 Q 300,34 600,7 Q 900,34 1200,4"
-          fill="none"
-          stroke="rgba(255, 255, 255, 0.45)"
+          stroke="rgba(243, 229, 171, 0.36)"
           strokeWidth="1"
-          strokeDasharray="4 4"
         />
       </svg>
 
-      {/* Packed, swaying editorial fabric flags */}
+      {/* Sheer organza/silk pennants with soft fabric fold shading and zero outlines */}
       {FLAGS.map((flag, idx) => {
         const fill = flagColors[flag.colorSlot];
-        const isLightFabric = flag.colorSlot === 1 || flag.colorSlot === 3;
-        const sheenId = `${uid}-sheen-${idx}`;
+        const foldId = `${uid}-fold-${idx}`;
+        const fadeId = `${uid}-fade-${idx}`;
         const style = {
           left: `${flag.leftPct}%`,
-          top: `${flag.topPx - 2}px`,
+          top: `${flag.topPx - 1}px`,
           '--bunting-tilt': `${flag.tiltDeg}deg`,
           animationDuration: `${flag.durationSec}s`,
           animationDelay: `${flag.delaySec}s`,
         } as CSSProperties;
 
         const isPennant = flag.shape === 'pennant';
-        const outerPath = isPennant
-          ? 'M 3,5 L 33,5 L 19.2,49 Q 18,52 16.8,49 Z'
-          : 'M 3,5 L 33,5 L 33,43 Q 33,45 31,44 L 18,35 L 5,44 Q 3,45 3,43 Z';
-        const innerTrimPath = isPennant
-          ? 'M 6.5,8.5 L 29.5,8.5 L 18,44 Z'
-          : 'M 6.5,8.5 L 29.5,8.5 L 29.5,39.5 L 18,31.5 L 6.5,39.5 Z';
+        const silkPath = isPennant
+          ? 'M 2,3 L 26,3 L 15,40 Q 14,42 13,40 Z'
+          : 'M 2,3 L 26,3 L 26,35 Q 26,37 24.5,36 L 14,29 L 3.5,36 Q 2,37 2,35 Z';
 
         return (
           <div
@@ -254,71 +250,43 @@ export function BuntingGarland({ palette, visible = true }: BuntingGarlandProps)
               className="block origin-top will-change-transform"
             >
               <svg
-                viewBox="0 0 36 54"
-                className="h-11 w-8 sm:h-[52px] sm:w-9"
+                viewBox="0 0 28 44"
+                className="h-9 w-[22px] sm:h-11 sm:w-[26px]"
                 style={{
-                  filter: `drop-shadow(0 6px 12px rgba(0,0,0,0.42)) drop-shadow(0 2px 8px ${palette.accentPrimary}29)`,
+                  filter: 'drop-shadow(0 6px 10px rgba(0,0,0,0.32))',
                 }}
               >
                 <defs>
-                  <linearGradient id={sheenId} x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="#ffffff" stopOpacity="0.32" />
-                    <stop offset="45%" stopColor="#ffffff" stopOpacity="0.04" />
-                    <stop offset="100%" stopColor="#000000" stopOpacity="0.18" />
+                  {/* Vertical sheer fade: denser at twine gather, airier toward tip */}
+                  <linearGradient id={fadeId} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={fill} stopOpacity="0.72" />
+                    <stop offset="55%" stopColor={fill} stopOpacity="0.52" />
+                    <stop offset="100%" stopColor={fill} stopOpacity="0.28" />
+                  </linearGradient>
+                  {/* Soft fabric fold & top-light shading */}
+                  <linearGradient id={foldId} x1="0" y1="0" x2="1" y2="0.25">
+                    <stop offset="0%" stopColor="#000000" stopOpacity="0.16" />
+                    <stop offset="38%" stopColor="#ffffff" stopOpacity="0.18" />
+                    <stop offset="62%" stopColor="#000000" stopOpacity="0.08" />
+                    <stop offset="100%" stopColor="#000000" stopOpacity="0.2" />
                   </linearGradient>
                 </defs>
 
-                {/* Fabric pennant/swallowtail body */}
+                {/* Sheer silk body (zero hard outline) */}
                 <path
-                  d={outerPath}
-                  fill={fill}
-                  fillOpacity={0.94}
-                  stroke={isLightFabric ? 'rgba(201,169,110,0.55)' : 'rgba(255,255,255,0.34)'}
-                  strokeWidth="1"
+                  d={silkPath}
+                  fill={`url(#${fadeId})`}
                   className="transition-colors duration-700"
                 />
-                <path d={outerPath} fill={`url(#${sheenId})`} pointerEvents="none" />
+                <path d={silkPath} fill={`url(#${foldId})`} pointerEvents="none" />
 
-                {/* Delicate inset border trim */}
+                {/* Subtle top gather shadow where fabric pinches on the twine */}
                 <path
-                  d={innerTrimPath}
+                  d="M 2.5,3.2 Q 14,5.2 25.5,3.2"
                   fill="none"
-                  stroke={isLightFabric ? 'rgba(201,169,110,0.45)' : 'rgba(255,255,255,0.28)'}
-                  strokeWidth="0.8"
-                  strokeDasharray={isPennant ? undefined : '2 2'}
+                  stroke="rgba(0,0,0,0.28)"
+                  strokeWidth="1.2"
                 />
-
-                {/* Micro 4-point sparkle motif on alternating flags */}
-                {idx % 2 === 0 && (
-                  <path
-                    d="M 18,16 L 19.3,19.7 L 23,21 L 19.3,22.3 L 18,26 L 16.7,22.3 L 13,21 L 16.7,19.7 Z"
-                    fill={isLightFabric ? palette.accentPrimary : '#FAF8F5'}
-                    fillOpacity={0.82}
-                    className="transition-colors duration-700"
-                  />
-                )}
-
-                {/* Folded top fabric sleeve wrapping around the cord */}
-                <rect
-                  x="2.5"
-                  y="2.5"
-                  width="31"
-                  height="5"
-                  rx="2.2"
-                  fill={fill}
-                  stroke={isLightFabric ? 'rgba(201,169,110,0.65)' : 'rgba(255,255,255,0.42)'}
-                  strokeWidth="0.9"
-                  className="transition-colors duration-700"
-                />
-                <line
-                  x1="4.5"
-                  y1="4.2"
-                  x2="31.5"
-                  y2="4.2"
-                  stroke="rgba(255,255,255,0.42)"
-                  strokeWidth="0.8"
-                />
-                <circle cx="18" cy="2.6" r="1.8" fill="#F3E5AB" fillOpacity="0.92" />
               </svg>
             </span>
           </div>
