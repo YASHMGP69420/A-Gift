@@ -18,6 +18,11 @@ export interface LiquidDragProps {
   showArrows?: boolean;
   prefersReducedMotion?: boolean;
   introColorized?: boolean;
+  duration?: number;
+  dragSensitivity?: number;
+  distortion?: number;
+  dispersion?: number;
+  shine?: number;
   className?: string;
 }
 
@@ -32,17 +37,20 @@ interface SlideTextureRecord {
 
 const VERTEX_SHADER_SRC = `#version 300 es
 in vec2 aPos;
-out vec2 vUv;
+out vec2 uv;
 void main() {
-  vUv = vec2(aPos.x * 0.5 + 0.5, 0.5 - aPos.y * 0.5);
+  uv = vec2(aPos.x * 0.5 + 0.5, 0.5 - aPos.y * 0.5);
   gl_Position = vec4(aPos, 0.0, 1.0);
 }
 `;
 
+// Adapted from React Bits <LiquidDrag /> GLSL ES 3.00 fragment shader:
+// preserves exact liquid-edge lens refraction, chromatic dispersion, and
+// specular gleam while sampling full-bleed object-cover portrait textures.
 const FRAGMENT_SHADER_SRC = `#version 300 es
 precision highp float;
 
-in vec2 vUv;
+in vec2 uv;
 out vec4 fragColor;
 
 uniform sampler2D uTexA;
@@ -54,22 +62,27 @@ uniform vec2 uPosB;
 uniform float uRightAnchoredA;
 uniform float uRightAnchoredB;
 uniform float uCanvasAspect;
-uniform float uBlend;
-uniform float uVelocity;
-uniform float uDirection;
+uniform float progress;
+uniform float velocity;
+uniform float pointerY;
+uniform vec3 effects;
 
-vec2 coverUV(vec2 uv, float canvasAspect, float imgAspect, vec2 objPos) {
+float bell(float x) {
+  return exp(-x * x);
+}
+
+vec2 coverUV(vec2 p, float canvasAspect, float imgAspect, vec2 objPos) {
   vec2 scale = vec2(
     min(canvasAspect / max(imgAspect, 0.0001), 1.0),
     min(imgAspect / max(canvasAspect, 0.0001), 1.0)
   );
   vec2 offset = objPos * (1.0 - scale);
-  return clamp(offset + uv * scale, 0.001, 0.999);
+  return clamp(offset + p * scale, 0.001, 0.999);
 }
 
-vec4 sampleSlide(
+vec4 sampleRaw(
   sampler2D tex,
-  vec2 uv,
+  vec2 p,
   float imgAspect,
   vec2 objPos,
   float rightAnchored
@@ -77,78 +90,91 @@ vec4 sampleSlide(
   if (rightAnchored > 0.5 && uCanvasAspect > 1.0) {
     float panelWidth = 0.54;
     float panelStart = 1.0 - panelWidth;
-    if (uv.x < panelStart) {
+    if (p.x < panelStart) {
       return vec4(0.0);
     }
-    float localX = (uv.x - panelStart) / panelWidth;
-    vec2 localUv = vec2(localX, uv.y);
+    float localX = (p.x - panelStart) / panelWidth;
+    vec2 localUv = vec2(localX, p.y);
     float panelAspect = uCanvasAspect * panelWidth;
     vec2 sampledUv = coverUV(localUv, panelAspect, imgAspect, objPos);
     vec4 col = texture(tex, sampledUv);
     float edgeMask = smoothstep(0.0, 0.28, localX);
     return vec4(col.rgb * edgeMask, col.a * edgeMask);
   }
-  vec2 sampledUv = coverUV(uv, uCanvasAspect, imgAspect, objPos);
+  vec2 sampledUv = coverUV(p, uCanvasAspect, imgAspect, objPos);
   return texture(tex, sampledUv);
 }
 
+vec4 sampleSlide(
+  sampler2D tex,
+  vec2 p,
+  float imgAspect,
+  vec2 objPos,
+  float rightAnchored,
+  float split
+) {
+  vec4 c = sampleRaw(tex, p, imgAspect, objPos, rightAnchored);
+  if (split < 0.00005) {
+    return c;
+  }
+  vec4 r = sampleRaw(tex, p - vec2(split, 0.0), imgAspect, objPos, rightAnchored);
+  vec4 b = sampleRaw(tex, p + vec2(split, 0.0), imgAspect, objPos, rightAnchored);
+  return vec4(r.r, c.g, b.b, max(c.a, max(r.a, b.a)));
+}
+
 void main() {
-  float t = clamp(uBlend, 0.0, 1.0);
-
-  if (t <= 0.0005) {
-    fragColor = sampleSlide(uTexA, vUv, uAspectA, uPosA, uRightAnchoredA);
+  float prog = clamp(progress, 0.0, 1.0);
+  if (prog <= 0.0002) {
+    fragColor = sampleRaw(uTexA, uv, uAspectA, uPosA, uRightAnchoredA);
     return;
   }
-  if (t >= 0.9995) {
-    fragColor = sampleSlide(uTexB, vUv, uAspectB, uPosB, uRightAnchoredB);
+  if (prog >= 0.9998) {
+    fragColor = sampleRaw(uTexB, uv, uAspectB, uPosB, uRightAnchoredB);
     return;
   }
 
-  float dir = uDirection >= 0.0 ? 1.0 : -1.0;
-  float arc = sin(t * 3.14159265);
-  float velBoost = clamp(abs(uVelocity) * 0.25, 0.0, 0.45);
+  float amount = smoothstep(0.0, 0.18, min(prog, 1.0 - prog));
+  float speed = clamp(velocity, -3.0, 3.0);
+  float y = uv.y - pointerY;
+  float bow = bell(y * 3.45);
+  float curl = cos(uv.y * 6.28 - 0.45) * 0.017;
+  float edge = 1.125 - 1.25 * prog + amount * (curl + 0.035 * speed - 0.185 * tanh(speed * 0.62) * bow);
+  float d = uv.x - edge;
+  float w = 1.0 + 0.08 * sin(uv.y * 5.4 - prog * 4.0) - 0.16 * bow;
+  float x = d / w;
+  float lens = bell(x * (14.0 + 2.0 * bow));
+  float band = bell(x * 6.2);
 
-  float wave1 = sin(vUv.y * 8.5 + t * 5.2 * dir) * 0.045;
-  float wave2 = sin(vUv.y * 17.0 - t * 7.5 * dir) * 0.018;
-  float wave = (wave1 + wave2) * arc;
+  vec2 p = uv;
+  p.x += (x * 1.22 * lens - 0.004 * sin(x * 48.0) * band + 0.012 * speed * band) * amount * effects.x;
+  p.y += (y * 0.023 * lens + 0.013 * sin(uv.y * 7.5 + x * 21.0) * band) * amount * effects.x;
+  float split = (0.006 * lens + 0.0018 * band) * effects.y * amount;
 
-  float front = mix(-0.18, 1.18, dir > 0.0 ? (1.0 - t) : t);
-  float distToSeam = vUv.x + wave - front;
-  float seamWidth = 0.22 + velBoost * 0.14;
-  float seamFactor = exp(- (distToSeam * distToSeam) / max(seamWidth * seamWidth * 0.35, 0.001));
+  float mixEdge = smoothstep(-0.014, 0.014, d);
+  vec4 colA = vec4(0.0);
+  vec4 colB = vec4(0.0);
+  if (mixEdge < 1.0) {
+    colA = sampleSlide(uTexA, p, uAspectA, uPosA, uRightAnchoredA, split);
+  }
+  if (mixEdge > 0.0) {
+    colB = sampleSlide(uTexB, p, uAspectB, uPosB, uRightAnchoredB, split);
+  }
+  vec4 color = mixEdge == 0.0 ? colA : (mixEdge == 1.0 ? colB : mix(colA, colB, mixEdge));
 
-  float dispAmp = (0.045 + velBoost * 0.05) * arc * (0.35 + 0.65 * seamFactor);
-  vec2 disp = vec2(
-    dir * dispAmp * (0.7 + 0.3 * cos(vUv.y * 12.0)),
-    wave * 0.35 * seamFactor
-  );
+  float ridge = x + 0.023 * cos(uv.y * 6.28) + 0.008 + 0.008 * sin(uv.y * 14.0);
+  float glint = smoothstep(-1.25, 1.25, speed);
+  float gleam = 0.19 * bell(ridge * 63.0) + 0.095 * bell(ridge * 34.0);
+  gleam += mix(0.23, 0.035, glint) * bell((ridge + 0.083) * 90.0);
+  gleam += mix(0.052, 0.223, glint) * bell((ridge - 0.134) * 92.0);
+  gleam += 0.075 * bell((ridge - 0.207) * 52.0) + 0.061 * bell((ridge + 0.174) * 44.0);
+  color.rgb += amount * effects.z * (gleam * (1.0 - color.rgb * 0.62) + 0.13 * band * (0.53 - color.rgb)) * color.a;
 
-  float mixMask = smoothstep(-seamWidth * 0.5, seamWidth * 0.5, dir > 0.0 ? distToSeam : -distToSeam);
-  float chroma = (0.008 + velBoost * 0.012) * arc * seamFactor;
-
-  vec2 uvA = clamp(vUv - disp * mixMask, 0.0, 1.0);
-  vec2 uvB = clamp(vUv + disp * (1.0 - mixMask), 0.0, 1.0);
-
-  vec4 colA_R = sampleSlide(uTexA, clamp(uvA + vec2(chroma, 0.0), 0.0, 1.0), uAspectA, uPosA, uRightAnchoredA);
-  vec4 colA_G = sampleSlide(uTexA, uvA, uAspectA, uPosA, uRightAnchoredA);
-  vec4 colA_B = sampleSlide(uTexA, clamp(uvA - vec2(chroma, 0.0), 0.0, 1.0), uAspectA, uPosA, uRightAnchoredA);
-  vec4 colA = vec4(colA_R.r, colA_G.g, colA_B.b, colA_G.a);
-
-  vec4 colB_R = sampleSlide(uTexB, clamp(uvB + vec2(chroma, 0.0), 0.0, 1.0), uAspectB, uPosB, uRightAnchoredB);
-  vec4 colB_G = sampleSlide(uTexB, uvB, uAspectB, uPosB, uRightAnchoredB);
-  vec4 colB_B = sampleSlide(uTexB, clamp(uvB - vec2(chroma, 0.0), 0.0, 1.0), uAspectB, uPosB, uRightAnchoredB);
-  vec4 colB = vec4(colB_R.r, colB_G.g, colB_B.b, colB_G.a);
-
-  vec4 blended = mix(colB, colA, mixMask);
-  float shine = seamFactor * arc * 0.14;
-  blended.rgb += vec3(shine);
-
-  fragColor = blended;
+  fragColor = color;
 }
 `;
 
-function clamp01(value: number): number {
-  return Math.min(1, Math.max(0, value));
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
 }
 
 function parseAxisToken(token: string, axis: 'x' | 'y'): number {
@@ -163,11 +189,11 @@ function parseAxisToken(token: string, axis: 'x' | 'y'): number {
   }
   if (lower.endsWith('%')) {
     const num = Number.parseFloat(lower.slice(0, -1));
-    if (Number.isFinite(num)) return clamp01(num / 100);
+    if (Number.isFinite(num)) return clamp(num / 100, 0, 1);
   }
   const num = Number.parseFloat(lower);
   if (Number.isFinite(num)) {
-    return clamp01(num > 1 ? num / 100 : num);
+    return clamp(num > 1 ? num / 100 : num, 0, 1);
   }
   return 0.5;
 }
@@ -242,6 +268,21 @@ function uploadImageTexture(
   return texture;
 }
 
+interface TransitionPair {
+  slideA: number;
+  slideB: number;
+  progress: number;
+  target: number;
+}
+
+interface ActiveTween {
+  from: number;
+  to: number;
+  start: number;
+  length: number;
+  momentum: number | null;
+}
+
 export function LiquidDrag({
   slides,
   activeIndex,
@@ -251,6 +292,11 @@ export function LiquidDrag({
   showArrows = false,
   prefersReducedMotion = false,
   introColorized = true,
+  duration = 0.85,
+  dragSensitivity = 1,
+  distortion = 1,
+  dispersion = 1,
+  shine = 1,
   className = '',
 }: LiquidDragProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -266,18 +312,38 @@ export function LiquidDrag({
   const onImageErrorRef = useRef(onImageError);
   onImageErrorRef.current = onImageError;
 
-  const reducedMotionRef = useRef(prefersReducedMotion);
-  reducedMotionRef.current = prefersReducedMotion;
+  const optionsRef = useRef({
+    prefersReducedMotion,
+    duration,
+    dragSensitivity,
+    distortion,
+    dispersion,
+    shine,
+  });
+  optionsRef.current = {
+    prefersReducedMotion,
+    duration,
+    dragSensitivity,
+    distortion,
+    dispersion,
+    shine,
+  };
 
   const count = slides.length;
   const safeActiveIndex = wrapIndex(activeIndex, count);
 
-  const currentPosRef = useRef<number>(safeActiveIndex);
-  const targetPosRef = useRef<number>(safeActiveIndex);
+  const settledIndexRef = useRef<number>(safeActiveIndex);
+  const pairRef = useRef<TransitionPair>({
+    slideA: safeActiveIndex,
+    slideB: safeActiveIndex,
+    progress: 0,
+    target: 0,
+  });
+  const tweenRef = useRef<ActiveTween | null>(null);
   const velocityRef = useRef<number>(0);
-  const directionRef = useRef<number>(1);
+  const pointerYRef = useRef<number>(0.5);
   const isDraggingRef = useRef<boolean>(false);
-  const lastReportedIndexRef = useRef<number>(safeActiveIndex);
+  const wakeRef = useRef<() => void>(() => {});
 
   const textureRecordsRef = useRef<SlideTextureRecord[]>([]);
   const glStateRef = useRef<{
@@ -297,33 +363,83 @@ export function LiquidDrag({
       uRightAnchoredA: WebGLUniformLocation | null;
       uRightAnchoredB: WebGLUniformLocation | null;
       uCanvasAspect: WebGLUniformLocation | null;
-      uBlend: WebGLUniformLocation | null;
-      uVelocity: WebGLUniformLocation | null;
-      uDirection: WebGLUniformLocation | null;
+      progress: WebGLUniformLocation | null;
+      velocity: WebGLUniformLocation | null;
+      pointerY: WebGLUniformLocation | null;
+      effects: WebGLUniformLocation | null;
     };
   } | null>(null);
 
-  // Sync external activeIndex -> targetPos via shortest-path ring delta
-  useEffect(() => {
+  const startTransition = (toIndex: number, dirHint?: 1 | -1) => {
     if (count <= 0) return;
-    lastReportedIndexRef.current = safeActiveIndex;
-    const currentTargetWrapped = wrapIndex(Math.round(targetPosRef.current), count);
-    if (currentTargetWrapped !== safeActiveIndex) {
-      let delta = safeActiveIndex - currentTargetWrapped;
+    const fromIndex = settledIndexRef.current;
+    if (toIndex === fromIndex && !tweenRef.current && !isDraggingRef.current) {
+      return;
+    }
+
+    let dir = dirHint;
+    if (!dir) {
+      let delta = toIndex - fromIndex;
       if (delta > count / 2) delta -= count;
       if (delta < -count / 2) delta += count;
-      if (delta !== 0) {
-        directionRef.current = delta > 0 ? 1 : -1;
-      }
-      targetPosRef.current = Math.round(targetPosRef.current) + delta;
+      dir = delta >= 0 ? 1 : -1;
     }
-    if (prefersReducedMotion) {
-      currentPosRef.current = targetPosRef.current;
+
+    settledIndexRef.current = toIndex;
+    pointerYRef.current = 0.5;
+
+    if (optionsRef.current.prefersReducedMotion || count <= 1) {
+      pairRef.current = { slideA: toIndex, slideB: toIndex, progress: 0, target: 0 };
+      tweenRef.current = null;
       velocityRef.current = 0;
+      wakeRef.current();
+      return;
+    }
+
+    // Always sweep cleanly between the exact two slides (fromIndex -> toIndex)
+    // so direct GooeyNav jumps (e.g. 0 -> 2) never flash intermediate slides.
+    if (dir > 0) {
+      pairRef.current = { slideA: fromIndex, slideB: toIndex, progress: 0, target: 1 };
+      tweenRef.current = {
+        from: 0,
+        to: 1,
+        start: performance.now(),
+        length: Math.max(0, optionsRef.current.duration) * 1000,
+        momentum: null,
+      };
+    } else {
+      pairRef.current = { slideA: toIndex, slideB: fromIndex, progress: 1, target: 0 };
+      tweenRef.current = {
+        from: 1,
+        to: 0,
+        start: performance.now(),
+        length: Math.max(0, optionsRef.current.duration) * 1000,
+        momentum: null,
+      };
+    }
+    velocityRef.current = 0;
+    wakeRef.current();
+  };
+
+  // Sync external activeIndex changes (e.g. GooeyNav click or 3s auto-advance)
+  useEffect(() => {
+    if (count <= 0) return;
+    if (safeActiveIndex !== settledIndexRef.current) {
+      startTransition(safeActiveIndex);
+    } else if (prefersReducedMotion) {
+      pairRef.current = {
+        slideA: safeActiveIndex,
+        slideB: safeActiveIndex,
+        progress: 0,
+        target: 0,
+      };
+      tweenRef.current = null;
+      velocityRef.current = 0;
+      wakeRef.current();
     }
   }, [safeActiveIndex, count, prefersReducedMotion]);
 
-  // Initialize WebGL2 context, shaders, geometry, and RAF loop
+  // Initialize WebGL2 context, shaders, geometry, and on-demand RAF loop
   useLayoutEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) {
@@ -336,6 +452,7 @@ export function LiquidDrag({
       gl = canvas.getContext('webgl2', {
         alpha: true,
         antialias: false,
+        depth: false,
         premultipliedAlpha: true,
       });
     } catch {
@@ -422,11 +539,22 @@ export function LiquidDrag({
         uRightAnchoredA: gl.getUniformLocation(program, 'uRightAnchoredA'),
         uRightAnchoredB: gl.getUniformLocation(program, 'uRightAnchoredB'),
         uCanvasAspect: gl.getUniformLocation(program, 'uCanvasAspect'),
-        uBlend: gl.getUniformLocation(program, 'uBlend'),
-        uVelocity: gl.getUniformLocation(program, 'uVelocity'),
-        uDirection: gl.getUniformLocation(program, 'uDirection'),
+        progress: gl.getUniformLocation(program, 'progress'),
+        velocity: gl.getUniformLocation(program, 'velocity'),
+        pointerY: gl.getUniformLocation(program, 'pointerY'),
+        effects: gl.getUniformLocation(program, 'effects'),
       },
     };
+
+    let rafId = 0;
+    let lastFrameTime = 0;
+
+    const wake = () => {
+      if (!rafId) {
+        rafId = requestAnimationFrame(renderFrame);
+      }
+    };
+    wakeRef.current = wake;
 
     const syncCanvasSize = () => {
       const stage = stageRef.current;
@@ -440,6 +568,7 @@ export function LiquidDrag({
         canvas.height = height;
       }
       gl.viewport(0, 0, canvas.width, canvas.height);
+      wake();
     };
 
     syncCanvasSize();
@@ -451,12 +580,9 @@ export function LiquidDrag({
       resizeObserver.observe(stageRef.current);
     }
 
-    let rafId = 0;
-    let lastFrameTime = performance.now();
-
     const renderFrame = (now: number) => {
-      rafId = requestAnimationFrame(renderFrame);
-      const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
+      rafId = 0;
+      const dt = lastFrameTime ? clamp((now - lastFrameTime) / 1000, 0.001, 0.05) : 0.016;
       lastFrameTime = now;
 
       const state = glStateRef.current;
@@ -464,31 +590,46 @@ export function LiquidDrag({
       const slideCount = records.length;
       if (!state || slideCount === 0) return;
 
-      if (reducedMotionRef.current) {
-        currentPosRef.current = targetPosRef.current;
-        velocityRef.current = 0;
-      } else if (!isDraggingRef.current) {
-        const diff = targetPosRef.current - currentPosRef.current;
-        const stiffness = 140;
-        const damping = 18;
-        const accel = diff * stiffness - velocityRef.current * damping;
-        velocityRef.current += accel * dt;
-        currentPosRef.current += velocityRef.current * dt;
+      const opts = optionsRef.current;
+      const pair = pairRef.current;
+      const before = pair.progress;
 
-        if (Math.abs(diff) < 0.0005 && Math.abs(velocityRef.current) < 0.0005) {
-          currentPosRef.current = targetPosRef.current;
+      if (opts.prefersReducedMotion) {
+        pair.progress = pair.target;
+        tweenRef.current = null;
+        velocityRef.current = 0;
+      } else if (isDraggingRef.current) {
+        // Critically damped follower from React Bits LiquidDrag — never overshoots
+        const offset = pair.progress - pair.target;
+        const decay = Math.exp(-20 * dt);
+        const travel = (velocityRef.current + 20 * offset) * dt;
+        pair.progress = clamp(pair.target + (offset + travel) * decay, 0, 1);
+        velocityRef.current = (velocityRef.current - 20 * travel) * decay;
+        if (Math.abs(pair.target - pair.progress) < 0.0001 && Math.abs(velocityRef.current) < 0.001) {
+          pair.progress = pair.target;
+          velocityRef.current = 0;
+        }
+      } else if (tweenRef.current) {
+        const tw = tweenRef.current;
+        const t = tw.length <= 0 ? 1 : clamp((now - tw.start) / tw.length, 0, 1);
+        let ease = t * t * (3 - 2 * t);
+        if (tw.momentum !== null) {
+          const slope = 1 - tw.momentum;
+          ease = (1 - (1 + 7 * t * slope) * Math.exp(-7 * t)) / (1 - (1 + 7 * slope) * Math.exp(-7));
+        }
+        pair.progress = clamp(tw.from + (tw.to - tw.from) * ease, 0, 1);
+        const instVel = (pair.progress - before) / dt;
+        velocityRef.current += (instVel - velocityRef.current) * (1 - Math.exp(-dt / 0.035));
+        if (t >= 1) {
+          const finalIdx = tw.to >= 0.5 ? pair.slideB : pair.slideA;
+          pairRef.current = { slideA: finalIdx, slideB: finalIdx, progress: 0, target: 0 };
+          tweenRef.current = null;
           velocityRef.current = 0;
         }
       }
 
-      const pos = currentPosRef.current;
-      const floorIdx = Math.floor(pos);
-      const frac = pos - floorIdx;
-      const idxA = wrapIndex(floorIdx, slideCount);
-      const idxB = wrapIndex(floorIdx + 1, slideCount);
-
-      const recA = records[idxA];
-      const recB = records[idxB];
+      const recA = records[wrapIndex(pairRef.current.slideA, slideCount)];
+      const recB = records[wrapIndex(pairRef.current.slideB, slideCount)];
       if (!recA || !recB) return;
 
       const { gl: ctx, program: prog, vao: vertexArray, fallbackTex: emptyTex, uniforms } = state;
@@ -514,17 +655,30 @@ export function LiquidDrag({
 
       const canvasAspect = canvas.width / Math.max(canvas.height, 1);
       ctx.uniform1f(uniforms.uCanvasAspect, canvasAspect);
-      ctx.uniform1f(uniforms.uBlend, frac);
-      ctx.uniform1f(uniforms.uVelocity, velocityRef.current);
-      ctx.uniform1f(uniforms.uDirection, directionRef.current);
+      ctx.uniform1f(uniforms.progress, pairRef.current.progress);
+      ctx.uniform1f(uniforms.velocity, velocityRef.current);
+      ctx.uniform1f(uniforms.pointerY, pointerYRef.current);
+      ctx.uniform3f(uniforms.effects, opts.distortion, opts.dispersion, opts.shine);
 
       ctx.drawArrays(ctx.TRIANGLE_STRIP, 0, 4);
+
+      const stillSettling =
+        Boolean(tweenRef.current) ||
+        (isDraggingRef.current &&
+          (Math.abs(pairRef.current.progress - pairRef.current.target) > 0.0002 ||
+            Math.abs(velocityRef.current) > 0.001));
+      if (stillSettling) {
+        wake();
+      } else {
+        lastFrameTime = 0;
+      }
     };
 
-    rafId = requestAnimationFrame(renderFrame);
+    wake();
 
     return () => {
       cancelAnimationFrame(rafId);
+      wakeRef.current = () => {};
       resizeObserver?.disconnect();
       const records = textureRecordsRef.current;
       for (const rec of records) {
@@ -584,6 +738,7 @@ export function LiquidDrag({
         record.texture = tex;
         record.aspect = (img.naturalWidth || 1) / Math.max(img.naturalHeight || 1, 1);
         record.loaded = true;
+        wakeRef.current();
       };
       img.onerror = () => {
         if (cancelled) return;
@@ -594,7 +749,6 @@ export function LiquidDrag({
       return record;
     });
 
-    // Clean up any extra textures if slides array shrank
     for (let i = slides.length; i < prevRecords.length; i += 1) {
       const extra = prevRecords[i];
       if (extra?.texture) {
@@ -603,6 +757,7 @@ export function LiquidDrag({
     }
 
     textureRecordsRef.current = nextRecords;
+    wakeRef.current();
 
     return () => {
       cancelled = true;
@@ -619,9 +774,32 @@ export function LiquidDrag({
     let isDragging = false;
     let startX = 0;
     let startY = 0;
-    let lastX = 0;
     let lastTime = 0;
-    let dragStartPos = Math.round(targetPosRef.current);
+    let dragSpeed = 0;
+    let originIndex = settledIndexRef.current;
+    let virtualDelta = 0;
+
+    const updateDragPair = (delta: number) => {
+      const clampedDelta = clamp(delta, -1, 1);
+      virtualDelta = clampedDelta;
+      const slideCount = slidesRef.current.length;
+      if (clampedDelta >= 0) {
+        pairRef.current = {
+          slideA: originIndex,
+          slideB: wrapIndex(originIndex + 1, slideCount),
+          progress: pairRef.current.slideA === originIndex ? pairRef.current.progress : 0,
+          target: clampedDelta,
+        };
+      } else {
+        const prevIdx = wrapIndex(originIndex - 1, slideCount);
+        pairRef.current = {
+          slideA: prevIdx,
+          slideB: originIndex,
+          progress: pairRef.current.slideB === originIndex ? pairRef.current.progress : 1,
+          target: 1 + clampedDelta,
+        };
+      }
+    };
 
     const handlePointerDown = (e: PointerEvent) => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -639,9 +817,10 @@ export function LiquidDrag({
       isDragging = false;
       startX = e.clientX;
       startY = e.clientY;
-      lastX = e.clientX;
-      lastTime = performance.now();
-      dragStartPos = Math.round(targetPosRef.current);
+      lastTime = e.timeStamp || performance.now();
+      dragSpeed = 0;
+      originIndex = settledIndexRef.current;
+      virtualDelta = 0;
     };
 
     const handlePointerMove = (e: PointerEvent) => {
@@ -660,6 +839,15 @@ export function LiquidDrag({
           isDragging = true;
           isPending = false;
           isDraggingRef.current = true;
+          tweenRef.current = null;
+          velocityRef.current = 0;
+          originIndex = settledIndexRef.current;
+          pairRef.current = {
+            slideA: originIndex,
+            slideB: originIndex,
+            progress: 0,
+            target: 0,
+          };
           try {
             targetEl.setPointerCapture?.(e.pointerId);
           } catch {
@@ -670,21 +858,23 @@ export function LiquidDrag({
 
       if (!isDragging) return;
 
-      const now = performance.now();
-      const dt = Math.max((now - lastTime) / 1000, 0.016);
-      const stepDx = e.clientX - lastX;
-      const width = Math.max(targetEl.getBoundingClientRect?.().width || 0, 280);
-      const posDelta = -stepDx / width;
+      const bounds = targetEl.getBoundingClientRect?.();
+      const width = Math.max(bounds?.width || 0, 280);
+      const height = Math.max(bounds?.height || 0, 1);
+      const top = bounds?.top || 0;
 
-      targetPosRef.current += posDelta;
-      currentPosRef.current = targetPosRef.current;
-      velocityRef.current = Math.max(-6, Math.min(6, posDelta / dt));
-      if (posDelta !== 0) {
-        directionRef.current = posDelta > 0 ? 1 : -1;
-      }
-
-      lastX = e.clientX;
+      pointerYRef.current = clamp((e.clientY - top) / height, 0, 1);
+      const nextDelta = clamp((-dx * optionsRef.current.dragSensitivity) / width, -1, 1);
+      const now = e.timeStamp || performance.now();
+      const stepSpeed = ((nextDelta - virtualDelta) * 1000) / Math.max(8, now - lastTime);
+      dragSpeed = 0.4 * dragSpeed + 0.6 * stepSpeed;
       lastTime = now;
+
+      updateDragPair(nextDelta);
+      if (optionsRef.current.prefersReducedMotion) {
+        pairRef.current.progress = pairRef.current.target;
+      }
+      wakeRef.current();
     };
 
     const finishDrag = (e: PointerEvent) => {
@@ -697,30 +887,52 @@ export function LiquidDrag({
           // Ignore if not captured
         }
 
-        const totalDelta = targetPosRef.current - dragStartPos;
-        const projected = totalDelta + velocityRef.current * 0.12;
-        let nextPos = dragStartPos;
+        const now = e.timeStamp || performance.now();
+        const flick = e.type === 'pointerup' && now - lastTime < 100 && Math.abs(dragSpeed) > 0.55 && Math.abs(virtualDelta) > 0.025;
+        const advance = e.type === 'pointerup' && (Math.abs(virtualDelta) > 0.15 || flick);
+        const step = advance ? (virtualDelta > 0 ? 1 : -1) : 0;
+        const slideCount = slidesRef.current.length;
+        const nextIndex = wrapIndex(originIndex + step, slideCount);
 
-        if (projected > 0.15) {
-          nextPos = dragStartPos + 1;
-          directionRef.current = 1;
-        } else if (projected < -0.15) {
-          nextPos = dragStartPos - 1;
-          directionRef.current = -1;
-        }
+        const pair = pairRef.current;
+        const toTarget =
+          step === 0
+            ? pair.slideA === originIndex
+              ? 0
+              : 1
+            : step > 0
+              ? 1
+              : 0;
+        const distance = Math.abs(toTarget - pair.progress);
+        const lead = pair.target - pair.progress;
+        const momentum =
+          distance > 0.001 && Math.abs(toTarget - pair.progress) > 0.001
+            ? clamp((1.38 * lead) / (toTarget - pair.progress), 0, 1)
+            : null;
 
-        targetPosRef.current = nextPos;
-        if (reducedMotionRef.current) {
-          currentPosRef.current = nextPos;
+        pair.target = toTarget;
+        tweenRef.current = {
+          from: pair.progress,
+          to: toTarget,
+          start: performance.now(),
+          length: optionsRef.current.prefersReducedMotion
+            ? 0
+            : Math.max(0, optionsRef.current.duration) * 800,
+          momentum,
+        };
+
+        settledIndexRef.current = nextIndex;
+        if (optionsRef.current.prefersReducedMotion) {
+          pairRef.current = { slideA: nextIndex, slideB: nextIndex, progress: 0, target: 0 };
+          tweenRef.current = null;
           velocityRef.current = 0;
         }
 
-        const slideCount = slidesRef.current.length;
-        const wrapped = wrapIndex(nextPos, slideCount);
-        if (wrapped !== lastReportedIndexRef.current) {
-          lastReportedIndexRef.current = wrapped;
-          onIndexChangeRef.current?.(wrapped);
-        }
+        isDragging = false;
+        isDraggingRef.current = false;
+        wakeRef.current();
+
+        onIndexChangeRef.current?.(nextIndex);
       }
 
       isPending = false;
@@ -755,18 +967,9 @@ export function LiquidDrag({
   }`;
 
   const handleStep = (delta: number) => {
-    const nextPos = Math.round(targetPosRef.current) + delta;
-    directionRef.current = delta >= 0 ? 1 : -1;
-    targetPosRef.current = nextPos;
-    if (prefersReducedMotion) {
-      currentPosRef.current = nextPos;
-      velocityRef.current = 0;
-    }
-    const wrapped = wrapIndex(nextPos, count);
-    if (wrapped !== lastReportedIndexRef.current) {
-      lastReportedIndexRef.current = wrapped;
-      onIndexChange?.(wrapped);
-    }
+    const nextIndex = wrapIndex(settledIndexRef.current + delta, count);
+    startTransition(nextIndex, delta >= 0 ? 1 : -1);
+    onIndexChange?.(nextIndex);
   };
 
   return (
