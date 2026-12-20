@@ -1,3 +1,4 @@
+import { Heart, Sparkles } from 'lucide-react';
 import { BIRTHDAY_DATA } from '../../data/birthday';
 import { ScrollReveal } from '../react-bits/ScrollReveal';
 import { ShinyText } from '../react-bits/ShinyText';
@@ -8,8 +9,17 @@ export function BirthdayTribute() {
     <section
       id="birthday-tribute"
       aria-label="Birthday Tribute"
-      className="relative mx-auto max-w-[1440px] overflow-x-clip px-5 py-12 md:px-10 md:py-16 lg:px-14 text-[#ffffff] border-b border-[#4d4d4d] [content-visibility:auto] [contain-intrinsic-size:auto_650px]"
+      className="relative mx-auto max-w-[1440px] overflow-x-clip px-5 py-12 md:px-10 md:py-16 lg:px-14 text-[#ffffff] border-b border-[#F3E5AB]/20 [content-visibility:auto] [contain-intrinsic-size:auto_650px]"
     >
+      {/* Warm champagne & rose ambient celebration wash */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(ellipse 70% 55% at 68% 45%, rgba(253,164,175,0.09) 0%, rgba(243,229,171,0.05) 45%, transparent 78%)',
+        }}
+      />
       <ScrollReveal
         as="div"
         mode="enter"
@@ -20,8 +30,9 @@ export function BirthdayTribute() {
         enableBlur
         blurStrength={4}
       >
-        <header className="max-w-4xl">
-          <p className="font-label text-xs font-normal uppercase tracking-[0.18em] text-[#c6c6c6]">
+        <header className="relative z-10 max-w-4xl">
+          <p className="inline-flex items-center gap-2 font-label text-xs font-normal uppercase tracking-[0.18em] text-[#F3E5AB]/90">
+            <Sparkles className="h-3.5 w-3.5 text-[#FDA4AF]" aria-hidden="true" />
             <ShinyText text={BIRTHDAY_DATA.tributeEyebrow} />
           </p>
           <h2 className="mt-3 font-display text-[clamp(44px,7vw,112px)] font-bold uppercase tracking-[-0.03em] leading-[0.9]">
@@ -64,20 +75,24 @@ export function BirthdayTribute() {
           {BIRTHDAY_DATA.memoryNotes.map((item) => (
             <SpotlightCard
               key={item.id}
-              className="rounded-[12px] border border-[#4d4d4d] bg-black/70 transition-transform duration-300 ease-out hover:-translate-y-1"
+              spotlightColor="rgba(243, 229, 171, 0.16)"
+              className="rounded-[16px] border border-[#F3E5AB]/25 bg-gradient-to-br from-[#F3E5AB]/[0.06] via-black/65 to-[#FDA4AF]/[0.06] transition-transform duration-300 ease-out hover:-translate-y-1 hover:border-[#FDA4AF]/45"
             >
               <article className="px-5 py-6 md:px-[28px] md:py-7 flex flex-col justify-between gap-4 h-full">
-                <div className="flex items-center justify-between gap-2 font-label text-[11px] uppercase tracking-[0.16em] text-[#999999]">
-                  <span>{item.index}</span>
+                <div className="flex items-center justify-between gap-2 font-label text-[11px] uppercase tracking-[0.16em] text-[#F3E5AB]/85">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Heart className="h-3 w-3 fill-[#FDA4AF]/75 text-[#FDA4AF]" aria-hidden="true" />
+                    <span>{item.index}</span>
+                  </span>
                   <span>{item.dateLabel}</span>
                 </div>
-                <p className="font-serif text-[16px] leading-[1.88] text-[#c6c6c6]">
+                <p className="font-serif text-[16px] leading-[1.88] text-[#e5e5e5]">
                   {item.note}
                 </p>
-                <footer className="font-label text-[11px] uppercase tracking-[0.16em] text-[#999999]">
+                <footer className="font-label text-[11px] uppercase tracking-[0.16em] text-[#FDA4AF]/85">
                   <span>{item.author}</span>
                   <span aria-hidden="true"> · </span>
-                  <span>{item.role}</span>
+                  <span className="text-[#c6c6c6]">{item.role}</span>
                 </footer>
               </article>
             </SpotlightCard>

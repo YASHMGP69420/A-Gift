@@ -3,7 +3,7 @@ import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { ArrowDown, PartyPopper, Pause, Play } from 'lucide-react';
+import { ArrowDown, PartyPopper, Pause, Play, Sparkles } from 'lucide-react';
 import { useMode } from '../../context/ModeContext';
 import { useOptionalMotion } from '../../context/MotionContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -250,10 +250,14 @@ export function HeroStage({
         onPointerMove={handleFramePointerMove}
         onPointerEnter={handleFramePointerEnter}
         onPointerLeave={handleFramePointerLeave}
-        className="hero-stage-frame group/hud relative z-10 flex-1 rounded-[18px] border border-white/[0.12] flex flex-col justify-between overflow-visible transition-[box-shadow,border-color] duration-700 hover:border-white/[0.2]"
+        className={`hero-stage-frame group/hud relative z-10 flex-1 rounded-[18px] border flex flex-col justify-between overflow-visible transition-[box-shadow,border-color] duration-700 ${
+          isBirthdayMode
+            ? 'border-[#F3E5AB]/25 hover:border-[#F3E5AB]/40'
+            : 'border-white/[0.12] hover:border-white/[0.2]'
+        }`}
       >
-        {/* Cursor-reactive glass specular edge sheen */}
-        {!introActive && !prefersReducedMotion && (
+        {/* Cursor-reactive glass specular edge sheen (Regular Mode) or warm celebration rim glow (Birthday Mode) */}
+        {!isBirthdayMode && !introActive && !prefersReducedMotion && (
           <div
             aria-hidden="true"
             className={`pointer-events-none absolute inset-0 z-20 rounded-[18px] p-[1px] transition-opacity duration-500 ${
@@ -268,23 +272,38 @@ export function HeroStage({
             }}
           />
         )}
-        {/* Curved architectural corner highlights */}
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute top-0 left-0 h-5 w-5 rounded-tl-[18px] border-t border-l border-accent/45 z-20 transition-colors duration-500"
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute top-0 right-0 h-5 w-5 rounded-tr-[18px] border-t border-r border-accent/45 z-20 transition-colors duration-500"
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-0 left-0 h-5 w-5 rounded-bl-[18px] border-b border-l border-accent/45 z-20 transition-colors duration-500"
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-0 right-0 h-5 w-5 rounded-br-[18px] border-b border-r border-accent/45 z-20 transition-colors duration-500"
-        />
+        {isBirthdayMode ? (
+          <>
+            <Sparkles
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-3 left-3 z-20 h-3.5 w-3.5 text-[#F3E5AB]/45 hidden md:block"
+            />
+            <Sparkles
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-3 right-3 z-20 h-3.5 w-3.5 text-[#FDA4AF]/45 hidden md:block"
+            />
+          </>
+        ) : (
+          <>
+            {/* Curved architectural corner highlights */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0 left-0 h-5 w-5 rounded-tl-[18px] border-t border-l border-accent/45 z-20 transition-colors duration-500"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0 right-0 h-5 w-5 rounded-tr-[18px] border-t border-r border-accent/45 z-20 transition-colors duration-500"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-0 left-0 h-5 w-5 rounded-bl-[18px] border-b border-l border-accent/45 z-20 transition-colors duration-500"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-0 right-0 h-5 w-5 rounded-br-[18px] border-b border-r border-accent/45 z-20 transition-colors duration-500"
+            />
+          </>
+        )}
 
         {/* Festive swaying bunting flags along the top edge in 01/07 Birthday Mode */}
         {isBirthdayMode && (

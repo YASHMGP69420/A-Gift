@@ -178,7 +178,8 @@ export function LookbookGallery({
         >
           <div className="relative z-20 mb-0 flex flex-col gap-4 px-5 sm:flex-row sm:items-end sm:justify-between md:px-8 lg:px-10">
             <div className="translate-y-4 md:translate-y-6">
-              <span className="font-label text-[11px] font-normal uppercase tracking-[0.2em]">
+              <span className="inline-flex items-center gap-1.5 font-label text-[11px] font-normal uppercase tracking-[0.2em] text-[#F3E5AB]/90">
+                <Sparkles className="h-3 w-3 text-[#FDA4AF]" aria-hidden="true" />
                 <ShinyText text="Editorial Plates" />
               </span>
               <h2

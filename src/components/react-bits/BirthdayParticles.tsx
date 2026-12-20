@@ -16,7 +16,7 @@ interface ConfettiPiece {
   swayPhase: number;
   alpha: number;
   color: string;
-  shape: 'ribbon' | 'shard';
+  shape: 'ribbon' | 'shard' | 'bokeh';
 }
 
 const CURSOR_RADIUS = 140;
@@ -98,23 +98,26 @@ export function BirthdayParticles() {
     const palette = colorsRef.current;
     const pieces: ConfettiPiece[] = Array.from({ length: count }, (_, idx) => {
       const baseVy = 0.65 + Math.random() * 0.85;
-      const isRibbon = idx % 2 === 0;
+      const shape: ConfettiPiece['shape'] =
+        idx % 3 === 0 ? 'bokeh' : idx % 2 === 0 ? 'ribbon' : 'shard';
+      const isRibbon = shape === 'ribbon';
+      const isBokeh = shape === 'bokeh';
       return {
         x: Math.random() * window.innerWidth,
         y: Math.random() * window.innerHeight,
-        w: isRibbon ? 7 + Math.random() * 5 : 5 + Math.random() * 4,
-        h: isRibbon ? 3 + Math.random() * 2.2 : 5 + Math.random() * 4,
+        w: isBokeh ? 10 + Math.random() * 12 : isRibbon ? 7 + Math.random() * 5 : 5 + Math.random() * 4,
+        h: isBokeh ? 10 + Math.random() * 12 : isRibbon ? 3 + Math.random() * 2.2 : 5 + Math.random() * 4,
         vx: 0,
-        vy: baseVy,
-        baseVy,
+        vy: isBokeh ? baseVy * 0.72 : baseVy,
+        baseVy: isBokeh ? baseVy * 0.72 : baseVy,
         rot: Math.random() * Math.PI * 2,
-        rotSpeed: (Math.random() - 0.5) * 0.06,
+        rotSpeed: isBokeh ? 0 : (Math.random() - 0.5) * 0.06,
         flutterPhase: Math.random() * Math.PI * 2,
         flutterSpeed: 0.05 + Math.random() * 0.05,
         swayPhase: Math.random() * Math.PI * 2,
-        alpha: 0.34 + Math.random() * 0.38,
+        alpha: isBokeh ? 0.16 + Math.random() * 0.16 : 0.34 + Math.random() * 0.38,
         color: palette[idx % palette.length]!,
-        shape: isRibbon ? 'ribbon' : 'shard',
+        shape,
       };
     });
 
@@ -189,7 +192,16 @@ export function BirthdayParticles() {
         ctx.globalAlpha = p.alpha;
         ctx.fillStyle = p.color;
 
-        if (p.shape === 'ribbon') {
+        if (p.shape === 'bokeh') {
+          ctx.scale(1, 1 / flutterScaleY);
+          ctx.beginPath();
+          ctx.arc(0, 0, p.w * 0.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = p.alpha * 0.45;
+          ctx.beginPath();
+          ctx.arc(0, 0, p.w * 0.85, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (p.shape === 'ribbon') {
           ctx.fillRect(-p.w * 0.5, -p.h * 0.5, p.w, p.h);
         } else {
           ctx.beginPath();
