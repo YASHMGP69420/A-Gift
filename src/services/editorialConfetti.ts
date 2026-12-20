@@ -5,8 +5,6 @@ export type ConfettiIntensity = 'entry' | 'wish';
 
 let cachedShapes: Shape[] | undefined;
 let shapesResolved = false;
-let cachedStreamerShapes: Shape[] | undefined;
-let streamerShapesResolved = false;
 
 function getEditorialShapes(): Shape[] | undefined {
   if (shapesResolved) {
@@ -32,28 +30,161 @@ function getEditorialShapes(): Shape[] | undefined {
   return cachedShapes;
 }
 
-function getStreamerShapes(): Shape[] | undefined {
-  if (streamerShapesResolved) {
-    return cachedStreamerShapes;
-  }
-  streamerShapesResolved = true;
+interface StreamerRibbon {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  length: number;
+  width: number;
+  color: string;
+  phase: number;
+  phaseSpeed: number;
+  twist: number;
+  twistSpeed: number;
+  amp: number;
+  alpha: number;
+}
 
-  try {
-    if (typeof confetti.shapeFromPath !== 'function') {
-      return undefined;
+let streamerCanvas: HTMLCanvasElement | null = null;
+let streamerRaf = 0;
+let activeStreamers: StreamerRibbon[] = [];
+
+function stopStreamerOverlay(): void {
+  if (streamerRaf) {
+    window.cancelAnimationFrame(streamerRaf);
+    streamerRaf = 0;
+  }
+  activeStreamers = [];
+  if (streamerCanvas) {
+    streamerCanvas.remove();
+    streamerCanvas = null;
+  }
+}
+
+function launchStreamers(
+  colors: string[],
+  mode: 'entry' | 'wish' | 'sling',
+): void {
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return;
+  }
+  const w = window.innerWidth || 1280;
+  const h = window.innerHeight || 800;
+
+  if (!streamerCanvas) {
+    const canvas = document.createElement('canvas');
+    canvas.setAttribute('aria-hidden', 'true');
+    canvas.style.cssText =
+      'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:121;';
+    document.body.appendChild(canvas);
+    streamerCanvas = canvas;
+  }
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  streamerCanvas.width = Math.floor(w * dpr);
+  streamerCanvas.height = Math.floor(h * dpr);
+
+  const count = mode === 'wish' ? 14 : mode === 'entry' ? 10 : 8;
+  for (let i = 0; i < count; i += 1) {
+    const color = colors[i % colors.length] ?? '#F3E5AB';
+    const fromLeft = i % 2 === 0;
+    let x = w * (0.1 + Math.random() * 0.8);
+    let y = -40 - Math.random() * 140;
+    let vx = (Math.random() - 0.5) * 1.4;
+    let vy = 2.6 + Math.random() * 1.8;
+
+    if (mode === 'wish') {
+      x = fromLeft ? w * (0.04 + Math.random() * 0.22) : w * (0.74 + Math.random() * 0.22);
+      y = h * (0.35 + Math.random() * 0.25);
+      vx = (fromLeft ? 1 : -1) * (1.8 + Math.random() * 2.4);
+      vy = -(4.5 + Math.random() * 3.5);
+    } else if (mode === 'sling') {
+      x = w * (0.06 + Math.random() * 0.14);
+      y = h * (0.75 + Math.random() * 0.15);
+      vx = 2.2 + Math.random() * 2.8;
+      vy = -(6.2 + Math.random() * 3.4);
     }
-    const sCurve = confetti.shapeFromPath({
-      path: 'M0,0 C9,14 -9,28 0,42 L5,40 C-4,26 14,12 5,-2 Z',
+
+    activeStreamers.push({
+      x,
+      y,
+      vx,
+      vy,
+      length: 72 + Math.random() * 48,
+      width: 6 + Math.random() * 4,
+      color,
+      phase: Math.random() * Math.PI * 2,
+      phaseSpeed: 0.08 + Math.random() * 0.06,
+      twist: Math.random() * Math.PI * 2,
+      twistSpeed: 0.06 + Math.random() * 0.05,
+      amp: 12 + Math.random() * 12,
+      alpha: 0.92,
     });
-    const serpentine = confetti.shapeFromPath({
-      path: 'M0,0 Q8,10 0,20 Q-8,30 0,40 L4,39 Q-4,29 4,19 Q12,9 4,-1 Z',
-    });
-    cachedStreamerShapes = [sCurve, serpentine];
-  } catch {
-    cachedStreamerShapes = undefined;
   }
 
-  return cachedStreamerShapes;
+  if (streamerRaf) {
+    return;
+  }
+
+  const ctx = streamerCanvas.getContext('2d');
+  if (!ctx) {
+    stopStreamerOverlay();
+    return;
+  }
+
+  const tick = () => {
+    if (!streamerCanvas) return;
+    const cw = window.innerWidth || 1280;
+    const ch = window.innerHeight || 800;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cw, ch);
+
+    const next: StreamerRibbon[] = [];
+    for (const s of activeStreamers) {
+      s.phase += s.phaseSpeed;
+      s.twist += s.twistSpeed;
+      s.vy = Math.min(s.vy + 0.11, 4.4);
+      s.vx *= 0.992;
+      s.x += s.vx + Math.sin(s.phase) * 0.9;
+      s.y += s.vy;
+
+      if (s.y > ch * 0.78) {
+        s.alpha -= 0.022;
+      }
+      if (s.alpha <= 0.02 || s.y - s.length > ch + 40) {
+        continue;
+      }
+
+      const segments = 10;
+      const stepY = s.length / segments;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, s.alpha);
+      ctx.strokeStyle = s.color;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = s.width * (0.45 + 0.55 * Math.abs(Math.cos(s.twist)));
+      ctx.beginPath();
+      for (let j = 0; j <= segments; j += 1) {
+        const py = s.y - j * stepY;
+        const px = s.x + Math.sin(s.phase + j * 0.65) * s.amp;
+        if (j === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+      next.push(s);
+    }
+
+    activeStreamers = next;
+    if (activeStreamers.length > 0) {
+      streamerRaf = window.requestAnimationFrame(tick);
+    } else {
+      stopStreamerOverlay();
+    }
+  };
+
+  streamerRaf = window.requestAnimationFrame(tick);
 }
 
 export function fireEditorialConfetti(
@@ -66,7 +197,6 @@ export function fireEditorialConfetti(
   }
 
   const shapes = getEditorialShapes();
-  const streamerShapes = getStreamerShapes();
   const colors = [
     '#F3E5AB',
     '#FAF8F5',
@@ -94,7 +224,7 @@ export function fireEditorialConfetti(
   };
 
   if (intensity === 'wish') {
-    // Grand blowout celebration: center burst + dual side cannons + sparse curling streamers
+    // Grand blowout celebration: center burst + dual side cannons + golden follow-up + streamers
     fire({
       particleCount: 85,
       spread: 86,
@@ -124,30 +254,7 @@ export function fireEditorialConfetti(
       scalar: 0.94,
       ticks: 260,
     });
-    fire({
-      shapes: streamerShapes,
-      particleCount: 5,
-      angle: 68,
-      spread: 48,
-      origin: { x: 0.14, y: 0.56 },
-      startVelocity: 42,
-      gravity: 0.44,
-      drift: 0.45,
-      scalar: 1.65,
-      ticks: 220,
-    });
-    fire({
-      shapes: streamerShapes,
-      particleCount: 5,
-      angle: 112,
-      spread: 48,
-      origin: { x: 0.86, y: 0.56 },
-      startVelocity: 42,
-      gravity: 0.44,
-      drift: -0.45,
-      scalar: 1.65,
-      ticks: 220,
-    });
+    launchStreamers(colors, 'wish');
     window.setTimeout(() => {
       fire({
         particleCount: 45,
@@ -192,30 +299,7 @@ export function fireEditorialConfetti(
     scalar: 0.88,
     ticks: 260,
   });
-  fire({
-    shapes: streamerShapes,
-    particleCount: 4,
-    angle: 265,
-    spread: 44,
-    origin: { x: 0.25, y: 0.06 },
-    startVelocity: 18,
-    gravity: 0.42,
-    drift: 0.4,
-    scalar: 1.6,
-    ticks: 220,
-  });
-  fire({
-    shapes: streamerShapes,
-    particleCount: 4,
-    angle: 275,
-    spread: 44,
-    origin: { x: 0.75, y: 0.06 },
-    startVelocity: 18,
-    gravity: 0.42,
-    drift: -0.4,
-    scalar: 1.6,
-    ticks: 220,
-  });
+  launchStreamers(colors, 'entry');
 }
 
 export function fireSlingConfetti(
@@ -227,7 +311,6 @@ export function fireSlingConfetti(
   }
 
   const shapes = getEditorialShapes();
-  const streamerShapes = getStreamerShapes();
   const colors = [
     '#F3E5AB',
     '#FAF8F5',
@@ -250,37 +333,19 @@ export function fireSlingConfetti(
       ticks: 240,
       scalar: 0.92,
     });
-    const streamerPromise = confetti({
-      colors,
-      shapes: streamerShapes,
-      zIndex: 120,
-      disableForReducedMotion: true,
-      particleCount: 6,
-      angle: 62,
-      spread: 52,
-      origin: { x: 0.08, y: 0.86 },
-      startVelocity: 46,
-      gravity: 0.46,
-      drift: 0.35,
-      ticks: 220,
-      scalar: 1.55,
-    });
     if (maybePromise && typeof maybePromise.catch === 'function') {
       maybePromise.catch(() => {
-        // Ignore headless / jsdom canvas errors
-      });
-    }
-    if (streamerPromise && typeof streamerPromise.catch === 'function') {
-      streamerPromise.catch(() => {
         // Ignore headless / jsdom canvas errors
       });
     }
   } catch {
     // Ignore environments without 2D canvas support
   }
+  launchStreamers(colors, 'sling');
 }
 
 export function resetEditorialConfetti(): void {
+  stopStreamerOverlay();
   try {
     confetti.reset?.();
   } catch {
