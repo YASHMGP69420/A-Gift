@@ -549,37 +549,6 @@ export function LiquidDrag({
     let rafId = 0;
     let lastFrameTime = 0;
 
-    const wake = () => {
-      if (!rafId) {
-        rafId = requestAnimationFrame(renderFrame);
-      }
-    };
-    wakeRef.current = wake;
-
-    const syncCanvasSize = () => {
-      const stage = stageRef.current;
-      if (!stage || !canvas || !gl) return;
-      const rect = stage.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const width = Math.max(1, Math.round(rect.width * dpr));
-      const height = Math.max(1, Math.round(rect.height * dpr));
-      if (canvas.width !== width || canvas.height !== height) {
-        canvas.width = width;
-        canvas.height = height;
-      }
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      wake();
-    };
-
-    syncCanvasSize();
-    const resizeObserver =
-      typeof ResizeObserver !== 'undefined'
-        ? new ResizeObserver(syncCanvasSize)
-        : null;
-    if (resizeObserver && stageRef.current) {
-      resizeObserver.observe(stageRef.current);
-    }
-
     const renderFrame = (now: number) => {
       rafId = 0;
       const dt = lastFrameTime ? clamp((now - lastFrameTime) / 1000, 0.001, 0.05) : 0.016;
@@ -674,12 +643,52 @@ export function LiquidDrag({
       }
     };
 
+    const wake = () => {
+      if (!rafId) {
+        rafId = requestAnimationFrame(renderFrame);
+      }
+    };
+    wakeRef.current = wake;
+
+    const syncCanvasSize = () => {
+      const stage = stageRef.current;
+      if (!stage || !canvas || !gl) return;
+      const rect = stage.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const width = Math.max(1, Math.round(rect.width * dpr));
+      const height = Math.max(1, Math.round(rect.height * dpr));
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+      }
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      wake();
+    };
+
+    syncCanvasSize();
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(syncCanvasSize)
+        : null;
+    if (resizeObserver && stageRef.current) {
+      resizeObserver.observe(stageRef.current);
+    }
+
+    const handleContextLost = (e: Event) => {
+      e.preventDefault();
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+      setWebglUnavailable(true);
+    };
+    canvas.addEventListener('webglcontextlost', handleContextLost);
+
     wake();
 
     return () => {
       cancelAnimationFrame(rafId);
       wakeRef.current = () => {};
       resizeObserver?.disconnect();
+      canvas.removeEventListener('webglcontextlost', handleContextLost);
       const records = textureRecordsRef.current;
       for (const rec of records) {
         if (rec.texture) gl?.deleteTexture(rec.texture);
