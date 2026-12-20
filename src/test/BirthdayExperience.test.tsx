@@ -281,7 +281,7 @@ describe('Phase 4: BirthdayExperience & CandleSurprise (BDAY-01..04, MODE-03)', 
     renderWithProviders(<CandleSurprise />);
 
     expect(
-      screen.getByRole('img', { name: /Two-tier birthday cake/i }),
+      screen.getByRole('img', { name: /Three-tier birthday cake/i }),
     ).toBeInTheDocument();
     expect(screen.queryByText(/Keepsake Wish Jar/i)).toBeNull();
     expect(screen.queryByTestId('birthday-popup')).toBeNull();

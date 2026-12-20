@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useId,
   useRef,
   useState,
   type KeyboardEvent,
@@ -69,8 +70,35 @@ function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
 }
 
+interface PearlPoint {
+  x: number;
+  y: number;
+  r: number;
+}
+
+function getPearlPoints(
+  cx: number,
+  botY: number,
+  rx: number,
+  ry: number,
+  count: number,
+  baseR: number,
+): PearlPoint[] {
+  const startT = 0.07 * Math.PI;
+  const endT = 0.93 * Math.PI;
+  return Array.from({ length: count }, (_, i) => {
+    const t = startT + ((endT - startT) * i) / (count - 1);
+    return {
+      x: cx + rx * Math.cos(t),
+      y: botY + ry * Math.sin(t),
+      r: baseR * (0.78 + 0.22 * Math.sin(t)),
+    };
+  });
+}
+
 export function CandleSurprise() {
   const { activeLook, prefersReducedMotion } = useTheme();
+  const svgUid = useId().replace(/:/g, '');
 
   const [breathProgress, setBreathProgress] = useState(0);
   const [isExtinguished, setIsExtinguished] = useState(false);
@@ -451,7 +479,7 @@ export function CandleSurprise() {
       if (prevLitRef.current[idx] && !isLit) {
         spawned = true;
         const x = width * (0.24 + idx * 0.173);
-        const y = Math.max(48, height - 180);
+        const y = Math.max(48, height - 220);
         for (let i = 0; i < 16; i += 1) {
           particlesRef.current.push({
             kind: 'ember',
@@ -758,11 +786,16 @@ export function CandleSurprise() {
 
           {/* 4 Candles Sitting Flush on Top of the Cake's Top Tier */}
           <div className="relative z-10 flex flex-col items-center">
-            <div className="-mb-[3px] flex items-end justify-center gap-3 sm:gap-5">
+            <div className="-mb-[16px] sm:-mb-[18px] flex items-end justify-center gap-3 sm:gap-5">
               {TAPERS.map((taper, idx) => {
                 const isLit = !isExtinguished && breathProgress < taper.threshold;
                 const candleH = Math.round(taper.height * 0.58);
                 const svgHeight = candleH + 62;
+                const waxGradId = `${svgUid}-wax-${taper.id}`;
+                const flameGradId = `${svgUid}-flame-${taper.id}`;
+                const brassGradId = `${svgUid}-brass-${taper.id}`;
+                const waxGlowGradId = `${svgUid}-wax-glow-${taper.id}`;
+                const baseTopY = 62 + candleH - 6;
 
                 return (
                   <div
@@ -770,7 +803,9 @@ export function CandleSurprise() {
                     data-testid={taper.id}
                     data-lit={isLit ? 'true' : 'false'}
                     aria-label={`${taper.label}: ${isLit ? 'lit' : 'extinguished'}`}
-                    className="flex flex-col items-center"
+                    className={`flex flex-col items-center ${
+                      idx === 1 || idx === 2 ? 'translate-y-[2px]' : ''
+                    }`}
                   >
                     <svg
                       width="44"
@@ -782,21 +817,33 @@ export function CandleSurprise() {
                     >
                       <defs>
                         <linearGradient
-                          id={`wax-${taper.id}`}
+                          id={waxGradId}
                           x1="0"
                           y1="0"
                           x2="1"
                           y2="0"
                         >
-                          <stop offset="0%" stopColor="#E6DCCB" />
-                          <stop offset="45%" stopColor="#FAF8F5" />
-                          <stop offset="100%" stopColor="#C9B9A2" />
+                          <stop offset="0%" stopColor="#DDD0BD" />
+                          <stop offset="38%" stopColor="#FFFDF8" />
+                          <stop offset="72%" stopColor="#F2E8DA" />
+                          <stop offset="100%" stopColor="#BFA98E" />
                         </linearGradient>
-                        <radialGradient id={`flame-${taper.id}`} cx="50%" cy="62%" r="55%">
+                        <radialGradient id={flameGradId} cx="50%" cy="62%" r="55%">
                           <stop offset="0%" stopColor="#FFFDF5" />
                           <stop offset="48%" stopColor="#F3E5AB" />
                           <stop offset="100%" stopColor="#C9A96E" stopOpacity="0" />
                         </radialGradient>
+                        <linearGradient id={brassGradId} x1="0" y1="0" x2="1" y2="0">
+                          <stop offset="0%" stopColor="#6F5530" />
+                          <stop offset="35%" stopColor="#F3E5AB" />
+                          <stop offset="68%" stopColor="#C9A96E" />
+                          <stop offset="100%" stopColor="#5A4223" />
+                        </linearGradient>
+                        <linearGradient id={waxGlowGradId} x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#F3E5AB" stopOpacity="0.65" />
+                          <stop offset="55%" stopColor="#FDA4AF" stopOpacity="0.18" />
+                          <stop offset="100%" stopColor="#F3E5AB" stopOpacity="0" />
+                        </linearGradient>
                       </defs>
 
                       {!isLit && (
@@ -848,7 +895,7 @@ export function CandleSurprise() {
                             cy="39"
                             rx="11"
                             ry="17"
-                            fill={`url(#flame-${taper.id})`}
+                            fill={`url(#${flameGradId})`}
                             animate={
                               prefersReducedMotion || !isInView
                                 ? undefined
@@ -885,24 +932,67 @@ export function CandleSurprise() {
                         strokeLinecap="round"
                       />
 
+                      {/* Taper Wax Body */}
                       <rect
                         x="16"
                         y="62"
                         width="16"
                         height={candleH}
                         rx="2"
-                        fill={`url(#wax-${taper.id})`}
+                        fill={`url(#${waxGradId})`}
+                      />
+                      {isLit && (
+                        <rect
+                          x="16"
+                          y="62"
+                          width="16"
+                          height={Math.min(20, candleH)}
+                          rx="2"
+                          fill={`url(#${waxGlowGradId})`}
+                        />
+                      )}
+                      {/* Sculpted Top Wax Rim & Melted Droplet */}
+                      <ellipse
+                        cx="24"
+                        cy="62"
+                        rx="8"
+                        ry="2.2"
+                        fill={isLit ? '#FFF8E6' : '#F4ECE0'}
+                        stroke="rgba(191,169,142,0.45)"
+                        strokeWidth="0.6"
+                      />
+                      <path
+                        d="M17.4 63 C16.4 66, 17 70, 18.2 71.5 C19.2 72.5, 20.1 71.2, 19.6 69 C19.2 67, 19 64.5, 18.8 63 Z"
+                        fill="#FFFDF8"
+                        opacity="0.88"
                       />
 
-                      <rect
-                        x="14"
-                        y={62 + candleH - 5}
-                        width="20"
-                        height="5"
-                        rx="1"
-                        fill="rgba(201, 169, 110, 0.55)"
-                        stroke="rgba(250, 248, 245, 0.25)"
-                        strokeWidth="0.75"
+                      {/* Flanged Brass Bobèche Holder */}
+                      <path
+                        d={`M12 ${baseTopY} L12 ${baseTopY + 2} Q24 ${baseTopY + 6} 36 ${baseTopY + 2} L36 ${baseTopY} Z`}
+                        fill={`url(#${brassGradId})`}
+                      />
+                      <ellipse
+                        cx="24"
+                        cy={baseTopY}
+                        rx="12"
+                        ry="2.8"
+                        fill={`url(#${brassGradId})`}
+                        stroke="rgba(255,248,225,0.4)"
+                        strokeWidth="0.6"
+                      />
+                      <path
+                        d={`M20 ${baseTopY + 3.5} L28 ${baseTopY + 3.5} L29.5 ${baseTopY + 7.5} L18.5 ${baseTopY + 7.5} Z`}
+                        fill={`url(#${brassGradId})`}
+                      />
+                      <ellipse
+                        cx="24"
+                        cy={baseTopY + 8}
+                        rx="7.5"
+                        ry="2.1"
+                        fill={`url(#${brassGradId})`}
+                        stroke="rgba(90,66,35,0.55)"
+                        strokeWidth="0.5"
                       />
                     </svg>
                   </div>
@@ -910,61 +1000,304 @@ export function CandleSurprise() {
               })}
             </div>
 
-            {/* 2-Tier Editorial Birthday Cake */}
+            {/* 3-Tier 3D Patisserie Birthday Cake */}
             <svg
-              viewBox="0 14 420 176"
-              className="w-full max-w-[340px] md:max-w-[390px] h-auto drop-shadow-[0_18px_36px_rgba(0,0,0,0.65)]"
+              viewBox="0 0 420 246"
+              className="w-full max-w-[330px] md:max-w-[400px] h-auto drop-shadow-[0_18px_36px_rgba(0,0,0,0.65)]"
               role="img"
-              aria-label="Two-tier birthday cake with frosting and candles"
+              aria-label="Three-tier birthday cake with frosting and candles"
             >
               <defs>
-                <linearGradient id="cake-top-tier" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stopColor="#3E2A35" />
-                  <stop offset="50%" stopColor="#5B3D4B" />
-                  <stop offset="100%" stopColor="#32202B" />
+                <linearGradient id={`${svgUid}-tier-1`} x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stopColor="#2A1B24" />
+                  <stop offset="22%" stopColor="#462E3C" />
+                  <stop offset="38%" stopColor="#5B3D4B" />
+                  <stop offset="72%" stopColor="#38232F" />
+                  <stop offset="100%" stopColor="#21141C" />
                 </linearGradient>
-                <linearGradient id="cake-bottom-tier" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stopColor="#2A1E28" />
-                  <stop offset="50%" stopColor="#463041" />
-                  <stop offset="100%" stopColor="#211720" />
+                <linearGradient id={`${svgUid}-tier-2`} x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stopColor="#31202B" />
+                  <stop offset="24%" stopColor="#4F3443" />
+                  <stop offset="38%" stopColor="#654454" />
+                  <stop offset="74%" stopColor="#3E2A35" />
+                  <stop offset="100%" stopColor="#241720" />
                 </linearGradient>
-                <linearGradient id="cake-frosting" x1="0" y1="0" x2="0" y2="1">
+                <linearGradient id={`${svgUid}-tier-3`} x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stopColor="#3A2632" />
+                  <stop offset="25%" stopColor="#5B3D4B" />
+                  <stop offset="38%" stopColor="#6E4B5C" />
+                  <stop offset="75%" stopColor="#462F3C" />
+                  <stop offset="100%" stopColor="#291B23" />
+                </linearGradient>
+                <radialGradient id={`${svgUid}-frosting-top`} cx="40%" cy="38%" r="65%">
+                  <stop offset="0%" stopColor="#FFFDF9" />
+                  <stop offset="65%" stopColor="#FFF6EE" />
+                  <stop offset="100%" stopColor="#FBC4CE" />
+                </radialGradient>
+                <linearGradient id={`${svgUid}-ganache`} x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor="#FFF6EE" />
+                  <stop offset="55%" stopColor="#FDE2E7" />
                   <stop offset="100%" stopColor="#FDA4AF" />
                 </linearGradient>
-                <linearGradient id="cake-stand" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stopColor="#8E744B" />
-                  <stop offset="50%" stopColor="#F3E5AB" />
-                  <stop offset="100%" stopColor="#8E744B" />
+                <radialGradient id={`${svgUid}-pearl`} cx="35%" cy="32%" r="65%">
+                  <stop offset="0%" stopColor="#FFFDF8" />
+                  <stop offset="60%" stopColor="#FDE2E7" />
+                  <stop offset="100%" stopColor="#E8A5B4" />
+                </radialGradient>
+                <linearGradient id={`${svgUid}-brass-stand`} x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stopColor="#6F5530" />
+                  <stop offset="36%" stopColor="#F3E5AB" />
+                  <stop offset="68%" stopColor="#C9A96E" />
+                  <stop offset="100%" stopColor="#5A4223" />
                 </linearGradient>
+                <radialGradient id={`${svgUid}-plate-top`} cx="42%" cy="42%" r="62%">
+                  <stop offset="0%" stopColor="#F8ECC2" />
+                  <stop offset="62%" stopColor="#C9A96E" />
+                  <stop offset="100%" stopColor="#7C6038" />
+                </radialGradient>
+                <linearGradient id={`${svgUid}-gold-leaf`} x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#FFF5CC" />
+                  <stop offset="50%" stopColor="#F3E5AB" />
+                  <stop offset="100%" stopColor="#B8914B" />
+                </linearGradient>
+                <radialGradient id={`${svgUid}-candle-glow`} cx="50%" cy="50%" r="55%">
+                  <stop offset="0%" stopColor="#FFE8A8" stopOpacity="0.7" />
+                  <stop offset="55%" stopColor="#FDA4AF" stopOpacity="0.22" />
+                  <stop offset="100%" stopColor="#FFE8A8" stopOpacity="0" />
+                </radialGradient>
               </defs>
 
-              {/* Top Tier Body */}
-              <rect x="105" y="16" width="210" height="62" rx="12" fill="url(#cake-top-tier)" stroke="rgba(253,164,175,0.28)" strokeWidth="1" />
-              {/* Top Tier Frosting & Drips */}
+              {/* Pedestal Stand: Foot, Tapered Stem & Elliptical Plate */}
+              <ellipse
+                cx="210"
+                cy="232"
+                rx="74"
+                ry="11"
+                fill={`url(#${svgUid}-brass-stand)`}
+                stroke="rgba(243,229,171,0.35)"
+                strokeWidth="0.8"
+              />
+              <ellipse
+                cx="210"
+                cy="229.5"
+                rx="72"
+                ry="9.5"
+                fill={`url(#${svgUid}-plate-top)`}
+              />
               <path
-                d="M105 26 C105 18, 113 14, 121 14 L299 14 C307 14, 315 18, 315 26 L315 36 C305 36, 303 48, 295 48 C287 48, 286 35, 276 35 C266 35, 265 54, 255 54 C245 54, 244 37, 232 37 C220 37, 218 50, 208 50 C198 50, 196 36, 184 36 C172 36, 170 53, 160 53 C150 53, 148 37, 136 37 C126 37, 122 46, 114 46 C108 46, 105 40, 105 36 Z"
-                fill="url(#cake-frosting)"
+                d="M188 182 Q199 207 174 228 L246 228 Q221 207 232 182 Z"
+                fill={`url(#${svgUid}-brass-stand)`}
+              />
+              <path
+                d="M46 180 L46 186 A164 21 0 0 0 374 186 L374 180 Z"
+                fill={`url(#${svgUid}-brass-stand)`}
+              />
+              <ellipse
+                cx="210"
+                cy="180"
+                rx="164"
+                ry="21"
+                fill={`url(#${svgUid}-plate-top)`}
+                stroke="rgba(255,248,225,0.45)"
+                strokeWidth="0.8"
               />
 
-              {/* Bottom Tier Body */}
-              <rect x="65" y="76" width="290" height="72" rx="14" fill="url(#cake-bottom-tier)" stroke="rgba(243,229,171,0.25)" strokeWidth="1" />
-              {/* Bottom Tier Frosting & Drips */}
+              {/* Tier 1 (Bottom): rx=138, ry=19, topY=120, botY=176 */}
               <path
-                d="M65 86 C65 78, 74 74, 83 74 L337 74 C346 74, 355 78, 355 86 L355 96 C344 96, 341 112, 331 112 C321 112, 319 95, 307 95 C295 95, 292 118, 280 118 C268 118, 266 96, 252 96 C238 96, 236 112, 224 112 C212 112, 208 95, 194 95 C180 95, 177 116, 165 116 C153 116, 149 96, 135 96 C121 96, 117 110, 105 110 C95 110, 91 96, 80 96 C72 96, 65 94, 65 86 Z"
-                fill="url(#cake-frosting)"
-                opacity="0.94"
+                d="M72 120 L72 176 A138 19 0 0 0 348 176 L348 120 Z"
+                fill={`url(#${svgUid}-tier-1)`}
               />
-
-              {/* Subtle Champagne Pearl Dots */}
-              {[100, 140, 180, 210, 240, 280, 320].map((cx) => (
-                <circle key={cx} cx={cx} cy="136" r="3" fill="#F3E5AB" opacity="0.85" />
+              <ellipse
+                cx="210"
+                cy="120"
+                rx="138"
+                ry="19"
+                fill={`url(#${svgUid}-frosting-top)`}
+                stroke="rgba(255,250,244,0.55)"
+                strokeWidth="0.8"
+              />
+              {/* Tier 1 Ganache Drips + Specular Sheen */}
+              <path
+                d="M72 120 A138 19 0 0 0 348 120 L348 130 C342 130, 340 144, 333 144 C326 144, 323 132, 314 132 C305 132, 303 153, 294 153 C285 153, 282 137, 270 137 C258 137, 256 158, 246 158 C236 158, 232 140, 220 140 C208 140, 206 161, 196 161 C186 161, 183 141, 170 141 C157 141, 155 157, 145 157 C135 157, 132 138, 120 138 C108 138, 106 150, 97 150 C88 150, 86 134, 78 134 C74 134, 72 132, 72 130 Z"
+                fill={`url(#${svgUid}-ganache)`}
+              />
+              <path
+                d="M144 142 C144 149, 145 154, 146 154 M195 144 C195 151, 196 157, 197 157 M245 142 C245 149, 246 154, 247 154 M293 137 C293 144, 294 149, 295 149"
+                fill="none"
+                stroke="#FFFDF9"
+                strokeWidth="1.4"
+                strokeLinecap="round"
+                opacity="0.68"
+              />
+              {/* Tier 1 Piped Pearl Border */}
+              {getPearlPoints(210, 176, 138, 19, 21, 3.5).map((p, idx) => (
+                <g key={`t1-p-${idx}`}>
+                  <circle
+                    cx={p.x}
+                    cy={p.y + 1.1}
+                    r={p.r * 1.05}
+                    fill="rgba(20,10,16,0.45)"
+                  />
+                  <circle cx={p.x} cy={p.y} r={p.r} fill={`url(#${svgUid}-pearl)`} />
+                </g>
               ))}
 
-              {/* Cake Stand Plate & Pedestal */}
-              <rect x="42" y="148" width="336" height="8" rx="4" fill="url(#cake-stand)" />
-              <path d="M178 156 L242 156 L254 176 L166 176 Z" fill="#2B2226" stroke="rgba(243,229,171,0.35)" strokeWidth="1" />
-              <rect x="142" y="176" width="136" height="8" rx="4" fill="url(#cake-stand)" />
+              {/* Tier 2 (Middle): rx=104, ry=16, topY=68, botY=118 */}
+              <path
+                d="M106 68 L106 118 A104 16 0 0 0 314 118 L314 68 Z"
+                fill={`url(#${svgUid}-tier-2)`}
+              />
+              <ellipse
+                cx="210"
+                cy="68"
+                rx="104"
+                ry="16"
+                fill={`url(#${svgUid}-frosting-top)`}
+                stroke="rgba(255,250,244,0.55)"
+                strokeWidth="0.8"
+              />
+              {/* Tier 2 Ganache Drips + Specular Sheen */}
+              <path
+                d="M106 68 A104 16 0 0 0 314 68 L314 77 C308 77, 306 90, 299 90 C292 90, 290 79, 281 79 C272 79, 270 98, 261 98 C252 98, 249 83, 237 83 C225 83, 223 102, 213 102 C203 102, 200 84, 188 84 C176 84, 174 99, 164 99 C154 99, 151 82, 140 82 C129 82, 127 93, 119 93 C112 93, 110 80, 106 77 Z"
+                fill={`url(#${svgUid}-ganache)`}
+              />
+              <path
+                d="M163 86 C163 92, 164 96, 165 96 M212 87 C212 93, 213 98, 214 98 M260 84 C260 90, 261 94, 262 94"
+                fill="none"
+                stroke="#FFFDF9"
+                strokeWidth="1.3"
+                strokeLinecap="round"
+                opacity="0.65"
+              />
+              {/* Tier 2 Piped Pearl Border */}
+              {getPearlPoints(210, 118, 104, 16, 17, 3.1).map((p, idx) => (
+                <g key={`t2-p-${idx}`}>
+                  <circle
+                    cx={p.x}
+                    cy={p.y + 1}
+                    r={p.r * 1.05}
+                    fill="rgba(20,10,16,0.45)"
+                  />
+                  <circle cx={p.x} cy={p.y} r={p.r} fill={`url(#${svgUid}-pearl)`} />
+                </g>
+              ))}
+
+              {/* Tier 3 (Top): rx=72, ry=13, topY=24, botY=66 */}
+              <path
+                d="M138 24 L138 66 A72 13 0 0 0 282 66 L282 24 Z"
+                fill={`url(#${svgUid}-tier-3)`}
+              />
+              <ellipse
+                cx="210"
+                cy="24"
+                rx="72"
+                ry="13"
+                fill={`url(#${svgUid}-frosting-top)`}
+                stroke="rgba(255,250,244,0.55)"
+                strokeWidth="0.8"
+              />
+              {/* Warm Candlelight Reflection on Top Frosting */}
+              <ellipse
+                cx="210"
+                cy="24"
+                rx="64"
+                ry="11"
+                fill={`url(#${svgUid}-candle-glow)`}
+                opacity={isExtinguished ? 0 : 0.35 + (litCount / TAPERS.length) * 0.65}
+                className={`pointer-events-none transition-opacity ${
+                  prefersReducedMotion ? 'duration-0' : 'duration-300'
+                }`}
+              />
+              {/* Tier 3 Ganache Drips + Specular Sheen */}
+              <path
+                d="M138 24 A72 13 0 0 0 282 24 L282 32 C277 32, 275 43, 269 43 C263 43, 261 34, 253 34 C245 34, 243 49, 235 49 C227 49, 224 37, 214 37 C204 37, 202 51, 193 51 C184 51, 181 36, 171 36 C161 36, 159 46, 152 46 C145 46, 143 34, 138 32 Z"
+                fill={`url(#${svgUid}-ganache)`}
+              />
+              <path
+                d="M192 39 C192 44, 193 48, 194 48 M234 38 C234 43, 235 46, 236 46"
+                fill="none"
+                stroke="#FFFDF9"
+                strokeWidth="1.2"
+                strokeLinecap="round"
+                opacity="0.65"
+              />
+              {/* Tier 3 Piped Pearl Border */}
+              {getPearlPoints(210, 66, 72, 13, 13, 2.7).map((p, idx) => (
+                <g key={`t3-p-${idx}`}>
+                  <circle
+                    cx={p.x}
+                    cy={p.y + 0.9}
+                    r={p.r * 1.05}
+                    fill="rgba(20,10,16,0.45)"
+                  />
+                  <circle cx={p.x} cy={p.y} r={p.r} fill={`url(#${svgUid}-pearl)`} />
+                </g>
+              ))}
+
+              {/* Artisan Toppings: Asymmetric Berries, 5-Petal Florals, Leaves & Gold-Leaf Flecks */}
+              {/* Tier 2 Left Ledge Cluster */}
+              <g>
+                <path d="M114 114 Q106 105 113 100 Q120 106 118 114 Z" fill="#5A6E5C" />
+                <path d="M138 117 Q148 111 151 117 Q144 122 136 120 Z" fill="#4C3240" />
+                {/* Blackberry cluster */}
+                <circle cx="121" cy="112" r="4.8" fill="#23121E" />
+                <circle cx="119.5" cy="110.2" r="1.2" fill="rgba(255,250,244,0.38)" />
+                <circle cx="128" cy="115" r="4.4" fill="#2B1624" />
+                <circle cx="126.6" cy="113.4" r="1.1" fill="rgba(255,250,244,0.35)" />
+                {/* 5-petal blush-ivory floral */}
+                <g transform="translate(133, 108)">
+                  <ellipse cx="0" cy="-4.2" rx="2.4" ry="3.6" fill="#FFF4EC" />
+                  <ellipse cx="4" cy="-1.3" rx="2.4" ry="3.6" transform="rotate(72)" fill="#FDE2E7" />
+                  <ellipse cx="2.5" cy="3.4" rx="2.4" ry="3.6" transform="rotate(144)" fill="#FFF4EC" />
+                  <ellipse cx="-2.5" cy="3.4" rx="2.4" ry="3.6" transform="rotate(216)" fill="#FDE2E7" />
+                  <ellipse cx="-4" cy="-1.3" rx="2.4" ry="3.6" transform="rotate(288)" fill="#FFF4EC" />
+                  <circle cx="0" cy="0" r="2.1" fill="#F3E5AB" />
+                </g>
+              </g>
+
+              {/* Tier 1 Right Ledge Cluster */}
+              <g>
+                <path d="M306 168 Q316 159 322 165 Q315 172 305 172 Z" fill="#5A6E5C" />
+                <path d="M282 171 Q274 164 271 170 Q278 176 285 174 Z" fill="#4C3240" />
+                <circle cx="298" cy="171" r="5" fill="#23121E" />
+                <circle cx="296.4" cy="169.2" r="1.2" fill="rgba(255,250,244,0.4)" />
+                <circle cx="290" cy="174" r="4.3" fill="#7D263E" />
+                <circle cx="288.7" cy="172.5" r="1.1" fill="rgba(255,250,244,0.42)" />
+                <g transform="translate(309, 174)">
+                  <ellipse cx="0" cy="-4.4" rx="2.5" ry="3.8" fill="#FFF4EC" />
+                  <ellipse cx="4.2" cy="-1.4" rx="2.5" ry="3.8" transform="rotate(72)" fill="#FDE2E7" />
+                  <ellipse cx="2.6" cy="3.6" rx="2.5" ry="3.8" transform="rotate(144)" fill="#FFF4EC" />
+                  <ellipse cx="-2.6" cy="3.6" rx="2.5" ry="3.8" transform="rotate(216)" fill="#FDE2E7" />
+                  <ellipse cx="-4.2" cy="-1.4" rx="2.5" ry="3.8" transform="rotate(288)" fill="#FFF4EC" />
+                  <circle cx="0" cy="0" r="2.2" fill="#F3E5AB" />
+                </g>
+              </g>
+
+              {/* Tier 3 Back-Rim Accents (clear of candle bases) */}
+              <g>
+                <path d="M161 17 Q154 11 160 8 Q166 11 165 17 Z" fill="#5A6E5C" />
+                <circle cx="168" cy="16" r="3.4" fill="#2B1624" />
+                <circle cx="167" cy="14.8" r="0.9" fill="rgba(255,250,244,0.38)" />
+                <circle cx="253" cy="16" r="3.5" fill="#7D263E" />
+                <circle cx="252" cy="14.8" r="0.9" fill="rgba(255,250,244,0.42)" />
+                <g transform="translate(245, 14) scale(0.75)">
+                  <ellipse cx="0" cy="-4" rx="2.2" ry="3.3" fill="#FFF4EC" />
+                  <ellipse cx="3.8" cy="-1.2" rx="2.2" ry="3.3" transform="rotate(72)" fill="#FDE2E7" />
+                  <ellipse cx="2.3" cy="3.2" rx="2.2" ry="3.3" transform="rotate(144)" fill="#FFF4EC" />
+                  <ellipse cx="-2.3" cy="3.2" rx="2.2" ry="3.3" transform="rotate(216)" fill="#FDE2E7" />
+                  <ellipse cx="-3.8" cy="-1.2" rx="2.2" ry="3.3" transform="rotate(288)" fill="#FFF4EC" />
+                  <circle cx="0" cy="0" r="2" fill="#F3E5AB" />
+                </g>
+              </g>
+
+              {/* Champagne Gold-Leaf Flecks */}
+              <polygon points="156,52 162,50 160,56 155,55" fill={`url(#${svgUid}-gold-leaf)`} opacity="0.9" />
+              <polygon points="258,48 263,46 265,51 260,52" fill={`url(#${svgUid}-gold-leaf)`} opacity="0.85" />
+              <polygon points="132,102 138,100 137,106 131,105" fill={`url(#${svgUid}-gold-leaf)`} opacity="0.9" />
+              <polygon points="274,98 280,96 282,101 275,103" fill={`url(#${svgUid}-gold-leaf)`} opacity="0.88" />
+              <polygon points="104,158 110,155 112,161 106,162" fill={`url(#${svgUid}-gold-leaf)`} opacity="0.86" />
+              <polygon points="218,162 224,160 223,166 217,165" fill={`url(#${svgUid}-gold-leaf)`} opacity="0.92" />
+              <polygon points="315,156 320,154 322,159 316,160" fill={`url(#${svgUid}-gold-leaf)`} opacity="0.88" />
             </svg>
           </div>
 
