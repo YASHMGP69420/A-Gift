@@ -18,6 +18,8 @@ export interface FloralHeroTextProps {
   introActive: boolean;
   prefersReducedMotion: boolean;
   className?: string;
+  isDecorative?: boolean;
+  regrowOnLookChange?: boolean;
   onCelebrateClick?: (event: React.MouseEvent<HTMLDivElement>) => void;
 }
 
@@ -27,6 +29,8 @@ export function FloralHeroText({
   introActive,
   prefersReducedMotion,
   className = '',
+  isDecorative = false,
+  regrowOnLookChange = true,
   onCelebrateClick,
 }: FloralHeroTextProps) {
   const [isLargeText, setIsLargeText] = useState(true);
@@ -182,9 +186,10 @@ export function FloralHeroText({
   useEffect(() => {
     if (prevLookIdRef.current === activeLook.id) return;
     prevLookIdRef.current = activeLook.id;
+    if (!regrowOnLookChange) return;
     gardenSeedRef.current = Math.floor(Math.random() * 1e9) + 1;
     measureAndBuildScene(true, { regrow: true });
-  }, [activeLook.id, measureAndBuildScene]);
+  }, [activeLook.id, regrowOnLookChange, measureAndBuildScene]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -394,21 +399,23 @@ export function FloralHeroText({
   return (
     <div
       ref={wrapperRef}
-      className="relative isolate z-10 overflow-visible"
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
-      onPointerUp={handlePointerUp}
-      onClick={handleClick}
+      className={`relative isolate z-10 overflow-visible${isDecorative ? ' pointer-events-none' : ''}`}
+      onPointerMove={isDecorative ? undefined : handlePointerMove}
+      onPointerLeave={isDecorative ? undefined : handlePointerLeave}
+      onPointerUp={isDecorative ? undefined : handlePointerUp}
+      onClick={isDecorative ? undefined : handleClick}
     >
       <canvas
         ref={canvasRef}
-        data-testid="floral-hero-canvas"
+        data-testid={isDecorative ? 'floral-hero-canvas-transition' : 'floral-hero-canvas'}
         aria-hidden="true"
         className={`pointer-events-none absolute -top-28 -inset-x-6 md:-inset-x-10 -bottom-14 ${isLargeText ? 'z-10' : 'z-0'} h-[calc(100%+10.5rem)] w-[calc(100%+3rem)] md:w-[calc(100%+5rem)]`}
       />
       <h1
         ref={headingRef}
-        aria-label={text.replace(/\n/g, ' ')}
+        aria-hidden={isDecorative ? 'true' : undefined}
+        role={isDecorative ? 'none' : undefined}
+        aria-label={isDecorative ? undefined : text.replace(/\n/g, ' ')}
         className={`relative w-full min-w-0 max-w-full ${isLargeText ? 'z-0' : 'z-10'} ${className} text-[#ffffff] [text-shadow:0_2px_12px_rgba(0,0,0,0.45)]`}
       >
         <span aria-hidden="true">

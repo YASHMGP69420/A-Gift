@@ -523,4 +523,37 @@ describe('HeroStage & Dress-Palette Engine', () => {
       screen.getByRole('button', { name: 'Play look auto-advance' }),
     ).toBeInTheDocument();
   });
+
+  it('mounts dual-layer FloralHeroText in Regular and Birthday modes with single accessible <h1> and single floral-hero-canvas', () => {
+    // Regular Mode
+    renderHeroStage();
+    expect(screen.getAllByRole('heading')).toHaveLength(1);
+    expect(screen.getAllByTestId('floral-hero-canvas')).toHaveLength(1);
+    const regularTransitionCanvas = screen.getByTestId(
+      'floral-hero-canvas-transition',
+    );
+    expect(regularTransitionCanvas).toBeInTheDocument();
+    const regularTransitionWrapper = regularTransitionCanvas.parentElement!;
+    expect(regularTransitionWrapper.className).toContain('pointer-events-none');
+    const regularHiddenHeading = regularTransitionWrapper.querySelector('h1');
+    expect(regularHiddenHeading).toHaveAttribute('aria-hidden', 'true');
+    expect(regularHiddenHeading).toHaveAttribute('role', 'none');
+
+    cleanup();
+
+    // Birthday Mode
+    window.history.pushState({}, '', '/?preview=birthday');
+    renderHeroStage();
+    expect(screen.getAllByRole('heading')).toHaveLength(1);
+    expect(screen.getAllByTestId('floral-hero-canvas')).toHaveLength(1);
+    const birthdayTransitionCanvas = screen.getByTestId(
+      'floral-hero-canvas-transition',
+    );
+    expect(birthdayTransitionCanvas).toBeInTheDocument();
+    const birthdayTransitionWrapper = birthdayTransitionCanvas.parentElement!;
+    expect(birthdayTransitionWrapper.className).toContain('pointer-events-none');
+    const birthdayHiddenHeading = birthdayTransitionWrapper.querySelector('h1');
+    expect(birthdayHiddenHeading).toHaveAttribute('aria-hidden', 'true');
+    expect(birthdayHiddenHeading).toHaveAttribute('role', 'none');
+  });
 });

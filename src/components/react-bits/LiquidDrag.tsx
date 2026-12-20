@@ -9,11 +9,21 @@ export interface LiquidDragSlide {
   rightAnchored?: boolean;
 }
 
+export interface LiquidDragTransitionFrame {
+  slideA: number;
+  slideB: number;
+  progress: number;
+  velocity: number;
+  pointerY: number;
+  active: boolean;
+}
+
 export interface LiquidDragProps {
   slides: readonly LiquidDragSlide[];
   activeIndex: number;
   onIndexChange?: (index: number) => void;
   onImageError?: (slideId: string) => void;
+  onTransitionFrame?: (frame: LiquidDragTransitionFrame) => void;
   dragTargetRef?: RefObject<HTMLElement | null>;
   showArrows?: boolean;
   prefersReducedMotion?: boolean;
@@ -288,6 +298,7 @@ export function LiquidDrag({
   activeIndex,
   onIndexChange,
   onImageError,
+  onTransitionFrame,
   dragTargetRef,
   showArrows = false,
   prefersReducedMotion = false,
@@ -311,6 +322,9 @@ export function LiquidDrag({
 
   const onImageErrorRef = useRef(onImageError);
   onImageErrorRef.current = onImageError;
+
+  const onTransitionFrameRef = useRef(onTransitionFrame);
+  onTransitionFrameRef.current = onTransitionFrame;
 
   const optionsRef = useRef({
     prefersReducedMotion,
@@ -630,6 +644,21 @@ export function LiquidDrag({
       ctx.uniform3f(uniforms.effects, opts.distortion, opts.dispersion, opts.shine);
 
       ctx.drawArrays(ctx.TRIANGLE_STRIP, 0, 4);
+
+      const p = pairRef.current;
+      const active =
+        p.slideA !== p.slideB ||
+        Boolean(tweenRef.current) ||
+        isDraggingRef.current ||
+        p.progress > 0.0002;
+      onTransitionFrameRef.current?.({
+        slideA: wrapIndex(p.slideA, slideCount),
+        slideB: wrapIndex(p.slideB, slideCount),
+        progress: p.progress,
+        velocity: velocityRef.current,
+        pointerY: pointerYRef.current,
+        active,
+      });
 
       const stillSettling =
         Boolean(tweenRef.current) ||
