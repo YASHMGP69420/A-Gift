@@ -39,31 +39,6 @@ function renderHeroStage(looks?: readonly HeroLook[]) {
   );
 }
 
-function dispatchPointer(
-  target: Element,
-  type: 'pointerdown' | 'pointermove' | 'pointerup',
-  props: {
-    clientX: number;
-    clientY: number;
-    pointerId: number;
-    pointerType?: string;
-    button?: number;
-  },
-) {
-  const event = new MouseEvent(type, {
-    bubbles: true,
-    cancelable: true,
-    clientX: props.clientX,
-    clientY: props.clientY,
-    button: props.button ?? 0,
-  });
-  Object.defineProperty(event, 'pointerId', { value: props.pointerId });
-  Object.defineProperty(event, 'pointerType', {
-    value: props.pointerType ?? 'mouse',
-  });
-  target.dispatchEvent(event);
-}
-
 describe('HeroStage & Dress-Palette Engine', () => {
   const initialInnerWidth = window.innerWidth;
 
@@ -127,7 +102,7 @@ describe('HeroStage & Dress-Palette Engine', () => {
 
     expect(
       document.documentElement.style.getPropertyValue('--surface-tint'),
-    ).toBe('#0D0608');
+    ).toBe('#070A12');
 
     act(() => {
       vi.advanceTimersByTime(3000);
@@ -146,17 +121,17 @@ describe('HeroStage & Dress-Palette Engine', () => {
     renderHeroStage();
 
     const look03Button = screen.getByRole('button', {
-      name: /Select look 03: Electric Cobalt/i,
+      name: /Select look 03: Crimson Organza/i,
     });
     fireEvent.click(look03Button);
 
     expect(
       document.documentElement.style.getPropertyValue('--surface-tint'),
-    ).toBe('#070A12');
+    ).toBe('#0D0608');
     expect(
       document.documentElement.style.getPropertyValue('--accent-primary'),
-    ).toBe('#3B82F6');
-    expect(screen.getByText('Electric Cobalt')).toBeInTheDocument();
+    ).toBe('#E11D48');
+    expect(screen.getByText('Crimson Organza')).toBeInTheDocument();
   });
 
   it('continues 3000ms auto-advance on hover/focus and pauses only via the Pause/Play toggle (MODE-04)', () => {
@@ -185,7 +160,7 @@ describe('HeroStage & Dress-Palette Engine', () => {
     });
     expect(
       document.documentElement.style.getPropertyValue('--surface-tint'),
-    ).toBe('#070A12');
+    ).toBe('#0D0608');
 
     // Manual Pause button freezes auto-advance and updates aria-label
     const pauseButton = screen.getByRole('button', {
@@ -202,7 +177,7 @@ describe('HeroStage & Dress-Palette Engine', () => {
     });
     expect(
       document.documentElement.style.getPropertyValue('--surface-tint'),
-    ).toBe('#070A12');
+    ).toBe('#0D0608');
   });
 
   it('enforces >= 44px touch targets on look index buttons and Pause/Play button (UI-SPEC)', () => {
@@ -232,7 +207,7 @@ describe('HeroStage & Dress-Palette Engine', () => {
     // Still Look 01
     expect(
       document.documentElement.style.getPropertyValue('--surface-tint'),
-    ).toBe('#0D0608');
+    ).toBe('#070A12');
 
     // Manual selection still works
     fireEvent.click(
@@ -397,163 +372,5 @@ describe('HeroStage & Dress-Palette Engine', () => {
     expect(scrollLink.className).toContain('md:py-1');
     expect(scrollLink.className).toContain('text-[12px]');
     expect(scrollLink.className).toContain('md:text-[11px]');
-  });
-
-  it('switches from Look 01 to Look 02 on horizontal left pointer drag across .hero-stage-frame (LIQUID-01, LIQUID-02)', () => {
-    renderHeroStage();
-
-    const heroSection = screen.getByRole('region', { name: 'Hero Stage' });
-    const heroFrame = heroSection.querySelector('.hero-stage-frame') as HTMLElement;
-    expect(heroFrame).not.toBeNull();
-    expect(heroFrame.style.touchAction).toBe('pan-y pinch-zoom');
-
-    act(() => {
-      dispatchPointer(heroFrame, 'pointerdown', {
-        clientX: 300,
-        clientY: 200,
-        pointerId: 1,
-        pointerType: 'mouse',
-        button: 0,
-      });
-      dispatchPointer(heroFrame, 'pointermove', {
-        clientX: 160,
-        clientY: 204,
-        pointerId: 1,
-        pointerType: 'mouse',
-      });
-      dispatchPointer(heroFrame, 'pointerup', {
-        clientX: 160,
-        clientY: 204,
-        pointerId: 1,
-        pointerType: 'mouse',
-      });
-    });
-
-    expect(
-      document.documentElement.style.getPropertyValue('--surface-tint'),
-    ).toBe('#060C0A');
-    expect(
-      document.documentElement.style.getPropertyValue('--accent-primary'),
-    ).toBe('#D0FA3F');
-    expect(screen.getByText('Midnight Emerald')).toBeInTheDocument();
-  });
-
-  it('wraps cleanly from Look 01 to Look 04 on horizontal right pointer drag across .hero-stage-frame (LIQUID-02)', () => {
-    renderHeroStage();
-
-    const heroSection = screen.getByRole('region', { name: 'Hero Stage' });
-    const heroFrame = heroSection.querySelector('.hero-stage-frame') as HTMLElement;
-    expect(heroFrame).not.toBeNull();
-
-    act(() => {
-      dispatchPointer(heroFrame, 'pointerdown', {
-        clientX: 160,
-        clientY: 200,
-        pointerId: 2,
-        pointerType: 'touch',
-      });
-      dispatchPointer(heroFrame, 'pointermove', {
-        clientX: 300,
-        clientY: 204,
-        pointerId: 2,
-        pointerType: 'touch',
-      });
-      dispatchPointer(heroFrame, 'pointerup', {
-        clientX: 300,
-        clientY: 204,
-        pointerId: 2,
-        pointerType: 'touch',
-      });
-    });
-
-    expect(
-      document.documentElement.style.getPropertyValue('--surface-tint'),
-    ).toBe('#08090F');
-    expect(
-      document.documentElement.style.getPropertyValue('--accent-primary'),
-    ).toBe('#818CF8');
-    expect(screen.getByText('Periwinkle Couture')).toBeInTheDocument();
-  });
-
-  it('keeps GooeyNav look buttons and Pause button interactive without drag capture interference (LIQUID-03)', () => {
-    renderHeroStage();
-
-    const look03Button = screen.getByRole('button', {
-      name: /Select look 03: Electric Cobalt/i,
-    });
-    fireEvent.pointerDown(look03Button, {
-      clientX: 200,
-      clientY: 300,
-      pointerId: 3,
-      pointerType: 'mouse',
-      button: 0,
-    });
-    fireEvent.pointerMove(look03Button, {
-      clientX: 120,
-      clientY: 300,
-      pointerId: 3,
-      pointerType: 'mouse',
-    });
-    fireEvent.pointerUp(look03Button, {
-      clientX: 120,
-      clientY: 300,
-      pointerId: 3,
-      pointerType: 'mouse',
-    });
-    fireEvent.click(look03Button);
-
-    expect(
-      document.documentElement.style.getPropertyValue('--surface-tint'),
-    ).toBe('#070A12');
-    expect(screen.getByText('Electric Cobalt')).toBeInTheDocument();
-
-    const pauseButton = screen.getByRole('button', {
-      name: 'Pause look auto-advance',
-    });
-    fireEvent.pointerDown(pauseButton, {
-      clientX: 250,
-      clientY: 300,
-      pointerId: 4,
-      pointerType: 'mouse',
-      button: 0,
-    });
-    fireEvent.click(pauseButton);
-
-    expect(
-      screen.getByRole('button', { name: 'Play look auto-advance' }),
-    ).toBeInTheDocument();
-  });
-
-  it('mounts dual-layer FloralHeroText in Regular and Birthday modes with single accessible <h1> and single floral-hero-canvas', () => {
-    // Regular Mode
-    renderHeroStage();
-    expect(screen.getAllByRole('heading')).toHaveLength(1);
-    expect(screen.getAllByTestId('floral-hero-canvas')).toHaveLength(1);
-    const regularTransitionCanvas = screen.getByTestId(
-      'floral-hero-canvas-transition',
-    );
-    expect(regularTransitionCanvas).toBeInTheDocument();
-    const regularTransitionWrapper = regularTransitionCanvas.parentElement!;
-    expect(regularTransitionWrapper.className).toContain('pointer-events-none');
-    const regularHiddenHeading = regularTransitionWrapper.querySelector('h1');
-    expect(regularHiddenHeading).toHaveAttribute('aria-hidden', 'true');
-    expect(regularHiddenHeading).toHaveAttribute('role', 'none');
-
-    cleanup();
-
-    // Birthday Mode
-    window.history.pushState({}, '', '/?preview=birthday');
-    renderHeroStage();
-    expect(screen.getAllByRole('heading')).toHaveLength(1);
-    expect(screen.getAllByTestId('floral-hero-canvas')).toHaveLength(1);
-    const birthdayTransitionCanvas = screen.getByTestId(
-      'floral-hero-canvas-transition',
-    );
-    expect(birthdayTransitionCanvas).toBeInTheDocument();
-    const birthdayTransitionWrapper = birthdayTransitionCanvas.parentElement!;
-    expect(birthdayTransitionWrapper.className).toContain('pointer-events-none');
-    const birthdayHiddenHeading = birthdayTransitionWrapper.querySelector('h1');
-    expect(birthdayHiddenHeading).toHaveAttribute('aria-hidden', 'true');
-    expect(birthdayHiddenHeading).toHaveAttribute('role', 'none');
   });
 });

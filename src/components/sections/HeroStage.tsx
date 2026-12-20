@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -15,7 +15,6 @@ import { BuntingGarland } from '../react-bits/BuntingGarland';
 import { FloralHeroText } from '../birthday/FloralHeroText';
 import GlassSurface from '../react-bits/GlassSurface';
 import GooeyNav from '../react-bits/GooeyNav';
-import { LiquidDrag, type LiquidDragTransitionFrame } from '../react-bits/LiquidDrag';
 import { Magnet } from '../react-bits/Magnet';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -49,21 +48,6 @@ export function HeroStage({
   const sectionRef = useRef<HTMLElement | null>(null);
   const frameRef = useRef<HTMLDivElement | null>(null);
   const portraitContainerRef = useRef<HTMLDivElement | null>(null);
-  const headlineWrapRef = useRef<HTMLDivElement | null>(null);
-  const layerARef = useRef<HTMLDivElement | null>(null);
-  const layerBRef = useRef<HTMLDivElement | null>(null);
-  const prevMetaRef = useRef<{ slideA: number; slideB: number; active: boolean }>({
-    slideA: activeLookIndex,
-    slideB: activeLookIndex,
-    active: false,
-  });
-  const settledFromWipeRef = useRef(false);
-  const [transitionMeta, setTransitionMeta] = useState({
-    slideA: activeLookIndex,
-    slideB: activeLookIndex,
-    active: false,
-  });
-  const [previewLookIndex, setPreviewLookIndex] = useState<number | null>(null);
   const [isFrameHovered, setIsFrameHovered] = useState(false);
   const [isMobileViewport, setIsMobileViewport] = useState(() =>
     typeof window !== 'undefined' && typeof window.matchMedia === 'function'
@@ -152,110 +136,6 @@ export function HeroStage({
   const handleImageError = (lookId: string) => {
     setFailedLookIds((prev) => ({ ...prev, [lookId]: true }));
   };
-
-  useEffect(() => {
-    if (!prevMetaRef.current.active) {
-      prevMetaRef.current = {
-        slideA: activeLookIndex,
-        slideB: activeLookIndex,
-        active: false,
-      };
-      settledFromWipeRef.current = false;
-      setTransitionMeta((prev) =>
-        prev.slideA === activeLookIndex &&
-        prev.slideB === activeLookIndex &&
-        !prev.active
-          ? prev
-          : { slideA: activeLookIndex, slideB: activeLookIndex, active: false },
-      );
-    }
-  }, [activeLookIndex]);
-
-  const handleTransitionFrame = useCallback(
-    (frame: LiquidDragTransitionFrame) => {
-      const prev = prevMetaRef.current;
-      if (
-        prev.slideA !== frame.slideA ||
-        prev.slideB !== frame.slideB ||
-        prev.active !== frame.active
-      ) {
-        if (prev.active && !frame.active && frame.slideA !== prev.slideA) {
-          settledFromWipeRef.current = true;
-        } else if (frame.active) {
-          settledFromWipeRef.current = false;
-        }
-        prevMetaRef.current = {
-          slideA: frame.slideA,
-          slideB: frame.slideB,
-          active: frame.active,
-        };
-        setTransitionMeta({
-          slideA: frame.slideA,
-          slideB: frame.slideB,
-          active: frame.active,
-        });
-      }
-
-      const layerA = layerARef.current;
-      const layerB = layerBRef.current;
-
-      if (prefersReducedMotion || !frame.active) {
-        if (layerA) {
-          layerA.style.transform = '';
-          layerA.style.clipPath = '';
-          layerA.style.opacity = '';
-        }
-        if (layerB) {
-          layerB.style.visibility = 'hidden';
-          layerB.style.opacity = '0';
-          layerB.style.transform = '';
-          layerB.style.clipPath = '';
-        }
-        return;
-      }
-
-      const prog = Math.min(1, Math.max(0, frame.progress));
-      const speed = Math.min(3, Math.max(-3, frame.velocity));
-      const tSmooth = Math.min(1, Math.min(prog, 1 - prog) / 0.18);
-      const amount = tSmooth * tSmooth * (3 - 2 * tSmooth);
-      const edge =
-        1.125 -
-        1.25 * prog +
-        amount * (0.035 * speed - 0.185 * Math.tanh(speed * 0.62) * 0.5);
-      const edgePct = Math.min(100, Math.max(0, edge * 100));
-
-      if (layerA) {
-        layerA.style.transform = '';
-        layerA.style.clipPath = `inset(-45% ${(100 - edgePct).toFixed(2)}% -25% -12%)`;
-        layerA.style.opacity = '1';
-      }
-      if (layerB) {
-        layerB.style.visibility = 'visible';
-        layerB.style.transform = '';
-        layerB.style.clipPath = `inset(-45% -12% -25% ${edgePct.toFixed(2)}%)`;
-        layerB.style.opacity = '1';
-      }
-    },
-    [prefersReducedMotion],
-  );
-
-  const liquidSlides = useMemo(
-    () =>
-      looks.map((look) => ({
-        id: look.id,
-        src:
-          isMobileViewport && look.mobileImageUrl
-            ? look.mobileImageUrl
-            : look.imageUrl,
-        alt: look.imageAlt,
-        objectPosition:
-          isMobileViewport && look.mobileObjectPosition
-            ? look.mobileObjectPosition
-            : (look.objectPosition ?? 'center center'),
-        rightAnchored: !isMobileViewport && Boolean(look.rightAnchored),
-      })),
-    [looks, isMobileViewport],
-  );
 
   const headline = isBirthdayMode
     ? `Happy Birthday,\n${PROFILE.name}!`
@@ -363,7 +243,6 @@ export function HeroStage({
       <div
         ref={frameRef}
         style={{
-          touchAction: 'pan-y pinch-zoom',
           boxShadow: introActive
             ? 'none'
             : `0 0 72px -18px ${activeLook.palette.accentPrimary}38`,
@@ -448,48 +327,81 @@ export function HeroStage({
           ref={portraitContainerRef}
           className="hero-portrait-frame absolute inset-0 rounded-[18px] overflow-hidden will-change-transform [transform:translateZ(0)]"
         >
-          {hasImageError ? (
-            <motion.div
-              key={`${activeLook.id}-fallback`}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{
-                duration: prefersReducedMotion ? 0 : 0.8,
-                ease: EDITORIAL_EASE,
-              }}
-              className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center"
-              style={{
-                background:
-                  'radial-gradient(circle at 50% 35%, var(--accent-primary) 0%, #000000 72%)',
-              }}
-            >
-              <span className="font-display text-6xl md:text-7xl font-bold tracking-widest text-[#ffffff]">
-                {PROFILE.brandMark}
-              </span>
-              <span className="mt-2 font-label text-xs uppercase tracking-[0.18em] text-accent-soft">
-                {activeLook.title}
-              </span>
-              <p
-                role="status"
-                className="mt-4 max-w-md rounded-[12px] border border-[#EF4444]/70 bg-black/60 px-3 py-2 font-serif text-xs text-[#ffffff]"
+          <AnimatePresence mode="sync">
+            {hasImageError ? (
+              <motion.div
+                key={`${activeLook.id}-fallback`}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{
+                  duration: prefersReducedMotion ? 0 : 0.8,
+                  ease: EDITORIAL_EASE,
+                }}
+                className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center"
+                style={{
+                  background:
+                    'radial-gradient(circle at 50% 35%, var(--accent-primary) 0%, #000000 72%)',
+                }}
               >
-                Media unavailable — displaying fallback frame.
-              </p>
-            </motion.div>
-          ) : (
-            <LiquidDrag
-              slides={liquidSlides}
-              activeIndex={activeLookIndex}
-              onIndexChange={selectLook}
-              onPreviewIndexChange={setPreviewLookIndex}
-              onImageError={handleImageError}
-              onTransitionFrame={handleTransitionFrame}
-              dragTargetRef={frameRef}
-              showArrows={false}
-              prefersReducedMotion={prefersReducedMotion}
-              introColorized={introColorized}
-            />
-          )}
+                <span className="font-display text-6xl md:text-7xl font-bold tracking-widest text-[#ffffff]">
+                  {PROFILE.brandMark}
+                </span>
+                <span className="mt-2 font-label text-xs uppercase tracking-[0.18em] text-accent-soft">
+                  {activeLook.title}
+                </span>
+                <p
+                  role="status"
+                  className="mt-4 max-w-md rounded-[12px] border border-[#EF4444]/70 bg-black/60 px-3 py-2 font-serif text-xs text-[#ffffff]"
+                >
+                  Media unavailable — displaying fallback frame.
+                </p>
+              </motion.div>
+            ) : (
+              <motion.img
+                key={activeLook.id}
+                src={activeImageUrl}
+                alt={activeLook.imageAlt}
+                onError={() => handleImageError(activeLook.id)}
+                initial={{
+                  opacity: 0,
+                  x: activeLook.focalShiftX ?? '0%',
+                  scale: prefersReducedMotion
+                    ? (activeLook.focalScale ?? 1)
+                    : (activeLook.focalScale ?? 1) * 1.03,
+                }}
+                animate={{
+                  opacity: 1,
+                  x: activeLook.focalShiftX ?? '0%',
+                  scale: activeLook.focalScale ?? 1,
+                }}
+                exit={{ opacity: 0 }}
+                transition={{
+                  duration: prefersReducedMotion ? 0 : 0.8,
+                  ease: EDITORIAL_EASE,
+                }}
+                style={{
+                  '--hero-object-pos-desktop': desktopObjectPos,
+                  '--hero-object-pos-mobile': mobileObjectPos,
+                  ...(activeLook.rightAnchored && !isMobileViewport
+                    ? {
+                        WebkitMaskImage:
+                          'linear-gradient(to right, transparent 0%, black 28%, black 100%)',
+                        maskImage:
+                          'linear-gradient(to right, transparent 0%, black 28%, black 100%)',
+                      }
+                    : undefined),
+                } as React.CSSProperties}
+                className={`hero-portrait-img absolute inset-0 h-full w-full object-cover select-none transition-[filter] duration-1000 ease-out ${
+                  activeLook.rightAnchored ? 'md:left-auto md:w-[54%]' : ''
+                } ${
+                  introColorized
+                    ? 'grayscale-0 contrast-100 brightness-100'
+                    : 'grayscale contrast-110 brightness-90'
+                }`}
+              />
+            )}
+          </AnimatePresence>
 
           {/* Bottom gradient scrim for razor-sharp typography over any dress color */}
           <div
@@ -512,56 +424,28 @@ export function HeroStage({
               }`}
               data-cursor={isBirthdayMode ? 'CELEBRATE' : undefined}
             >
-              {(() => {
-                const headlineClassName = `font-display font-black uppercase tracking-[-0.02em] ${
+              <FloralHeroText
+                key={isBirthdayMode ? 'birthday-head' : 'regular-head'}
+                text={headline}
+                activeLook={activeLook}
+                introActive={introActive}
+                prefersReducedMotion={prefersReducedMotion}
+                className={`font-display font-black uppercase tracking-[-0.02em] ${
                   isBirthdayMode
                     ? 'leading-[0.96] text-[clamp(36px,8.6vw,132px)] md:text-[clamp(44px,6.5vw,76px)] lg:text-[clamp(36px,8.6vw,132px)]'
                     : 'leading-[0.86] text-[clamp(38px,9.5vw,136px)] md:text-[clamp(48px,7.2vw,84px)] lg:text-[clamp(38px,9.5vw,136px)]'
-                }`;
-                const previewLook =
-                  previewLookIndex !== null ? looks[previewLookIndex] : undefined;
-                return (
-                  <div ref={headlineWrapRef} className="relative">
-                    <div ref={layerARef} className="relative will-change-transform">
-                      <FloralHeroText
-                        key={isBirthdayMode ? 'birthday-head' : 'regular-head'}
-                        text={headline}
-                        activeLook={previewLook ?? looks[transitionMeta.slideA] ?? activeLook}
-                        introActive={introActive}
-                        prefersReducedMotion={prefersReducedMotion}
-                        regrowOnLookChange={false}
-                        className={headlineClassName}
-                        onCelebrateClick={
-                          isBirthdayMode
-                            ? () =>
-                                fireEditorialConfetti(
-                                  activeLook.palette,
-                                  prefersReducedMotion,
-                                  'entry',
-                                )
-                            : undefined
-                        }
-                      />
-                    </div>
-                    <div
-                      ref={layerBRef}
-                      className="pointer-events-none absolute inset-0 will-change-transform"
-                      style={{ visibility: 'hidden', opacity: 0 }}
-                    >
-                      <FloralHeroText
-                        key={isBirthdayMode ? 'birthday-head-next' : 'regular-head-next'}
-                        text={headline}
-                        activeLook={previewLook ?? looks[transitionMeta.slideB] ?? activeLook}
-                        introActive={introActive}
-                        prefersReducedMotion={prefersReducedMotion}
-                        regrowOnLookChange={false}
-                        isDecorative
-                        className={headlineClassName}
-                      />
-                    </div>
-                  </div>
-                );
-              })()}
+                }`}
+                onCelebrateClick={
+                  isBirthdayMode
+                    ? () =>
+                        fireEditorialConfetti(
+                          activeLook.palette,
+                          prefersReducedMotion,
+                          'entry',
+                        )
+                    : undefined
+                }
+              />
               <BlurText
                 key={isBirthdayMode ? 'birthday-sub' : 'regular-sub'}
                 as="p"

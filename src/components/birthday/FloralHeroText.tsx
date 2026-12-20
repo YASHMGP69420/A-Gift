@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { HeroLook } from '../../data/types';
 import {
   layoutGardenFromChars,
+  lerpGardenPalette,
   resolveGardenPalette,
   spawnButterfly,
   spawnInteractiveBloom,
@@ -17,8 +18,6 @@ export interface FloralHeroTextProps {
   introActive: boolean;
   prefersReducedMotion: boolean;
   className?: string;
-  isDecorative?: boolean;
-  regrowOnLookChange?: boolean;
   onCelebrateClick?: (event: React.MouseEvent<HTMLDivElement>) => void;
 }
 
@@ -28,8 +27,6 @@ export function FloralHeroText({
   introActive,
   prefersReducedMotion,
   className = '',
-  isDecorative = false,
-  regrowOnLookChange = false,
   onCelebrateClick,
 }: FloralHeroTextProps) {
   const [isLargeText, setIsLargeText] = useState(true);
@@ -44,6 +41,7 @@ export function FloralHeroText({
   const currentPaletteRef = useRef<GardenPalette>(resolveGardenPalette(activeLook));
   const targetPaletteRef = useRef<GardenPalette>(resolveGardenPalette(activeLook));
   const paletteSettledRef = useRef(true);
+  const paletteTransitionStartRef = useRef(0);
   const lastSizeRef = useRef<{ width: number; height: number; dpr: number; text: string }>({
     width: 0,
     height: 0,
@@ -66,15 +64,11 @@ export function FloralHeroText({
     reducedMotionRef.current = prefersReducedMotion;
   }, [prefersReducedMotion]);
 
-  // Snap flower palette immediately on look change so flowers already match the incoming theme
+  // Separate palette sync effect so 2s look switches morph colors without resetting stems
   useEffect(() => {
-    const nextPalette = resolveGardenPalette(activeLook);
-    currentPaletteRef.current = nextPalette;
-    targetPaletteRef.current = nextPalette;
-    paletteSettledRef.current = true;
-    if (sceneRef.current) {
-      sceneRef.current.settledCache = null;
-    }
+    targetPaletteRef.current = resolveGardenPalette(activeLook);
+    paletteSettledRef.current = false;
+    paletteTransitionStartRef.current = performance.now();
   }, [activeLook]);
 
   const measureAndBuildScene = useCallback(
@@ -188,10 +182,9 @@ export function FloralHeroText({
   useEffect(() => {
     if (prevLookIdRef.current === activeLook.id) return;
     prevLookIdRef.current = activeLook.id;
-    if (!regrowOnLookChange) return;
     gardenSeedRef.current = Math.floor(Math.random() * 1e9) + 1;
     measureAndBuildScene(true, { regrow: true });
-  }, [activeLook.id, regrowOnLookChange, measureAndBuildScene]);
+  }, [activeLook.id, measureAndBuildScene]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -263,7 +256,26 @@ export function FloralHeroText({
         return;
       }
 
+      const dt = Math.min(48, Math.max(0, now - lastTick));
       lastTick = now;
+
+      if (!paletteSettledRef.current) {
+        const lerpFactor = Math.min(1, dt * 0.008);
+        if (lerpFactor >= 1 || now - paletteTransitionStartRef.current > 750) {
+          currentPaletteRef.current = targetPaletteRef.current;
+          paletteSettledRef.current = true;
+        } else {
+          const nextPalette = lerpGardenPalette(
+            currentPaletteRef.current,
+            targetPaletteRef.current,
+            lerpFactor,
+          );
+          currentPaletteRef.current = nextPalette;
+          if (nextPalette === targetPaletteRef.current) {
+            paletteSettledRef.current = true;
+          }
+        }
+      }
 
       if (sceneRef.current) {
         const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -382,23 +394,21 @@ export function FloralHeroText({
   return (
     <div
       ref={wrapperRef}
-      className={`relative isolate z-10 overflow-visible${isDecorative ? ' pointer-events-none' : ''}`}
-      onPointerMove={isDecorative ? undefined : handlePointerMove}
-      onPointerLeave={isDecorative ? undefined : handlePointerLeave}
-      onPointerUp={isDecorative ? undefined : handlePointerUp}
-      onClick={isDecorative ? undefined : handleClick}
+      className="relative isolate z-10 overflow-visible"
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      onPointerUp={handlePointerUp}
+      onClick={handleClick}
     >
       <canvas
         ref={canvasRef}
-        data-testid={isDecorative ? 'floral-hero-canvas-transition' : 'floral-hero-canvas'}
+        data-testid="floral-hero-canvas"
         aria-hidden="true"
         className={`pointer-events-none absolute -top-28 -inset-x-6 md:-inset-x-10 -bottom-14 ${isLargeText ? 'z-10' : 'z-0'} h-[calc(100%+10.5rem)] w-[calc(100%+3rem)] md:w-[calc(100%+5rem)]`}
       />
       <h1
         ref={headingRef}
-        aria-hidden={isDecorative ? 'true' : undefined}
-        role={isDecorative ? 'none' : undefined}
-        aria-label={isDecorative ? undefined : text.replace(/\n/g, ' ')}
+        aria-label={text.replace(/\n/g, ' ')}
         className={`relative w-full min-w-0 max-w-full ${isLargeText ? 'z-0' : 'z-10'} ${className} text-[#ffffff] [text-shadow:0_2px_12px_rgba(0,0,0,0.45)]`}
       >
         <span aria-hidden="true">

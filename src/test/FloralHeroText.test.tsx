@@ -2,12 +2,7 @@ import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FloralHeroText } from '../components/birthday/FloralHeroText';
 import { HERO_LOOKS } from '../data/looks';
-import {
-  resolveGardenPalette,
-  type Butterfly,
-  type GardenScene,
-  type InteractiveBloom,
-} from '../services/typeGardenEngine';
+import type { Butterfly, GardenScene, InteractiveBloom } from '../services/typeGardenEngine';
 
 const { layoutSpy, updateRenderSpy } = vi.hoisted(() => ({
   layoutSpy: vi.fn(),
@@ -163,7 +158,7 @@ describe('FloralHeroText', () => {
     }
   }
 
-  it('preserves garden scene and bloomStartTime across activeLook.id changes by default and snaps palette immediately', async () => {
+  it('skips regrow on initial mount, regenerates seed and resets bloomStartTime on activeLook.id change', async () => {
     const { rerender } = render(
       <FloralHeroText
         text="Sipra"
@@ -197,7 +192,7 @@ describe('FloralHeroText', () => {
     );
     expect(layoutSpy).toHaveBeenCalledTimes(1);
 
-    // Rerender with new activeLook.id -> preserves scene & bloomStartTime, snaps palette immediately
+    // Rerender with new activeLook.id -> regenerates seed and regrows from bloomStartTime = null
     updateRenderSpy.mockClear();
     rerender(
       <FloralHeroText
@@ -208,30 +203,27 @@ describe('FloralHeroText', () => {
       />,
     );
 
-    expect(layoutSpy).toHaveBeenCalledTimes(1);
+    expect(layoutSpy).toHaveBeenCalledTimes(2);
+    const secondSeed = layoutSpy.mock.calls[1][1].seed as number;
+    expect(secondSeed).toBeGreaterThanOrEqual(1);
+    expect(secondSeed).toBeLessThanOrEqual(1e9);
+    expect(secondSeed).not.toBe(firstSeed);
 
     runNextFrame(4000);
     expect(updateRenderSpy).toHaveBeenCalled();
-    const [, nextScene, renderOptions] = updateRenderSpy.mock.calls[0] as [
-      CanvasRenderingContext2D,
-      GardenScene,
-      { palette: ReturnType<typeof resolveGardenPalette>; paletteSettled: boolean },
-    ];
-    latestScenes.push(nextScene);
-    expect(nextScene).toBe(initialScene);
-    expect(nextScene.bloomStartTime).toBe(1500);
-    expect(renderOptions.palette).toEqual(resolveGardenPalette(HERO_LOOKS[1]));
-    expect(renderOptions.paletteSettled).toBe(true);
+    const rebuiltScene = updateRenderSpy.mock.calls[0][1] as GardenScene;
+    latestScenes.push(rebuiltScene);
+    expect(rebuiltScene).not.toBe(initialScene);
+    expect(rebuiltScene.bloomStartTime).toBeNull();
   });
 
-  it('preserves flies (transitioning sit/fly to wander) and interactiveBlooms across look-change rebuilds when regrowOnLookChange is true', async () => {
+  it('preserves flies (transitioning sit/fly to wander) and interactiveBlooms across look-change rebuilds', async () => {
     const { rerender } = render(
       <FloralHeroText
         text="Sipra"
         activeLook={HERO_LOOKS[0]}
         introActive={false}
         prefersReducedMotion={false}
-        regrowOnLookChange={true}
       />,
     );
 
@@ -254,7 +246,6 @@ describe('FloralHeroText', () => {
         activeLook={HERO_LOOKS[1]}
         introActive={false}
         prefersReducedMotion={false}
-        regrowOnLookChange={true}
       />,
     );
 
@@ -296,21 +287,16 @@ describe('FloralHeroText', () => {
       />,
     );
 
-    expect(layoutSpy).toHaveBeenCalledTimes(1);
+    expect(layoutSpy).toHaveBeenCalledTimes(2);
     expect(updateRenderSpy).toHaveBeenCalled();
 
     const [, rebuiltScene, options] = updateRenderSpy.mock.calls[0] as [
       CanvasRenderingContext2D,
       GardenScene,
-      {
-        introActive: boolean;
-        reducedMotion: boolean;
-        palette: ReturnType<typeof resolveGardenPalette>;
-      },
+      { introActive: boolean; reducedMotion: boolean },
     ];
     expect(options.reducedMotion).toBe(true);
     expect(options.introActive).toBe(true);
-    expect(options.palette).toEqual(resolveGardenPalette(HERO_LOOKS[1]));
     expect(rebuiltScene.bloomStartTime).toBeNull();
   });
 });
