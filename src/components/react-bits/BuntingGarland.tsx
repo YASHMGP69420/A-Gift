@@ -61,7 +61,7 @@ export function BuntingGarland({ palette, visible = true }: BuntingGarlandProps)
     <div
       aria-hidden="true"
       data-testid="bunting-garland"
-      className={`pointer-events-none absolute inset-x-0 top-0 z-[15] h-24 overflow-hidden rounded-t-[18px] transition-opacity duration-1000 ease-out ${
+      className={`pointer-events-none absolute inset-x-0 top-0 z-[15] h-16 overflow-hidden rounded-t-[18px] transition-opacity duration-1000 ease-out ${
         visible ? 'opacity-100' : 'opacity-0'
       }`}
     >
@@ -108,7 +108,7 @@ export function BuntingGarland({ palette, visible = true }: BuntingGarlandProps)
           >
             <svg
               viewBox="0 0 34 48"
-              className="h-10 w-7 sm:h-12 sm:w-[34px]"
+              className="h-7 w-5 sm:h-9 sm:w-[25px]"
               style={{
                 filter: `drop-shadow(0 5px 10px rgba(0,0,0,0.48)) drop-shadow(0 2px 8px ${palette.accentPrimary}33)`,
               }}
