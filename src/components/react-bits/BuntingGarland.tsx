@@ -177,7 +177,7 @@ export function BuntingGarland({ palette, visible = true }: BuntingGarlandProps)
 
   const flagColors = [
     palette.accentPrimary,
-    '#FAF8F5',
+    palette.surfaceGlass,
     palette.accentSecondary,
     '#F3E5AB',
   ] as const;
@@ -224,7 +224,7 @@ export function BuntingGarland({ palette, visible = true }: BuntingGarlandProps)
       {/* Packed, swaying editorial fabric flags */}
       {FLAGS.map((flag, idx) => {
         const fill = flagColors[flag.colorSlot];
-        const isLightFabric = flag.colorSlot === 1 || flag.colorSlot === 3;
+        const isLightFabric = flag.colorSlot === 3;
         const sheenId = `${uid}-sheen-${idx}`;
         const style = {
           left: `${flag.leftPct}%`,
