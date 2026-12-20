@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useId, type CSSProperties } from 'react';
 import type { LookPalette } from '../../data/types';
 
 export interface BuntingGarlandProps {
@@ -13,34 +13,43 @@ interface FlagSpec {
   durationSec: number;
   delaySec: number;
   colorSlot: 0 | 1 | 2 | 3;
+  shape: 'pennant' | 'swallowtail';
   hideOnNarrow?: boolean;
 }
 
-const FLAGS: ReadonlyArray<FlagSpec> = [
-  { leftPct: 3.5, topPx: 5, tiltDeg: 3.2, durationSec: 3.4, delaySec: -0.2, colorSlot: 0 },
-  { leftPct: 9.2, topPx: 9, tiltDeg: 4.1, durationSec: 3.9, delaySec: -1.1, colorSlot: 1, hideOnNarrow: true },
-  { leftPct: 14.8, topPx: 12, tiltDeg: 3.6, durationSec: 3.2, delaySec: -0.7, colorSlot: 2 },
-  { leftPct: 20.5, topPx: 14, tiltDeg: 4.4, durationSec: 4.1, delaySec: -1.9, colorSlot: 3, hideOnNarrow: true },
-  { leftPct: 26.2, topPx: 14, tiltDeg: 3.5, durationSec: 3.6, delaySec: -0.5, colorSlot: 0 },
-  { leftPct: 31.8, topPx: 12, tiltDeg: 4.0, durationSec: 3.8, delaySec: -2.4, colorSlot: 1, hideOnNarrow: true },
-  { leftPct: 37.5, topPx: 9, tiltDeg: 3.3, durationSec: 3.3, delaySec: -1.4, colorSlot: 2 },
-  { leftPct: 43.2, topPx: 6, tiltDeg: 3.9, durationSec: 4.0, delaySec: -0.9, colorSlot: 3, hideOnNarrow: true },
-  { leftPct: 50.0, topPx: 5, tiltDeg: 3.4, durationSec: 3.5, delaySec: -2.1, colorSlot: 0 },
-  { leftPct: 56.8, topPx: 6, tiltDeg: 4.2, durationSec: 3.7, delaySec: -0.4, colorSlot: 1, hideOnNarrow: true },
-  { leftPct: 62.5, topPx: 9, tiltDeg: 3.5, durationSec: 3.2, delaySec: -1.7, colorSlot: 2 },
-  { leftPct: 68.2, topPx: 12, tiltDeg: 4.0, durationSec: 4.2, delaySec: -2.6, colorSlot: 3, hideOnNarrow: true },
-  { leftPct: 73.8, topPx: 14, tiltDeg: 3.4, durationSec: 3.5, delaySec: -0.8, colorSlot: 0 },
-  { leftPct: 79.5, topPx: 14, tiltDeg: 4.3, durationSec: 3.8, delaySec: -1.5, colorSlot: 1, hideOnNarrow: true },
-  { leftPct: 85.2, topPx: 12, tiltDeg: 3.6, durationSec: 3.3, delaySec: -2.2, colorSlot: 2 },
-  { leftPct: 90.8, topPx: 9, tiltDeg: 3.9, durationSec: 4.0, delaySec: -0.6, colorSlot: 3, hideOnNarrow: true },
-  { leftPct: 96.5, topPx: 5, tiltDeg: 3.2, durationSec: 3.6, delaySec: -1.3, colorSlot: 0 },
-];
+// Compute exact y along the two catenary swags:
+// Left half (0..50%):  M 0,4 Q 25,34 50,7
+// Right half (50..100%): Q 75,34 100,4
+function cordYAtPct(pct: number): number {
+  const localT = pct <= 50 ? pct / 50 : (pct - 50) / 50;
+  const y0 = pct <= 50 ? 4 : 7;
+  const y1 = 34;
+  const y2 = pct <= 50 ? 7 : 4;
+  const inv = 1 - localT;
+  return Math.round((inv * inv * y0 + 2 * inv * localT * y1 + localT * localT * y2) * 10) / 10;
+}
+
+const FLAG_COUNT = 27;
+const FLAGS: ReadonlyArray<FlagSpec> = Array.from({ length: FLAG_COUNT }, (_, i) => {
+  const leftPct = 1.8 + (i * 96.4) / (FLAG_COUNT - 1);
+  return {
+    leftPct: Math.round(leftPct * 10) / 10,
+    topPx: cordYAtPct(leftPct),
+    tiltDeg: 5.8 + ((i * 7) % 5) * 0.6, // 5.8deg..8.2deg lively breeze sway
+    durationSec: 2.15 + ((i * 3) % 5) * 0.18, // 2.15s..2.87s
+    delaySec: -((i * 0.37) % 2.8),
+    colorSlot: (i % 4) as 0 | 1 | 2 | 3,
+    shape: i % 2 === 0 ? 'pennant' : 'swallowtail',
+    hideOnNarrow: i % 2 === 1,
+  };
+});
 
 /**
- * Festive GPU-composited bunting flag garland along the top edge of the Hero frame.
- * Adapts dynamically to the active HeroLook palette and sways gently via CSS transforms.
+ * Lush, GPU-composited bunting flag garland along the top edge of the Hero frame.
+ * Adapts dynamically to the active HeroLook palette with lively staggered sway.
  */
 export function BuntingGarland({ palette, visible = true }: BuntingGarlandProps) {
+  const uid = useId().replace(/:/g, '');
   const flagColors = [
     palette.accentPrimary,
     palette.accentSecondary,
@@ -52,31 +61,38 @@ export function BuntingGarland({ palette, visible = true }: BuntingGarlandProps)
     <div
       aria-hidden="true"
       data-testid="bunting-garland"
-      className={`pointer-events-none absolute inset-x-0 top-0 z-[15] h-14 overflow-hidden rounded-t-[18px] transition-opacity duration-1000 ease-out ${
+      className={`pointer-events-none absolute inset-x-0 top-0 z-[15] h-24 overflow-hidden rounded-t-[18px] transition-opacity duration-1000 ease-out ${
         visible ? 'opacity-100' : 'opacity-0'
       }`}
     >
-      {/* Draped garland cord */}
+      {/* Draped golden-tinted garland cord */}
       <svg
-        viewBox="0 0 1200 44"
+        viewBox="0 0 1200 72"
         preserveAspectRatio="none"
-        className="absolute inset-x-0 top-0 h-11 w-full"
+        className="absolute inset-x-0 top-0 h-[72px] w-full"
       >
         <path
-          d="M 0,4 Q 300,24 600,6 Q 900,24 1200,4"
+          d="M 0,4 Q 300,34 600,7 Q 900,34 1200,4"
           fill="none"
-          stroke="rgba(243, 229, 171, 0.48)"
-          strokeWidth="1.5"
+          stroke="rgba(243, 229, 171, 0.62)"
+          strokeWidth="2"
+        />
+        <path
+          d="M 0,5.5 Q 300,35.5 600,8.5 Q 900,35.5 1200,5.5"
+          fill="none"
+          stroke="rgba(0, 0, 0, 0.35)"
+          strokeWidth="1.2"
         />
       </svg>
 
-      {/* Swaying theme-matched pennant flags */}
+      {/* Packed, swaying theme-matched pennant & swallowtail flags */}
       {FLAGS.map((flag, idx) => {
         const fill = flagColors[flag.colorSlot];
         const isDarkSurface = flag.colorSlot === 3;
+        const sheenId = `${uid}-sheen-${idx}`;
         const style = {
           left: `${flag.leftPct}%`,
-          top: `${flag.topPx}px`,
+          top: `${flag.topPx - 1}px`,
           '--bunting-tilt': `${flag.tiltDeg}deg`,
           animationDuration: `${flag.durationSec}s`,
           animationDelay: `${flag.delaySec}s`,
@@ -91,19 +107,67 @@ export function BuntingGarland({ palette, visible = true }: BuntingGarlandProps)
             }`}
           >
             <svg
-              width="20"
-              height="26"
-              viewBox="0 0 20 26"
-              className="drop-shadow-[0_3px_8px_rgba(0,0,0,0.45)]"
+              viewBox="0 0 34 48"
+              className="h-10 w-7 sm:h-12 sm:w-[34px]"
+              style={{
+                filter: `drop-shadow(0 5px 10px rgba(0,0,0,0.48)) drop-shadow(0 2px 8px ${palette.accentPrimary}33)`,
+              }}
             >
-              <polygon
-                points="1,0 19,0 10,25"
-                fill={fill}
-                fillOpacity={isDarkSurface ? 0.92 : 0.88}
-                stroke={isDarkSurface ? palette.accentSecondary : 'rgba(255,255,255,0.28)'}
+              <defs>
+                <linearGradient id={sheenId} x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.34" />
+                  <stop offset="48%" stopColor="#ffffff" stopOpacity="0.06" />
+                  <stop offset="100%" stopColor="#000000" stopOpacity="0.22" />
+                </linearGradient>
+              </defs>
+
+              {flag.shape === 'pennant' ? (
+                <>
+                  <polygon
+                    points="2,2 32,2 17,45"
+                    fill={fill}
+                    fillOpacity={isDarkSurface ? 0.94 : 0.92}
+                    stroke={isDarkSurface ? palette.accentSecondary : 'rgba(255,255,255,0.34)'}
+                    strokeWidth="1.2"
+                    strokeLinejoin="round"
+                    className="transition-colors duration-700"
+                  />
+                  <polygon
+                    points="2,2 32,2 17,45"
+                    fill={`url(#${sheenId})`}
+                    pointerEvents="none"
+                  />
+                </>
+              ) : (
+                <>
+                  <polygon
+                    points="2,2 32,2 32,44 17,34 2,44"
+                    fill={fill}
+                    fillOpacity={isDarkSurface ? 0.94 : 0.92}
+                    stroke={isDarkSurface ? palette.accentSecondary : 'rgba(255,255,255,0.34)'}
+                    strokeWidth="1.2"
+                    strokeLinejoin="round"
+                    className="transition-colors duration-700"
+                  />
+                  <polygon
+                    points="2,2 32,2 32,44 17,34 2,44"
+                    fill={`url(#${sheenId})`}
+                    pointerEvents="none"
+                  />
+                </>
+              )}
+
+              {/* Stitched top cuff + cord bead */}
+              <line
+                x1="3.5"
+                y1="5.5"
+                x2="30.5"
+                y2="5.5"
+                stroke="rgba(255,255,255,0.38)"
                 strokeWidth="1"
-                className="transition-colors duration-700"
+                strokeDasharray="2.5 2"
               />
+              <circle cx="17" cy="2.2" r="2" fill="#F3E5AB" fillOpacity="0.85" />
             </svg>
           </div>
         );
