@@ -92,6 +92,8 @@ export interface BirthdayMemoryNote {
   role: string;
   note: string;
   dateLabel: string;
+  portraitUrl?: string;
+  portraitAlt?: string;
 }
 
 export interface CandleBlessing {

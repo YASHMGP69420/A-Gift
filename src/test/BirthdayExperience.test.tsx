@@ -183,20 +183,21 @@ describe('Phase 4: BirthdayExperience & CandleSurprise (BDAY-01..04, MODE-03)', 
     expect(confettiMock).not.toHaveBeenCalled();
   });
 
-  it('BDAY-03: renders BirthdayTribute dedication essay and all 4 memory notes', () => {
+  it('BDAY-03: renders BirthdayTribute twilight sky lanterns and reveals each keepsake wish on click', async () => {
     renderWithProviders(<BirthdayExperience />);
 
     expect(
       screen.getByRole('heading', { name: BIRTHDAY_DATA.tributeTitle }),
     ).toBeInTheDocument();
 
-    for (const paragraph of BIRTHDAY_DATA.essayParagraphs) {
-      expect(screen.getByText(paragraph)).toBeInTheDocument();
-    }
+    expect(screen.getByText(BIRTHDAY_DATA.essayParagraphs[0])).toBeInTheDocument();
 
     for (const note of BIRTHDAY_DATA.memoryNotes) {
-      expect(screen.getByText(note.note)).toBeInTheDocument();
-      expect(screen.getByText(note.author)).toBeInTheDocument();
+      const lanternBtn = screen.getByRole('button', {
+        name: new RegExp(`^${note.author} — ${note.role}`, 'i'),
+      });
+      fireEvent.click(lanternBtn);
+      expect(await screen.findByText(note.note)).toBeInTheDocument();
       expect(screen.getByText(note.role)).toBeInTheDocument();
     }
   });

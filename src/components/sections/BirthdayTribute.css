@@ -1,0 +1,128 @@
+/* Interactive Twilight Sky Lanterns — GPU-composited transform & opacity only */
+
+@keyframes twilight-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+@keyframes twilight-drift-up {
+  0% {
+    transform: translate3d(0, 8%, 0) scale(var(--lantern-scale, 1));
+    opacity: 0;
+  }
+  12% {
+    opacity: var(--lantern-peak-opacity, 0.72);
+  }
+  82% {
+    opacity: var(--lantern-peak-opacity, 0.72);
+  }
+  100% {
+    transform: translate3d(var(--drift-x, 0px), -125%, 0)
+      scale(var(--lantern-scale, 1));
+    opacity: 0;
+  }
+}
+
+@keyframes twilight-hero-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-2.2deg);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) rotate(2.2deg);
+  }
+}
+
+@keyframes twilight-flame-pulse {
+  0%,
+  100% {
+    opacity: 0.82;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.twilight-star {
+  animation-name: twilight-twinkle;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: opacity;
+}
+
+.twilight-lantern-ambient {
+  animation-name: twilight-drift-up;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+.twilight-lantern-released {
+  animation-name: twilight-drift-up;
+  animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
+  animation-fill-mode: forwards;
+  will-change: transform, opacity;
+}
+
+.twilight-lantern-hero {
+  transform-origin: 50% 80%;
+  animation-name: twilight-hero-float;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+.twilight-flame {
+  animation: twilight-flame-pulse 2.4s ease-in-out infinite;
+  will-change: opacity;
+}
+
+/* Reduced motion — explicit class (driven by ThemeContext) & media query fallback */
+.twilight-reduced-motion .twilight-star,
+.twilight-reduced-motion .twilight-lantern-ambient,
+.twilight-reduced-motion .twilight-lantern-released,
+.twilight-reduced-motion .twilight-lantern-hero,
+.twilight-reduced-motion .twilight-flame {
+  animation: none !important;
+  transform: none !important;
+}
+
+.twilight-reduced-motion .twilight-star {
+  opacity: 0.55;
+}
+
+.twilight-reduced-motion .twilight-lantern-ambient {
+  opacity: 0.35;
+}
+
+.twilight-reduced-motion .twilight-lantern-released {
+  opacity: 0.68;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .twilight-star,
+  .twilight-lantern-ambient,
+  .twilight-lantern-released,
+  .twilight-lantern-hero,
+  .twilight-flame {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .twilight-star {
+    opacity: 0.55;
+  }
+
+  .twilight-lantern-ambient {
+    opacity: 0.35;
+  }
+
+  .twilight-lantern-released {
+    opacity: 0.68;
+  }
+}

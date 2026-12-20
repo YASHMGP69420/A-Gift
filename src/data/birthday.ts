@@ -18,46 +18,52 @@ export const BIRTHDAY_DATA: BirthdayData = {
   tributeEyebrow: '01 / 07 · EDITORIAL DEDICATION',
   tributeTitle: 'In Her Own Light',
 
-  // Swap: 3-paragraph magazine dedication essay
+  // Swap: concise editorial dedication sentence integrated above the twilight sky horizon
   essayParagraphs: [
-    'Every frame Sipra steps into carries the same unhurried certainty—a balance of architectural stillness and warmth that cannot be staged. Across early-morning call sheets, late-night edits, and quiet studio corners, she turns fleeting light into something enduring.',
-    'This 01/07 edition marks another year of choosing depth over noise: thoughtful collaborations, deliberate craft, and the rare generosity of making everyone on set feel seen and unhurried.',
-    'Here is to the year ahead—unscripted mornings, bolder silhouettes, and rooms that brighten the moment you walk in.',
+    'Four lanterns rising for the quiet radiance you carry into every room—poise without hurry, laughter after dusk, courage for every horizon, and warmth that stays long after the evening fades.',
   ],
 
-  // Swap: 4 minimalist frosted tribute / memory notes
+  // Swap: 4 personal birthday keepsake wishes for the interactive twilight sky lanterns
   memoryNotes: [
     {
       id: 'note-01',
       index: '01',
-      author: 'Aarav Sen',
-      role: 'Editorial Director',
-      note: 'Still thinking about the golden-hour wrap where one glance toward the lens changed the entire cover story.',
-      dateLabel: 'ARCHIVE · 01',
+      author: 'Grace',
+      role: 'Poise in Stillness',
+      note: 'Happy 01/07, Sipra. You move through busy days and quiet corners alike with an unhurried poise that makes everything around you feel softer, calmer, and effortlessly composed.',
+      dateLabel: '01 / 07 · LANTERN 01',
+      portraitUrl: '/images/originals/sip4.jpeg',
+      portraitAlt: 'Sipra Mohanty in a warm champagne-gold tissue saree',
     },
     {
       id: 'note-02',
       index: '02',
-      author: 'Meera Kapoor',
-      role: 'Fashion Stylist',
-      note: 'You wear every silhouette like it was tailored for your stride—effortless, grounded, and unmistakably yours.',
-      dateLabel: 'ARCHIVE · 02',
+      author: 'Joy',
+      role: 'Laughter After Dusk',
+      note: 'May this year hold more unscripted smiles, warm fairy lights after sunset, and the kind of wholehearted laughter that lingers long after the night winds down.',
+      dateLabel: '01 / 07 · LANTERN 02',
+      portraitUrl: '/images/originals/sip20.jpg',
+      portraitAlt: 'Sipra Mohanty smiling beneath warm fairy lights',
     },
     {
       id: 'note-03',
       index: '03',
-      author: 'Rohan Verma',
-      role: 'Director of Photography',
-      note: 'Happy 01/07, Sipra. May the coming year bring frames as luminous and fearless as the energy you bring on set.',
-      dateLabel: 'ARCHIVE · 03',
+      author: 'Courage',
+      role: 'Every Bold Horizon',
+      note: 'Here is to trusting your own compass—taking on bigger dreams, stepping toward distant horizons with quiet certainty, and never doubting how brightly you belong there.',
+      dateLabel: '01 / 07 · LANTERN 03',
+      portraitUrl: '/images/originals/sip27.jpg',
+      portraitAlt: 'Sipra Mohanty framed against a dusk pastel horizon',
     },
     {
       id: 'note-04',
       index: '04',
-      author: 'Studio Notes',
-      role: 'Creative Circle',
-      note: 'To grace under deadline, warm laughter between takes, and a new chapter filled with wonder.',
-      dateLabel: '01 / 07',
+      author: 'Light',
+      role: 'Warmth You Carry',
+      note: 'Thank you for being the warmth people remember after the lights dim—generous, grounded, and unmistakably your own. Wishing you a luminous 01/07 and an unforgettable year ahead.',
+      dateLabel: '01 / 07 · LANTERN 04',
+      portraitUrl: '/images/originals/sip18.jpg',
+      portraitAlt: 'Sipra Mohanty in an evening fairy-light study',
     },
   ],
 
