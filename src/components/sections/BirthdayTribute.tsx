@@ -3,6 +3,7 @@ import { Flame, Sparkles, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useTheme } from '../../context/ThemeContext';
 import { BIRTHDAY_DATA } from '../../data/birthday';
+import { ScrollReveal } from '../react-bits/ScrollReveal';
 import { ShinyText } from '../react-bits/ShinyText';
 import './BirthdayTribute.css';
 
@@ -282,35 +283,56 @@ export function BirthdayTribute() {
       {/* Foreground Content */}
       <div className="relative z-10 mx-auto max-w-[1440px] px-5 pt-6 pb-12 md:px-10 md:pt-8 md:pb-16 lg:px-14">
         {/* Layer 5: Header & concise editorial dedication */}
-        <header className="mx-auto max-w-3xl text-center">
-          <p className="inline-flex items-center gap-2 font-label text-xs font-normal uppercase tracking-[0.18em] text-[#F3E5AB]/90">
-            <Sparkles className="h-3.5 w-3.5 text-[#FDBA74]" aria-hidden="true" />
-            <ShinyText text={BIRTHDAY_DATA.tributeEyebrow} />
-          </p>
-          <h2 className="mt-3 font-display text-[clamp(44px,7vw,108px)] font-bold uppercase leading-[0.9] tracking-[-0.03em]">
-            <ShinyText
-              text={BIRTHDAY_DATA.tributeTitle}
-              color="#D8C79B"
-              shineColor="#FFF8E7"
-              speed={2.4}
-              shineWidth={54}
-              softness={0.95}
-              trigger="loop"
-              glow={0.45}
-              yoyo
-              followPointer
-            />
-          </h2>
-          <p className="mx-auto mt-5 max-w-2xl font-serif text-[16px] leading-[1.8] text-[#FAF8F5]/85 md:text-[17px]">
-            {BIRTHDAY_DATA.essayParagraphs[0]}
-          </p>
-        </header>
+        <ScrollReveal
+          as="div"
+          mode="enter"
+          effect="fade"
+          duration={0.75}
+          baseOpacity={0.12}
+          baseRotation={2.5}
+          enableBlur
+          blurStrength={4}
+        >
+          <header className="mx-auto max-w-3xl text-center">
+            <p className="inline-flex items-center gap-2 font-label text-xs font-normal uppercase tracking-[0.18em] text-[#F3E5AB]/90">
+              <Sparkles className="h-3.5 w-3.5 text-[#FDBA74]" aria-hidden="true" />
+              <ShinyText text={BIRTHDAY_DATA.tributeEyebrow} />
+            </p>
+            <h2 className="mt-3 font-display text-[clamp(44px,7vw,108px)] font-bold uppercase leading-[0.9] tracking-[-0.03em]">
+              <ShinyText
+                text={BIRTHDAY_DATA.tributeTitle}
+                color="#D8C79B"
+                shineColor="#FFF8E7"
+                speed={2.4}
+                shineWidth={54}
+                softness={0.95}
+                trigger="loop"
+                glow={0.45}
+                yoyo
+                followPointer
+              />
+            </h2>
+            <p className="mx-auto mt-5 max-w-2xl font-serif text-[16px] leading-[1.8] text-[#FAF8F5]/85 md:text-[17px]">
+              {BIRTHDAY_DATA.essayParagraphs[0]}
+            </p>
+          </header>
+        </ScrollReveal>
 
         {/* Layer 6: 4 interactive hero paper lanterns */}
-        <div
-          aria-label="Birthday Wish Lanterns"
-          className="mx-auto mt-10 grid max-w-4xl grid-cols-2 place-items-center gap-x-4 gap-y-8 md:mt-14 md:grid-cols-4 md:items-start md:gap-x-8 md:gap-y-0"
+        <ScrollReveal
+          as="div"
+          mode="enter"
+          effect="fade"
+          duration={0.75}
+          baseOpacity={0.12}
+          baseRotation={2.5}
+          enableBlur
+          blurStrength={4}
         >
+          <div
+            aria-label="Birthday Wish Lanterns"
+            className="mx-auto mt-10 grid max-w-4xl grid-cols-2 place-items-center gap-x-4 gap-y-8 md:mt-14 md:grid-cols-4 md:items-start md:gap-x-8 md:gap-y-0"
+          >
           {BIRTHDAY_DATA.memoryNotes.map((note, idx) => {
             const isSelected = selectedId === note.id;
             const layout = HERO_LANTERN_LAYOUT[idx] ?? HERO_LANTERN_LAYOUT[0];
@@ -458,7 +480,8 @@ export function BirthdayTribute() {
               </div>
             );
           })}
-        </div>
+          </div>
+        </ScrollReveal>
 
         {/* Layer 7: Ivory & champagne-gold wish card reveal in normal document flow */}
         <div className="mx-auto mt-10 max-w-xl md:mt-12">
