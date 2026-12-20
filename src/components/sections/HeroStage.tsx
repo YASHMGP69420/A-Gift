@@ -217,29 +217,32 @@ export function HeroStage({
       const speed = Math.min(3, Math.max(-3, frame.velocity));
       const tSmooth = Math.min(1, Math.min(prog, 1 - prog) / 0.18);
       const amount = tSmooth * tSmooth * (3 - 2 * tSmooth);
-      const edge =
-        1.125 -
-        1.25 * prog +
-        amount * (0.035 * speed - 0.185 * Math.tanh(speed * 0.62) * 0.5);
-      const edgePct = Math.min(100, Math.max(0, edge * 100));
 
-      const width = headlineWrapRef.current?.offsetWidth || 640;
-      const maxShift = Math.min(width * 0.26, 220);
+      const stageWidth =
+        frameRef.current?.offsetWidth ||
+        headlineWrapRef.current?.offsetWidth ||
+        720;
+      // Match React Bits LiquidDrag title offset (0.2422 * stageWidth) + subtle tilt
+      const maxShift = Math.max(140, Math.min(stageWidth * 0.2422, 340));
       const txA = -prog * maxShift;
       const txB = (1 - prog) * maxShift;
-      const skewDeg = Math.max(-7, Math.min(7, -speed * 2.4 * amount));
-      const tiltY = (frame.pointerY - 0.5) * 8 * amount;
+      const rotA = -prog * 3.2;
+      const rotB = (1 - prog) * 3.2;
+      const skewDeg = Math.max(-8, Math.min(8, -speed * 2.8 * amount));
+      const tiltY = (frame.pointerY - 0.5) * 10 * amount;
 
       if (layerA) {
-        layerA.style.transform = `translate3d(${txA.toFixed(2)}px, ${tiltY.toFixed(2)}px, 0) skewX(${skewDeg.toFixed(2)}deg)`;
-        layerA.style.clipPath = `inset(-45% ${(100 - edgePct).toFixed(2)}% -25% -12%)`;
-        layerA.style.opacity = String(Math.max(0.25, 1 - prog * 0.45));
+        layerA.style.transformOrigin = 'left center';
+        layerA.style.transform = `translate3d(${txA.toFixed(2)}px, ${tiltY.toFixed(2)}px, 0) rotate(${rotA.toFixed(2)}deg) skewX(${skewDeg.toFixed(2)}deg)`;
+        layerA.style.clipPath = '';
+        layerA.style.opacity = String(Math.max(0, 1 - prog * 1.15));
       }
       if (layerB) {
         layerB.style.visibility = 'visible';
-        layerB.style.transform = `translate3d(${txB.toFixed(2)}px, ${tiltY.toFixed(2)}px, 0) skewX(${skewDeg.toFixed(2)}deg)`;
-        layerB.style.clipPath = `inset(-45% -12% -25% ${edgePct.toFixed(2)}%)`;
-        layerB.style.opacity = String(Math.max(0.25, 0.55 + prog * 0.45));
+        layerB.style.transformOrigin = 'left center';
+        layerB.style.transform = `translate3d(${txB.toFixed(2)}px, ${tiltY.toFixed(2)}px, 0) rotate(${rotB.toFixed(2)}deg) skewX(${skewDeg.toFixed(2)}deg)`;
+        layerB.style.clipPath = '';
+        layerB.style.opacity = String(Math.max(0, Math.min(1, prog * 1.15 - 0.15)));
       }
     },
     [prefersReducedMotion],
