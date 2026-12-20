@@ -276,10 +276,38 @@
   will-change: transform;
 }
 
+@keyframes bunting-drop {
+  0% {
+    opacity: 0;
+    transform: perspective(520px) rotateX(-92deg) translate3d(0, -6px, 0);
+  }
+  52% {
+    opacity: 1;
+    transform: perspective(520px) rotateX(18deg) translate3d(0, 2px, 0);
+  }
+  76% {
+    opacity: 1;
+    transform: perspective(520px) rotateX(-8deg) translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(520px) rotateX(0deg) translate3d(0, 0, 0);
+  }
+}
+
+.bunting-drop {
+  transform-origin: top center;
+  animation-name: bunting-drop;
+  animation-duration: 0.68s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-fill-mode: both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-shiny-sweep,
   .birthday-collage-track,
-  .bunting-flag {
+  .bunting-flag,
+  .bunting-drop {
     animation: none;
     transform: none;
   }

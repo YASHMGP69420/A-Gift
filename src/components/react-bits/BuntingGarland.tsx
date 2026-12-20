@@ -18,15 +18,16 @@ interface FlagSpec {
   hideOnNarrow?: boolean;
 }
 
-// Compute exact y along the single deep gravity swag from left to right:
-// M 0,4 Q 50,104 100,4  (sags to 54px at center)
+// Compute exact y along the two catenary swags:
+// Left half (0..50%):  M 0,4 Q 25,34 50,7
+// Right half (50..100%): Q 75,34 100,4
 function cordYAtPct(pct: number): number {
-  const t = pct / 100;
-  const y0 = 4;
-  const y1 = 104;
-  const y2 = 4;
-  const inv = 1 - t;
-  return Math.round((inv * inv * y0 + 2 * inv * t * y1 + t * t * y2) * 10) / 10;
+  const localT = pct <= 50 ? pct / 50 : (pct - 50) / 50;
+  const y0 = pct <= 50 ? 4 : 7;
+  const y1 = 34;
+  const y2 = pct <= 50 ? 7 : 4;
+  const inv = 1 - localT;
+  return Math.round((inv * inv * y0 + 2 * inv * localT * y1 + localT * localT * y2) * 10) / 10;
 }
 
 const FLAG_COUNT = 27;
@@ -35,9 +36,9 @@ const FLAGS: ReadonlyArray<FlagSpec> = Array.from({ length: FLAG_COUNT }, (_, i)
   return {
     leftPct: Math.round(leftPct * 10) / 10,
     topPx: cordYAtPct(leftPct),
-    tiltDeg: 5.5 + ((i * 5) % 4) * 0.5,
-    durationSec: 2.5,
-    delaySec: -(i * 0.14), // Smooth left-to-right traveling wave
+    tiltDeg: 5.8 + ((i * 7) % 5) * 0.6,
+    durationSec: 2.15 + ((i * 3) % 5) * 0.18,
+    delaySec: -((i * 0.37) % 2.8),
     colorSlot: (i % 4) as 0 | 1 | 2 | 3,
     shape: i % 2 === 0 ? 'pennant' : 'swallowtail',
     hideOnNarrow: i % 2 === 1,
@@ -186,33 +187,36 @@ export function BuntingGarland({ palette, visible = true }: BuntingGarlandProps)
       ref={containerRef}
       aria-hidden="true"
       data-testid="bunting-garland"
-      className={`pointer-events-none absolute inset-x-0 top-0 z-[15] h-32 overflow-hidden rounded-t-[18px] transition-opacity duration-1000 ease-out ${
+      className={`pointer-events-none absolute inset-x-0 top-0 z-[15] h-28 overflow-hidden rounded-t-[18px] transition-opacity duration-1000 ease-out ${
         visible ? 'opacity-100' : 'opacity-0'
       }`}
     >
-      {/* Single deep gravity-draped braided champagne garland cord */}
+      {/* Draped braided champagne garland cord */}
       <svg
-        viewBox="0 0 1200 100"
+        viewBox="0 0 1200 72"
         preserveAspectRatio="none"
-        className="absolute inset-x-0 top-0 h-[100px] w-full"
+        className="absolute inset-x-0 top-0 h-[72px] w-full transition-[clip-path] duration-900 ease-[cubic-bezier(0.22,1,0.36,1)]"
+        style={{
+          clipPath: visible || prefersReducedMotion ? 'inset(0 0% 0 0)' : 'inset(0 100% 0 0)',
+        }}
       >
         <path
-          d="M 0,5.5 Q 600,105.5 1200,5.5"
+          d="M 0,5.5 Q 300,35.5 600,8.5 Q 900,35.5 1200,5.5"
           fill="none"
           stroke="rgba(0, 0, 0, 0.36)"
-          strokeWidth="2.2"
+          strokeWidth="2.4"
         />
         <path
-          d="M 0,4 Q 600,104 1200,4"
+          d="M 0,4 Q 300,34 600,7 Q 900,34 1200,4"
           fill="none"
           stroke="rgba(243, 229, 171, 0.68)"
-          strokeWidth="1.6"
+          strokeWidth="1.8"
         />
         <path
-          d="M 0,4 Q 600,104 1200,4"
+          d="M 0,4 Q 300,34 600,7 Q 900,34 1200,4"
           fill="none"
           stroke="rgba(255, 255, 255, 0.45)"
-          strokeWidth="0.9"
+          strokeWidth="1"
           strokeDasharray="4 4"
         />
       </svg>
@@ -252,13 +256,23 @@ export function BuntingGarland({ palette, visible = true }: BuntingGarlandProps)
               }}
               className="block origin-top will-change-transform"
             >
-              <svg
-                viewBox="0 0 36 54"
-                className="h-9 w-[26px] sm:h-10 sm:w-[28px]"
-                style={{
-                  filter: `drop-shadow(0 6px 12px rgba(0,0,0,0.42)) drop-shadow(0 2px 8px ${palette.accentPrimary}29)`,
-                }}
+              <span
+                className={`block origin-top ${
+                  visible ? (prefersReducedMotion ? 'opacity-100' : 'bunting-drop') : 'opacity-0'
+                }`}
+                style={
+                  visible && !prefersReducedMotion
+                    ? { animationDelay: `${idx * 34}ms` }
+                    : undefined
+                }
               >
+                <svg
+                  viewBox="0 0 36 54"
+                  className="h-9 w-[26px] sm:h-[42px] sm:w-[30px]"
+                  style={{
+                    filter: `drop-shadow(0 6px 12px rgba(0,0,0,0.42)) drop-shadow(0 2px 8px ${palette.accentPrimary}29)`,
+                  }}
+                >
                 <defs>
                   <linearGradient id={sheenId} x1="0" y1="0" x2="1" y2="1">
                     <stop offset="0%" stopColor="#ffffff" stopOpacity="0.32" />
@@ -319,6 +333,7 @@ export function BuntingGarland({ palette, visible = true }: BuntingGarlandProps)
                 />
                 <circle cx="18" cy="2.6" r="1.8" fill="#F3E5AB" fillOpacity="0.92" />
               </svg>
+              </span>
             </span>
           </div>
         );
