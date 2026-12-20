@@ -612,17 +612,6 @@ export function CandleSurprise() {
             : 'radial-gradient(ellipse 70% 60% at 50% 50%, rgba(52,55,85,0.28) 0%, rgba(253,164,175,0.06) 45%, transparent 76%)',
         }}
       />
-      {/* Soft dusk/amber top echo blending smoothly from #birthday-tribute */}
-      <div
-        aria-hidden="true"
-        data-testid="candle-top-echo"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[240px] md:h-[280px]"
-        style={{
-          background:
-            'radial-gradient(ellipse 80% 100% at 50% 0%, rgba(245, 166, 35, 0.11) 0%, rgba(74, 44, 74, 0.16) 38%, rgba(43, 26, 46, 0.06) 68%, transparent 100%)',
-        }}
-      />
-
       {/* Centered Compact Editorial Header */}
       <ScrollReveal
         as="div"

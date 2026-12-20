@@ -299,12 +299,7 @@ describe('Phase 4: BirthdayExperience & CandleSurprise (BDAY-01..04, MODE-03)', 
     const section = document.getElementById('candle-surprise');
     expect(section).not.toBeNull();
     expect(section).toHaveClass('overflow-x-clip');
-
-    const topEcho = screen.getByTestId('candle-top-echo');
-    expect(topEcho).toHaveAttribute('aria-hidden', 'true');
-    expect(topEcho).toHaveClass('pointer-events-none', 'top-0');
-    expect(topEcho.style.background).toContain('radial-gradient');
-    expect(topEcho.style.background).toContain('transparent');
+    expect(screen.queryByTestId('candle-top-echo')).toBeNull();
 
     const micBtn = screen.getByRole('button', { name: /Blow via Mic/i });
     const blowBtn = screen.getByRole('button', {
