@@ -280,7 +280,7 @@ export function BirthdayTribute() {
       </div>
 
       {/* Foreground Content */}
-      <div className="relative z-10 mx-auto max-w-[1440px] px-5 py-14 md:px-10 md:py-20 lg:px-14">
+      <div className="relative z-10 mx-auto max-w-[1440px] px-5 pt-6 pb-12 md:px-10 md:pt-8 md:pb-16 lg:px-14">
         {/* Layer 5: Header & concise editorial dedication */}
         <header className="mx-auto max-w-3xl text-center">
           <p className="inline-flex items-center gap-2 font-label text-xs font-normal uppercase tracking-[0.18em] text-[#F3E5AB]/90">

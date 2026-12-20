@@ -81,30 +81,30 @@ export default function BirthdayExperience({
       className="relative"
     >
       <div className="relative overflow-x-clip">
-        {/* Single continuous twilight-to-midnight backdrop spanning both sections (zero seam) */}
+        {/* Single continuous twilight-to-translucent backdrop: flush under marquee, seamless across In Her Own Light & Make a Wish, lets SilkBackground photo belt shine through the cake */}
         <div
           aria-hidden="true"
           data-testid="twilight-unified-backdrop"
           className="pointer-events-none absolute inset-0"
           style={{
             maskImage:
-              'linear-gradient(to bottom, transparent 0%, #000 110px, #000 calc(100% - 220px), transparent 100%)',
+              'linear-gradient(to bottom, #000 0%, #000 calc(100% - 260px), transparent 100%)',
             WebkitMaskImage:
-              'linear-gradient(to bottom, transparent 0%, #000 110px, #000 calc(100% - 220px), transparent 100%)',
+              'linear-gradient(to bottom, #000 0%, #000 calc(100% - 260px), transparent 100%)',
           }}
         >
           <div
             className="absolute inset-0"
             style={{
               background:
-                'linear-gradient(180deg, #070B1A 0%, #121936 16%, #242146 34%, #3E2644 48%, #2B1A2E 62%, #19101C 78%, rgba(16, 11, 18, 0.55) 90%, transparent 100%)',
+                'linear-gradient(180deg, #070B1A 0%, #121936 16%, rgba(36, 33, 70, 0.92) 32%, rgba(62, 38, 68, 0.62) 48%, rgba(43, 26, 46, 0.28) 62%, rgba(25, 16, 28, 0.12) 78%, transparent 100%)',
             }}
           />
           <div
             className="absolute inset-0"
             style={{
               background:
-                'radial-gradient(ellipse 90% 34% at 50% 48%, rgba(245, 166, 35, 0.22) 0%, rgba(243, 229, 171, 0.1) 36%, rgba(74, 44, 74, 0.12) 60%, transparent 82%)',
+                'radial-gradient(ellipse 88% 28% at 50% 47%, rgba(245, 166, 35, 0.2) 0%, rgba(243, 229, 171, 0.08) 38%, rgba(74, 44, 74, 0.08) 62%, transparent 82%)',
             }}
           />
         </div>
