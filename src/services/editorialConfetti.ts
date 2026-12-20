@@ -42,7 +42,10 @@ interface StreamerRibbon {
   phaseSpeed: number;
   twist: number;
   twistSpeed: number;
-  amp: number;
+  twistTurns: number;
+  tilt: number;
+  tiltSpeed: number;
+  curl: number;
   alpha: number;
 }
 
@@ -111,15 +114,18 @@ function launchStreamers(
       y,
       vx,
       vy,
-      length: 72 + Math.random() * 48,
-      width: 6 + Math.random() * 4,
+      length: 56 + Math.random() * 34,
+      width: 9 + Math.random() * 4,
       color,
       phase: Math.random() * Math.PI * 2,
-      phaseSpeed: 0.08 + Math.random() * 0.06,
+      phaseSpeed: 0.045 + Math.random() * 0.03,
       twist: Math.random() * Math.PI * 2,
-      twistSpeed: 0.06 + Math.random() * 0.05,
-      amp: 12 + Math.random() * 12,
-      alpha: 0.92,
+      twistSpeed: 0.07 + Math.random() * 0.05,
+      twistTurns: 1.6 + Math.random() * 1.4,
+      tilt: (Math.random() - 0.5) * 1.2,
+      tiltSpeed: (Math.random() - 0.5) * 0.025,
+      curl: (Math.random() - 0.5) * 26,
+      alpha: 0.94,
     });
   }
 
@@ -144,9 +150,10 @@ function launchStreamers(
     for (const s of activeStreamers) {
       s.phase += s.phaseSpeed;
       s.twist += s.twistSpeed;
-      s.vy = Math.min(s.vy + 0.11, 4.4);
+      s.tilt += s.tiltSpeed;
+      s.vy = Math.min(s.vy + 0.095, 3.8);
       s.vx *= 0.992;
-      s.x += s.vx + Math.sin(s.phase) * 0.9;
+      s.x += s.vx + Math.sin(s.phase) * 0.65;
       s.y += s.vy;
 
       if (s.y > ch * 0.78) {
@@ -156,22 +163,62 @@ function launchStreamers(
         continue;
       }
 
-      const segments = 10;
-      const stepY = s.length / segments;
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, s.alpha);
-      ctx.strokeStyle = s.color;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.lineWidth = s.width * (0.45 + 0.55 * Math.abs(Math.cos(s.twist)));
-      ctx.beginPath();
+      // Draw a flat 3D-twisting ribbon strip with sharp cut ends and front/back shading
+      const segments = 14;
+      const cosT = Math.cos(s.tilt);
+      const sinT = Math.sin(s.tilt);
+      const pts: Array<{
+        lx: number;
+        ly: number;
+        rx: number;
+        ry: number;
+        front: boolean;
+      }> = [];
+
       for (let j = 0; j <= segments; j += 1) {
-        const py = s.y - j * stepY;
-        const px = s.x + Math.sin(s.phase + j * 0.65) * s.amp;
-        if (j === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
+        const u = j / segments;
+        // Gentle parabolic/S-arc spine in local ribbon space
+        const along = (u - 0.5) * s.length;
+        const bend = Math.sin(u * Math.PI + s.phase * 0.5) * s.curl;
+        const sx = s.x + bend * cosT - along * sinT;
+        const sy = s.y + bend * sinT + along * cosT;
+
+        // Tangent normal perpendicular to spine
+        const nx = cosT;
+        const ny = sinT;
+        const twistCos = Math.cos(s.twist + u * s.twistTurns * Math.PI);
+        const halfW = (s.width * 0.5) * twistCos;
+
+        pts.push({
+          lx: sx - nx * halfW,
+          ly: sy - ny * halfW,
+          rx: sx + nx * halfW,
+          ry: sy + ny * halfW,
+          front: twistCos >= 0,
+        });
       }
-      ctx.stroke();
+
+      ctx.save();
+      for (let j = 0; j < segments; j += 1) {
+        const a = pts[j]!;
+        const b = pts[j + 1]!;
+        ctx.beginPath();
+        ctx.moveTo(a.lx, a.ly);
+        ctx.lineTo(b.lx, b.ly);
+        ctx.lineTo(b.rx, b.ry);
+        ctx.lineTo(a.rx, a.ry);
+        ctx.closePath();
+
+        ctx.globalAlpha = Math.max(0, s.alpha * (a.front ? 0.95 : 0.62));
+        ctx.fillStyle = s.color;
+        ctx.fill();
+
+        if (!a.front) {
+          ctx.globalAlpha = Math.max(0, s.alpha * 0.28);
+          ctx.fillStyle = '#000000';
+          ctx.fill();
+        }
+      }
       ctx.restore();
       next.push(s);
     }
