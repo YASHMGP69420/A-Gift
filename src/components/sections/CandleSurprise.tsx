@@ -33,19 +33,8 @@ import { ShinyText } from '../react-bits/ShinyText';
 import { SpotlightCard } from '../react-bits/SpotlightCard';
 import { TiltedCard } from '../react-bits/TiltedCard';
 
-interface TaperConfig {
-  id: string;
-  height: number;
-  threshold: number;
-  label: string;
-}
-
-const TAPERS: readonly TaperConfig[] = [
-  { id: 'taper-1', height: 120, threshold: 25, label: 'First architectural taper' },
-  { id: 'taper-2', height: 148, threshold: 50, label: 'Second architectural taper' },
-  { id: 'taper-3', height: 132, threshold: 75, label: 'Third architectural taper' },
-  { id: 'taper-4', height: 112, threshold: 100, label: 'Fourth architectural taper' },
-];
+const S_CANDLE_PATH =
+  'M 48 53 C 56 53, 62 55.5, 65.5 58.5 L 67.5 54.5 L 69.5 55.2 L 68.5 72.5 L 66 72.5 C 64.5 64, 57.5 58, 48.5 58 C 39 58, 35 63.5, 35 69.5 C 35 76.5, 42 81, 51.5 86 C 63 92.5, 70 99, 70 112 C 70 127.5, 58.5 138.5, 46.5 138.5 C 37 138.5, 30.5 135.5, 26.5 132 L 24.5 136.5 L 22.5 135.8 L 23.8 117.5 L 26.5 117.5 C 28 127, 36.5 133, 46.5 133 C 56 133, 60.5 126.5, 60.5 118.5 C 60.5 110, 53 105, 43.5 99.5 C 32.5 93, 26.5 86, 26.5 74 C 26.5 60.5, 36.5 53, 48 53 Z';
 
 const DEFAULT_PALETTE: LookPalette = {
   surfaceTint: '#100C0D',
@@ -122,7 +111,7 @@ export function CandleSurprise() {
   const emberCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const stageBoxRef = useRef<HTMLDivElement | null>(null);
   const startEmberLoopRef = useRef<(() => void) | null>(null);
-  const prevLitRef = useRef<boolean[]>(TAPERS.map(() => true));
+  const prevLitRef = useRef<boolean>(true);
   const particlesRef = useRef<
     Array<{
       kind: 'ember' | 'smoke';
@@ -305,7 +294,7 @@ export function CandleSurprise() {
     swipeStartXRef.current = null;
     lastMoveXRef.current = null;
     hasFiredWishRef.current = false;
-    prevLitRef.current = TAPERS.map(() => true);
+    prevLitRef.current = true;
     particlesRef.current = [];
     setIsHolding(false);
     setPointerOffset(0);
@@ -325,7 +314,7 @@ export function CandleSurprise() {
       !navigator.mediaDevices?.getUserMedia ||
       typeof AudioContext === 'undefined'
     ) {
-      setMicStatus('Microphone unavailable here — hold or swipe the candles.');
+      setMicStatus('Microphone unavailable here — hold or swipe the candle.');
       return;
     }
     try {
@@ -455,18 +444,15 @@ export function CandleSurprise() {
       }, 800);
     } catch {
       stopMic();
-      setMicStatus('Mic permission needed — hold or swipe the candles instead.');
+      setMicStatus('Mic permission needed — hold or swipe the candle instead.');
     }
   };
 
-  const litStates = TAPERS.map(
-    (taper) => !isExtinguished && breathProgress < taper.threshold,
-  );
-  const litCount = litStates.filter(Boolean).length;
+  const isLit = !isExtinguished;
 
   useEffect(() => {
     if (prefersReducedMotion || typeof window === 'undefined') {
-      prevLitRef.current = litStates;
+      prevLitRef.current = isLit;
       return;
     }
 
@@ -474,45 +460,38 @@ export function CandleSurprise() {
     const width = stage?.clientWidth || 560;
     const height = stage?.clientHeight || 320;
 
-    let spawned = false;
-    litStates.forEach((isLit, idx) => {
-      if (prevLitRef.current[idx] && !isLit) {
-        spawned = true;
-        const x = width * (0.24 + idx * 0.173);
-        const y = Math.max(48, height - 220);
-        for (let i = 0; i < 16; i += 1) {
-          particlesRef.current.push({
-            kind: 'ember',
-            x,
-            y,
-            vx: (Math.random() - 0.5) * 2.2,
-            vy: -1.3 - Math.random() * 2.3,
-            life: 1,
-            decay: 0.02 + Math.random() * 0.015,
-            size: 1.5 + Math.random() * 2,
-          });
-        }
-        for (let i = 0; i < 8; i += 1) {
-          particlesRef.current.push({
-            kind: 'smoke',
-            x: x + (Math.random() - 0.5) * 6,
-            y: y - 4,
-            vx: (Math.random() - 0.5) * 0.55,
-            vy: -0.65 - Math.random() * 0.85,
-            life: 1,
-            decay: 0.01 + Math.random() * 0.006,
-            size: 5 + Math.random() * 7,
-          });
-        }
+    if (prevLitRef.current && !isLit) {
+      const x = width * 0.5;
+      const y = Math.max(48, height - 220);
+      for (let i = 0; i < 16; i += 1) {
+        particlesRef.current.push({
+          kind: 'ember',
+          x,
+          y,
+          vx: (Math.random() - 0.5) * 2.2,
+          vy: -1.3 - Math.random() * 2.3,
+          life: 1,
+          decay: 0.02 + Math.random() * 0.015,
+          size: 1.5 + Math.random() * 2,
+        });
       }
-    });
-
-    if (spawned) {
+      for (let i = 0; i < 8; i += 1) {
+        particlesRef.current.push({
+          kind: 'smoke',
+          x: x + (Math.random() - 0.5) * 6,
+          y: y - 4,
+          vx: (Math.random() - 0.5) * 0.55,
+          vy: -0.65 - Math.random() * 0.85,
+          life: 1,
+          decay: 0.01 + Math.random() * 0.006,
+          size: 5 + Math.random() * 7,
+        });
+      }
       startEmberLoopRef.current?.();
     }
 
-    prevLitRef.current = litStates;
-  }, [litStates, prefersReducedMotion]);
+    prevLitRef.current = isLit;
+  }, [isLit, prefersReducedMotion]);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -666,7 +645,7 @@ export function CandleSurprise() {
           </h2>
           <BlurText
             as="p"
-            text="Press and hold on the cake, swipe across the flames, or blow into your mic to extinguish all four candles."
+            text="Press and hold on the cake, swipe across the flame, or blow into your mic to extinguish the S candle."
             className="mx-auto mt-2.5 max-w-2xl font-serif text-[14px] md:text-[16px] leading-[1.65] text-[#d4d4d4]"
           />
         </div>
@@ -726,7 +705,7 @@ export function CandleSurprise() {
             style={{
               background:
                 'radial-gradient(circle, rgba(243,229,171,0.55) 0%, rgba(253,164,175,0.16) 55%, transparent 75%)',
-              opacity: isExtinguished ? 0 : 0.22 + (litCount / TAPERS.length) * 0.28,
+              opacity: isExtinguished ? 0 : 0.5 - (breathProgress / 100) * 0.16,
             }}
           />
 
@@ -784,220 +763,248 @@ export function CandleSurprise() {
             </motion.div>
           )}
 
-          {/* 4 Candles Sitting Flush on Top of the Cake's Top Tier */}
+          {/* Sculpted 3D Editorial Serif "S" Candle Sitting Flush on Top of the Cake's Top Tier */}
           <div className="relative z-10 flex flex-col items-center">
-            <div className="-mb-[16px] sm:-mb-[18px] flex items-end justify-center gap-3 sm:gap-5">
-              {TAPERS.map((taper, idx) => {
-                const isLit = !isExtinguished && breathProgress < taper.threshold;
-                const candleH = Math.round(taper.height * 0.58);
-                const svgHeight = candleH + 62;
-                const waxGradId = `${svgUid}-wax-${taper.id}`;
-                const flameGradId = `${svgUid}-flame-${taper.id}`;
-                const brassGradId = `${svgUid}-brass-${taper.id}`;
-                const waxGlowGradId = `${svgUid}-wax-glow-${taper.id}`;
-                const baseTopY = 62 + candleH - 6;
+            <div className="-mb-[16px] sm:-mb-[18px] flex items-end justify-center">
+              <div
+                data-testid="s-candle"
+                data-lit={isLit ? 'true' : 'false'}
+                aria-label={`Sculpted S candle: ${isLit ? 'lit' : 'extinguished'}`}
+                className="flex flex-col items-center"
+              >
+                <svg
+                  viewBox="0 0 96 164"
+                  className="w-[76px] sm:w-[88px] h-auto overflow-visible"
+                  role="img"
+                  aria-hidden="true"
+                >
+                  <defs>
+                    <linearGradient id={`${svgUid}-s-wax`} x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stopColor="#FFFDF8" />
+                      <stop offset="48%" stopColor="#FAF8F5" />
+                      <stop offset="100%" stopColor="#E6DCCB" />
+                    </linearGradient>
+                    <linearGradient id={`${svgUid}-s-bevel`} x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stopColor="#F3E5AB" />
+                      <stop offset="55%" stopColor="#C9A96E" />
+                      <stop offset="100%" stopColor="#7C6038" />
+                    </linearGradient>
+                    <linearGradient id={`${svgUid}-s-brass`} x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stopColor="#6F5530" />
+                      <stop offset="35%" stopColor="#F3E5AB" />
+                      <stop offset="68%" stopColor="#C9A96E" />
+                      <stop offset="100%" stopColor="#5A4223" />
+                    </linearGradient>
+                    <linearGradient id={`${svgUid}-s-fleck`} x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stopColor="#FFF5CC" />
+                      <stop offset="50%" stopColor="#F3E5AB" />
+                      <stop offset="100%" stopColor="#B8914B" />
+                    </linearGradient>
+                    <radialGradient id={`${svgUid}-s-flame`} cx="50%" cy="62%" r="55%">
+                      <stop offset="0%" stopColor="#FFFDF5" />
+                      <stop offset="48%" stopColor="#F3E5AB" />
+                      <stop offset="100%" stopColor="#C9A96E" stopOpacity="0" />
+                    </radialGradient>
+                    <linearGradient id={`${svgUid}-s-wax-glow`} x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#F3E5AB" stopOpacity="0.65" />
+                      <stop offset="36%" stopColor="#FDA4AF" stopOpacity="0.18" />
+                      <stop offset="72%" stopColor="#F3E5AB" stopOpacity="0" />
+                    </linearGradient>
+                  </defs>
 
-                return (
-                  <div
-                    key={taper.id}
-                    data-testid={taper.id}
-                    data-lit={isLit ? 'true' : 'false'}
-                    aria-label={`${taper.label}: ${isLit ? 'lit' : 'extinguished'}`}
-                    className={`flex flex-col items-center ${
-                      idx === 1 || idx === 2 ? 'translate-y-[2px]' : ''
-                    }`}
-                  >
-                    <svg
-                      width="44"
-                      height={svgHeight}
-                      viewBox={`0 0 48 ${svgHeight}`}
-                      className="overflow-visible"
-                      role="img"
-                      aria-hidden="true"
-                    >
-                      <defs>
-                        <linearGradient
-                          id={waxGradId}
-                          x1="0"
-                          y1="0"
-                          x2="1"
-                          y2="0"
-                        >
-                          <stop offset="0%" stopColor="#DDD0BD" />
-                          <stop offset="38%" stopColor="#FFFDF8" />
-                          <stop offset="72%" stopColor="#F2E8DA" />
-                          <stop offset="100%" stopColor="#BFA98E" />
-                        </linearGradient>
-                        <radialGradient id={flameGradId} cx="50%" cy="62%" r="55%">
-                          <stop offset="0%" stopColor="#FFFDF5" />
-                          <stop offset="48%" stopColor="#F3E5AB" />
-                          <stop offset="100%" stopColor="#C9A96E" stopOpacity="0" />
-                        </radialGradient>
-                        <linearGradient id={brassGradId} x1="0" y1="0" x2="1" y2="0">
-                          <stop offset="0%" stopColor="#6F5530" />
-                          <stop offset="35%" stopColor="#F3E5AB" />
-                          <stop offset="68%" stopColor="#C9A96E" />
-                          <stop offset="100%" stopColor="#5A4223" />
-                        </linearGradient>
-                        <linearGradient id={waxGlowGradId} x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#F3E5AB" stopOpacity="0.65" />
-                          <stop offset="55%" stopColor="#FDA4AF" stopOpacity="0.18" />
-                          <stop offset="100%" stopColor="#F3E5AB" stopOpacity="0" />
-                        </linearGradient>
-                      </defs>
+                  {/* Brass Cake Pick & Bobèche Base */}
+                  <path
+                    d="M46.5 148 L49.5 148 L48.6 158 L47.4 158 Z"
+                    fill={`url(#${svgUid}-s-brass)`}
+                  />
+                  <path
+                    d="M41.5 144.5 L54.5 144.5 L52.5 148.5 L43.5 148.5 Z"
+                    fill={`url(#${svgUid}-s-brass)`}
+                  />
+                  <path
+                    d="M29 141 L29 143 Q48 148 67 143 L67 141 Z"
+                    fill={`url(#${svgUid}-s-brass)`}
+                  />
+                  <ellipse
+                    cx="48"
+                    cy="141"
+                    rx="19"
+                    ry="4"
+                    fill={`url(#${svgUid}-s-brass)`}
+                    stroke="rgba(255,248,225,0.42)"
+                    strokeWidth="0.65"
+                  />
+                  <rect
+                    x="43"
+                    y="137"
+                    width="10"
+                    height="4.5"
+                    rx="1.5"
+                    fill={`url(#${svgUid}-s-brass)`}
+                  />
 
-                      {!isLit && (
-                        <motion.g
-                          data-testid={`${taper.id}-smoke`}
-                          initial={
-                            prefersReducedMotion
-                              ? { opacity: 0.45, y: 0 }
-                              : { opacity: 0, y: 6 }
-                          }
-                          animate={
-                            prefersReducedMotion || !isInView
-                              ? { opacity: 0.45, y: 0 }
-                              : {
-                                  opacity: [0.65, 0.35, 0],
-                                  y: [0, -24, -46],
-                                  x: [0, idx % 2 === 0 ? 4 : -4, idx % 2 === 0 ? -2 : 3],
-                                }
-                          }
-                          transition={{
-                            duration: prefersReducedMotion || !isInView ? 0 : 2.2,
-                            repeat: prefersReducedMotion || !isInView ? 0 : Infinity,
-                            ease: 'easeOut',
-                          }}
-                        >
-                          <path
-                            d="M24 56 C20 44, 29 34, 23 20 C20 13, 25 8, 24 4"
-                            fill="none"
-                            stroke="rgba(250,248,245,0.45)"
-                            strokeWidth="1.4"
-                            strokeLinecap="round"
-                          />
-                          <circle cx="24" cy="54" r="1.6" fill="#F3E5AB" opacity="0.85" />
-                        </motion.g>
-                      )}
+                  {/* 3D Champagne-Gold Bevel Extrusion */}
+                  <g transform="translate(3.5, 3)">
+                    <path
+                      d={S_CANDLE_PATH}
+                      fill={`url(#${svgUid}-s-bevel)`}
+                      stroke="#9E7D47"
+                      strokeWidth="0.9"
+                    />
+                  </g>
+                  <g transform="translate(1.8, 1.5)">
+                    <path
+                      d={S_CANDLE_PATH}
+                      fill={`url(#${svgUid}-s-bevel)`}
+                      stroke="#B8914B"
+                      strokeWidth="0.6"
+                    />
+                  </g>
 
-                      {isLit && (
-                        <g
-                          style={{
-                            transformOrigin: '24px 56px',
-                            transform: `rotate(${flameTiltDeg}deg) skewX(${flameSkewDeg}deg)`,
-                            transition: prefersReducedMotion
-                              ? 'none'
-                              : 'transform 140ms ease-out',
-                          }}
-                        >
-                          <motion.ellipse
-                            cx="24"
-                            cy="39"
-                            rx="11"
-                            ry="17"
-                            fill={`url(#${flameGradId})`}
-                            animate={
-                              prefersReducedMotion || !isInView
-                                ? undefined
-                                : {
-                                    scaleY: [1, 1.06, 0.96, 1],
-                                    scaleX: [1, 0.95, 1.04, 1],
-                                  }
+                  {/* Ivory Wax Front Face */}
+                  <path
+                    d={S_CANDLE_PATH}
+                    fill={`url(#${svgUid}-s-wax)`}
+                    stroke="#C9A96E"
+                    strokeWidth="1.1"
+                  />
+                  {isLit && (
+                    <path
+                      d={S_CANDLE_PATH}
+                      fill={`url(#${svgUid}-s-wax-glow)`}
+                      opacity="0.58"
+                    />
+                  )}
+                  <path
+                    d="M 48 55.5 C 38.5 55.5, 30 62, 30 73.5 C 30 84, 35.5 90.5, 45.5 96.5"
+                    fill="none"
+                    stroke="#FFFFFF"
+                    strokeWidth="1"
+                    strokeLinecap="round"
+                    opacity="0.55"
+                  />
+
+                  {/* Subtle Gold-Leaf Flecks */}
+                  <polygon
+                    points="29,73 33,71 32,76 28.5,75.5"
+                    fill={`url(#${svgUid}-s-fleck)`}
+                    opacity="0.88"
+                  />
+                  <polygon
+                    points="45,90 49.5,88.5 48.5,93 44.5,92.5"
+                    fill={`url(#${svgUid}-s-fleck)`}
+                    opacity="0.82"
+                  />
+                  <polygon
+                    points="62.5,110 66.5,108.5 65.5,113.5 62,112.5"
+                    fill={`url(#${svgUid}-s-fleck)`}
+                    opacity="0.9"
+                  />
+                  <polygon
+                    points="36.5,134 40.5,132.8 39.5,136.5 36,136"
+                    fill={`url(#${svgUid}-s-fleck)`}
+                    opacity="0.85"
+                  />
+
+                  {/* Wick */}
+                  <line
+                    x1="48"
+                    y1="45"
+                    x2="48"
+                    y2="55"
+                    stroke="#2B2224"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                  />
+
+                  {/* Extinguished Smoke Curl */}
+                  {!isLit && (
+                    <motion.g
+                      data-testid="s-candle-smoke"
+                      initial={
+                        prefersReducedMotion
+                          ? { opacity: 0.45, y: 0 }
+                          : { opacity: 0, y: 6 }
+                      }
+                      animate={
+                        prefersReducedMotion || !isInView
+                          ? { opacity: 0.45, y: 0 }
+                          : {
+                              opacity: [0.65, 0.35, 0],
+                              y: [0, -24, -46],
+                              x: [0, 4, -2],
                             }
-                            transition={{
-                              duration: 1.4 + idx * 0.15,
-                              repeat: prefersReducedMotion || !isInView ? 0 : Infinity,
-                              ease: 'easeInOut',
-                            }}
-                            style={{ transformOrigin: '24px 54px' }}
-                          />
-                          <path
-                            d="M24 22 C28.5 31, 30 41, 24 53 C18 41, 19.5 31, 24 22 Z"
-                            fill="#F3E5AB"
-                          />
-                          <path
-                            d="M24 31 C26.2 36.5, 26.8 43.5, 24 51 C21.2 43.5, 21.8 36.5, 24 31 Z"
-                            fill="#FFFDF8"
-                          />
-                        </g>
-                      )}
-
-                      <line
-                        x1="24"
-                        y1="53"
-                        x2="24"
-                        y2="62"
-                        stroke="#2B2224"
-                        strokeWidth="1.6"
+                      }
+                      transition={{
+                        duration: prefersReducedMotion || !isInView ? 0 : 2.2,
+                        repeat: prefersReducedMotion || !isInView ? 0 : Infinity,
+                        ease: 'easeOut',
+                      }}
+                    >
+                      <path
+                        d="M48 47 C44 35, 53 25, 47 11 C44 4, 49 -1, 48 -5"
+                        fill="none"
+                        stroke="rgba(250,248,245,0.45)"
+                        strokeWidth="1.5"
                         strokeLinecap="round"
                       />
+                      <circle cx="48" cy="46" r="1.7" fill="#F3E5AB" opacity="0.85" />
+                    </motion.g>
+                  )}
 
-                      {/* Taper Wax Body */}
-                      <rect
-                        x="16"
-                        y="62"
-                        width="16"
-                        height={candleH}
-                        rx="2"
-                        fill={`url(#${waxGradId})`}
-                      />
-                      {isLit && (
-                        <rect
-                          x="16"
-                          y="62"
-                          width="16"
-                          height={Math.min(20, candleH)}
-                          rx="2"
-                          fill={`url(#${waxGlowGradId})`}
-                        />
-                      )}
-                      {/* Sculpted Top Wax Rim & Melted Droplet */}
-                      <ellipse
-                        cx="24"
-                        cy="62"
-                        rx="8"
-                        ry="2.2"
-                        fill={isLit ? '#FFF8E6' : '#F4ECE0'}
-                        stroke="rgba(191,169,142,0.45)"
-                        strokeWidth="0.6"
-                      />
-                      <path
-                        d="M17.4 63 C16.4 66, 17 70, 18.2 71.5 C19.2 72.5, 20.1 71.2, 19.6 69 C19.2 67, 19 64.5, 18.8 63 Z"
-                        fill="#FFFDF8"
-                        opacity="0.88"
-                      />
-
-                      {/* Flanged Brass Bobèche Holder */}
-                      <path
-                        d={`M12 ${baseTopY} L12 ${baseTopY + 2} Q24 ${baseTopY + 6} 36 ${baseTopY + 2} L36 ${baseTopY} Z`}
-                        fill={`url(#${brassGradId})`}
-                      />
-                      <ellipse
-                        cx="24"
-                        cy={baseTopY}
+                  {/* Single Dynamic Top-Tip Flame */}
+                  {isLit && (
+                    <g
+                      style={{
+                        transformOrigin: '48px 48px',
+                        transform: `rotate(${flameTiltDeg}deg) skewX(${flameSkewDeg}deg)`,
+                        transition: prefersReducedMotion
+                          ? 'none'
+                          : 'transform 140ms ease-out',
+                      }}
+                    >
+                      <motion.ellipse
+                        cx="48"
+                        cy="30"
                         rx="12"
-                        ry="2.8"
-                        fill={`url(#${brassGradId})`}
-                        stroke="rgba(255,248,225,0.4)"
-                        strokeWidth="0.6"
+                        ry="18"
+                        fill={`url(#${svgUid}-s-flame)`}
+                        animate={
+                          prefersReducedMotion || !isInView
+                            ? undefined
+                            : breathProgress > 0
+                              ? {
+                                  scaleY: [1, 0.88, 1.08, 0.92, 1],
+                                  scaleX: [1, 1.12, 0.9, 1.08, 1],
+                                  x: [0, -1.6, 1.8, -1.1, 0],
+                                }
+                              : {
+                                  scaleY: [1, 1.06, 0.96, 1],
+                                  scaleX: [1, 0.95, 1.04, 1],
+                                }
+                        }
+                        transition={{
+                          duration:
+                            breathProgress > 0
+                              ? Math.max(0.45, 1.25 - (breathProgress / 100) * 0.7)
+                              : 1.45,
+                          repeat: prefersReducedMotion || !isInView ? 0 : Infinity,
+                          ease: 'easeInOut',
+                        }}
+                        style={{ transformOrigin: '48px 46px' }}
                       />
                       <path
-                        d={`M20 ${baseTopY + 3.5} L28 ${baseTopY + 3.5} L29.5 ${baseTopY + 7.5} L18.5 ${baseTopY + 7.5} Z`}
-                        fill={`url(#${brassGradId})`}
+                        d="M48 12 C53 22, 54.5 32.5, 48 45.5 C41.5 32.5, 43 22, 48 12 Z"
+                        fill="#F3E5AB"
                       />
-                      <ellipse
-                        cx="24"
-                        cy={baseTopY + 8}
-                        rx="7.5"
-                        ry="2.1"
-                        fill={`url(#${brassGradId})`}
-                        stroke="rgba(90,66,35,0.55)"
-                        strokeWidth="0.5"
+                      <path
+                        d="M48 21.5 C50.5 27.5, 51 35, 48 43.5 C45 35, 45.5 27.5, 48 21.5 Z"
+                        fill="#FFFDF8"
                       />
-                    </svg>
-                  </div>
-                );
-              })}
+                    </g>
+                  )}
+                </svg>
+              </div>
             </div>
 
             {/* 3-Tier 3D Patisserie Birthday Cake */}
@@ -1005,7 +1012,7 @@ export function CandleSurprise() {
               viewBox="0 0 420 246"
               className="w-full max-w-[330px] md:max-w-[400px] h-auto drop-shadow-[0_18px_36px_rgba(0,0,0,0.65)]"
               role="img"
-              aria-label="Three-tier birthday cake with frosting and candles"
+              aria-label="Three-tier birthday cake with frosting and S candle"
             >
               <defs>
                 <linearGradient id={`${svgUid}-tier-1`} x1="0" y1="0" x2="1" y2="0">
@@ -1203,7 +1210,7 @@ export function CandleSurprise() {
                 rx="64"
                 ry="11"
                 fill={`url(#${svgUid}-candle-glow)`}
-                opacity={isExtinguished ? 0 : 0.35 + (litCount / TAPERS.length) * 0.65}
+                opacity={isExtinguished ? 0 : 1 - (breathProgress / 100) * 0.3}
                 className={`pointer-events-none transition-opacity ${
                   prefersReducedMotion ? 'duration-0' : 'duration-300'
                 }`}
@@ -1306,8 +1313,8 @@ export function CandleSurprise() {
             <div className="flex items-center justify-between font-label text-[11px] uppercase tracking-[0.18em] text-ink/75">
               <span>
                 {isExtinguished
-                  ? 'All Candles Blown Out!'
-                  : `Breath Meter · ${litCount} of ${TAPERS.length} Lit`}
+                  ? 'Candle Blown Out!'
+                  : 'Breath Meter · S Candle Lit'}
               </span>
               <span>{Math.round(breathProgress)}%</span>
             </div>
@@ -1410,7 +1417,7 @@ export function CandleSurprise() {
                       className="min-h-[48px] min-w-[48px] md:min-h-[44px] md:min-w-[44px] inline-flex items-center gap-2 rounded-[500px] border border-white/15 bg-black/40 px-4 py-2 font-label text-[12px] md:text-[11px] font-normal uppercase tracking-[0.14em] text-[#d4d4d4] hover:border-accent hover:text-[#ffffff] transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     >
                       <Wind className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
-                      <span>Hold or Press to Blow Out Candles</span>
+                      <span>Hold or Press to Blow Out Candle</span>
                     </button>
                   </>
                 ) : (

@@ -66,7 +66,7 @@ export const BIRTHDAY_DATA: BirthdayData = {
   wishTitle: 'Every Good Thing for You, Sipra',
   wishMessage:
     'Happy 01/07, Sipra. May this year bring you gentle mornings, fearless builds, warm laughter that lingers past midnight, and every happiness you so effortlessly give to everyone around you.',
-  relightLabel: 'Relight Candles',
+  relightLabel: 'Relight Candle',
   candleBlessings: [
     {
       index: '01',

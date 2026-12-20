@@ -201,16 +201,15 @@ describe('Phase 4: BirthdayExperience & CandleSurprise (BDAY-01..04, MODE-03)', 
     }
   });
 
-  it('BDAY-04: renders 4 architectural tapers with data-cursor="BLOW", extinguishes on pointer hold, reveals wish, and resets on Relight', () => {
+  it('BDAY-04: renders sculpted S candle with data-cursor="BLOW", extinguishes on pointer hold, reveals wish, and resets on Relight', () => {
     vi.useFakeTimers();
     renderWithProviders(<CandleSurprise />);
 
     const stage = screen.getByTestId('candle-stage');
     expect(stage).toHaveAttribute('data-cursor', 'BLOW');
 
-    for (const id of ['taper-1', 'taper-2', 'taper-3', 'taper-4']) {
-      expect(screen.getByTestId(id)).toHaveAttribute('data-lit', 'true');
-    }
+    expect(screen.getByTestId('s-candle')).toHaveAttribute('data-lit', 'true');
+    expect(screen.getByText(/S Candle Lit/i)).toBeInTheDocument();
 
     // Hold pointer for ~1100ms
     fireEvent.pointerDown(stage, { pointerId: 1, clientX: 100 });
@@ -219,10 +218,9 @@ describe('Phase 4: BirthdayExperience & CandleSurprise (BDAY-01..04, MODE-03)', 
     });
     fireEvent.pointerUp(stage, { pointerId: 1, clientX: 100 });
 
-    for (const id of ['taper-1', 'taper-2', 'taper-3', 'taper-4']) {
-      expect(screen.getByTestId(id)).toHaveAttribute('data-lit', 'false');
-      expect(screen.getByTestId(`${id}-smoke`)).toBeInTheDocument();
-    }
+    expect(screen.getByTestId('s-candle')).toHaveAttribute('data-lit', 'false');
+    expect(screen.getByTestId('s-candle-smoke')).toBeInTheDocument();
+    expect(screen.getByText(/Candle Blown Out!/i)).toBeInTheDocument();
 
     expect(confettiMock).toHaveBeenCalledTimes(3);
     expect(screen.getByTestId('wish-reveal')).toBeInTheDocument();
@@ -237,12 +235,10 @@ describe('Phase 4: BirthdayExperience & CandleSurprise (BDAY-01..04, MODE-03)', 
     fireEvent.click(relightBtn);
 
     expect(screen.queryByTestId('wish-reveal')).toBeNull();
-    for (const id of ['taper-1', 'taper-2', 'taper-3', 'taper-4']) {
-      expect(screen.getByTestId(id)).toHaveAttribute('data-lit', 'true');
-    }
+    expect(screen.getByTestId('s-candle')).toHaveAttribute('data-lit', 'true');
   });
 
-  it('BDAY-04: extinguishes all candles on horizontal swipe across stage', () => {
+  it('BDAY-04: extinguishes S candle on horizontal swipe across stage', () => {
     renderWithProviders(<CandleSurprise />);
 
     const stage = screen.getByTestId('candle-stage');
@@ -250,19 +246,17 @@ describe('Phase 4: BirthdayExperience & CandleSurprise (BDAY-01..04, MODE-03)', 
     fireEvent.pointerMove(stage, { pointerId: 2, clientX: 160 });
     fireEvent.pointerUp(stage, { pointerId: 2, clientX: 160 });
 
-    for (const id of ['taper-1', 'taper-2', 'taper-3', 'taper-4']) {
-      expect(screen.getByTestId(id)).toHaveAttribute('data-lit', 'false');
-    }
+    expect(screen.getByTestId('s-candle')).toHaveAttribute('data-lit', 'false');
     expect(screen.getByText(BIRTHDAY_DATA.wishMessage)).toBeInTheDocument();
     expect(confettiMock).toHaveBeenCalledTimes(3);
   });
 
-  it('BDAY-04: extinguishes all candles via keyboard Enter/Space on accessible blow button', () => {
+  it('BDAY-04: extinguishes S candle via keyboard Enter/Space on accessible blow button', () => {
     vi.useFakeTimers();
     renderWithProviders(<CandleSurprise />);
 
     const blowBtn = screen.getByRole('button', {
-      name: /Hold or Press to Blow Out Candles/i,
+      name: /Hold or Press to Blow Out Candle/i,
     });
     expect(blowBtn).toHaveClass('min-h-[48px]', 'md:min-h-[44px]');
 
@@ -271,9 +265,7 @@ describe('Phase 4: BirthdayExperience & CandleSurprise (BDAY-01..04, MODE-03)', 
       vi.advanceTimersByTime(600);
     });
 
-    for (const id of ['taper-1', 'taper-2', 'taper-3', 'taper-4']) {
-      expect(screen.getByTestId(id)).toHaveAttribute('data-lit', 'false');
-    }
+    expect(screen.getByTestId('s-candle')).toHaveAttribute('data-lit', 'false');
     expect(screen.getByText(BIRTHDAY_DATA.wishMessage)).toBeInTheDocument();
   });
 
@@ -309,7 +301,7 @@ describe('Phase 4: BirthdayExperience & CandleSurprise (BDAY-01..04, MODE-03)', 
 
     const micBtn = screen.getByRole('button', { name: /Blow via Mic/i });
     const blowBtn = screen.getByRole('button', {
-      name: /Hold or Press to Blow Out Candles/i,
+      name: /Hold or Press to Blow Out Candle/i,
     });
     expect(micBtn).toHaveClass('min-h-[48px]', 'min-w-[48px]', 'md:min-h-[44px]');
     expect(blowBtn).toHaveClass('min-h-[48px]', 'min-w-[48px]', 'md:min-h-[44px]');
