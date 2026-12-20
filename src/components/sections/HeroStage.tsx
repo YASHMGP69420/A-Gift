@@ -63,6 +63,7 @@ export function HeroStage({
     slideB: activeLookIndex,
     active: false,
   });
+  const [previewLookIndex, setPreviewLookIndex] = useState<number | null>(null);
   const [isFrameHovered, setIsFrameHovered] = useState(false);
   const [isMobileViewport, setIsMobileViewport] = useState(() =>
     typeof window !== 'undefined' && typeof window.matchMedia === 'function'
@@ -217,32 +218,22 @@ export function HeroStage({
       const speed = Math.min(3, Math.max(-3, frame.velocity));
       const tSmooth = Math.min(1, Math.min(prog, 1 - prog) / 0.18);
       const amount = tSmooth * tSmooth * (3 - 2 * tSmooth);
-
-      const stageWidth =
-        frameRef.current?.offsetWidth ||
-        headlineWrapRef.current?.offsetWidth ||
-        720;
-      // Match React Bits LiquidDrag title offset (0.2422 * stageWidth) + subtle tilt
-      const maxShift = Math.max(140, Math.min(stageWidth * 0.2422, 340));
-      const txA = -prog * maxShift;
-      const txB = (1 - prog) * maxShift;
-      const rotA = -prog * 3.2;
-      const rotB = (1 - prog) * 3.2;
-      const skewDeg = Math.max(-8, Math.min(8, -speed * 2.8 * amount));
-      const tiltY = (frame.pointerY - 0.5) * 10 * amount;
+      const edge =
+        1.125 -
+        1.25 * prog +
+        amount * (0.035 * speed - 0.185 * Math.tanh(speed * 0.62) * 0.5);
+      const edgePct = Math.min(100, Math.max(0, edge * 100));
 
       if (layerA) {
-        layerA.style.transformOrigin = 'left center';
-        layerA.style.transform = `translate3d(${txA.toFixed(2)}px, ${tiltY.toFixed(2)}px, 0) rotate(${rotA.toFixed(2)}deg) skewX(${skewDeg.toFixed(2)}deg)`;
-        layerA.style.clipPath = '';
-        layerA.style.opacity = String(Math.max(0, 1 - prog * 1.15));
+        layerA.style.transform = '';
+        layerA.style.clipPath = `inset(-45% ${(100 - edgePct).toFixed(2)}% -25% -12%)`;
+        layerA.style.opacity = '1';
       }
       if (layerB) {
         layerB.style.visibility = 'visible';
-        layerB.style.transformOrigin = 'left center';
-        layerB.style.transform = `translate3d(${txB.toFixed(2)}px, ${tiltY.toFixed(2)}px, 0) rotate(${rotB.toFixed(2)}deg) skewX(${skewDeg.toFixed(2)}deg)`;
-        layerB.style.clipPath = '';
-        layerB.style.opacity = String(Math.max(0, Math.min(1, prog * 1.15 - 0.15)));
+        layerB.style.transform = '';
+        layerB.style.clipPath = `inset(-45% -12% -25% ${edgePct.toFixed(2)}%)`;
+        layerB.style.opacity = '1';
       }
     },
     [prefersReducedMotion],
@@ -490,6 +481,7 @@ export function HeroStage({
               slides={liquidSlides}
               activeIndex={activeLookIndex}
               onIndexChange={selectLook}
+              onPreviewIndexChange={setPreviewLookIndex}
               onImageError={handleImageError}
               onTransitionFrame={handleTransitionFrame}
               dragTargetRef={frameRef}
@@ -526,16 +518,18 @@ export function HeroStage({
                     ? 'leading-[0.96] text-[clamp(36px,8.6vw,132px)] md:text-[clamp(44px,6.5vw,76px)] lg:text-[clamp(36px,8.6vw,132px)]'
                     : 'leading-[0.86] text-[clamp(38px,9.5vw,136px)] md:text-[clamp(48px,7.2vw,84px)] lg:text-[clamp(38px,9.5vw,136px)]'
                 }`;
+                const previewLook =
+                  previewLookIndex !== null ? looks[previewLookIndex] : undefined;
                 return (
                   <div ref={headlineWrapRef} className="relative">
                     <div ref={layerARef} className="relative will-change-transform">
                       <FloralHeroText
                         key={isBirthdayMode ? 'birthday-head' : 'regular-head'}
                         text={headline}
-                        activeLook={looks[transitionMeta.slideA] ?? activeLook}
+                        activeLook={previewLook ?? looks[transitionMeta.slideA] ?? activeLook}
                         introActive={introActive}
                         prefersReducedMotion={prefersReducedMotion}
-                        regrowOnLookChange={!settledFromWipeRef.current}
+                        regrowOnLookChange={false}
                         className={headlineClassName}
                         onCelebrateClick={
                           isBirthdayMode
@@ -557,9 +551,10 @@ export function HeroStage({
                       <FloralHeroText
                         key={isBirthdayMode ? 'birthday-head-next' : 'regular-head-next'}
                         text={headline}
-                        activeLook={looks[transitionMeta.slideB] ?? activeLook}
+                        activeLook={previewLook ?? looks[transitionMeta.slideB] ?? activeLook}
                         introActive={introActive}
                         prefersReducedMotion={prefersReducedMotion}
+                        regrowOnLookChange={false}
                         isDecorative
                         className={headlineClassName}
                       />
