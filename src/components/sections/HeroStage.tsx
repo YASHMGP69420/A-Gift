@@ -9,9 +9,9 @@ import { useOptionalMotion } from '../../context/MotionContext';
 import { useTheme } from '../../context/ThemeContext';
 import { BIRTHDAY_DATA } from '../../data/birthday';
 import { PROFILE } from '../../data/profile';
-import { playConfettiPopSound } from '../../services/birthdayAudio';
 import { fireEditorialConfetti } from '../../services/editorialConfetti';
 import { BlurText } from '../react-bits/BlurText';
+import { BuntingGarland } from '../react-bits/BuntingGarland';
 import { FloralHeroText } from '../birthday/FloralHeroText';
 import GlassSurface from '../react-bits/GlassSurface';
 import GooeyNav from '../react-bits/GooeyNav';
@@ -286,6 +286,11 @@ export function HeroStage({
           className="pointer-events-none absolute bottom-0 right-0 h-5 w-5 rounded-br-[18px] border-b border-r border-accent/45 z-20 transition-colors duration-500"
         />
 
+        {/* Festive swaying bunting flags along the top edge in 01/07 Birthday Mode */}
+        {isBirthdayMode && (
+          <BuntingGarland palette={activeLook.palette} visible={!introActive} />
+        )}
+
         {/* Edge-pinned header (hidden on <768px where MobileTopNav already renders SM) */}
         <header
           className={`relative z-20 hidden md:flex items-center justify-between gap-3 p-4 md:p-6 transition-opacity duration-700 ease-out ${
@@ -413,14 +418,12 @@ export function HeroStage({
                 }`}
                 onCelebrateClick={
                   isBirthdayMode
-                    ? () => {
-                        void playConfettiPopSound();
+                    ? () =>
                         fireEditorialConfetti(
                           activeLook.palette,
                           prefersReducedMotion,
                           'entry',
-                        );
-                      }
+                        )
                     : undefined
                 }
               />
@@ -542,14 +545,13 @@ export function HeroStage({
                         <button
                           type="button"
                           data-cursor="POP"
-                          onClick={() => {
-                            void playConfettiPopSound();
+                          onClick={() =>
                             fireEditorialConfetti(
                               activeLook.palette,
                               prefersReducedMotion,
                               'entry',
-                            );
-                          }}
+                            )
+                          }
                           aria-label="Pop celebration confetti"
                           className="inline-flex min-h-[48px] min-w-[48px] md:min-h-[44px] md:min-w-[44px] items-center justify-center gap-1.5 rounded-[500px] px-2.5 font-label text-[12px] md:text-[11px] font-bold uppercase tracking-[0.14em] text-accent-soft hover:text-[#ffffff] transition-colors duration-200 ease-out focus-visible:outline-2 focus-visible:outline-accent-soft"
                         >

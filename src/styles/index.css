@@ -258,9 +258,28 @@
   }
 }
 
+@keyframes bunting-sway {
+  0% {
+    transform: translate3d(-50%, 0, 0) rotate(calc(var(--bunting-tilt, 3.5deg) * -1));
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0) rotate(var(--bunting-tilt, 3.5deg));
+  }
+}
+
+.bunting-flag {
+  transform-origin: top center;
+  animation-name: bunting-sway;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-shiny-sweep,
-  .birthday-collage-track {
+  .birthday-collage-track,
+  .bunting-flag {
     animation: none;
     transform: none;
   }
