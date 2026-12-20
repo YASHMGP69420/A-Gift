@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -15,6 +15,7 @@ import { BuntingGarland } from '../react-bits/BuntingGarland';
 import { FloralHeroText } from '../birthday/FloralHeroText';
 import GlassSurface from '../react-bits/GlassSurface';
 import GooeyNav from '../react-bits/GooeyNav';
+import { LiquidDrag } from '../react-bits/LiquidDrag';
 import { Magnet } from '../react-bits/Magnet';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -137,6 +138,24 @@ export function HeroStage({
     setFailedLookIds((prev) => ({ ...prev, [lookId]: true }));
   };
 
+  const liquidSlides = useMemo(
+    () =>
+      looks.map((look) => ({
+        id: look.id,
+        src:
+          isMobileViewport && look.mobileImageUrl
+            ? look.mobileImageUrl
+            : look.imageUrl,
+        alt: look.imageAlt,
+        objectPosition:
+          isMobileViewport && look.mobileObjectPosition
+            ? look.mobileObjectPosition
+            : (look.objectPosition ?? 'center center'),
+        rightAnchored: !isMobileViewport && Boolean(look.rightAnchored),
+      })),
+    [looks, isMobileViewport],
+  );
+
   const headline = isBirthdayMode
     ? `Happy Birthday,\n${PROFILE.name}!`
     : PROFILE.name;
@@ -243,6 +262,7 @@ export function HeroStage({
       <div
         ref={frameRef}
         style={{
+          touchAction: 'pan-y pinch-zoom',
           boxShadow: introActive
             ? 'none'
             : `0 0 72px -18px ${activeLook.palette.accentPrimary}38`,
@@ -327,81 +347,46 @@ export function HeroStage({
           ref={portraitContainerRef}
           className="hero-portrait-frame absolute inset-0 rounded-[18px] overflow-hidden will-change-transform [transform:translateZ(0)]"
         >
-          <AnimatePresence mode="sync">
-            {hasImageError ? (
-              <motion.div
-                key={`${activeLook.id}-fallback`}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{
-                  duration: prefersReducedMotion ? 0 : 0.8,
-                  ease: EDITORIAL_EASE,
-                }}
-                className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center"
-                style={{
-                  background:
-                    'radial-gradient(circle at 50% 35%, var(--accent-primary) 0%, #000000 72%)',
-                }}
+          {hasImageError ? (
+            <motion.div
+              key={`${activeLook.id}-fallback`}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{
+                duration: prefersReducedMotion ? 0 : 0.8,
+                ease: EDITORIAL_EASE,
+              }}
+              className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center"
+              style={{
+                background:
+                  'radial-gradient(circle at 50% 35%, var(--accent-primary) 0%, #000000 72%)',
+              }}
+            >
+              <span className="font-display text-6xl md:text-7xl font-bold tracking-widest text-[#ffffff]">
+                {PROFILE.brandMark}
+              </span>
+              <span className="mt-2 font-label text-xs uppercase tracking-[0.18em] text-accent-soft">
+                {activeLook.title}
+              </span>
+              <p
+                role="status"
+                className="mt-4 max-w-md rounded-[12px] border border-[#EF4444]/70 bg-black/60 px-3 py-2 font-serif text-xs text-[#ffffff]"
               >
-                <span className="font-display text-6xl md:text-7xl font-bold tracking-widest text-[#ffffff]">
-                  {PROFILE.brandMark}
-                </span>
-                <span className="mt-2 font-label text-xs uppercase tracking-[0.18em] text-accent-soft">
-                  {activeLook.title}
-                </span>
-                <p
-                  role="status"
-                  className="mt-4 max-w-md rounded-[12px] border border-[#EF4444]/70 bg-black/60 px-3 py-2 font-serif text-xs text-[#ffffff]"
-                >
-                  Media unavailable — displaying fallback frame.
-                </p>
-              </motion.div>
-            ) : (
-              <motion.img
-                key={activeLook.id}
-                src={activeImageUrl}
-                alt={activeLook.imageAlt}
-                onError={() => handleImageError(activeLook.id)}
-                initial={{
-                  opacity: 0,
-                  x: activeLook.focalShiftX ?? '0%',
-                  scale: prefersReducedMotion
-                    ? (activeLook.focalScale ?? 1)
-                    : (activeLook.focalScale ?? 1) * 1.03,
-                }}
-                animate={{
-                  opacity: 1,
-                  x: activeLook.focalShiftX ?? '0%',
-                  scale: activeLook.focalScale ?? 1,
-                }}
-                exit={{ opacity: 0 }}
-                transition={{
-                  duration: prefersReducedMotion ? 0 : 0.8,
-                  ease: EDITORIAL_EASE,
-                }}
-                style={{
-                  '--hero-object-pos-desktop': desktopObjectPos,
-                  '--hero-object-pos-mobile': mobileObjectPos,
-                  ...(activeLook.rightAnchored && !isMobileViewport
-                    ? {
-                        WebkitMaskImage:
-                          'linear-gradient(to right, transparent 0%, black 28%, black 100%)',
-                        maskImage:
-                          'linear-gradient(to right, transparent 0%, black 28%, black 100%)',
-                      }
-                    : undefined),
-                } as React.CSSProperties}
-                className={`hero-portrait-img absolute inset-0 h-full w-full object-cover select-none transition-[filter] duration-1000 ease-out ${
-                  activeLook.rightAnchored ? 'md:left-auto md:w-[54%]' : ''
-                } ${
-                  introColorized
-                    ? 'grayscale-0 contrast-100 brightness-100'
-                    : 'grayscale contrast-110 brightness-90'
-                }`}
-              />
-            )}
-          </AnimatePresence>
+                Media unavailable — displaying fallback frame.
+              </p>
+            </motion.div>
+          ) : (
+            <LiquidDrag
+              slides={liquidSlides}
+              activeIndex={activeLookIndex}
+              onIndexChange={selectLook}
+              onImageError={handleImageError}
+              dragTargetRef={frameRef}
+              showArrows={false}
+              prefersReducedMotion={prefersReducedMotion}
+              introColorized={introColorized}
+            />
+          )}
 
           {/* Bottom gradient scrim for razor-sharp typography over any dress color */}
           <div
