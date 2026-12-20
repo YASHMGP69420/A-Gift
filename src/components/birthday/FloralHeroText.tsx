@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { HeroLook } from '../../data/types';
 import {
   layoutGardenFromChars,
-  lerpGardenPalette,
   resolveGardenPalette,
   spawnButterfly,
   spawnInteractiveBloom,
@@ -30,7 +29,7 @@ export function FloralHeroText({
   prefersReducedMotion,
   className = '',
   isDecorative = false,
-  regrowOnLookChange = true,
+  regrowOnLookChange = false,
   onCelebrateClick,
 }: FloralHeroTextProps) {
   const [isLargeText, setIsLargeText] = useState(true);
@@ -45,7 +44,6 @@ export function FloralHeroText({
   const currentPaletteRef = useRef<GardenPalette>(resolveGardenPalette(activeLook));
   const targetPaletteRef = useRef<GardenPalette>(resolveGardenPalette(activeLook));
   const paletteSettledRef = useRef(true);
-  const paletteTransitionStartRef = useRef(0);
   const lastSizeRef = useRef<{ width: number; height: number; dpr: number; text: string }>({
     width: 0,
     height: 0,
@@ -68,11 +66,15 @@ export function FloralHeroText({
     reducedMotionRef.current = prefersReducedMotion;
   }, [prefersReducedMotion]);
 
-  // Separate palette sync effect so 2s look switches morph colors without resetting stems
+  // Snap flower palette immediately on look change so flowers already match the incoming theme
   useEffect(() => {
-    targetPaletteRef.current = resolveGardenPalette(activeLook);
-    paletteSettledRef.current = false;
-    paletteTransitionStartRef.current = performance.now();
+    const nextPalette = resolveGardenPalette(activeLook);
+    currentPaletteRef.current = nextPalette;
+    targetPaletteRef.current = nextPalette;
+    paletteSettledRef.current = true;
+    if (sceneRef.current) {
+      sceneRef.current.settledCache = null;
+    }
   }, [activeLook]);
 
   const measureAndBuildScene = useCallback(
@@ -261,26 +263,7 @@ export function FloralHeroText({
         return;
       }
 
-      const dt = Math.min(48, Math.max(0, now - lastTick));
       lastTick = now;
-
-      if (!paletteSettledRef.current) {
-        const lerpFactor = Math.min(1, dt * 0.008);
-        if (lerpFactor >= 1 || now - paletteTransitionStartRef.current > 750) {
-          currentPaletteRef.current = targetPaletteRef.current;
-          paletteSettledRef.current = true;
-        } else {
-          const nextPalette = lerpGardenPalette(
-            currentPaletteRef.current,
-            targetPaletteRef.current,
-            lerpFactor,
-          );
-          currentPaletteRef.current = nextPalette;
-          if (nextPalette === targetPaletteRef.current) {
-            paletteSettledRef.current = true;
-          }
-        }
-      }
 
       if (sceneRef.current) {
         const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
