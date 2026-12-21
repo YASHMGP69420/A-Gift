@@ -567,18 +567,8 @@ export function BirthdayTribute() {
         {/* Layers 6 & 7: Persistent 4-lantern strip & single-lantern spotlight stage */}
         <LayoutGroup id="birthday-lanterns">
           <div className="flex flex-col">
-            {/* Layer 6: 4 interactive hero paper lanterns (permanently mounted; order swaps in spotlight mode) */}
-            <ScrollReveal
-              as="div"
-              mode="enter"
-              effect="fade"
-              duration={0.75}
-              baseOpacity={0.12}
-              baseRotation={2.5}
-              enableBlur
-              blurStrength={4}
-              className={spotlightNote ? 'order-2' : 'order-1'}
-            >
+            {/* Layer 6: 4 interactive hero paper lanterns (permanently mounted; staggered fly-up on scroll into view) */}
+            <div className={spotlightNote ? 'order-2' : 'order-1'}>
               <div
                 aria-label="Birthday Wish Lanterns"
                 className={`mx-auto grid max-w-4xl grid-cols-2 place-items-center gap-x-4 md:grid-cols-4 md:items-start md:gap-y-0 ${
@@ -594,8 +584,25 @@ export function BirthdayTribute() {
                   const layout = HERO_LANTERN_LAYOUT[idx] ?? HERO_LANTERN_LAYOUT[0];
 
                   return (
-                    <div
+                    <motion.div
                       key={note.id}
+                      initial={
+                        prefersReducedMotion
+                          ? false
+                          : {
+                              opacity: 0,
+                              y: 140,
+                              scale: 0.88,
+                              rotate: idx % 2 === 0 ? -5 : 5,
+                            }
+                      }
+                      whileInView={{ opacity: 1, y: 0, scale: 1, rotate: 0 }}
+                      viewport={{ once: true, amount: 0.12 }}
+                      transition={{
+                        duration: prefersReducedMotion ? 0 : 0.95,
+                        delay: prefersReducedMotion ? 0 : idx * 0.14,
+                        ease: SPOTLIGHT_EASE,
+                      }}
                       className={`flex flex-col items-center ${
                         spotlightNote ? 'mt-0' : layout.offsetClass
                       }`}
@@ -673,11 +680,11 @@ export function BirthdayTribute() {
                           </span>
                         </button>
                       </div>
-                    </div>
+                    </motion.div>
                   );
                 })}
               </div>
-            </ScrollReveal>
+            </div>
 
             {/* Layer 7: Spotlight focus stage (above strip when active) or hint (below arc when idle) */}
             <div
