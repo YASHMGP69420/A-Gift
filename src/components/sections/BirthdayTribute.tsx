@@ -82,6 +82,103 @@ const HERO_LANTERN_LAYOUT = [
   { offsetClass: 'md:mt-16', floatDurationSec: 5.9, floatDelaySec: -0.9 },
 ] as const;
 
+function PaperLanternSvg({
+  idPrefix,
+  className,
+}: {
+  idPrefix: string;
+  className: string;
+}) {
+  const gradientId = `${idPrefix}-body`;
+  const glowId = `${idPrefix}-halo`;
+
+  return (
+    <svg viewBox="0 0 100 120" className={className} aria-hidden="true">
+      <defs>
+        <radialGradient
+          id={gradientId}
+          cx="50%"
+          cy="58%"
+          r="62%"
+          fx="50%"
+          fy="62%"
+        >
+          <stop offset="0%" stopColor="#FFF7E0" />
+          <stop offset="46%" stopColor="#FDBA74" />
+          <stop offset="86%" stopColor="#EA580C" />
+          <stop offset="100%" stopColor="#9A3412" />
+        </radialGradient>
+        <radialGradient id={glowId} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#FFFDF5" stopOpacity="0.95" />
+          <stop offset="55%" stopColor="#FCD34D" stopOpacity="0.45" />
+          <stop offset="100%" stopColor="#EA580C" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+
+      {/* Tapered rounded-trapezoid paper lantern body */}
+      <path
+        d="M28 18 Q50 10 72 18 L82 68 Q83 84 68 92 L32 92 Q17 84 18 68 Z"
+        fill={`url(#${gradientId})`}
+        stroke="#F3E5AB"
+        strokeOpacity="0.35"
+        strokeWidth="1"
+      />
+
+      {/* Subtle vertical bamboo rib lines */}
+      <path
+        d="M39 15 Q32 54 38 92 M50 13 L50 92 M61 15 Q68 54 62 92"
+        fill="none"
+        stroke="#7C2D12"
+        strokeOpacity="0.28"
+        strokeWidth="1"
+      />
+      <path
+        d="M23 44 Q50 49 77 44 M20 70 Q50 75 80 70"
+        fill="none"
+        stroke="#7C2D12"
+        strokeOpacity="0.16"
+        strokeWidth="0.9"
+      />
+
+      {/* Inner warm halo & teardrop flame */}
+      <circle cx="50" cy="70" r="18" fill={`url(#${glowId})`} />
+      <path
+        className="twilight-flame"
+        d="M50 56 Q56 66 53 75 Q50 80 47 75 Q44 66 50 56 Z"
+        fill="#FFFDF2"
+      />
+
+      {/* Dark bronze top rim & base opening */}
+      <ellipse
+        cx="50"
+        cy="92"
+        rx="20"
+        ry="4.5"
+        fill="#3B1D0E"
+        stroke="#B45309"
+        strokeOpacity="0.65"
+        strokeWidth="1"
+      />
+      <path
+        d="M34 92 L38 101 M66 92 L62 101 M50 96 L50 101"
+        stroke="#92400E"
+        strokeOpacity="0.7"
+        strokeWidth="1.2"
+      />
+      <ellipse
+        cx="50"
+        cy="101"
+        rx="12"
+        ry="2"
+        fill="#2A1409"
+        stroke="#D4AF37"
+        strokeOpacity="0.4"
+        strokeWidth="0.8"
+      />
+    </svg>
+  );
+}
+
 export function BirthdayTribute() {
   const { prefersReducedMotion } = useTheme();
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -318,252 +415,208 @@ export function BirthdayTribute() {
           </header>
         </ScrollReveal>
 
-        {/* Layer 6: 4 interactive hero paper lanterns */}
-        <ScrollReveal
-          as="div"
-          mode="enter"
-          effect="fade"
-          duration={0.75}
-          baseOpacity={0.12}
-          baseRotation={2.5}
-          enableBlur
-          blurStrength={4}
-        >
-          <div
-            aria-label="Birthday Wish Lanterns"
-            className="mx-auto mt-10 grid max-w-4xl grid-cols-2 place-items-center gap-x-4 gap-y-8 md:mt-14 md:grid-cols-4 md:items-start md:gap-x-8 md:gap-y-0"
+        {/* Layers 6 & 7: Persistent 4-lantern strip & single-lantern spotlight stage */}
+        <div className="flex flex-col">
+          {/* Layer 6: 4 interactive hero paper lanterns (permanently mounted; order swaps in spotlight mode) */}
+          <ScrollReveal
+            as="div"
+            mode="enter"
+            effect="fade"
+            duration={0.75}
+            baseOpacity={0.12}
+            baseRotation={2.5}
+            enableBlur
+            blurStrength={4}
+            className={selectedNote ? 'order-2' : 'order-1'}
           >
-          {BIRTHDAY_DATA.memoryNotes.map((note, idx) => {
-            const isSelected = selectedId === note.id;
-            const layout = HERO_LANTERN_LAYOUT[idx] ?? HERO_LANTERN_LAYOUT[0];
-            const gradientId = `twilight-lantern-body-${note.id}`;
-            const glowId = `twilight-lantern-halo-${note.id}`;
+            <div
+              aria-label="Birthday Wish Lanterns"
+              className={`mx-auto grid max-w-4xl grid-cols-2 place-items-center gap-x-4 md:grid-cols-4 md:items-start md:gap-y-0 ${
+                selectedNote
+                  ? 'mt-8 gap-y-4 md:mt-10 md:gap-x-6'
+                  : 'mt-10 gap-y-8 md:mt-14 md:gap-x-8'
+              }`}
+            >
+              {BIRTHDAY_DATA.memoryNotes.map((note, idx) => {
+                const isSelected = selectedId === note.id;
+                const isDimmed = selectedId !== null && !isSelected;
+                const layout = HERO_LANTERN_LAYOUT[idx] ?? HERO_LANTERN_LAYOUT[0];
 
-            return (
-              <div
-                key={note.id}
-                className={`flex flex-col items-center ${layout.offsetClass}`}
-              >
-                <div
-                  className="twilight-lantern-hero"
-                  style={{
-                    animationDuration: `${layout.floatDurationSec}s`,
-                    animationDelay: `${layout.floatDelaySec}s`,
-                    animationPlayState:
-                      isSelected || prefersReducedMotion ? 'paused' : 'running',
-                  }}
-                >
-                  <button
-                    type="button"
-                    aria-pressed={isSelected}
-                    aria-label={`${note.author} — ${note.role}. ${
-                      isSelected ? 'Close' : 'Open'
-                    } birthday wish.`}
-                    onClick={() => handleToggleLantern(note.id)}
-                    className={`group relative flex min-h-[48px] min-w-[48px] flex-col items-center rounded-2xl px-4 py-3 transition-transform duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3E5AB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1B1A38] ${
-                      isSelected
-                        ? 'scale-105 bg-[#F3E5AB]/[0.08] ring-1 ring-[#F3E5AB]/70'
-                        : 'hover:scale-105'
+                return (
+                  <div
+                    key={note.id}
+                    className={`flex flex-col items-center ${
+                      selectedId !== null ? 'mt-0' : layout.offsetClass
                     }`}
                   >
-                    {/* Static radial-gradient halo behind SVG lantern */}
-                    <span
-                      aria-hidden="true"
-                      className={`pointer-events-none absolute -top-2 left-1/2 h-32 w-32 -translate-x-1/2 rounded-full transition-opacity duration-300 ${
-                        isSelected
-                          ? 'opacity-100'
-                          : 'opacity-70 group-hover:opacity-95'
-                      }`}
+                    <div
+                      className="twilight-lantern-hero"
                       style={{
-                        background:
-                          'radial-gradient(circle, rgba(253, 186, 116, 0.34) 0%, rgba(243, 229, 171, 0.14) 42%, transparent 72%)',
+                        animationDuration: `${layout.floatDurationSec}s`,
+                        animationDelay: `${layout.floatDelaySec}s`,
+                        animationPlayState:
+                          isSelected || prefersReducedMotion ? 'paused' : 'running',
                       }}
-                    />
-
-                    {/* Sculpted inline SVG paper lantern */}
-                    <svg
-                      viewBox="0 0 100 120"
-                      className="relative z-10 h-28 w-24 md:h-32 md:w-28"
-                      aria-hidden="true"
                     >
-                      <defs>
-                        <radialGradient
-                          id={gradientId}
-                          cx="50%"
-                          cy="58%"
-                          r="62%"
-                          fx="50%"
-                          fy="62%"
-                        >
-                          <stop offset="0%" stopColor="#FFF7E0" />
-                          <stop offset="46%" stopColor="#FDBA74" />
-                          <stop offset="86%" stopColor="#EA580C" />
-                          <stop offset="100%" stopColor="#9A3412" />
-                        </radialGradient>
-                        <radialGradient id={glowId} cx="50%" cy="50%" r="50%">
-                          <stop offset="0%" stopColor="#FFFDF5" stopOpacity="0.95" />
-                          <stop offset="55%" stopColor="#FCD34D" stopOpacity="0.45" />
-                          <stop offset="100%" stopColor="#EA580C" stopOpacity="0" />
-                        </radialGradient>
-                      </defs>
-
-                      {/* Tapered rounded-trapezoid paper lantern body */}
-                      <path
-                        d="M28 18 Q50 10 72 18 L82 68 Q83 84 68 92 L32 92 Q17 84 18 68 Z"
-                        fill={`url(#${gradientId})`}
-                        stroke="#F3E5AB"
-                        strokeOpacity="0.35"
-                        strokeWidth="1"
-                      />
-
-                      {/* Subtle vertical bamboo rib lines */}
-                      <path
-                        d="M39 15 Q32 54 38 92 M50 13 L50 92 M61 15 Q68 54 62 92"
-                        fill="none"
-                        stroke="#7C2D12"
-                        strokeOpacity="0.28"
-                        strokeWidth="1"
-                      />
-                      <path
-                        d="M23 44 Q50 49 77 44 M20 70 Q50 75 80 70"
-                        fill="none"
-                        stroke="#7C2D12"
-                        strokeOpacity="0.16"
-                        strokeWidth="0.9"
-                      />
-
-                      {/* Inner warm halo & teardrop flame */}
-                      <circle cx="50" cy="70" r="18" fill={`url(#${glowId})`} />
-                      <path
-                        className="twilight-flame"
-                        d="M50 56 Q56 66 53 75 Q50 80 47 75 Q44 66 50 56 Z"
-                        fill="#FFFDF2"
-                      />
-
-                      {/* Dark bronze top rim & base opening */}
-                      <ellipse
-                        cx="50"
-                        cy="92"
-                        rx="20"
-                        ry="4.5"
-                        fill="#3B1D0E"
-                        stroke="#B45309"
-                        strokeOpacity="0.65"
-                        strokeWidth="1"
-                      />
-                      <path
-                        d="M34 92 L38 101 M66 92 L62 101 M50 96 L50 101"
-                        stroke="#92400E"
-                        strokeOpacity="0.7"
-                        strokeWidth="1.2"
-                      />
-                      <ellipse
-                        cx="50"
-                        cy="101"
-                        rx="12"
-                        ry="2"
-                        fill="#2A1409"
-                        stroke="#D4AF37"
-                        strokeOpacity="0.4"
-                        strokeWidth="0.8"
-                      />
-                    </svg>
-
-                    <span className="relative z-10 mt-1 font-display text-lg font-semibold tracking-[0.04em] text-[#FFF8E7]">
-                      {note.author}
-                    </span>
-                    <span className="relative z-10 mt-0.5 font-label text-[10px] uppercase tracking-[0.16em] text-[#F3E5AB]/80">
-                      {note.index}
-                    </span>
-                  </button>
-                </div>
-              </div>
-            );
-          })}
-          </div>
-        </ScrollReveal>
-
-        {/* Layer 7: Ivory & champagne-gold wish card reveal in normal document flow */}
-        <div className="mx-auto mt-10 max-w-xl md:mt-12">
-          <AnimatePresence mode="wait">
-            {selectedNote ? (
-              <motion.article
-                key={selectedNote.id}
-                role="region"
-                aria-label={`${selectedNote.author} birthday wish`}
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{
-                  duration: prefersReducedMotion ? 0 : 0.35,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                className="relative rounded-2xl border border-[#D4AF37]/60 bg-[#FAF6EC] p-5 text-[#1C1917] shadow-[0_24px_60px_rgba(7,11,26,0.52)] md:p-7"
-              >
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-[6px] rounded-[12px] border border-[#D4AF37]/25"
-                />
-
-                <div className="relative flex items-start justify-between gap-4">
-                  <div className="flex items-center gap-4">
-                    <div className="h-14 w-14 shrink-0 overflow-hidden rounded-full border-2 border-[#D4AF37]/70 bg-[#EDE3CC]">
-                      {selectedNote.portraitUrl ? (
-                        <img
-                          src={selectedNote.portraitUrl}
-                          alt={selectedNote.portraitAlt ?? selectedNote.author}
-                          loading="lazy"
-                          className="h-full w-full object-cover object-top"
+                      <button
+                        type="button"
+                        aria-pressed={isSelected}
+                        aria-label={`${note.author} — ${note.role}. ${
+                          isSelected ? 'Close' : 'Open'
+                        } birthday wish.`}
+                        onClick={() => handleToggleLantern(note.id)}
+                        className={`group relative flex min-h-[48px] min-w-[48px] flex-col items-center rounded-2xl px-4 py-3 transition-[transform,opacity] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3E5AB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1B1A38] ${
+                          prefersReducedMotion ? 'duration-0' : 'duration-300'
+                        } ${
+                          isSelected
+                            ? 'scale-[0.9] bg-[#F3E5AB]/[0.08] opacity-100 ring-1 ring-[#F3E5AB]/70'
+                            : isDimmed
+                              ? 'scale-[0.78] opacity-50 hover:scale-[0.86] hover:opacity-85'
+                              : 'hover:scale-105'
+                        }`}
+                      >
+                        {/* Static radial-gradient halo behind SVG lantern */}
+                        <span
+                          aria-hidden="true"
+                          className={`pointer-events-none absolute -top-2 left-1/2 h-32 w-32 -translate-x-1/2 rounded-full transition-opacity ease-out ${
+                            prefersReducedMotion ? 'duration-0' : 'duration-300'
+                          } ${
+                            isSelected
+                              ? 'opacity-100'
+                              : 'opacity-70 group-hover:opacity-95'
+                          }`}
+                          style={{
+                            background:
+                              'radial-gradient(circle, rgba(253, 186, 116, 0.34) 0%, rgba(243, 229, 171, 0.14) 42%, transparent 72%)',
+                          }}
                         />
-                      ) : null}
-                    </div>
-                    <div>
-                      <span className="inline-block font-label text-[10px] uppercase tracking-[0.18em] text-[#9A7422]">
-                        Lantern {selectedNote.index}
-                      </span>
-                      <h3 className="font-display text-2xl font-bold leading-tight text-[#1C1917]">
-                        {selectedNote.author}
-                      </h3>
-                      <p className="font-label text-[11px] uppercase tracking-[0.14em] text-[#57534E]">
-                        {selectedNote.role}
-                      </p>
+
+                        {/* Sculpted inline SVG paper lantern */}
+                        <PaperLanternSvg
+                          idPrefix={`twilight-lantern-${note.id}`}
+                          className="relative z-10 h-28 w-24 md:h-32 md:w-28"
+                        />
+
+                        <span className="relative z-10 mt-1 font-display text-lg font-semibold tracking-[0.04em] text-[#FFF8E7]">
+                          {note.author}
+                        </span>
+                        <span className="relative z-10 mt-0.5 font-label text-[10px] uppercase tracking-[0.16em] text-[#F3E5AB]/80">
+                          {note.index}
+                        </span>
+                      </button>
                     </div>
                   </div>
+                );
+              })}
+            </div>
+          </ScrollReveal>
 
-                  <button
-                    type="button"
-                    aria-label="Close wish card"
-                    onClick={() => setSelectedId(null)}
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#D4AF37]/40 text-[#44403C] transition-colors hover:bg-[#EDE3CC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8860B]"
+          {/* Layer 7: Spotlight focus stage (above strip when active) or hint (below arc when idle) */}
+          <div className={selectedNote ? 'order-1 w-full' : 'order-2 mx-auto mt-10 max-w-xl md:mt-12'}>
+            <AnimatePresence mode="wait">
+              {selectedNote ? (
+                <motion.div
+                  key={selectedNote.id}
+                  initial={{ opacity: 0, y: 16, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -10, scale: 0.98 }}
+                  transition={{
+                    duration: prefersReducedMotion ? 0 : 0.35,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  className="mx-auto mt-8 grid max-w-5xl grid-cols-1 items-center gap-6 md:mt-10 md:grid-cols-12 md:gap-10"
+                >
+                  {/* Left: Hero-scaled glowing paper lantern (decorative to preserve unique button/text queries) */}
+                  <div
+                    data-testid="spotlight-lantern"
+                    aria-hidden="true"
+                    className="relative flex flex-col items-center justify-center md:col-span-5"
                   >
-                    <X className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </div>
+                    <span
+                      className="pointer-events-none absolute h-64 w-64 rounded-full md:h-80 md:w-80"
+                      style={{
+                        background:
+                          'radial-gradient(circle, rgba(253, 186, 116, 0.38) 0%, rgba(243, 229, 171, 0.16) 40%, transparent 72%)',
+                      }}
+                    />
+                    <PaperLanternSvg
+                      idPrefix={`spotlight-lantern-${selectedNote.id}`}
+                      className="relative z-10 h-56 w-48 md:h-72 md:w-60"
+                    />
+                  </div>
 
-                <p className="relative mt-5 font-serif text-[16px] leading-[1.82] text-[#292524]">
-                  {selectedNote.note}
-                </p>
+                  {/* Right: Enlarged ivory & champagne-gold keepsake note card */}
+                  <article
+                    role="region"
+                    aria-label={`${selectedNote.author} birthday wish`}
+                    className="relative rounded-2xl border border-[#D4AF37]/60 bg-[#FAF6EC] p-6 text-[#1C1917] shadow-[0_24px_60px_rgba(7,11,26,0.52)] md:col-span-7 md:p-9"
+                  >
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-[6px] rounded-[12px] border border-[#D4AF37]/25"
+                    />
 
-                <footer className="relative mt-5 flex items-center justify-between border-t border-[#D4AF37]/25 pt-3 font-label text-[10px] uppercase tracking-[0.18em] text-[#78716C]">
-                  <span>{selectedNote.dateLabel}</span>
-                  <span>In Her Own Light</span>
-                </footer>
-              </motion.article>
-            ) : (
-              <motion.p
-                key="lantern-hint"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{
-                  duration: prefersReducedMotion ? 0 : 0.25,
-                }}
-                className="text-center font-label text-[11px] uppercase tracking-[0.18em] text-[#F3E5AB]/75"
-              >
-                Tap a lantern to pause it and open its birthday wish
-              </motion.p>
-            )}
-          </AnimatePresence>
+                    <div className="relative flex items-start justify-between gap-4">
+                      <div className="flex items-center gap-4 md:gap-5">
+                        <div className="h-20 w-20 shrink-0 overflow-hidden rounded-full border-2 border-[#D4AF37]/70 bg-[#EDE3CC] md:h-24 md:w-24">
+                          {selectedNote.portraitUrl ? (
+                            <img
+                              src={selectedNote.portraitUrl}
+                              alt={selectedNote.portraitAlt ?? selectedNote.author}
+                              loading="lazy"
+                              className="h-full w-full object-cover object-top"
+                            />
+                          ) : null}
+                        </div>
+                        <div>
+                          <span className="inline-block font-label text-[10px] uppercase tracking-[0.18em] text-[#9A7422]">
+                            Lantern {selectedNote.index}
+                          </span>
+                          <h3 className="font-display text-3xl font-bold leading-tight text-[#1C1917] md:text-4xl">
+                            {selectedNote.author}
+                          </h3>
+                          <p className="font-label text-[11px] uppercase tracking-[0.14em] text-[#57534E]">
+                            {selectedNote.role}
+                          </p>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        aria-label="Close wish card"
+                        onClick={() => setSelectedId(null)}
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#D4AF37]/40 text-[#44403C] transition-colors hover:bg-[#EDE3CC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8860B]"
+                      >
+                        <X className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
+
+                    <p className="relative mt-6 font-serif text-[17px] leading-[1.85] text-[#292524] md:text-[19px]">
+                      {selectedNote.note}
+                    </p>
+
+                    <footer className="relative mt-6 flex items-center justify-between border-t border-[#D4AF37]/25 pt-3 font-label text-[10px] uppercase tracking-[0.18em] text-[#78716C]">
+                      <span>{selectedNote.dateLabel}</span>
+                      <span>In Her Own Light</span>
+                    </footer>
+                  </article>
+                </motion.div>
+              ) : (
+                <motion.p
+                  key="lantern-hint"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{
+                    duration: prefersReducedMotion ? 0 : 0.25,
+                  }}
+                  className="text-center font-label text-[11px] uppercase tracking-[0.18em] text-[#F3E5AB]/75"
+                >
+                  Tap a lantern to pause it and open its birthday wish
+                </motion.p>
+              )}
+            </AnimatePresence>
+          </div>
         </div>
 
         {/* Layer 8: Centered Release a Lantern CTA & polite wish counter */}

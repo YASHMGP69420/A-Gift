@@ -149,4 +149,73 @@ describe('BirthdayTribute (Interactive Twilight Sky Lanterns)', () => {
     expect(section).not.toHaveClass('border-[#F3E5AB]/20');
     expect(screen.queryByTestId('tribute-backdrop')).toBeNull();
   });
+
+  it('spotlights the selected lantern with unique SVG gradient IDs, keeps other 3 mounted, switches focus, and toggles closed', async () => {
+    renderTribute();
+
+    const section = document.getElementById('birthday-tribute');
+    expect(section).not.toBeNull();
+
+    const [firstNote, secondNote, ...otherNotes] = BIRTHDAY_DATA.memoryNotes;
+    const firstBtn = screen.getByRole('button', {
+      name: new RegExp(`^${firstNote.author} — ${firstNote.role}`, 'i'),
+    });
+    const secondBtn = screen.getByRole('button', {
+      name: new RegExp(`^${secondNote.author} — ${secondNote.role}`, 'i'),
+    });
+    const remainingBtns = otherNotes.map((note) =>
+      screen.getByRole('button', {
+        name: new RegExp(`^${note.author} — ${note.role}`, 'i'),
+      }),
+    );
+
+    // Open first lantern
+    fireEvent.click(firstBtn);
+    expect(firstBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(await screen.findByText(firstNote.note)).toBeInTheDocument();
+
+    const spotlight = screen.getByTestId('spotlight-lantern');
+    expect(spotlight).toBeInTheDocument();
+    expect(
+      screen.getByRole('region', { name: `${firstNote.author} birthday wish` }),
+    ).toBeInTheDocument();
+    expect(
+      spotlight.querySelector(`#spotlight-lantern-${firstNote.id}-body`),
+    ).not.toBeNull();
+
+    // Verify zero duplicate element IDs anywhere inside #birthday-tribute
+    const ids = Array.from(section!.querySelectorAll('[id]')).map((el) => el.id);
+    expect(new Set(ids).size).toBe(ids.length);
+
+    // Verify the 3 unfocused lantern buttons remain mounted with aria-pressed="false"
+    expect(secondBtn).toBeInTheDocument();
+    expect(secondBtn).toHaveAttribute('aria-pressed', 'false');
+    for (const btn of remainingBtns) {
+      expect(btn).toBeInTheDocument();
+      expect(btn).toHaveAttribute('aria-pressed', 'false');
+    }
+
+    // Switch focus directly to the second lantern while the first is open
+    fireEvent.click(secondBtn);
+    expect(await screen.findByText(secondNote.note)).toBeInTheDocument();
+    expect(firstBtn).toHaveAttribute('aria-pressed', 'false');
+    expect(secondBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(
+      screen
+        .getByTestId('spotlight-lantern')
+        .querySelector(`#spotlight-lantern-${secondNote.id}-body`),
+    ).not.toBeNull();
+
+    // Click the active second button again to toggle closed
+    fireEvent.click(secondBtn);
+    await waitFor(() => {
+      expect(screen.queryByText(secondNote.note)).toBeNull();
+      expect(screen.queryByTestId('spotlight-lantern')).toBeNull();
+    });
+
+    for (const btn of [firstBtn, secondBtn, ...remainingBtns]) {
+      expect(btn).toBeInTheDocument();
+      expect(btn).toHaveAttribute('aria-pressed', 'false');
+    }
+  });
 });
