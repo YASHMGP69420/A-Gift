@@ -1,6 +1,6 @@
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react';
 import { Flame, Sparkles, X } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, type Variants } from 'motion/react';
 import { useTheme } from '../../context/ThemeContext';
 import { BIRTHDAY_DATA } from '../../data/birthday';
 import { ScrollReveal } from '../react-bits/ScrollReveal';
@@ -35,6 +35,111 @@ interface ReleasedLantern {
 }
 
 const MAX_RELEASED_LANTERNS = 12;
+
+const SPOTLIGHT_EASE = [0.22, 1, 0.36, 1] as const;
+const SPOTLIGHT_EXIT_EASE = [0.4, 0, 1, 1] as const;
+
+const d = (reduced: boolean, sec: number) => (reduced ? 0 : sec);
+
+const spotlightStageVariants: Variants = {
+  hidden: {},
+  visible: {},
+  exit: {},
+};
+
+const spotlightLanternVariants: Variants = {
+  hidden: { opacity: 0, y: 56, scale: 0.72, rotate: -3 },
+  visible: (reduced: boolean) => ({
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    rotate: 0,
+    transition: {
+      duration: d(reduced, 0.78),
+      delay: 0,
+      ease: SPOTLIGHT_EASE,
+    },
+  }),
+  exit: (reduced: boolean) => ({
+    opacity: 0,
+    y: -28,
+    scale: 0.94,
+    rotate: 2,
+    transition: {
+      duration: d(reduced, 0.3),
+      delay: 0,
+      ease: SPOTLIGHT_EXIT_EASE,
+    },
+  }),
+};
+
+const spotlightHaloVariants: Variants = {
+  hidden: { opacity: 0, scale: 0.55 },
+  visible: (reduced: boolean) => ({
+    opacity: 1,
+    scale: 1,
+    transition: {
+      duration: d(reduced, 0.85),
+      delay: d(reduced, 0.08),
+      ease: SPOTLIGHT_EASE,
+    },
+  }),
+  exit: (reduced: boolean) => ({
+    opacity: 0,
+    scale: 0.85,
+    transition: {
+      duration: d(reduced, 0.24),
+      delay: 0,
+      ease: SPOTLIGHT_EXIT_EASE,
+    },
+  }),
+};
+
+const spotlightCardVariants: Variants = {
+  hidden: { opacity: 0, x: -24, scale: 0.96 },
+  visible: (reduced: boolean) => ({
+    opacity: 1,
+    x: 0,
+    scale: 1,
+    transition: {
+      duration: d(reduced, 0.58),
+      delay: d(reduced, 0.3),
+      ease: SPOTLIGHT_EASE,
+    },
+  }),
+  exit: (reduced: boolean) => ({
+    opacity: 0,
+    x: -16,
+    scale: 0.97,
+    transition: {
+      duration: d(reduced, 0.22),
+      delay: 0,
+      ease: SPOTLIGHT_EXIT_EASE,
+    },
+  }),
+};
+
+const spotlightInnerVariants: Variants = {
+  hidden: { opacity: 0, y: 10 },
+  visible: (reduced: boolean) => ({
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: d(reduced, 0.42),
+      delay: d(reduced, 0.46),
+      ease: SPOTLIGHT_EASE,
+    },
+  }),
+  exit: (reduced: boolean) => ({
+    opacity: 0,
+    y: -4,
+    transition: {
+      duration: d(reduced, 0.14),
+      delay: 0,
+      ease: SPOTLIGHT_EXIT_EASE,
+    },
+  }),
+};
 
 const STARS: StarSpec[] = [
   { id: 1, leftPct: 4, topPct: 8, sizePx: 1.5, delaySec: 0.2, durationSec: 3.4 },
@@ -517,22 +622,24 @@ export function BirthdayTribute() {
               {selectedNote ? (
                 <motion.div
                   key={selectedNote.id}
-                  initial={{ opacity: 0, y: 16, scale: 0.98 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -10, scale: 0.98 }}
-                  transition={{
-                    duration: prefersReducedMotion ? 0 : 0.35,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
+                  variants={spotlightStageVariants}
+                  custom={prefersReducedMotion}
+                  initial="hidden"
+                  animate="visible"
+                  exit="exit"
                   className="mx-auto mt-8 grid max-w-5xl grid-cols-1 items-center gap-6 md:mt-10 md:grid-cols-12 md:gap-10"
                 >
                   {/* Left: Hero-scaled glowing paper lantern (decorative to preserve unique button/text queries) */}
-                  <div
+                  <motion.div
                     data-testid="spotlight-lantern"
                     aria-hidden="true"
+                    variants={spotlightLanternVariants}
+                    custom={prefersReducedMotion}
                     className="relative flex flex-col items-center justify-center md:col-span-5"
                   >
-                    <span
+                    <motion.span
+                      variants={spotlightHaloVariants}
+                      custom={prefersReducedMotion}
                       className="pointer-events-none absolute h-64 w-64 rounded-full md:h-80 md:w-80"
                       style={{
                         background:
@@ -543,12 +650,15 @@ export function BirthdayTribute() {
                       idPrefix={`spotlight-lantern-${selectedNote.id}`}
                       className="relative z-10 h-56 w-48 md:h-72 md:w-60"
                     />
-                  </div>
+                  </motion.div>
 
                   {/* Right: Enlarged ivory & champagne-gold keepsake note card */}
-                  <article
+                  <motion.article
                     role="region"
                     aria-label={`${selectedNote.author} birthday wish`}
+                    style={{ transformOrigin: 'left center' }}
+                    variants={spotlightCardVariants}
+                    custom={prefersReducedMotion}
                     className="relative rounded-2xl border border-[#D4AF37]/60 bg-[#FAF6EC] p-6 text-[#1C1917] shadow-[0_24px_60px_rgba(7,11,26,0.52)] md:col-span-7 md:p-9"
                   >
                     <div
@@ -556,7 +666,11 @@ export function BirthdayTribute() {
                       className="pointer-events-none absolute inset-[6px] rounded-[12px] border border-[#D4AF37]/25"
                     />
 
-                    <div className="relative flex items-start justify-between gap-4">
+                    <motion.div
+                      variants={spotlightInnerVariants}
+                      custom={prefersReducedMotion}
+                      className="relative flex items-start justify-between gap-4"
+                    >
                       <div className="flex items-center gap-4 md:gap-5">
                         <div className="h-20 w-20 shrink-0 overflow-hidden rounded-full border-2 border-[#D4AF37]/70 bg-[#EDE3CC] md:h-24 md:w-24">
                           {selectedNote.portraitUrl ? (
@@ -589,26 +703,39 @@ export function BirthdayTribute() {
                       >
                         <X className="h-4 w-4" aria-hidden="true" />
                       </button>
-                    </div>
+                    </motion.div>
 
-                    <p className="relative mt-6 font-serif text-[17px] leading-[1.85] text-[#292524] md:text-[19px]">
+                    <motion.p
+                      variants={spotlightInnerVariants}
+                      custom={prefersReducedMotion}
+                      className="relative mt-6 font-serif text-[17px] leading-[1.85] text-[#292524] md:text-[19px]"
+                    >
                       {selectedNote.note}
-                    </p>
+                    </motion.p>
 
-                    <footer className="relative mt-6 flex items-center justify-between border-t border-[#D4AF37]/25 pt-3 font-label text-[10px] uppercase tracking-[0.18em] text-[#78716C]">
+                    <motion.footer
+                      variants={spotlightInnerVariants}
+                      custom={prefersReducedMotion}
+                      className="relative mt-6 flex items-center justify-between border-t border-[#D4AF37]/25 pt-3 font-label text-[10px] uppercase tracking-[0.18em] text-[#78716C]"
+                    >
                       <span>{selectedNote.dateLabel}</span>
                       <span>In Her Own Light</span>
-                    </footer>
-                  </article>
+                    </motion.footer>
+                  </motion.article>
                 </motion.div>
               ) : (
                 <motion.p
                   key="lantern-hint"
                   initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{
-                    duration: prefersReducedMotion ? 0 : 0.25,
+                  animate={{
+                    opacity: 1,
+                    y: 0,
+                    transition: { duration: prefersReducedMotion ? 0 : 0.25 },
+                  }}
+                  exit={{
+                    opacity: 0,
+                    y: -6,
+                    transition: { duration: prefersReducedMotion ? 0 : 0.2 },
                   }}
                   className="text-center font-label text-[11px] uppercase tracking-[0.18em] text-[#F3E5AB]/75"
                 >
