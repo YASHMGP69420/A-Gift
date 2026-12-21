@@ -94,6 +94,7 @@ export interface BirthdayMemoryNote {
   dateLabel: string;
   portraitUrl?: string;
   portraitAlt?: string;
+  portraitObjectPosition?: string;
 }
 
 export interface CandleBlessing {

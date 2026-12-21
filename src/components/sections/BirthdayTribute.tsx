@@ -760,6 +760,14 @@ export function BirthdayTribute() {
                                     spotlightNote.author
                                   }
                                   loading="lazy"
+                                  style={
+                                    spotlightNote.portraitObjectPosition
+                                      ? {
+                                          objectPosition:
+                                            spotlightNote.portraitObjectPosition,
+                                        }
+                                      : undefined
+                                  }
                                   className="h-full w-full object-cover object-top"
                                 />
                               ) : null}

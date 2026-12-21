@@ -42,8 +42,9 @@ export const BIRTHDAY_DATA: BirthdayData = {
       role: 'Laughter After Dusk',
       note: 'May this year hold more unscripted smiles, warm fairy lights after sunset, and the kind of wholehearted laughter that lingers long after the night winds down.',
       dateLabel: '01 / 07 · LANTERN 02',
-      portraitUrl: '/images/originals/sip20.jpg',
-      portraitAlt: 'Sipra Mohanty smiling beneath warm fairy lights',
+      portraitUrl: '/images/originals/sip28.jpg',
+      portraitAlt: 'Sipra Mohanty smiling in soft golden-hour mist',
+      portraitObjectPosition: '50% 42%',
     },
     {
       id: 'note-03',
@@ -54,6 +55,7 @@ export const BIRTHDAY_DATA: BirthdayData = {
       dateLabel: '01 / 07 · LANTERN 03',
       portraitUrl: '/images/originals/sip27.jpg',
       portraitAlt: 'Sipra Mohanty framed against a dusk pastel horizon',
+      portraitObjectPosition: '50% 56%',
     },
     {
       id: 'note-04',
@@ -64,6 +66,7 @@ export const BIRTHDAY_DATA: BirthdayData = {
       dateLabel: '01 / 07 · LANTERN 04',
       portraitUrl: '/images/originals/sip18.jpg',
       portraitAlt: 'Sipra Mohanty in an evening fairy-light study',
+      portraitObjectPosition: '50% 40%',
     },
   ],
 
