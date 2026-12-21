@@ -1,6 +1,6 @@
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react';
 import { Flame, Sparkles, X } from 'lucide-react';
-import { AnimatePresence, motion, type Variants } from 'motion/react';
+import { AnimatePresence, LayoutGroup, motion, type Variants } from 'motion/react';
 import { useTheme } from '../../context/ThemeContext';
 import { BIRTHDAY_DATA } from '../../data/birthday';
 import { ScrollReveal } from '../react-bits/ScrollReveal';
@@ -36,42 +36,13 @@ interface ReleasedLantern {
 
 const MAX_RELEASED_LANTERNS = 12;
 
+const CARD_EXIT_MS = 240;
+const LANTERN_MORPH_DURATION = 0.62;
+
 const SPOTLIGHT_EASE = [0.22, 1, 0.36, 1] as const;
 const SPOTLIGHT_EXIT_EASE = [0.4, 0, 1, 1] as const;
 
 const d = (reduced: boolean, sec: number) => (reduced ? 0 : sec);
-
-const spotlightStageVariants: Variants = {
-  hidden: {},
-  visible: {},
-  exit: {},
-};
-
-const spotlightLanternVariants: Variants = {
-  hidden: { opacity: 0, y: 56, scale: 0.72, rotate: -3 },
-  visible: (reduced: boolean) => ({
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    rotate: 0,
-    transition: {
-      duration: d(reduced, 0.78),
-      delay: 0,
-      ease: SPOTLIGHT_EASE,
-    },
-  }),
-  exit: (reduced: boolean) => ({
-    opacity: 0,
-    y: -28,
-    scale: 0.94,
-    rotate: 2,
-    transition: {
-      duration: d(reduced, 0.3),
-      delay: 0,
-      ease: SPOTLIGHT_EXIT_EASE,
-    },
-  }),
-};
 
 const spotlightHaloVariants: Variants = {
   hidden: { opacity: 0, scale: 0.55 },
@@ -103,7 +74,7 @@ const spotlightCardVariants: Variants = {
     scale: 1,
     transition: {
       duration: d(reduced, 0.58),
-      delay: d(reduced, 0.3),
+      delay: d(reduced, 0.24),
       ease: SPOTLIGHT_EASE,
     },
   }),
@@ -286,7 +257,9 @@ function PaperLanternSvg({
 
 export function BirthdayTribute() {
   const { prefersReducedMotion } = useTheme();
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [spotlightId, setSpotlightId] = useState<string | null>(null);
+  const [cardVisible, setCardVisible] = useState(false);
   const [releasedLanterns, setReleasedLanterns] = useState<ReleasedLantern[]>([]);
   const [releasedCount, setReleasedCount] = useState(0);
   const [calmPulse, setCalmPulse] = useState(false);
@@ -294,9 +267,24 @@ export function BirthdayTribute() {
   const nextLanternIdRef = useRef(1);
   const timersRef = useRef<Map<number, number>>(new Map());
   const calmPulseTimerRef = useRef<number | null>(null);
+  const exitTimerRef = useRef<number | null>(null);
 
-  const selectedNote =
-    BIRTHDAY_DATA.memoryNotes.find((item) => item.id === selectedId) ?? null;
+  const spotlightNote =
+    BIRTHDAY_DATA.memoryNotes.find((item) => item.id === spotlightId) ?? null;
+
+  const lanternMorphTransition = {
+    layout: {
+      duration: d(prefersReducedMotion, LANTERN_MORPH_DURATION),
+      ease: SPOTLIGHT_EASE,
+    },
+  };
+
+  const clearExitTimer = useCallback(() => {
+    if (exitTimerRef.current !== null) {
+      window.clearTimeout(exitTimerRef.current);
+      exitTimerRef.current = null;
+    }
+  }, []);
 
   const removeReleasedLantern = useCallback((id: number) => {
     const timer = timersRef.current.get(id);
@@ -315,12 +303,68 @@ export function BirthdayTribute() {
       if (calmPulseTimerRef.current !== null) {
         window.clearTimeout(calmPulseTimerRef.current);
       }
+      clearExitTimer();
     };
-  }, []);
+  }, [clearExitTimer]);
 
-  const handleToggleLantern = useCallback((id: string) => {
-    setSelectedId((prev) => (prev === id ? null : id));
-  }, []);
+  const handleCloseLantern = useCallback(() => {
+    clearExitTimer();
+    setActiveId(null);
+    setCardVisible(false);
+
+    if (prefersReducedMotion) {
+      setSpotlightId(null);
+      return;
+    }
+
+    exitTimerRef.current = window.setTimeout(() => {
+      setSpotlightId(null);
+      exitTimerRef.current = null;
+    }, CARD_EXIT_MS);
+  }, [clearExitTimer, prefersReducedMotion]);
+
+  const handleToggleLantern = useCallback(
+    (id: string) => {
+      clearExitTimer();
+
+      if (prefersReducedMotion) {
+        const next = activeId === id ? null : id;
+        setActiveId(next);
+        setSpotlightId(next);
+        setCardVisible(next !== null);
+        return;
+      }
+
+      // Open
+      if (spotlightId === null) {
+        setActiveId(id);
+        setSpotlightId(id);
+        setCardVisible(true);
+        return;
+      }
+
+      // Close
+      if (activeId === id || spotlightId === id) {
+        setActiveId(null);
+        setCardVisible(false);
+        exitTimerRef.current = window.setTimeout(() => {
+          setSpotlightId(null);
+          exitTimerRef.current = null;
+        }, CARD_EXIT_MS);
+        return;
+      }
+
+      // Switch
+      setActiveId(id);
+      setCardVisible(false);
+      exitTimerRef.current = window.setTimeout(() => {
+        setSpotlightId(id);
+        setCardVisible(true);
+        exitTimerRef.current = null;
+      }, CARD_EXIT_MS);
+    },
+    [activeId, clearExitTimer, prefersReducedMotion, spotlightId],
+  );
 
   const handleReleaseLantern = useCallback(() => {
     const id = nextLanternIdRef.current++;
@@ -521,230 +565,272 @@ export function BirthdayTribute() {
         </ScrollReveal>
 
         {/* Layers 6 & 7: Persistent 4-lantern strip & single-lantern spotlight stage */}
-        <div className="flex flex-col">
-          {/* Layer 6: 4 interactive hero paper lanterns (permanently mounted; order swaps in spotlight mode) */}
-          <ScrollReveal
-            as="div"
-            mode="enter"
-            effect="fade"
-            duration={0.75}
-            baseOpacity={0.12}
-            baseRotation={2.5}
-            enableBlur
-            blurStrength={4}
-            className={selectedNote ? 'order-2' : 'order-1'}
-          >
-            <div
-              aria-label="Birthday Wish Lanterns"
-              className={`mx-auto grid max-w-4xl grid-cols-2 place-items-center gap-x-4 md:grid-cols-4 md:items-start md:gap-y-0 ${
-                selectedNote
-                  ? 'mt-8 gap-y-4 md:mt-10 md:gap-x-6'
-                  : 'mt-10 gap-y-8 md:mt-14 md:gap-x-8'
-              }`}
+        <LayoutGroup id="birthday-lanterns">
+          <div className="flex flex-col">
+            {/* Layer 6: 4 interactive hero paper lanterns (permanently mounted; order swaps in spotlight mode) */}
+            <ScrollReveal
+              as="div"
+              mode="enter"
+              effect="fade"
+              duration={0.75}
+              baseOpacity={0.12}
+              baseRotation={2.5}
+              enableBlur
+              blurStrength={4}
+              className={spotlightNote ? 'order-2' : 'order-1'}
             >
-              {BIRTHDAY_DATA.memoryNotes.map((note, idx) => {
-                const isSelected = selectedId === note.id;
-                const isDimmed = selectedId !== null && !isSelected;
-                const layout = HERO_LANTERN_LAYOUT[idx] ?? HERO_LANTERN_LAYOUT[0];
+              <div
+                aria-label="Birthday Wish Lanterns"
+                className={`mx-auto grid max-w-4xl grid-cols-2 place-items-center gap-x-4 md:grid-cols-4 md:items-start md:gap-y-0 ${
+                  spotlightNote
+                    ? 'mt-8 gap-y-4 md:mt-10 md:gap-x-6'
+                    : 'mt-10 gap-y-8 md:mt-14 md:gap-x-8'
+                }`}
+              >
+                {BIRTHDAY_DATA.memoryNotes.map((note, idx) => {
+                  const isSelected = activeId === note.id;
+                  const isSpotlighted = spotlightId === note.id;
+                  const isDimmed = activeId !== null && !isSelected;
+                  const layout = HERO_LANTERN_LAYOUT[idx] ?? HERO_LANTERN_LAYOUT[0];
 
-                return (
-                  <div
-                    key={note.id}
-                    className={`flex flex-col items-center ${
-                      selectedId !== null ? 'mt-0' : layout.offsetClass
-                    }`}
-                  >
+                  return (
                     <div
-                      className="twilight-lantern-hero"
-                      style={{
-                        animationDuration: `${layout.floatDurationSec}s`,
-                        animationDelay: `${layout.floatDelaySec}s`,
-                        animationPlayState:
-                          isSelected || prefersReducedMotion ? 'paused' : 'running',
-                      }}
+                      key={note.id}
+                      className={`flex flex-col items-center ${
+                        spotlightNote ? 'mt-0' : layout.offsetClass
+                      }`}
                     >
-                      <button
-                        type="button"
-                        aria-pressed={isSelected}
-                        aria-label={`${note.author} — ${note.role}. ${
-                          isSelected ? 'Close' : 'Open'
-                        } birthday wish.`}
-                        onClick={() => handleToggleLantern(note.id)}
-                        className={`group relative flex min-h-[48px] min-w-[48px] flex-col items-center rounded-2xl px-4 py-3 transition-[transform,opacity] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3E5AB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1B1A38] ${
-                          prefersReducedMotion ? 'duration-0' : 'duration-300'
-                        } ${
-                          isSelected
-                            ? 'scale-[0.9] bg-[#F3E5AB]/[0.08] opacity-100 ring-1 ring-[#F3E5AB]/70'
-                            : isDimmed
-                              ? 'scale-[0.78] opacity-50 hover:scale-[0.86] hover:opacity-85'
-                              : 'hover:scale-105'
-                        }`}
+                      <div
+                        className="twilight-lantern-hero"
+                        style={{
+                          animationDuration: `${layout.floatDurationSec}s`,
+                          animationDelay: `${layout.floatDelaySec}s`,
+                          animationPlayState:
+                            isSelected || isSpotlighted || prefersReducedMotion
+                              ? 'paused'
+                              : 'running',
+                        }}
                       >
-                        {/* Static radial-gradient halo behind SVG lantern */}
-                        <span
-                          aria-hidden="true"
-                          className={`pointer-events-none absolute -top-2 left-1/2 h-32 w-32 -translate-x-1/2 rounded-full transition-opacity ease-out ${
+                        <button
+                          type="button"
+                          aria-pressed={isSelected}
+                          aria-label={`${note.author} — ${note.role}. ${
+                            isSelected ? 'Close' : 'Open'
+                          } birthday wish.`}
+                          onClick={() => handleToggleLantern(note.id)}
+                          className={`group relative flex min-h-[48px] min-w-[48px] flex-col items-center rounded-2xl px-4 py-3 transition-[transform,opacity] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3E5AB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1B1A38] ${
                             prefersReducedMotion ? 'duration-0' : 'duration-300'
                           } ${
                             isSelected
-                              ? 'opacity-100'
-                              : 'opacity-70 group-hover:opacity-95'
+                              ? 'scale-[0.9] bg-[#F3E5AB]/[0.08] opacity-100 ring-1 ring-[#F3E5AB]/70'
+                              : isDimmed
+                                ? 'scale-[0.78] opacity-50 hover:scale-[0.86] hover:opacity-85'
+                                : 'hover:scale-105'
                           }`}
-                          style={{
-                            background:
-                              'radial-gradient(circle, rgba(253, 186, 116, 0.34) 0%, rgba(243, 229, 171, 0.14) 42%, transparent 72%)',
-                          }}
-                        />
+                        >
+                          {/* Static radial-gradient halo behind SVG lantern */}
+                          <span
+                            aria-hidden="true"
+                            className={`pointer-events-none absolute -top-2 left-1/2 h-32 w-32 -translate-x-1/2 rounded-full transition-opacity ease-out ${
+                              prefersReducedMotion ? 'duration-0' : 'duration-300'
+                            } ${
+                              isSelected
+                                ? 'opacity-100'
+                                : 'opacity-70 group-hover:opacity-95'
+                            }`}
+                            style={{
+                              background:
+                                'radial-gradient(circle, rgba(253, 186, 116, 0.34) 0%, rgba(243, 229, 171, 0.14) 42%, transparent 72%)',
+                            }}
+                          />
 
-                        {/* Sculpted inline SVG paper lantern */}
-                        <PaperLanternSvg
-                          idPrefix={`twilight-lantern-${note.id}`}
-                          className="relative z-10 h-28 w-24 md:h-32 md:w-28"
-                        />
+                          {/* Mutually exclusive shared-element lantern or ghost anchor */}
+                          {isSpotlighted ? (
+                            <span
+                              aria-hidden="true"
+                              data-testid={`lantern-anchor-${note.id}`}
+                              className="relative z-10 aspect-[5/6] h-28 w-24 rounded-xl border border-dashed border-[#F3E5AB]/45 bg-[#F3E5AB]/[0.04] md:h-32 md:w-28"
+                            />
+                          ) : (
+                            <motion.div
+                              layout
+                              layoutId={`lantern-morph-${note.id}`}
+                              transition={lanternMorphTransition}
+                              className="relative z-10 aspect-[5/6] h-28 w-24 md:h-32 md:w-28"
+                            >
+                              <PaperLanternSvg
+                                idPrefix={`twilight-lantern-${note.id}`}
+                                className="h-full w-full"
+                              />
+                            </motion.div>
+                          )}
 
-                        <span className="relative z-10 mt-1 font-display text-lg font-semibold tracking-[0.04em] text-[#FFF8E7]">
-                          {note.author}
-                        </span>
-                        <span className="relative z-10 mt-0.5 font-label text-[10px] uppercase tracking-[0.16em] text-[#F3E5AB]/80">
-                          {note.index}
-                        </span>
-                      </button>
+                          <span className="relative z-10 mt-1 font-display text-lg font-semibold tracking-[0.04em] text-[#FFF8E7]">
+                            {note.author}
+                          </span>
+                          <span className="relative z-10 mt-0.5 font-label text-[10px] uppercase tracking-[0.16em] text-[#F3E5AB]/80">
+                            {note.index}
+                          </span>
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
-            </div>
-          </ScrollReveal>
+                  );
+                })}
+              </div>
+            </ScrollReveal>
 
-          {/* Layer 7: Spotlight focus stage (above strip when active) or hint (below arc when idle) */}
-          <div className={selectedNote ? 'order-1 w-full' : 'order-2 mx-auto mt-10 max-w-xl md:mt-12'}>
-            <AnimatePresence mode="wait">
-              {selectedNote ? (
-                <motion.div
-                  key={selectedNote.id}
-                  variants={spotlightStageVariants}
-                  custom={prefersReducedMotion}
-                  initial="hidden"
-                  animate="visible"
-                  exit="exit"
-                  className="mx-auto mt-8 grid max-w-5xl grid-cols-1 items-center gap-6 md:mt-10 md:grid-cols-12 md:gap-10"
-                >
-                  {/* Left: Hero-scaled glowing paper lantern (decorative to preserve unique button/text queries) */}
-                  <motion.div
+            {/* Layer 7: Spotlight focus stage (above strip when active) or hint (below arc when idle) */}
+            <div
+              className={
+                spotlightNote
+                  ? 'order-1 w-full'
+                  : 'order-2 mx-auto mt-10 max-w-xl md:mt-12'
+              }
+            >
+              {spotlightNote ? (
+                <div className="mx-auto mt-8 grid max-w-5xl grid-cols-1 items-center gap-6 md:mt-10 md:grid-cols-12 md:gap-10">
+                  {/* Left: Hoisted shared-element paper lantern (outside card AnimatePresence) */}
+                  <div
                     data-testid="spotlight-lantern"
                     aria-hidden="true"
-                    variants={spotlightLanternVariants}
-                    custom={prefersReducedMotion}
                     className="relative flex flex-col items-center justify-center md:col-span-5"
                   >
-                    <motion.span
-                      variants={spotlightHaloVariants}
-                      custom={prefersReducedMotion}
-                      className="pointer-events-none absolute h-64 w-64 rounded-full md:h-80 md:w-80"
-                      style={{
-                        background:
-                          'radial-gradient(circle, rgba(253, 186, 116, 0.38) 0%, rgba(243, 229, 171, 0.16) 40%, transparent 72%)',
-                      }}
-                    />
-                    <PaperLanternSvg
-                      idPrefix={`spotlight-lantern-${selectedNote.id}`}
-                      className="relative z-10 h-56 w-48 md:h-72 md:w-60"
-                    />
-                  </motion.div>
+                    <AnimatePresence>
+                      {cardVisible ? (
+                        <motion.span
+                          key={`halo-${spotlightNote.id}`}
+                          variants={spotlightHaloVariants}
+                          custom={prefersReducedMotion}
+                          initial="hidden"
+                          animate="visible"
+                          exit="exit"
+                          className="pointer-events-none absolute h-64 w-64 rounded-full md:h-80 md:w-80"
+                          style={{
+                            background:
+                              'radial-gradient(circle, rgba(253, 186, 116, 0.38) 0%, rgba(243, 229, 171, 0.16) 40%, transparent 72%)',
+                          }}
+                        />
+                      ) : null}
+                    </AnimatePresence>
+                    <motion.div
+                      layout
+                      layoutId={`lantern-morph-${spotlightNote.id}`}
+                      transition={lanternMorphTransition}
+                      className="relative z-10 aspect-[5/6] h-56 w-48 md:h-72 md:w-60"
+                    >
+                      <PaperLanternSvg
+                        idPrefix={`spotlight-lantern-${spotlightNote.id}`}
+                        className="h-full w-full"
+                      />
+                    </motion.div>
+                  </div>
 
                   {/* Right: Enlarged ivory & champagne-gold keepsake note card */}
-                  <motion.article
-                    role="region"
-                    aria-label={`${selectedNote.author} birthday wish`}
-                    style={{ transformOrigin: 'left center' }}
-                    variants={spotlightCardVariants}
-                    custom={prefersReducedMotion}
-                    className="relative rounded-2xl border border-[#D4AF37]/60 bg-[#FAF6EC] p-6 text-[#1C1917] shadow-[0_24px_60px_rgba(7,11,26,0.52)] md:col-span-7 md:p-9"
-                  >
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-[6px] rounded-[12px] border border-[#D4AF37]/25"
-                    />
-
-                    <motion.div
-                      variants={spotlightInnerVariants}
-                      custom={prefersReducedMotion}
-                      className="relative flex items-start justify-between gap-4"
-                    >
-                      <div className="flex items-center gap-4 md:gap-5">
-                        <div className="h-20 w-20 shrink-0 overflow-hidden rounded-full border-2 border-[#D4AF37]/70 bg-[#EDE3CC] md:h-24 md:w-24">
-                          {selectedNote.portraitUrl ? (
-                            <img
-                              src={selectedNote.portraitUrl}
-                              alt={selectedNote.portraitAlt ?? selectedNote.author}
-                              loading="lazy"
-                              className="h-full w-full object-cover object-top"
-                            />
-                          ) : null}
-                        </div>
-                        <div>
-                          <span className="inline-block font-label text-[10px] uppercase tracking-[0.18em] text-[#9A7422]">
-                            Lantern {selectedNote.index}
-                          </span>
-                          <h3 className="font-display text-3xl font-bold leading-tight text-[#1C1917] md:text-4xl">
-                            {selectedNote.author}
-                          </h3>
-                          <p className="font-label text-[11px] uppercase tracking-[0.14em] text-[#57534E]">
-                            {selectedNote.role}
-                          </p>
-                        </div>
-                      </div>
-
-                      <button
-                        type="button"
-                        aria-label="Close wish card"
-                        onClick={() => setSelectedId(null)}
-                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#D4AF37]/40 text-[#44403C] transition-colors hover:bg-[#EDE3CC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8860B]"
+                  <AnimatePresence>
+                    {cardVisible ? (
+                      <motion.article
+                        key={spotlightNote.id}
+                        role="region"
+                        aria-label={`${spotlightNote.author} birthday wish`}
+                        style={{ transformOrigin: 'left center' }}
+                        variants={spotlightCardVariants}
+                        custom={prefersReducedMotion}
+                        initial="hidden"
+                        animate="visible"
+                        exit="exit"
+                        className="relative rounded-2xl border border-[#D4AF37]/60 bg-[#FAF6EC] p-6 text-[#1C1917] shadow-[0_24px_60px_rgba(7,11,26,0.52)] md:col-span-7 md:p-9"
                       >
-                        <X className="h-4 w-4" aria-hidden="true" />
-                      </button>
-                    </motion.div>
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-[6px] rounded-[12px] border border-[#D4AF37]/25"
+                        />
 
-                    <motion.p
-                      variants={spotlightInnerVariants}
-                      custom={prefersReducedMotion}
-                      className="relative mt-6 font-serif text-[17px] leading-[1.85] text-[#292524] md:text-[19px]"
-                    >
-                      {selectedNote.note}
-                    </motion.p>
+                        <motion.div
+                          variants={spotlightInnerVariants}
+                          custom={prefersReducedMotion}
+                          className="relative flex items-start justify-between gap-4"
+                        >
+                          <div className="flex items-center gap-4 md:gap-5">
+                            <div className="h-20 w-20 shrink-0 overflow-hidden rounded-full border-2 border-[#D4AF37]/70 bg-[#EDE3CC] md:h-24 md:w-24">
+                              {spotlightNote.portraitUrl ? (
+                                <img
+                                  src={spotlightNote.portraitUrl}
+                                  alt={
+                                    spotlightNote.portraitAlt ??
+                                    spotlightNote.author
+                                  }
+                                  loading="lazy"
+                                  className="h-full w-full object-cover object-top"
+                                />
+                              ) : null}
+                            </div>
+                            <div>
+                              <span className="inline-block font-label text-[10px] uppercase tracking-[0.18em] text-[#9A7422]">
+                                Lantern {spotlightNote.index}
+                              </span>
+                              <h3 className="font-display text-3xl font-bold leading-tight text-[#1C1917] md:text-4xl">
+                                {spotlightNote.author}
+                              </h3>
+                              <p className="font-label text-[11px] uppercase tracking-[0.14em] text-[#57534E]">
+                                {spotlightNote.role}
+                              </p>
+                            </div>
+                          </div>
 
-                    <motion.footer
-                      variants={spotlightInnerVariants}
-                      custom={prefersReducedMotion}
-                      className="relative mt-6 flex items-center justify-between border-t border-[#D4AF37]/25 pt-3 font-label text-[10px] uppercase tracking-[0.18em] text-[#78716C]"
-                    >
-                      <span>{selectedNote.dateLabel}</span>
-                      <span>In Her Own Light</span>
-                    </motion.footer>
-                  </motion.article>
-                </motion.div>
+                          <button
+                            type="button"
+                            aria-label="Close wish card"
+                            onClick={handleCloseLantern}
+                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#D4AF37]/40 text-[#44403C] transition-colors hover:bg-[#EDE3CC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8860B]"
+                          >
+                            <X className="h-4 w-4" aria-hidden="true" />
+                          </button>
+                        </motion.div>
+
+                        <motion.p
+                          variants={spotlightInnerVariants}
+                          custom={prefersReducedMotion}
+                          className="relative mt-6 font-serif text-[17px] leading-[1.85] text-[#292524] md:text-[19px]"
+                        >
+                          {spotlightNote.note}
+                        </motion.p>
+
+                        <motion.footer
+                          variants={spotlightInnerVariants}
+                          custom={prefersReducedMotion}
+                          className="relative mt-6 flex items-center justify-between border-t border-[#D4AF37]/25 pt-3 font-label text-[10px] uppercase tracking-[0.18em] text-[#78716C]"
+                        >
+                          <span>{spotlightNote.dateLabel}</span>
+                          <span>In Her Own Light</span>
+                        </motion.footer>
+                      </motion.article>
+                    ) : null}
+                  </AnimatePresence>
+                </div>
               ) : (
-                <motion.p
-                  key="lantern-hint"
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{
-                    opacity: 1,
-                    y: 0,
-                    transition: { duration: prefersReducedMotion ? 0 : 0.25 },
-                  }}
-                  exit={{
-                    opacity: 0,
-                    y: -6,
-                    transition: { duration: prefersReducedMotion ? 0 : 0.2 },
-                  }}
-                  className="text-center font-label text-[11px] uppercase tracking-[0.18em] text-[#F3E5AB]/75"
-                >
-                  Tap a lantern to pause it and open its birthday wish
-                </motion.p>
+                <AnimatePresence>
+                  <motion.p
+                    key="lantern-hint"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{
+                      opacity: 1,
+                      y: 0,
+                      transition: { duration: prefersReducedMotion ? 0 : 0.25 },
+                    }}
+                    exit={{
+                      opacity: 0,
+                      y: -6,
+                      transition: { duration: prefersReducedMotion ? 0 : 0.2 },
+                    }}
+                    className="text-center font-label text-[11px] uppercase tracking-[0.18em] text-[#F3E5AB]/75"
+                  >
+                    Tap a lantern to pause it and open its birthday wish
+                  </motion.p>
+                </AnimatePresence>
               )}
-            </AnimatePresence>
+            </div>
           </div>
-        </div>
+        </LayoutGroup>
 
         {/* Layer 8: Centered Release a Lantern CTA & polite wish counter */}
         <div className="mt-10 flex flex-col items-center justify-center gap-3 md:mt-12">

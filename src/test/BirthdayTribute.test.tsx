@@ -87,11 +87,12 @@ describe('BirthdayTribute (Interactive Twilight Sky Lanterns)', () => {
 
       const closeBtn = screen.getByRole('button', { name: /Close wish card/i });
       fireEvent.click(closeBtn);
+      expect(btn).toHaveAttribute('aria-pressed', 'false');
 
       await waitFor(() => {
         expect(screen.queryByText(note.note)).toBeNull();
+        expect(screen.queryByTestId('spotlight-lantern')).toBeNull();
       });
-      expect(btn).toHaveAttribute('aria-pressed', 'false');
     }
   });
 
@@ -182,6 +183,9 @@ describe('BirthdayTribute (Interactive Twilight Sky Lanterns)', () => {
     expect(
       spotlight.querySelector(`#spotlight-lantern-${firstNote.id}-body`),
     ).not.toBeNull();
+    expect(firstBtn).toContainElement(
+      screen.getByTestId(`lantern-anchor-${firstNote.id}`),
+    );
 
     // Verify zero duplicate element IDs anywhere inside #birthday-tribute
     const ids = Array.from(section!.querySelectorAll('[id]')).map((el) => el.id);
@@ -200,6 +204,10 @@ describe('BirthdayTribute (Interactive Twilight Sky Lanterns)', () => {
     expect(await screen.findByText(secondNote.note)).toBeInTheDocument();
     expect(firstBtn).toHaveAttribute('aria-pressed', 'false');
     expect(secondBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.queryByTestId(`lantern-anchor-${firstNote.id}`)).toBeNull();
+    expect(secondBtn).toContainElement(
+      screen.getByTestId(`lantern-anchor-${secondNote.id}`),
+    );
     expect(
       screen
         .getByTestId('spotlight-lantern')
@@ -208,10 +216,12 @@ describe('BirthdayTribute (Interactive Twilight Sky Lanterns)', () => {
 
     // Click the active second button again to toggle closed
     fireEvent.click(secondBtn);
+    expect(secondBtn).toHaveAttribute('aria-pressed', 'false');
     await waitFor(() => {
       expect(screen.queryByText(secondNote.note)).toBeNull();
       expect(screen.queryByTestId('spotlight-lantern')).toBeNull();
     });
+    expect(screen.queryByTestId(`lantern-anchor-${secondNote.id}`)).toBeNull();
 
     for (const btn of [firstBtn, secondBtn, ...remainingBtns]) {
       expect(btn).toBeInTheDocument();
