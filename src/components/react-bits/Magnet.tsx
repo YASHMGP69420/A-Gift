@@ -23,12 +23,14 @@ export interface MagnetProps {
 
 export function Magnet({
   children,
-  maxPull = 10,
+  maxPull = 14,
   className = 'inline-flex',
 }: MagnetProps) {
   const { prefersReducedMotion } = useTheme();
   const [isHoverFine, setIsHoverFine] = useState<boolean>(matchesHoverFine);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
+  const xToRef = useRef<gsap.QuickToFunc | null>(null);
+  const yToRef = useRef<gsap.QuickToFunc | null>(null);
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
@@ -52,13 +54,24 @@ export function Magnet({
   const rectRef = useRef<DOMRect | null>(null);
 
   useEffect(() => {
-    if (!isEnabled && wrapperRef.current) {
-      gsap.set(wrapperRef.current, { x: 0, y: 0 });
+    const el = wrapperRef.current;
+    if (!isEnabled && el) {
+      xToRef.current = null;
+      yToRef.current = null;
+      gsap.set(el, { x: 0, y: 0 });
     }
-    if (!isEnabled || typeof window === 'undefined') {
+    if (!isEnabled || !el || typeof window === 'undefined') {
       rectRef.current = null;
       return;
     }
+    xToRef.current = gsap.quickTo(el, 'x', {
+      duration: 0.18,
+      ease: 'power3.out',
+    });
+    yToRef.current = gsap.quickTo(el, 'y', {
+      duration: 0.18,
+      ease: 'power3.out',
+    });
     const invalidate = () => {
       rectRef.current = null;
     };
@@ -69,6 +82,11 @@ export function Magnet({
       window.removeEventListener('scroll', invalidate);
     };
   }, [isEnabled]);
+
+  const handlePointerEnter = () => {
+    if (!isEnabled || !wrapperRef.current) return;
+    rectRef.current = wrapperRef.current.getBoundingClientRect();
+  };
 
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
     if (!isEnabled || !wrapperRef.current) {
@@ -90,13 +108,8 @@ export function Magnet({
     const x = clamp(rawX, -maxPull, maxPull);
     const y = clamp(rawY, -maxPull, maxPull);
 
-    gsap.to(el, {
-      x,
-      y,
-      duration: 0.25,
-      ease: 'power3.out',
-      overwrite: 'auto',
-    });
+    xToRef.current?.(x);
+    yToRef.current?.(y);
   };
 
   const handlePointerLeave = () => {
@@ -108,8 +121,8 @@ export function Magnet({
     gsap.to(wrapperRef.current, {
       x: 0,
       y: 0,
-      duration: 0.45,
-      ease: 'elastic.out(1, 0.4)',
+      duration: 0.42,
+      ease: 'elastic.out(1, 0.42)',
       overwrite: 'auto',
     });
   };
@@ -118,6 +131,7 @@ export function Magnet({
     <div
       ref={wrapperRef}
       data-magnet-active={isEnabled ? 'true' : 'false'}
+      onPointerEnter={handlePointerEnter}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       className={`will-change-transform ${className}`.trim()}

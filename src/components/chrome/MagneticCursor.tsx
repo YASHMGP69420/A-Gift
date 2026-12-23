@@ -125,16 +125,16 @@ export function MagneticCursor() {
     const containerEl = containerRef.current;
 
     const dotXTo = dotEl
-      ? gsap.quickTo(dotEl, 'x', { duration: 0.12, ease: 'power3.out' })
+      ? gsap.quickTo(dotEl, 'x', { duration: 0.06, ease: 'power3.out' })
       : null;
     const dotYTo = dotEl
-      ? gsap.quickTo(dotEl, 'y', { duration: 0.12, ease: 'power3.out' })
+      ? gsap.quickTo(dotEl, 'y', { duration: 0.06, ease: 'power3.out' })
       : null;
     const ringXTo = ringEl
-      ? gsap.quickTo(ringEl, 'x', { duration: 0.32, ease: 'power3.out' })
+      ? gsap.quickTo(ringEl, 'x', { duration: 0.18, ease: 'power3.out' })
       : null;
     const ringYTo = ringEl
-      ? gsap.quickTo(ringEl, 'y', { duration: 0.32, ease: 'power3.out' })
+      ? gsap.quickTo(ringEl, 'y', { duration: 0.18, ease: 'power3.out' })
       : null;
     const ringScaleXTo = ringEl
       ? gsap.quickTo(ringEl, 'scaleX', { duration: 0.2, ease: 'power2.out' })
