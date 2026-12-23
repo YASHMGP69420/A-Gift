@@ -336,10 +336,10 @@ export function LookbookGallery({
             gap={18}
             radius={10}
             squeeze={0.2}
-            liquid={0.65}
+            liquid={0}
             followCursor
             autoplay
-            interval={4}
+            interval={2.5}
             focusOnClick
             captions
             captureWheel
