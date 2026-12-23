@@ -449,7 +449,6 @@ function FloatingSocialPill({
         redOffset={0}
         greenOffset={8}
         blueOffset={16}
-        refraction={false}
         className="border border-white/20 px-1 py-0.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)] transition-colors hover:border-accent/65"
       >
         <a
@@ -725,7 +724,6 @@ export function ContactFooter() {
                   redOffset={0}
                   greenOffset={8}
                   blueOffset={16}
-                  refraction={false}
                   className="w-full sm:w-auto border border-white/25 bg-[#343755]/35 px-1 py-0.5 shadow-[0_8px_28px_rgba(0,0,0,0.45)] transition-colors hover:border-accent/75 hover:bg-accent/25"
                 >
                   <button
@@ -769,7 +767,6 @@ export function ContactFooter() {
                   redOffset={0}
                   greenOffset={8}
                   blueOffset={16}
-                  refraction={false}
                   className="w-full sm:w-auto border border-white/20 px-1 py-0.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)] transition-colors hover:border-accent/65"
                 >
                   <a
@@ -805,7 +802,6 @@ export function ContactFooter() {
                   redOffset={0}
                   greenOffset={8}
                   blueOffset={16}
-                  refraction={false}
                   className={`w-full sm:w-auto border px-1 py-0.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)] transition-colors ${
                     composerOpen
                       ? 'border-accent bg-accent/20'
