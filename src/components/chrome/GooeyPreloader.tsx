@@ -36,6 +36,7 @@ export interface GooeyPreloaderProps {
   goo?: number;
   blobs?: number;
   revealDuration?: number;
+  forceReplay?: boolean;
   getWarmupProgress?: () => number;
   onDeveloping?: () => void;
   onComplete?: () => void;
@@ -91,11 +92,21 @@ export function GooeyPreloader({
   goo = 14,
   blobs = 5,
   revealDuration = 1.1,
+  forceReplay = false,
   getWarmupProgress,
   onDeveloping,
   onComplete,
 }: GooeyPreloaderProps) {
-  const [visible, setVisible] = useState<boolean>(() => !shouldSkipIntro());
+  const [visible, setVisible] = useState<boolean>(() => {
+    if (
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return false;
+    }
+    return forceReplay || !shouldSkipIntro();
+  });
   const filterUid = useId().replace(/:/g, '-');
 
   const containerRef = useRef<HTMLDivElement | null>(null);

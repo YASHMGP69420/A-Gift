@@ -1,4 +1,5 @@
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { BIRTHDAY_DATA } from '../data/birthday';
 import { GALLERY_ITEMS } from '../data/gallery';
 import { HERO_LOOKS } from '../data/looks';
 import { PROJECTS } from '../data/projects';
@@ -38,6 +39,10 @@ function collectShowcaseImageUrls(): string[] {
 
   for (const project of PROJECTS) {
     push(project.coverImage);
+  }
+
+  for (const note of BIRTHDAY_DATA.memoryNotes) {
+    push(note.portraitUrl);
   }
 
   return urls;
@@ -155,4 +160,81 @@ export function warmShowcaseAssets(options?: {
   };
 
   return activeWarmup;
+}
+
+/**
+ * Forces a fresh warmup pass specifically for Birthday Mode (chunk + lantern
+ * portrait charms + lookbook gallery + fonts). Already-decoded URLs resolve
+ * immediately from decodedUrlCache so repeat switches stay fast.
+ */
+export function warmBirthdayAssets(options?: {
+  preloadBirthday?: () => Promise<unknown>;
+  maxWaitMs?: number;
+}): WarmupHandle {
+  if (typeof window === 'undefined') {
+    return {
+      getProgress: () => 1,
+      done: Promise.resolve(),
+    };
+  }
+
+  const urls: string[] = [];
+  const seen = new Set<string>();
+  const push = (url: string | undefined) => {
+    if (!url || seen.has(url)) return;
+    seen.add(url);
+    urls.push(url);
+  };
+  for (const note of BIRTHDAY_DATA.memoryNotes) {
+    push(note.portraitUrl);
+  }
+  for (const item of GALLERY_ITEMS) {
+    push(item.imageUrl);
+  }
+
+  const tasks: Array<Promise<unknown>> = [];
+  let completed = 0;
+  const track = (promise: Promise<unknown>) => {
+    tasks.push(
+      promise
+        .catch(() => undefined)
+        .finally(() => {
+          completed += 1;
+        }),
+    );
+  };
+
+  if (options?.preloadBirthday) {
+    track(options.preloadBirthday());
+  }
+  if (typeof document !== 'undefined' && document.fonts?.ready) {
+    track(document.fonts.ready);
+  }
+  for (const url of urls) {
+    track(preloadAndDecodeImage(url));
+  }
+
+  const total = tasks.length;
+  const maxWaitMs = options?.maxWaitMs ?? 3500;
+  let timedOut = false;
+
+  const timeoutPromise = new Promise<void>((resolve) => {
+    window.setTimeout(() => {
+      timedOut = true;
+      resolve();
+    }, maxWaitMs);
+  });
+
+  const done = Promise.race([
+    Promise.all(tasks).then(() => undefined),
+    timeoutPromise,
+  ]);
+
+  return {
+    getProgress: () => {
+      if (timedOut || total === 0) return 1;
+      return Math.min(1, completed / total);
+    },
+    done,
+  };
 }
