@@ -7,22 +7,10 @@ import { GALLERY_ITEMS } from '../../data/gallery';
 import {
   FlexCarousel,
   type FlexCarouselItem,
-  type FlexCarouselPreset,
 } from '../react-bits/FlexCarousel';
 import { ScrollReveal } from '../react-bits/ScrollReveal';
 import { ShinyText } from '../react-bits/ShinyText';
 import GlassSurface from '../react-bits/GlassSurface';
-import GooeyNav from '../react-bits/GooeyNav';
-
-const PRESET_OPTIONS: ReadonlyArray<{
-  id: FlexCarouselPreset;
-  label: string;
-}> = [
-  { id: 'liquid', label: 'Liquid' },
-  { id: 'ribbon', label: 'Ribbon' },
-  { id: 'vortex', label: 'Vortex' },
-  { id: 'arch', label: 'Arch' },
-];
 
 export interface LookbookGalleryProps {
   suppressEffects?: boolean;
@@ -35,7 +23,6 @@ export function LookbookGallery({
   const motionCtx = useOptionalMotion();
   const lenis = motionCtx?.lenis ?? null;
 
-  const [preset, setPreset] = useState<FlexCarouselPreset>('liquid');
   const [isInView, setIsInView] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [failedIds, setFailedIds] = useState<Record<string, boolean>>({});
@@ -203,57 +190,6 @@ export function LookbookGallery({
                 />
               </h2>
             </div>
-
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="inline-flex w-fit items-center gap-2 rounded-[500px] border border-white/15 bg-black/55 px-4 py-2 font-label text-[11px] font-semibold uppercase tracking-[0.18em] text-[#c6c6c6] backdrop-blur-md">
-                <Sparkles className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
-                <span>{String(GALLERY_ITEMS.length).padStart(2, '0')} PLATES</span>
-              </div>
-
-              <div className="hidden lg:block">
-                <GlassSurface
-                  width="fit-content"
-                  height="auto"
-                  borderRadius={999}
-                  borderWidth={0.07}
-                  blur={10}
-                  opacity={0.92}
-                  displace={0.5}
-                  backgroundOpacity={0.36}
-                  saturation={1.25}
-                  distortionScale={-120}
-                  redOffset={0}
-                  greenOffset={8}
-                  blueOffset={16}
-                  refraction={false}
-                  style={{ overflow: 'visible' }}
-                  className="border border-white/20 px-1 py-0.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
-                >
-                  <GooeyNav
-                    ariaLabel="Lookbook lens preset"
-                    theme="dark"
-                    size="sm"
-                    frame={false}
-                    activeIndex={Math.max(
-                      0,
-                      PRESET_OPTIONS.findIndex((o) => o.id === preset),
-                    )}
-                    onChange={(idx) => {
-                      const chosen = PRESET_OPTIONS[idx];
-                      if (chosen) setPreset(chosen.id);
-                    }}
-                    particleCount={12}
-                    spread={42}
-                    animationTime={520}
-                    className="font-label text-[10px] font-semibold uppercase tracking-[0.15em]"
-                    itemClassName="!px-3.5 !py-1.5 min-h-[34px]"
-                    items={PRESET_OPTIONS.map((option) => ({
-                      label: option.label,
-                    }))}
-                  />
-                </GlassSurface>
-              </div>
-          </div>
           </div>
         </ScrollReveal>
 
@@ -331,9 +267,9 @@ export function LookbookGallery({
           />
           <FlexCarousel
             items={flexItems}
-            preset={preset}
+            preset="liquid"
             intro="rise"
-            cardHeight={0.56}
+            cardHeight={0.68}
             gap={18}
             radius={10}
             squeeze={0.2}

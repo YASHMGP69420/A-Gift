@@ -89,7 +89,7 @@ describe('LookbookGallery with FlexCarousel (SHOW-04)', () => {
     document.documentElement.style.cssText = '';
   });
 
-  it('renders Lookbook heading, FlexCarousel stage, and preset switcher pills', () => {
+  it('renders Lookbook heading and full-scale FlexCarousel stage without plates pill or preset switcher', () => {
     renderLookbook();
 
     expect(
@@ -100,10 +100,8 @@ describe('LookbookGallery with FlexCarousel (SHOW-04)', () => {
     expect(carousel).toBeInTheDocument();
     expect(carousel).toHaveAttribute('data-preset', 'liquid');
     expect(screen.queryByTestId('lookbook-spiral-stage')).toBeNull();
-
-    const vortexBtn = screen.getByRole('button', { name: 'Vortex' });
-    fireEvent.click(vortexBtn);
-    expect(carousel).toHaveAttribute('data-preset', 'vortex');
+    expect(screen.queryByText(/\d+\s+PLATES/i)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Vortex' })).toBeNull();
   });
 
   it('syncs :root --accent-primary while #lookbook is in view and restores Hero accent on scroll-out', () => {
