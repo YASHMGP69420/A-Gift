@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, type CSSProperties } from 'react';
 import { useReducedMotion } from 'motion/react';
 import type { LookPalette } from '../../data/types';
+import { scheduleFrame, subscribePointerMove } from '../../services/frameHub';
 
 export interface BuntingGarlandProps {
   palette: LookPalette;
@@ -135,13 +136,20 @@ export function BuntingGarland({ palette, visible = true }: BuntingGarlandProps)
 
       pointer.vx *= 0.72;
       if (moving || (nearGarland && Math.abs(pointer.vx) > 0.15)) {
-        rafId = window.requestAnimationFrame(step);
+        cancelStep = scheduleFrame(() => {
+          cancelStep = null;
+          step();
+        });
       }
     };
 
+    let cancelStep: (() => void) | null = null;
     const scheduleStep = () => {
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(step);
+      if (!cancelStep && !rafId) {
+        cancelStep = scheduleFrame(() => {
+          cancelStep = null;
+          step();
+        });
       }
     };
 
@@ -162,12 +170,14 @@ export function BuntingGarland({ palette, visible = true }: BuntingGarlandProps)
       scheduleStep();
     };
 
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    const unsubPointerMove = subscribePointerMove(onPointerMove);
     document.addEventListener('mouseleave', onPointerLeave, { passive: true });
 
     return () => {
+      cancelStep?.();
+      cancelStep = null;
       if (rafId) window.cancelAnimationFrame(rafId);
-      window.removeEventListener('pointermove', onPointerMove);
+      unsubPointerMove();
       document.removeEventListener('mouseleave', onPointerLeave);
       for (const el of innerRefs.current) {
         if (el) el.style.transform = '';
@@ -177,7 +187,7 @@ export function BuntingGarland({ palette, visible = true }: BuntingGarlandProps)
 
   const flagColors = [
     palette.accentPrimary,
-    palette.surfaceGlass,
+    '#FAF8F5',
     palette.accentSecondary,
     '#F3E5AB',
   ] as const;
@@ -224,7 +234,7 @@ export function BuntingGarland({ palette, visible = true }: BuntingGarlandProps)
       {/* Packed, swaying editorial fabric flags */}
       {FLAGS.map((flag, idx) => {
         const fill = flagColors[flag.colorSlot];
-        const isLightFabric = flag.colorSlot === 3;
+        const isLightFabric = flag.colorSlot === 1 || flag.colorSlot === 3;
         const sheenId = `${uid}-sheen-${idx}`;
         const style = {
           left: `${flag.leftPct}%`,

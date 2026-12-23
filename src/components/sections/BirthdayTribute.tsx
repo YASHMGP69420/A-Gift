@@ -416,7 +416,7 @@ export function BirthdayTribute() {
     <section
       id="birthday-tribute"
       aria-label="Birthday Tribute"
-      className={`relative overflow-x-clip text-[#FAF8F5] ${
+      className={`relative overflow-x-clip text-[#FAF8F5] [content-visibility:auto] [contain-intrinsic-size:auto_860px] ${
         prefersReducedMotion ? 'twilight-reduced-motion' : ''
       }`}
     >
@@ -767,6 +767,7 @@ export function BirthdayTribute() {
                                     spotlightNote.author
                                   }
                                   loading="lazy"
+                                  decoding="async"
                                   style={
                                     spotlightNote.portraitObjectPosition
                                       ? {

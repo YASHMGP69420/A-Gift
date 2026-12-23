@@ -70,6 +70,9 @@ const paintPiece = (piece: HTMLElement, t: number, look: PaintLook) => {
   piece.style.opacity = t >= 1 ? '' : (look.baseOpacity + (1 - look.baseOpacity) * fadeIn).toFixed(3);
   piece.style.transform = [lift ? `translateY(${lift.toFixed(2)}px)` : '', motion].filter(Boolean).join(' ');
   piece.style.filter = look.blur && settle < 1 ? `blur(${(look.blur * (1 - settle)).toFixed(2)}px)` : '';
+  if (t >= 1) {
+    piece.style.willChange = '';
+  }
   if (look.highlightColor) {
     const glow = glowAt(t);
     piece.style.color =
@@ -175,12 +178,11 @@ export function ScrollReveal({
     const scrub = smoothing > 0 ? smoothing : true;
     const span = mode === 'enter' ? Math.max(0.05, duration) : SCRUB_SPAN;
     const gap = Math.max(0, stagger);
-    const isMobileViewport = window.matchMedia?.('(max-width: 767px)').matches ?? false;
     const look: PaintLook = {
       effect,
       masked: effect === 'rise' && wrappers.length > 0,
       baseOpacity,
-      blur: enableBlur && !isMobileViewport ? blurStrength : 0,
+      blur: 0,
       offset: baseOffset,
       highlightColor: highlightColor ?? '',
     };

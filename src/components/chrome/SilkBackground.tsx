@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTheme } from '../../context/ThemeContext';
+import {
+  scheduleFrame,
+  subscribeFrame,
+  subscribePointerMove,
+  subscribeScroll,
+} from '../../services/frameHub';
 
 const BIRTHDAY_COLLAGE_ROWS: ReadonlyArray<{
   id: string;
@@ -12,11 +18,11 @@ const BIRTHDAY_COLLAGE_ROWS: ReadonlyArray<{
     direction: 'left',
     duration: 42,
     photos: [
-      '/images/originals/sip18.jpg',
-      '/images/originals/sip31.jpg',
-      '/images/originals/sip17.jpeg',
-      '/images/originals/sip32.jpeg',
-      '/images/originals/sip11.jpg',
+      '/images/originals/sip18.webp',
+      '/images/originals/sip31.webp',
+      '/images/originals/sip17.webp',
+      '/images/originals/sip32.webp',
+      '/images/originals/sip11.webp',
     ],
   },
   {
@@ -24,11 +30,11 @@ const BIRTHDAY_COLLAGE_ROWS: ReadonlyArray<{
     direction: 'right',
     duration: 48,
     photos: [
-      '/images/originals/sip4.jpeg',
-      '/images/originals/sip27.jpg',
-      '/images/originals/sip28.jpg',
-      '/images/originals/sip25.jpeg',
-      '/images/originals/sip16.jpeg',
+      '/images/originals/sip4.webp',
+      '/images/originals/sip27.webp',
+      '/images/originals/sip28.webp',
+      '/images/originals/sip25.webp',
+      '/images/originals/sip16.webp',
     ],
   },
   {
@@ -36,11 +42,11 @@ const BIRTHDAY_COLLAGE_ROWS: ReadonlyArray<{
     direction: 'left',
     duration: 44,
     photos: [
-      '/images/originals/sip13.jpg',
-      '/images/originals/sip21.jpeg',
-      '/images/originals/sip22.jpeg',
-      '/images/originals/sip5.jpeg',
-      '/images/originals/sip14.jpg',
+      '/images/originals/sip13.webp',
+      '/images/originals/sip21.webp',
+      '/images/originals/sip22.webp',
+      '/images/originals/sip5.webp',
+      '/images/originals/sip14.webp',
     ],
   },
 ];
@@ -200,7 +206,18 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
         Math.max(window.scrollY / Math.max(window.innerHeight * 0.95, 1), 0),
         1,
       );
-      collageLayerRef.current.style.opacity = (heroExitProgress * 0.14).toFixed(3);
+      const nextOpacity = (heroExitProgress * 0.14).toFixed(3);
+      if (collageLayerRef.current.style.opacity !== nextOpacity) {
+        collageLayerRef.current.style.opacity = nextOpacity;
+      }
+      const nextPaused = heroExitProgress === 0 ? 'true' : 'false';
+      const nextVis = heroExitProgress === 0 ? 'hidden' : 'visible';
+      if (collageLayerRef.current.style.visibility !== nextVis) {
+        collageLayerRef.current.style.visibility = nextVis;
+      }
+      if (collageLayerRef.current.getAttribute('data-paused') !== nextPaused) {
+        collageLayerRef.current.setAttribute('data-paused', nextPaused);
+      }
     }
     if (Math.abs(factor - lastFactorRef.current) < 0.001) {
       return;
@@ -222,18 +239,19 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
     if (typeof window === 'undefined') {
       return undefined;
     }
-    let scrollRaf = 0;
+    let cancelScrollFrame: (() => void) | null = null;
     const onScroll = () => {
-      if (scrollRaf) return;
-      scrollRaf = window.requestAnimationFrame(() => {
-        scrollRaf = 0;
+      if (cancelScrollFrame) return;
+      cancelScrollFrame = scheduleFrame(() => {
+        cancelScrollFrame = null;
         syncScrollOverlays();
       });
     };
-    window.addEventListener('scroll', onScroll, { passive: true });
+    const unsubScroll = subscribeScroll(onScroll);
     return () => {
-      if (scrollRaf) window.cancelAnimationFrame(scrollRaf);
-      window.removeEventListener('scroll', onScroll);
+      cancelScrollFrame?.();
+      cancelScrollFrame = null;
+      unsubScroll();
     };
   }, [prefersReducedMotion]);
 
@@ -423,20 +441,14 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
       targetMouse[1] = 1 - event.clientY / h;
     };
 
-    if (isFinePointer) {
-      window.addEventListener('pointermove', handlePointerMove, { passive: true });
-    }
+    const unsubPointerMove = isFinePointer
+      ? subscribePointerMove(handlePointerMove)
+      : null;
 
-    let rafId: number | null = null;
     let lastTime = 0;
 
     const animate = (time: number) => {
       if (lastTime !== 0 && time - lastTime < 32) {
-        if (!document.hidden) {
-          rafId = window.requestAnimationFrame(animate);
-        } else {
-          rafId = null;
-        }
         return;
       }
       const dt = lastTime === 0 ? 0.016 : Math.min((time - lastTime) / 1000, 0.1);
@@ -463,44 +475,14 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
       currentBlur += (Math.max(0.28, targetBlurRef.current) - currentBlur) * blurLerp;
 
       drawFrame(time * 0.001);
-
-      if (!document.hidden) {
-        rafId = window.requestAnimationFrame(animate);
-      } else {
-        rafId = null;
-      }
     };
 
-    const startLoop = () => {
-      if (rafId === null && !document.hidden) {
-        lastTime = 0;
-        rafId = window.requestAnimationFrame(animate);
-      }
-    };
-
-    const handleVisibilityChange = () => {
-      if (document.hidden) {
-        if (rafId !== null) {
-          window.cancelAnimationFrame(rafId);
-          rafId = null;
-        }
-      } else {
-        startLoop();
-      }
-    };
-
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    startLoop();
+    const unsubFrame = subscribeFrame(animate);
 
     return () => {
-      if (rafId !== null) {
-        window.cancelAnimationFrame(rafId);
-      }
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      unsubFrame();
       window.removeEventListener('resize', handleResize);
-      if (isFinePointer) {
-        window.removeEventListener('pointermove', handlePointerMove);
-      }
+      unsubPointerMove?.();
       gl?.deleteBuffer(buffer);
       gl?.deleteProgram(program);
       gl?.deleteShader(vert);
@@ -537,11 +519,13 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
         <div
           aria-hidden="true"
           data-testid="birthday-collage-backdrop"
+          data-paused="true"
           ref={collageLayerRef}
           className="pointer-events-none absolute inset-0 overflow-hidden opacity-0"
           style={{
             transform: 'translateZ(0) scale(1.015)',
             filter: 'blur(2px)',
+            visibility: 'hidden',
           }}
         >
           <div className="flex h-full w-full -rotate-6 scale-125 flex-col justify-center gap-4">

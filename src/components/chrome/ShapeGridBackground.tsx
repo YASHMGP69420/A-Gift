@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { useTheme } from '../../context/ThemeContext';
 import { ShapeGrid } from '../react-bits/ShapeGrid';
 
@@ -5,6 +6,26 @@ export function ShapeGridBackground() {
   const { activeLook, accentOverride, prefersReducedMotion } = useTheme();
   const hoverAccent =
     accentOverride ?? activeLook?.palette.accentPrimary ?? '#E11D48';
+  const [isMobileViewport, setIsMobileViewport] = useState(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(max-width: 767px)').matches
+      : false,
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return undefined;
+    }
+    const mq = window.matchMedia('(max-width: 767px)');
+    const onChange = (event: MediaQueryListEvent) => setIsMobileViewport(event.matches);
+    setIsMobileViewport(mq.matches);
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', onChange);
+      return () => mq.removeEventListener('change', onChange);
+    }
+    mq.addListener(onChange);
+    return () => mq.removeListener(onChange);
+  }, []);
 
   return (
     <div
@@ -30,7 +51,7 @@ export function ShapeGridBackground() {
         clickCascade={!prefersReducedMotion}
         intro={!prefersReducedMotion}
         paused={prefersReducedMotion}
-        dpr={1.25}
+        dpr={isMobileViewport ? 0.75 : 1}
         opacity={0.9}
       />
       <div

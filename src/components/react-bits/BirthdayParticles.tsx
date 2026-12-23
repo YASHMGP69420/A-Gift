@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useTheme } from '../../context/ThemeContext';
+import { subscribeFrame, subscribePointerMove } from '../../services/frameHub';
 
 interface ConfettiPiece {
   x: number;
@@ -91,7 +92,7 @@ export function BirthdayParticles() {
       pointer.vy = 0;
     };
 
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    const unsubPointerMove = subscribePointerMove(onPointerMove);
     document.addEventListener('mouseleave', onPointerLeave, { passive: true });
 
     const count = window.innerWidth < 768 ? 24 : 42;
@@ -118,16 +119,10 @@ export function BirthdayParticles() {
       };
     });
 
-    let rafId = 0;
     let lastTime = 0;
 
     const draw = (time: number) => {
-      if (document.hidden) {
-        rafId = 0;
-        return;
-      }
       if (lastTime !== 0 && time - lastTime < 32) {
-        rafId = window.requestAnimationFrame(draw);
         return;
       }
       lastTime = time;
@@ -205,24 +200,14 @@ export function BirthdayParticles() {
 
       pointer.vx *= 0.7;
       pointer.vy *= 0.7;
-      rafId = window.requestAnimationFrame(draw);
     };
 
-    const onVisibility = () => {
-      if (!document.hidden && !rafId) {
-        lastTime = 0;
-        rafId = window.requestAnimationFrame(draw);
-      }
-    };
-
-    document.addEventListener('visibilitychange', onVisibility);
-    rafId = window.requestAnimationFrame(draw);
+    const unsubFrame = subscribeFrame(draw);
 
     return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-      document.removeEventListener('visibilitychange', onVisibility);
+      unsubFrame();
       document.removeEventListener('mouseleave', onPointerLeave);
-      window.removeEventListener('pointermove', onPointerMove);
+      unsubPointerMove();
       window.removeEventListener('resize', resize);
     };
   }, [prefersReducedMotion]);

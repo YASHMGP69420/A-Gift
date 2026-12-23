@@ -13,6 +13,7 @@ import {
   useTransform,
 } from 'motion/react';
 import { useTheme } from '../../context/ThemeContext';
+import { subscribeResize, subscribeScroll } from '../../services/frameHub';
 
 const HOVER_FINE_QUERY = '(hover: hover) and (pointer: fine)';
 
@@ -79,11 +80,11 @@ export function TiltedCard({
     const invalidate = () => {
       rectRef.current = null;
     };
-    window.addEventListener('resize', invalidate, { passive: true });
-    window.addEventListener('scroll', invalidate, { passive: true });
+    const unsubResize = subscribeResize(invalidate);
+    const unsubScroll = subscribeScroll(invalidate);
     return () => {
-      window.removeEventListener('resize', invalidate);
-      window.removeEventListener('scroll', invalidate);
+      unsubResize();
+      unsubScroll();
     };
   }, [isEnabled]);
 

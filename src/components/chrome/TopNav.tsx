@@ -261,21 +261,8 @@ function DesktopTopNav({
   const barHeight = 64;
   const pillVInset = isMobileViewport ? 11 : 13;
   const headerY = useTransform(smooth, [0, 1], [isMobileViewport ? 0 : 15, 0]);
-  const leftInsetMax = Math.max(0, viewportWidth - baseWidth - pillInset);
-  const backdropClip = useTransform(smooth, (v) => {
-    const inv = 1 - v;
-    const tb = (inv * pillVInset).toFixed(2);
-    const r = (inv * pillInset).toFixed(2);
-    const l = (inv * leftInsetMax).toFixed(2);
-    const rad = (inv * 999).toFixed(1);
-    return `inset(${tb}px ${r}px ${tb}px ${l}px round ${rad}px)`;
-  });
+  const pillBackdropOpacity = useTransform(smooth, [0, 1], [1, 0]);
   const leftSlotPointerEvents = useTransform(smooth, (v) => (v > 0.28 ? 'auto' : 'none'));
-  const backgroundColor = useTransform(
-    smooth,
-    [0, 1],
-    ['rgba(10, 10, 14, 0.58)', 'rgba(8, 8, 12, 0.74)'],
-  );
   const leftSlotOpacity = useTransform(smooth, [0.25, 0.85], [0, 1]);
   const leftSlotX = useTransform(smooth, [0.25, 0.85], [-10, 0]);
   const naturalNavCenter =
@@ -308,14 +295,31 @@ function DesktopTopNav({
         <motion.span
           aria-hidden="true"
           style={{
-            clipPath: backdropClip,
-            backgroundColor,
+            top: pillVInset,
+            bottom: pillVInset,
+            right: pillInset,
+            width: baseWidth,
+            borderRadius: 999,
+            opacity: pillBackdropOpacity,
+            backgroundColor: 'rgba(10, 10, 14, 0.58)',
             backgroundImage:
               'linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 48%, rgba(0, 0, 0, 0.10) 100%)',
             boxShadow:
               'inset 0 1px 0 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 0 rgba(255, 255, 255, 0.08)',
           }}
-          className="pointer-events-none absolute inset-0 -z-10 backdrop-blur-xl backdrop-saturate-150 [transform:translateZ(0)] will-change-[clip-path,background-color]"
+          className="pointer-events-none absolute -z-10 backdrop-blur-xl backdrop-saturate-150 [transform:translateZ(0)] will-change-[opacity]"
+        />
+        <motion.span
+          aria-hidden="true"
+          style={{
+            opacity: smooth,
+            backgroundColor: 'rgba(8, 8, 12, 0.74)',
+            backgroundImage:
+              'linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 48%, rgba(0, 0, 0, 0.10) 100%)',
+            boxShadow:
+              'inset 0 1px 0 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 0 rgba(255, 255, 255, 0.08)',
+          }}
+          className="pointer-events-none absolute inset-0 -z-10 backdrop-blur-xl backdrop-saturate-150 [transform:translateZ(0)] will-change-[opacity]"
         />
         <motion.div
           style={{

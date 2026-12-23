@@ -11,6 +11,11 @@ import { ScrollReveal } from '../react-bits/ScrollReveal';
 import { ShinyText } from '../react-bits/ShinyText';
 import { TiltedCard } from '../react-bits/TiltedCard';
 import { ProjectDrawer } from './ProjectDrawer';
+import {
+  scheduleFrame,
+  subscribeResize,
+  subscribeScroll,
+} from '../../services/frameHub';
 
 const DESKTOP_MEDIA_QUERY = '(min-width: 768px) and (hover: hover) and (pointer: fine)';
 
@@ -138,12 +143,12 @@ export function ProjectsShowcase() {
       setActiveIndex((prev) => (prev === nextIndex ? prev : nextIndex));
     };
 
-    let scrollRafId = 0;
+    let cancelScrollFrame: (() => void) | null = null;
 
     const scheduleProgressUpdate = () => {
-      if (scrollRafId) return;
-      scrollRafId = window.requestAnimationFrame(() => {
-        scrollRafId = 0;
+      if (cancelScrollFrame) return;
+      cancelScrollFrame = scheduleFrame(() => {
+        cancelScrollFrame = null;
         updateHorizontalProgress();
       });
     };
@@ -156,8 +161,8 @@ export function ProjectsShowcase() {
       updateHorizontalProgress();
     };
 
-    window.addEventListener('resize', handleResize, { passive: true });
-    window.addEventListener('scroll', scheduleProgressUpdate, { passive: true });
+    const unsubResize = subscribeResize(handleResize);
+    const unsubScroll = subscribeScroll(scheduleProgressUpdate);
     lenis?.on('scroll', scheduleProgressUpdate);
 
     const resizeObserver =
@@ -168,9 +173,10 @@ export function ProjectsShowcase() {
     resizeObserver?.observe(stage);
 
     return () => {
-      if (scrollRafId) window.cancelAnimationFrame(scrollRafId);
-      window.removeEventListener('resize', handleResize);
-      window.removeEventListener('scroll', scheduleProgressUpdate);
+      cancelScrollFrame?.();
+      cancelScrollFrame = null;
+      unsubResize();
+      unsubScroll();
       lenis?.off('scroll', scheduleProgressUpdate);
       resizeObserver?.disconnect();
       wrapper.style.height = '';
@@ -402,6 +408,7 @@ export function ProjectsShowcase() {
                                   src={project.coverImage}
                                   alt={project.coverAlt}
                                   loading="lazy"
+                                  decoding="async"
                                   className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                                 />
                               }

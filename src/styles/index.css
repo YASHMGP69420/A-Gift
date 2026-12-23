@@ -202,8 +202,8 @@
 }
 
 .lookbook-carousel-stage {
-  height: clamp(26rem, 72svh, 52rem);
-  min-height: 26rem;
+  height: clamp(36rem, 86svh, 62rem);
+  min-height: 36rem;
 }
 
 @media (min-width: 768px) {
@@ -219,6 +219,63 @@
   animation-iteration-count: infinite;
   animation-fill-mode: both;
   backface-visibility: hidden;
+}
+
+[data-paused="true"] .birthday-collage-track {
+  animation-play-state: paused;
+}
+
+html[data-lookbook-active="true"] [data-testid="birthday-collage-backdrop"] {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  transition: opacity 420ms ease-out;
+}
+
+html[data-lookbook-active="true"] .birthday-collage-track {
+  animation-play-state: paused;
+}
+
+@keyframes sling-tug-bounce {
+  0%, 54%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  60% {
+    transform: translate3d(0, 10px, 0) scale(0.93, 1.07);
+  }
+  66% {
+    transform: translate3d(0, -8px, 0) scale(1.06, 0.94);
+  }
+  72% {
+    transform: translate3d(0, 12px, 0) scale(0.91, 1.09);
+  }
+  79% {
+    transform: translate3d(0, -10px, 0) scale(1.07, 0.93);
+  }
+  85% {
+    transform: translate3d(0, 4px, 0) scale(0.97, 1.03);
+  }
+  91% {
+    transform: translate3d(0, -2px, 0) scale(1.01, 0.99);
+  }
+  96% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.sling-tug-idle {
+  animation: sling-tug-bounce 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.sling-tug-group:hover .sling-tug-idle,
+.sling-tug-group:active .sling-tug-idle,
+.sling-tug-group:focus-within .sling-tug-idle {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sling-tug-idle {
+    animation: none !important;
+  }
 }
 
 .birthday-collage-track--left {
@@ -303,12 +360,45 @@
   animation-fill-mode: both;
 }
 
+@keyframes polaroid-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -32vh, 0) rotate(var(--polaroid-rot-start, 0deg)) scale(0.92);
+  }
+  8% {
+    opacity: 0.96;
+  }
+  85% {
+    opacity: 0.96;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--polaroid-drift-x, 0px), 116vh, 0) rotate(var(--polaroid-rot-end, 0deg)) scale(1);
+  }
+}
+
+.polaroid-drop {
+  contain: layout style paint;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+  animation-name: polaroid-fall;
+  animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
+  animation-fill-mode: both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-shiny-sweep,
   .birthday-collage-track,
   .bunting-flag,
-  .bunting-drop {
+  .bunting-drop,
+  .polaroid-drop {
     animation: none;
     transform: none;
   }
+}
+
+html.tab-hidden *,
+html.tab-hidden *::before,
+html.tab-hidden *::after {
+  animation-play-state: paused !important;
 }

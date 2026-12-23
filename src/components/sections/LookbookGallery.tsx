@@ -142,6 +142,7 @@ export function LookbookGallery({
                 key={activeItem.id}
                 src={activeItem.imageUrl}
                 alt=""
+                decoding="async"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 0.42 }}
                 exit={{ opacity: 0 }}
@@ -220,6 +221,7 @@ export function LookbookGallery({
                     src={item.imageUrl}
                     alt={item.imageAlt}
                     loading="lazy"
+                    decoding="async"
                     onError={() =>
                       setFailedIds((prev) => ({ ...prev, [item.id]: true }))
                     }

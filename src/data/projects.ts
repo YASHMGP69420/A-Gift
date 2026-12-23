@@ -37,7 +37,7 @@ export const PROJECTS: ProjectItem[] = [
     category: 'Full-Stack Systems',
     year: '2026',
     aspectRatio: '16:10',
-    coverImage: '/images/projects/cover-pinterest.jpg',
+    coverImage: '/images/projects/cover-pinterest.webp',
     coverAlt:
       'Pinterest Clone — full-stack image-sharing platform with Express REST APIs',
     summary:
@@ -52,7 +52,7 @@ export const PROJECTS: ProjectItem[] = [
     ],
     galleryImages: [
       {
-        url: '/images/projects/cover-pinterest.jpg',
+        url: '/images/projects/cover-pinterest.webp',
         alt: 'Pinterest Clone masonry feed and authentication',
         caption: 'Preview I — User authentication and visual pin feed',
       },

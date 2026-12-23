@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from 'react';
 import { useOptionalTheme } from '../../context/ThemeContext';
+import { scheduleFrame } from '../../services/frameHub';
 import './GooeyNav.css';
 
 const useIsomorphicLayoutEffect =
@@ -434,6 +435,14 @@ export const GooeyNav = ({
     const tailData = new Float32Array(MAX_DROPS * 2);
     const tintData = new Float32Array(MAX_DROPS * 3);
     let raf = 0;
+    let cancelFrame: (() => void) | null = null;
+    const scheduleGooeyFrame = () => {
+      cancelFrame = scheduleFrame((now) => {
+        cancelFrame = null;
+        frame(now);
+      });
+      raf = 1;
+    };
     let last = 0;
     let disposed = false;
 
@@ -871,21 +880,24 @@ export const GooeyNav = ({
           Math.abs(hoverRect.x + hoverRect.w / 2 - hover.x) +
             Math.abs(hoverRect.w - hover.w) >
             0.1);
-      if (!resting || hovering) {
-        raf = requestAnimationFrame(frame);
-      } else if (host) {
-        host.mass = 1;
-        host.scale = 1;
-        host.velocity = 0;
-        hover.alpha = hoverGoal;
-        render();
+      if ((!resting || hovering) && !document.hidden) {
+        scheduleGooeyFrame();
+      } else {
+        raf = 0;
+        if (host) {
+          host.mass = 1;
+          host.scale = 1;
+          host.velocity = 0;
+          hover.alpha = hoverGoal;
+          render();
+        }
       }
     };
 
     const wake = () => {
-      if (raf || disposed) return;
+      if (raf || disposed || document.hidden) return;
       last = performance.now();
-      raf = requestAnimationFrame(frame);
+      scheduleGooeyFrame();
     };
 
     const settle = (index: number) => {
@@ -981,7 +993,9 @@ export const GooeyNav = ({
 
     return () => {
       disposed = true;
-      cancelAnimationFrame(raf);
+      cancelFrame?.();
+      cancelFrame = null;
+      raf = 0;
       window.clearTimeout(t1);
       window.clearTimeout(t2);
       resizeObserver?.disconnect();

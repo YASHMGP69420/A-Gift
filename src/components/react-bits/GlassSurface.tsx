@@ -1126,7 +1126,6 @@ const createMirror = (glass: HTMLElement, host: HTMLElement, pick: () => HTMLEle
 
   const onMove = () => {
     if (!alive || !visible) return;
-    if (!stale) place();
     wake();
   };
 

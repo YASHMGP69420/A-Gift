@@ -253,7 +253,7 @@ export function ShinyText({
     };
 
     const wake = () => {
-      if (raf || !alive) return;
+      if (raf || !alive || document.hidden) return;
       window.clearTimeout(timer);
       timer = 0;
       last = performance.now();
@@ -262,7 +262,7 @@ export function ShinyText({
 
     const tick = (now: number) => {
       raf = 0;
-      if (!alive) return;
+      if (!alive || document.hidden) return;
       const s = getS();
       const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
       last = now;
@@ -382,7 +382,7 @@ export function ShinyText({
     observer?.observe(root);
 
     root.addEventListener('pointerenter', onEnter);
-    root.addEventListener('pointermove', onMove);
+    root.addEventListener('pointermove', onMove, { passive: true });
     root.addEventListener('pointerleave', onLeave);
 
     syncRef.current = () => {

@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { useReducedMotion } from 'motion/react';
 import { useMode } from '../../context/ModeContext';
 import { useTheme } from '../../context/ThemeContext';
+import { scheduleFrame } from '../../services/frameHub';
 
 interface Spark {
   x: number;
@@ -119,10 +120,20 @@ export function ClickSpark({
       });
 
       ctx.globalAlpha = 1;
-      if (sparksRef.current.length > 0) {
-        rafId = window.requestAnimationFrame(draw);
+      if (sparksRef.current.length > 0 && !document.hidden) {
+        cancelDraw = scheduleFrame(draw);
+        rafId = 1;
       } else {
+        cancelDraw = null;
         rafId = 0;
+      }
+    };
+
+    let cancelDraw: (() => void) | null = null;
+    const kickDraw = () => {
+      if (!rafId && !cancelDraw) {
+        rafId = 1;
+        cancelDraw = scheduleFrame(draw);
       }
     };
 
@@ -141,9 +152,7 @@ export function ClickSpark({
           durationMs: duration,
         });
       }
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(draw);
-      }
+      kickDraw();
     };
 
     const handleDoubleClick = (event: MouseEvent) => {
@@ -169,9 +178,7 @@ export function ClickSpark({
           star: i % 2 === 0,
         });
       }
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(draw);
-      }
+      kickDraw();
     };
 
     window.addEventListener('pointerdown', handlePointerDown, { passive: true });
@@ -180,7 +187,9 @@ export function ClickSpark({
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('dblclick', handleDoubleClick);
-      if (rafId) window.cancelAnimationFrame(rafId);
+      cancelDraw?.();
+      cancelDraw = null;
+      rafId = 0;
     };
   }, [duration, prefersReducedMotion, sparkCount, sparkRadius, sparkSize]);
 

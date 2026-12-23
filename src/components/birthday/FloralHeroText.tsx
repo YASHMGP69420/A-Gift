@@ -77,7 +77,7 @@ export function FloralHeroText({
     const heading = headingRef.current;
     if (!canvas || !heading) return;
 
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
     const canvasRect = canvas.getBoundingClientRect();
@@ -189,7 +189,7 @@ export function FloralHeroText({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
     let disposed = false;
@@ -228,7 +228,7 @@ export function FloralHeroText({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
     if (prefersReducedMotion) {
@@ -340,7 +340,7 @@ export function FloralHeroText({
   useEffect(() => {
     if (!prefersReducedMotion || !sceneRef.current) return;
     const canvas = canvasRef.current;
-    const ctx = canvas?.getContext('2d', { willReadFrequently: true });
+    const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);

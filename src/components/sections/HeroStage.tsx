@@ -362,6 +362,8 @@ export function HeroStage({
                 key={activeLook.id}
                 src={activeImageUrl}
                 alt={activeLook.imageAlt}
+                fetchPriority="high"
+                decoding="async"
                 onError={() => handleImageError(activeLook.id)}
                 initial={{
                   opacity: 0,

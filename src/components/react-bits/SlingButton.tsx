@@ -324,7 +324,7 @@ export default function SlingButton({
       }
     };
 
-    window.addEventListener('pointermove', onWinMove);
+    window.addEventListener('pointermove', onWinMove, { passive: true });
     window.addEventListener('pointerup', onWinUp);
     window.addEventListener('pointercancel', onWinCancel);
     window.addEventListener('touchmove', onWinTouchMove, { passive: false });

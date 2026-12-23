@@ -1,4 +1,5 @@
 import { useEffect, useRef, type CSSProperties } from 'react';
+import { scheduleFrame } from '../../services/frameHub';
 import './ShapeGrid.css';
 
 export type ShapeGridShape =
@@ -847,9 +848,24 @@ export function ShapeGrid({
       }
     };
 
+    let cancelShapeFrame: (() => void) | null = null;
+    const queueShapeFrame = () => {
+      if (!cancelShapeFrame && state.alive && state.visible) {
+        state.raf = 1;
+        cancelShapeFrame = scheduleFrame((now) => {
+          cancelShapeFrame = null;
+          frame(now);
+        });
+      }
+    };
+
     const frame = (now: number) => {
       state.raf = 0;
       if (!state.alive) return;
+      if (state.last !== 0 && now - state.last < 32) {
+        if (state.visible) queueShapeFrame();
+        return;
+      }
       const s = settingsRef.current!;
       const dt = state.last
         ? Math.min(0.05, (now - state.last) / 1000)
@@ -897,13 +913,13 @@ export function ShapeGrid({
             state.spotPower < 0.005 &&
             state.time - state.startedAt > 3
           : false);
-      if (!settled && state.visible) state.raf = requestAnimationFrame(frame);
+      if (!settled && state.visible) queueShapeFrame();
       else state.last = 0;
     };
 
     const wake = () => {
       if (!state.raf && state.alive && state.visible) {
-        state.raf = requestAnimationFrame(frame);
+        queueShapeFrame();
       }
     };
 
@@ -989,7 +1005,9 @@ export function ShapeGrid({
 
     return () => {
       state.alive = false;
-      cancelAnimationFrame(state.raf);
+      cancelShapeFrame?.();
+      cancelShapeFrame = null;
+      state.raf = 0;
       resizeObserver?.disconnect();
       visibility?.disconnect();
       window.removeEventListener('pointermove', onMove);

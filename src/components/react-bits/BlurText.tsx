@@ -36,11 +36,11 @@ export function BlurText({
 
   return (
     <MotionTag
-      initial={{ opacity: 0, filter: 'blur(8px)', y: 6 }}
+      initial={{ opacity: 0, y: 6 }}
       {...(immediate
-        ? { animate: { opacity: 1, filter: 'blur(0px)', y: 0 } }
+        ? { animate: { opacity: 1, y: 0 } }
         : {
-            whileInView: { opacity: 1, filter: 'blur(0px)', y: 0 },
+            whileInView: { opacity: 1, y: 0 },
             viewport: { once: true, amount: 0.2 },
           })}
       transition={{ duration: 0.7, delay, ease: EDITORIAL_EASE }}

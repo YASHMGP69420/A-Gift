@@ -6,9 +6,7 @@ import {
   useReducedMotion,
   useScroll,
 } from 'motion/react';
-import { useMode } from '../../context/ModeContext';
 import { useTheme } from '../../context/ThemeContext';
-import { playSlingConfettiSound } from '../../services/birthdayAudio';
 import { fireSlingConfetti } from '../../services/editorialConfetti';
 import SlingButton from '../react-bits/SlingButton';
 
@@ -28,7 +26,6 @@ export function FloatingScrollTop({ onScrollTop }: FloatingScrollTopProps) {
     typeof window !== 'undefined' &&
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(pointer: coarse)').matches;
-  const { isBirthdayMode } = useMode();
   const { activeLook } = useTheme();
   const { scrollY } = useScroll();
   const [visible, setVisible] = useState<boolean>(() =>
@@ -71,9 +68,6 @@ export function FloatingScrollTop({ onScrollTop }: FloatingScrollTopProps) {
 
   const handleSlingSend = () => {
     slingUsedRef.current = true;
-    if (isBirthdayMode) {
-      void playSlingConfettiSound();
-    }
     if (activeLook) {
       fireSlingConfetti(activeLook.palette, prefersReducedMotion);
     }
@@ -136,38 +130,47 @@ export function FloatingScrollTop({ onScrollTop }: FloatingScrollTopProps) {
                   : { x: 0 }
               }
               transition={{ duration: 0.42, ease: 'easeOut' }}
+              className="sling-tug-group relative"
             >
-              <SlingButton
-                onSend={handleSlingSend}
-                onReject={handleReject}
-                ariaLabel="Drag and sling to scroll to top"
-                cursorLabel={
-                  cursorRejected ? 'PULL DOWN & SLING ↓' : 'PULL & SLING'
+              <div
+                className={
+                  !rejected && !prefersReducedMotion
+                    ? 'sling-tug-idle will-change-transform'
+                    : ''
                 }
-                padColor={rejected ? '#ef4444' : '#f5f5f5'}
-                iconColor={rejected ? '#ffffff' : '#18181b'}
-                accentColor={rejected ? '#ef4444' : 'var(--accent-primary)'}
-                wellColor={rejected ? '#7f1d1d' : '#27272a'}
-                bandColor="#52525b"
-                size={56}
-                strokeWidth={3}
-                armAt={isCoarsePointer ? 28 : 48}
-                maxPull={160}
-                launchSpeed={2900}
-                recoil={0.55}
-                flight={180}
-                particles={32}
-                particleColors={[
-                  'var(--accent-primary)',
-                  'var(--accent-secondary)',
-                  '#F3E5AB',
-                  '#FAF8F5',
-                ]}
-                confettiParticles
-                spread={66}
-                axis="any"
-                tapSends={false}
-              />
+              >
+                <SlingButton
+                  onSend={handleSlingSend}
+                  onReject={handleReject}
+                  ariaLabel="Drag and sling to scroll to top"
+                  cursorLabel={
+                    cursorRejected ? 'PULL DOWN & SLING ↓' : 'PULL & SLING'
+                  }
+                  padColor={rejected ? '#ef4444' : '#f5f5f5'}
+                  iconColor={rejected ? '#ffffff' : '#18181b'}
+                  accentColor={rejected ? '#ef4444' : 'var(--accent-primary)'}
+                  wellColor={rejected ? '#7f1d1d' : '#27272a'}
+                  bandColor="#52525b"
+                  size={56}
+                  strokeWidth={3}
+                  armAt={isCoarsePointer ? 28 : 48}
+                  maxPull={160}
+                  launchSpeed={2900}
+                  recoil={0.55}
+                  flight={180}
+                  particles={32}
+                  particleColors={[
+                    'var(--accent-primary)',
+                    'var(--accent-secondary)',
+                    '#F3E5AB',
+                    '#FAF8F5',
+                  ]}
+                  confettiParticles
+                  spread={66}
+                  axis="any"
+                  tapSends={false}
+                />
+              </div>
             </motion.div>
 
             <AnimatePresence>

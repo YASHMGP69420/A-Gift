@@ -600,7 +600,7 @@ export function CandleSurprise() {
       id="candle-surprise"
       aria-label="Interactive Candle Surprise"
       style={{ contain: 'layout style' }}
-      className="relative flex min-h-dvh w-full flex-col justify-center overflow-x-clip px-5 py-8 text-[#ffffff] md:px-10 md:py-10 lg:px-14"
+      className="relative flex min-h-dvh w-full flex-col justify-center overflow-x-clip px-5 py-8 text-[#ffffff] md:px-10 md:py-10 lg:px-14 [content-visibility:auto] [contain-intrinsic-size:auto_860px]"
     >
       {/* Full-bleed atmospheric vignette over SilkBackground (no boxed container) */}
       <div

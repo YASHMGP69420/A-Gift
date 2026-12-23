@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useTheme } from '../../context/ThemeContext';
+import { scheduleFrame, subscribePointerMove } from '../../services/frameHub';
 
 const HOVER_FINE_QUERY = '(hover: hover) and (pointer: fine)';
 const CLICKABLE_SELECTOR = 'a, button, [role="button"]';
@@ -219,12 +220,16 @@ export function MagneticCursor() {
       lastY = pendingY;
     };
 
+    let cancelMoveFrame: (() => void) | null = null;
     const handlePointerMove = (event: PointerEvent) => {
       pendingX = event.clientX;
       pendingY = event.clientY;
       pendingTarget = event.target as Element | null;
-      if (!moveRafId) {
-        moveRafId = window.requestAnimationFrame(flushPointerMove);
+      if (!cancelMoveFrame) {
+        cancelMoveFrame = scheduleFrame(() => {
+          cancelMoveFrame = null;
+          flushPointerMove();
+        });
       }
     };
 
@@ -261,7 +266,7 @@ export function MagneticCursor() {
       resetRingShape(false);
     };
 
-    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    const unsubPointerMove = subscribePointerMove(handlePointerMove);
     window.addEventListener('pointerdown', handlePointerDown);
     window.addEventListener('pointerup', handlePointerUp);
     document.addEventListener('pointerover', handlePointerOver);
@@ -273,12 +278,14 @@ export function MagneticCursor() {
       if (restTimerId !== null) {
         window.clearTimeout(restTimerId);
       }
+      cancelMoveFrame?.();
+      cancelMoveFrame = null;
       if (moveRafId) {
         window.cancelAnimationFrame(moveRafId);
       }
       if (dotEl) gsap.killTweensOf(dotEl);
       if (ringEl) gsap.killTweensOf(ringEl);
-      window.removeEventListener('pointermove', handlePointerMove);
+      unsubPointerMove();
       window.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('pointerup', handlePointerUp);
       document.removeEventListener('pointerover', handlePointerOver);

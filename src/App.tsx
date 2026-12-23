@@ -30,7 +30,6 @@ import { ProjectsShowcase } from './components/sections/ProjectsShowcase';
 import { ModeProvider, useMode } from './context/ModeContext';
 import { MotionProvider, useOptionalMotion } from './context/MotionContext';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
-import { playConfettiPopSound } from './services/birthdayAudio';
 import { fireEditorialConfetti } from './services/editorialConfetti';
 import { warmShowcaseAssets } from './services/preloadWarmup';
 
@@ -346,7 +345,6 @@ function PortfolioShell() {
             simultaneous: false,
           }));
           if (activeLook) {
-            void playConfettiPopSound();
             fireEditorialConfetti(activeLook.palette, prefersReducedMotion, 'entry');
           }
         }}
@@ -371,7 +369,17 @@ function PortfolioShell() {
         <HeroStage introActive={introActive} introColorized={introColorized} />
         <section
           aria-label="Editorial Marquee"
-          className="relative z-10 border-t border-white/10 border-b border-[#4d4d4d] bg-black/35 backdrop-blur-sm py-5 md:py-6 space-y-3 overflow-hidden [contain:layout_paint] [transform:translateZ(0)]"
+          style={
+            isBirthdayMode
+              ? {
+                  background:
+                    'linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, rgba(7, 11, 26, 0.78) 55%, #070B1A 100%)',
+                }
+              : undefined
+          }
+          className={`relative z-10 border-t border-white/10 py-5 md:py-6 space-y-3 overflow-hidden [contain:layout_paint] [transform:translateZ(0)] ${
+            isBirthdayMode ? '' : 'border-b border-[#4d4d4d] bg-black/50'
+          }`}
         >
           <ScrollVelocity
             baseVelocity={-24}

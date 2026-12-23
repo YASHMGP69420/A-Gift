@@ -328,6 +328,7 @@ export function ProjectDrawer({
                         src={plate.url}
                         alt={plate.alt}
                         loading="lazy"
+                        decoding="async"
                         className="h-auto w-full object-cover"
                       />
                       {plate.caption ? (
