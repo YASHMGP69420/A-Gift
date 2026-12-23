@@ -1377,6 +1377,7 @@ export function CandleSurprise() {
               redOffset={0}
               greenOffset={8}
               blueOffset={16}
+              refraction={false}
               className="rounded-3xl sm:rounded-full border border-white/20 px-3 py-2 sm:px-4 shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
             >
               <div className="flex flex-wrap items-center justify-center gap-2.5">
