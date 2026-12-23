@@ -79,14 +79,17 @@ export function LookbookGallery({
   useEffect(() => {
     if (isInView && !suppressEffects) {
       setAccentOverride(activeAccent);
+      document.documentElement.setAttribute('data-lookbook-active', 'true');
     } else {
       setAccentOverride(null);
+      document.documentElement.removeAttribute('data-lookbook-active');
     }
   }, [activeAccent, isInView, setAccentOverride, suppressEffects]);
 
   useEffect(() => {
     return () => {
       setAccentOverride(null);
+      document.documentElement.removeAttribute('data-lookbook-active');
     };
   }, [setAccentOverride]);
 
@@ -159,7 +162,7 @@ export function LookbookGallery({
                   duration: prefersReducedMotion ? 0 : 0.75,
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                className="absolute inset-0 h-full w-full scale-110 object-cover object-[50%_28%] blur-[26px] saturate-150 brightness-110 select-none"
+                className="absolute inset-0 h-full w-full scale-110 object-cover object-[50%_28%] blur-[26px] saturate-150 brightness-110 select-none will-change-transform [transform:translateZ(0)] [contain:layout_paint]"
               />
             </AnimatePresence>
           </div>
@@ -333,6 +336,10 @@ export function LookbookGallery({
             gap={18}
             radius={10}
             squeeze={0.2}
+            liquid={0.65}
+            followCursor
+            autoplay
+            interval={4}
             focusOnClick
             captions
             captureWheel
