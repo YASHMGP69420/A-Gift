@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import {
-  ArrowUp,
   ArrowUpRight,
   Check,
   Clock,
@@ -948,14 +947,6 @@ export function ContactFooter() {
                   <span>{item.label}</span>
                 </button>
               ))}
-              <button
-                type="button"
-                onClick={() => jumpToSection(0)}
-                className="inline-flex min-h-[44px] lg:min-h-0 items-center gap-1.5 text-left font-label text-xs uppercase tracking-[0.14em] text-accent-soft hover:text-[#ffffff] transition-colors"
-              >
-                <ArrowUp className="h-3 w-3" aria-hidden="true" />
-                <span>Back to Top</span>
-              </button>
             </nav>
           </div>
 
