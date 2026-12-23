@@ -392,6 +392,10 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
     };
 
     handleResize();
+    const onContextLost = (event: Event) => {
+      event.preventDefault();
+    };
+    canvas.addEventListener('webglcontextlost', onContextLost);
     window.addEventListener('resize', handleResize);
 
     const drawFrame = (timeSec: number) => {
@@ -481,6 +485,7 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
 
     return () => {
       unsubFrame();
+      canvas.removeEventListener('webglcontextlost', onContextLost);
       window.removeEventListener('resize', handleResize);
       unsubPointerMove?.();
       gl?.deleteBuffer(buffer);

@@ -307,7 +307,7 @@ function DesktopTopNav({
             boxShadow:
               'inset 0 1px 0 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 0 rgba(255, 255, 255, 0.08)',
           }}
-          className="pointer-events-none absolute -z-10 backdrop-blur-xl backdrop-saturate-150 [transform:translateZ(0)] will-change-[opacity]"
+          className="pointer-events-none absolute -z-10 [transform:translateZ(0)] will-change-[opacity]"
         />
         <motion.span
           aria-hidden="true"

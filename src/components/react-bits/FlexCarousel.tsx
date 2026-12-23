@@ -123,8 +123,8 @@ const FIT_ASPECT: Partial<Record<FlexCarouselFit, number>> = {
   landscape: 4 / 3,
 };
 
-const TAPS = 12;
-const PIXEL_BUDGET = 4.5e6;
+const TAPS = 8;
+const PIXEL_BUDGET = 2.2e6;
 const INTRO_DURATION: Record<string, number> = {
   rise: 2.1,
   bloom: 1.6,
@@ -385,6 +385,7 @@ export function FlexCarousel({
   const [revealed, setRevealed] = useState(false);
   const [focusOpen, setFocusOpen] = useState(false);
   const [webglUnavailable, setWebglUnavailable] = useState(false);
+  const [restoreKey, setRestoreKey] = useState(0);
   const [nearViewport, setNearViewport] = useState(() => {
     if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') {
       return true;
@@ -459,7 +460,7 @@ export function FlexCarousel({
     let renderer: Renderer;
     try {
       renderer = new Renderer({
-        dpr: Math.min(window.devicePixelRatio || 1, 2),
+        dpr: Math.min(window.devicePixelRatio || 1, 1.5),
         alpha: true,
         premultipliedAlpha: true,
         antialias: false,
@@ -877,7 +878,7 @@ export function FlexCarousel({
       height = Math.max(1, container.clientHeight);
       renderer.dpr = Math.min(
         window.devicePixelRatio || 1,
-        2,
+        1.5,
         Math.sqrt(PIXEL_BUDGET / (width * height)),
       );
       renderer.setSize(width, height);
@@ -1236,12 +1237,12 @@ export function FlexCarousel({
         else container.removeAttribute('data-hover');
       }
 
-      if (visible && (animating || waiting || dirty || pointer.down))
+      if (visible && (animating || waiting || dirty || pointer.down) && !gl.isContextLost())
         raf = requestAnimationFrame(frame);
     };
 
     const start = () => {
-      if (raf || !visible || !alive) return;
+      if (raf || !visible || !alive || gl.isContextLost()) return;
       last = performance.now();
       raf = requestAnimationFrame(frame);
     };
@@ -1457,6 +1458,20 @@ export function FlexCarousel({
     const onVisibility = () => {
       if (!document.hidden) start();
     };
+    const onContextLost = (event: Event) => {
+      event.preventDefault();
+      alive = false;
+      visible = false;
+      cancelAnimationFrame(raf);
+      raf = 0;
+      canvas.style.display = 'none';
+      setWebglUnavailable(true);
+      setRevealed(true);
+    };
+    const onContextRestored = () => {
+      setWebglUnavailable(false);
+      setRestoreKey((k) => k + 1);
+    };
 
     container.addEventListener('pointerdown', onPointerDown);
     container.addEventListener('pointermove', onPointerMove);
@@ -1467,6 +1482,8 @@ export function FlexCarousel({
     container.addEventListener('keydown', onKeyDown);
     container.addEventListener('focus', onFocus);
     container.addEventListener('blur', onBlur);
+    canvas.addEventListener('webglcontextlost', onContextLost);
+    canvas.addEventListener('webglcontextrestored', onContextRestored);
     document.addEventListener('visibilitychange', onVisibility);
 
     const resizeObserver =
@@ -1508,13 +1525,17 @@ export function FlexCarousel({
       container.removeEventListener('keydown', onKeyDown);
       container.removeEventListener('focus', onFocus);
       container.removeEventListener('blur', onBlur);
+      canvas.removeEventListener('webglcontextlost', onContextLost);
+      canvas.removeEventListener('webglcontextrestored', onContextRestored);
       document.removeEventListener('visibilitychange', onVisibility);
       slots.forEach((slot) => slot.dispose());
       slots = [];
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      if (!gl.isContextLost()) {
+        gl.getExtension('WEBGL_lose_context')?.loseContext();
+      }
       if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
     };
-  }, [nearViewport]);
+  }, [nearViewport, restoreKey]);
 
   const current = items[active] || items[0];
   const label = current ? current.title || current.alt || `Image ${active + 1}` : '';

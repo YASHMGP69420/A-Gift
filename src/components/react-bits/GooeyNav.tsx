@@ -972,6 +972,13 @@ export const GooeyNav = ({
     resizeObserver?.observe(stage);
     resizeObserver?.observe(list);
 
+    const onContextLost = (event: Event) => {
+      event.preventDefault();
+      cancelFrame?.();
+      cancelFrame = null;
+      raf = 0;
+    };
+    canvas.addEventListener('webglcontextlost', onContextLost);
     list.addEventListener('pointerover', onOver);
     list.addEventListener('pointerleave', onLeave);
 
@@ -999,6 +1006,7 @@ export const GooeyNav = ({
       window.clearTimeout(t1);
       window.clearTimeout(t2);
       resizeObserver?.disconnect();
+      canvas.removeEventListener('webglcontextlost', onContextLost);
       list.removeEventListener('pointerover', onOver);
       list.removeEventListener('pointerleave', onLeave);
       if (gl && pipeline) {
