@@ -337,7 +337,6 @@ export function LookbookGallery({
             radius={10}
             squeeze={0.2}
             liquid={0}
-            followCursor
             autoplay
             interval={2.5}
             focusOnClick
