@@ -14,9 +14,9 @@ import { FloatingScrollTop } from './components/chrome/FloatingScrollTop';
 import { MagneticCursor } from './components/chrome/MagneticCursor';
 import { ScrollVine } from './components/fun/ScrollVine';
 import { GooeyPreloader } from './components/chrome/GooeyPreloader';
-import { ScrollProgressHairline } from './components/chrome/ScrollProgressHairline';
 import { ShapeGridBackground } from './components/chrome/ShapeGridBackground';
 import { SilkBackground } from './components/chrome/SilkBackground';
+import { SipraUnlockOverlay } from './components/chrome/SipraUnlockOverlay';
 import { BirthdayParticles } from './components/react-bits/BirthdayParticles';
 import { ClickSpark } from './components/react-bits/ClickSpark';
 import { Dock, type DockItem } from './components/react-bits/Dock';
@@ -117,64 +117,6 @@ function PortfolioShell() {
       setIsModeTransitioning(false);
     };
   }, [isBirthdayMode]);
-
-  useEffect(() => {
-    if (isBirthdayMode || typeof window === 'undefined') {
-      return;
-    }
-
-    const SECRET_PHRASE = 'sipra';
-    const RESET_MS = 3000;
-    let buffer = '';
-    let resetTimer = 0;
-
-    const isEditableTarget = (target: EventTarget | null): boolean => {
-      if (!(target instanceof HTMLElement)) return false;
-      const tag = target.tagName;
-      return (
-        tag === 'INPUT' ||
-        tag === 'TEXTAREA' ||
-        tag === 'SELECT' ||
-        target.isContentEditable
-      );
-    };
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (
-        event.ctrlKey ||
-        event.metaKey ||
-        event.altKey ||
-        event.repeat ||
-        event.key.length !== 1 ||
-        isEditableTarget(event.target)
-      ) {
-        return;
-      }
-
-      window.clearTimeout(resetTimer);
-      buffer = (buffer + event.key.toLowerCase()).slice(-SECRET_PHRASE.length);
-
-      if (buffer === SECRET_PHRASE) {
-        buffer = '';
-        void loadBirthdayExperience();
-        if (activeLook) {
-          fireEditorialConfetti(activeLook.palette, prefersReducedMotion, 'entry');
-        }
-        setPreviewMode('birthday');
-        return;
-      }
-
-      resetTimer = window.setTimeout(() => {
-        buffer = '';
-      }, RESET_MS);
-    };
-
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      window.clearTimeout(resetTimer);
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [activeLook, isBirthdayMode, prefersReducedMotion, setPreviewMode]);
 
   useEffect(() => {
     const el = mainRef.current;
@@ -399,8 +341,15 @@ function PortfolioShell() {
       ) : (
         <ShapeGridBackground />
       )}
-      <ScrollProgressHairline />
       <FilmGrainOverlay />
+      <SipraUnlockOverlay
+        active={!isBirthdayMode}
+        accentColor={activeLook?.palette.accentSecondary}
+        onUnlock={() => {
+          void loadBirthdayExperience();
+          setPreviewMode('birthday');
+        }}
+      />
       <MagneticCursor />
       <ScrollVine />
       <FloatingScrollTop onScrollTop={triggerSlingTopShower} />
@@ -425,9 +374,6 @@ function PortfolioShell() {
           polaroidActive={polaroidState.burstId > 0}
           onUnlockBirthday={() => {
             void loadBirthdayExperience();
-            if (activeLook) {
-              fireEditorialConfetti(activeLook.palette, prefersReducedMotion, 'entry');
-            }
             setPreviewMode('birthday');
           }}
           onPolaroidRain={() => {

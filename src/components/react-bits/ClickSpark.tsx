@@ -88,33 +88,47 @@ export function ClickSpark({
         const x2 = spark.x + (distance + lineLength) * Math.cos(spark.angle);
         const y2 = spark.y + (distance + lineLength) * Math.sin(spark.angle);
 
+        const alpha = Math.max(0, 1 - eased * 0.92);
         ctx.strokeStyle = spark.color;
         ctx.fillStyle = spark.color;
-        ctx.shadowColor = spark.color;
-        ctx.shadowBlur = spark.star ? 12 : 7;
-        ctx.globalAlpha = Math.max(0, 1 - eased * 0.92);
-        ctx.lineWidth = spark.star ? 2.8 : 2.6;
         ctx.lineCap = 'round';
+
+        // Soft halo pass (replaces expensive per-particle ctx.shadowBlur)
+        ctx.globalAlpha = alpha * 0.28;
+        ctx.lineWidth = spark.star ? 7.2 : 6.2;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        // Crisp core spark pass
+        ctx.globalAlpha = alpha;
+        ctx.lineWidth = spark.star ? 2.8 : 2.6;
         ctx.beginPath();
         ctx.moveTo(x1, y1);
         ctx.lineTo(x2, y2);
         ctx.stroke();
 
         if (spark.star) {
-          const r = 5.2 * (1 - eased * 0.6);
-          ctx.beginPath();
-          ctx.moveTo(x2, y2 - r);
-          ctx.lineTo(x2 + r * 0.35, y2 - r * 0.35);
-          ctx.lineTo(x2 + r, y2);
-          ctx.lineTo(x2 + r * 0.35, y2 + r * 0.35);
-          ctx.lineTo(x2, y2 + r);
-          ctx.lineTo(x2 - r * 0.35, y2 + r * 0.35);
-          ctx.lineTo(x2 - r, y2);
-          ctx.lineTo(x2 - r * 0.35, y2 - r * 0.35);
-          ctx.closePath();
-          ctx.fill();
+          const drawStar = (scale: number) => {
+            const r = 5.2 * (1 - eased * 0.6) * scale;
+            ctx.beginPath();
+            ctx.moveTo(x2, y2 - r);
+            ctx.lineTo(x2 + r * 0.35, y2 - r * 0.35);
+            ctx.lineTo(x2 + r, y2);
+            ctx.lineTo(x2 + r * 0.35, y2 + r * 0.35);
+            ctx.lineTo(x2, y2 + r);
+            ctx.lineTo(x2 - r * 0.35, y2 + r * 0.35);
+            ctx.lineTo(x2 - r, y2);
+            ctx.lineTo(x2 - r * 0.35, y2 - r * 0.35);
+            ctx.closePath();
+            ctx.fill();
+          };
+          ctx.globalAlpha = alpha * 0.26;
+          drawStar(1.65);
+          ctx.globalAlpha = alpha;
+          drawStar(1);
         }
-        ctx.shadowBlur = 0;
 
         return true;
       });

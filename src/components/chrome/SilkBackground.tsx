@@ -510,7 +510,7 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
     >
       <div
         ref={silkLayerRef}
-        className="absolute inset-0 scale-105 will-change-[opacity]"
+        className="absolute inset-0 scale-105"
         style={{
           opacity: silkOpacity,
           transform: 'translateZ(0)',
@@ -573,12 +573,12 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
       )}
       <div
         ref={scrimLayerRef}
-        className="absolute inset-0 bg-black will-change-[opacity]"
+        className="absolute inset-0 bg-black"
         style={{ opacity: prefersReducedMotion ? 0.35 : 0 }}
       />
       <div
         ref={dotLayerRef}
-        className="absolute inset-0 will-change-[opacity]"
+        className="absolute inset-0"
         style={{
           opacity: dotOpacity,
           backgroundImage:

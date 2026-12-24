@@ -71,10 +71,25 @@ export function CursorFlower({
       }
     };
 
+    let lastShed = 0;
     const unsubscribeMove = subscribePointerMove((event) => {
       if (last) {
-        vx = vx * 0.5 + (event.clientX - last.x) * 0.5;
-        vy = vy * 0.5 + (event.clientY - last.y) * 0.5;
+        const dx = event.clientX - last.x;
+        const dy = event.clientY - last.y;
+        vx = vx * 0.5 + dx * 0.5;
+        vy = vy * 0.5 + dy * 0.5;
+        const now = performance.now();
+        if (Math.hypot(vx, vy) > 18 && now - lastShed > 65) {
+          lastShed = now;
+          const { color } = latest.current;
+          dropPetal(event.clientX, event.clientY, color, {
+            dx: -vx * 0.6 + (Math.random() - 0.5) * 18,
+            dy: -vy * 0.6 + (Math.random() - 0.5) * 18,
+            fall: 45 + Math.random() * 25,
+            size: 0.75 + Math.random() * 0.35,
+            duration: 650 + Math.random() * 280,
+          });
+        }
       }
       last = { x: event.clientX, y: event.clientY };
       stop ??= subscribeFrame(tick);

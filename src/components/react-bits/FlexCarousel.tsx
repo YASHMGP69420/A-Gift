@@ -15,6 +15,7 @@ export interface FlexCarouselItem {
   alt?: string;
   title?: string;
   subtitle?: string;
+  aspect?: number;
 }
 
 export type FlexCarouselPreset = 'liquid' | 'ribbon' | 'vortex' | 'arch';
@@ -304,11 +305,13 @@ interface Slot {
   index: number;
   texture: Texture;
   aspect: number;
+  requested: boolean;
   loaded: boolean;
   failed: boolean;
   ready: number;
   color: [number, number, number];
   image: [number, number];
+  load: () => void;
   dispose: () => void;
 }
 
@@ -488,6 +491,12 @@ export function FlexCarousel({
     canvas.setAttribute('aria-hidden', 'true');
     container.prepend(canvas);
 
+    const placeholderTexture = new Texture(gl, {
+      generateMipmaps: false,
+      minFilter: gl.LINEAR,
+      magFilter: gl.LINEAR,
+    });
+
     const cardProgram = new Program(gl, {
       vertex: cardVertex,
       fragment: cardFragment,
@@ -495,7 +504,7 @@ export function FlexCarousel({
       depthTest: false,
       depthWrite: false,
       uniforms: {
-        tMap: { value: new Texture(gl) },
+        tMap: { value: placeholderTexture },
         uRect: { value: [0, 0, 1, 1] },
         uResolution: { value: [1, 1] },
         uSize: { value: [1, 1] },
@@ -608,79 +617,157 @@ export function FlexCarousel({
       y1: number;
     }> = [];
 
-    const loadSlot = (item: FlexCarouselItem, index: number): Slot => {
-      const texture = new Texture(gl, {
-        generateMipmaps: false,
-        minFilter: gl.LINEAR,
-        magFilter: gl.LINEAR,
-        anisotropy,
-      });
+    const INITIAL_WINDOW_RADIUS = 3;
+    const ACTIVE_WINDOW_RADIUS = 4;
+    let prefetchTimer = 0;
+
+    const circularDistance = (a: number, b: number, total: number) => {
+      const diff = Math.abs(a - b);
+      return Math.min(diff, total - diff);
+    };
+
+    const schedulePrefetch = () => {
+      if (!alive || !visible || !introState.done || prefetchTimer || gl.isContextLost()) {
+        return;
+      }
+      const total = slots.length;
+      if (!total) return;
+      const inFlight = slots.filter((s) => s.requested && !s.loaded && !s.failed).length;
+      if (inFlight >= 2) return;
+      const center = Math.max(0, activeIndex);
+      let nextIdx = -1;
+      for (let offset = 0; offset < total; offset++) {
+        const right = (center + offset) % total;
+        if (!slots[right]!.requested) {
+          nextIdx = right;
+          break;
+        }
+        const left = (center - offset + total) % total;
+        if (!slots[left]!.requested) {
+          nextIdx = left;
+          break;
+        }
+      }
+      if (nextIdx < 0) return;
+      prefetchTimer = window.setTimeout(() => {
+        prefetchTimer = 0;
+        if (!alive || !visible || gl.isContextLost()) return;
+        const slot = slots[nextIdx];
+        if (slot && !slot.requested) slot.load();
+        schedulePrefetch();
+      }, 120);
+    };
+
+    const ensureWindow = (center: number, radius = ACTIVE_WINDOW_RADIUS) => {
+      const total = slots.length;
+      if (!total) return;
+      for (let offset = -radius; offset <= radius; offset++) {
+        const idx = ((center + offset) % total + total) % total;
+        const slot = slots[idx];
+        if (slot && !slot.requested) slot.load();
+      }
+    };
+
+    const createSlot = (item: FlexCarouselItem, index: number): Slot => {
+      let realTexture: Texture | null = null;
+      let image: HTMLImageElement | null = null;
+      const initialAspect =
+        typeof item.aspect === 'number' && item.aspect > 0 ? item.aspect : 0.8;
       const slot: Slot = {
         item,
         index,
-        texture,
-        aspect: 0.8,
+        texture: placeholderTexture,
+        aspect: initialAspect,
+        requested: false,
         loaded: false,
         failed: false,
         ready: 0,
         color: [0.5, 0.5, 0.5],
         image: [1, 1],
-        dispose: () => {},
-      };
-      const image = new Image();
-      image.crossOrigin = 'anonymous';
-      image.decoding = 'async';
-      image.onload = () => {
-        if (!alive || !slots.includes(slot)) return;
-        texture.image = image;
-        texture.update();
-        slot.image = [image.naturalWidth || 1, image.naturalHeight || 1];
-        slot.aspect = slot.image[0] / slot.image[1];
-        try {
-          const probe = document.createElement('canvas');
-          probe.width = 8;
-          probe.height = 8;
-          const ctx = probe.getContext('2d', { willReadFrequently: true });
-          if (ctx) {
-            ctx.drawImage(image, 0, 0, 8, 8);
-            const data = ctx.getImageData(0, 0, 8, 8).data;
-            const avg: [number, number, number] = [0, 0, 0];
-            for (let i = 0; i < data.length; i += 4) {
-              avg[0] += data[i] ?? 0;
-              avg[1] += data[i + 1] ?? 0;
-              avg[2] += data[i + 2] ?? 0;
+        load: () => {
+          if (slot.requested || !alive || gl.isContextLost()) return;
+          slot.requested = true;
+          const img = new Image();
+          image = img;
+          img.crossOrigin = 'anonymous';
+          img.decoding = 'async';
+          img.onload = () => {
+            if (!alive || !slots.includes(slot) || gl.isContextLost()) return;
+            const tex = new Texture(gl, {
+              generateMipmaps: false,
+              minFilter: gl.LINEAR,
+              magFilter: gl.LINEAR,
+              anisotropy,
+            });
+            tex.image = img;
+            tex.update();
+            realTexture = tex;
+            slot.texture = tex;
+            slot.image = [img.naturalWidth || 1, img.naturalHeight || 1];
+            slot.aspect = slot.image[0] / slot.image[1];
+            try {
+              const probe = document.createElement('canvas');
+              probe.width = 8;
+              probe.height = 8;
+              const ctx = probe.getContext('2d', { willReadFrequently: true });
+              if (ctx) {
+                ctx.drawImage(img, 0, 0, 8, 8);
+                const data = ctx.getImageData(0, 0, 8, 8).data;
+                const avg: [number, number, number] = [0, 0, 0];
+                for (let i = 0; i < data.length; i += 4) {
+                  avg[0] += data[i] ?? 0;
+                  avg[1] += data[i + 1] ?? 0;
+                  avg[2] += data[i + 2] ?? 0;
+                }
+                slot.color = [
+                  avg[0] / 64 / 255,
+                  avg[1] / 64 / 255,
+                  avg[2] / 64 / 255,
+                ];
+              }
+            } catch {
+              slot.color = [0.5, 0.5, 0.5];
             }
-            slot.color = [
-              avg[0] / 64 / 255,
-              avg[1] / 64 / 255,
-              avg[2] / 64 / 255,
-            ];
+            slot.loaded = true;
+            dirty = true;
+            start();
+            schedulePrefetch();
+          };
+          img.onerror = () => {
+            if (!alive) return;
+            slot.failed = true;
+            dirty = true;
+            start();
+            schedulePrefetch();
+          };
+          img.src = item.src;
+        },
+        dispose: () => {
+          if (image) {
+            image.onload = null;
+            image.onerror = null;
+            image = null;
           }
-        } catch {
-          slot.color = [0.5, 0.5, 0.5];
-        }
-        slot.loaded = true;
-        dirty = true;
-        start();
-      };
-      image.onerror = () => {
-        if (!alive) return;
-        slot.failed = true;
-        dirty = true;
-        start();
-      };
-      image.src = item.src;
-      slot.dispose = () => {
-        image.onload = null;
-        image.onerror = null;
-        gl.deleteTexture(texture.texture);
+          if (realTexture) {
+            if (!gl.isContextLost()) {
+              gl.deleteTexture(realTexture.texture);
+            }
+            realTexture = null;
+          }
+          slot.texture = placeholderTexture;
+        },
       };
       return slot;
     };
 
     const setItems = (next: FlexCarouselItem[]) => {
+      if (prefetchTimer) {
+        window.clearTimeout(prefetchTimer);
+        prefetchTimer = 0;
+      }
       slots.forEach((slot) => slot.dispose());
-      slots = next.map(loadSlot);
+      slots = next.map(createSlot);
+      ensureWindow(0, ACTIVE_WINDOW_RADIUS);
       activeIndex = -1;
       layout = null;
       resnap = true;
@@ -861,7 +948,10 @@ export function FlexCarousel({
       introState.running = introState.kind !== 'none';
       introState.done = !introState.running;
       introState.t = 0;
-      if (introState.done) setRevealed(true);
+      if (introState.done) {
+        setRevealed(true);
+        schedulePrefetch();
+      }
       if (introState.kind === 'spin') {
         const distance = m.loop * 1.6 + width;
         pos = goal + distance;
@@ -926,8 +1016,13 @@ export function FlexCarousel({
       layout = m;
 
       if (!introState.running && !introState.done) {
-        const allSettled = slots.every((slot) => slot.loaded || slot.failed);
-        if (allSettled || now - introState.readyAt > 3500) {
+        const initialSettled = slots.every(
+          (slot, idx) =>
+            circularDistance(idx, 0, n) > INITIAL_WINDOW_RADIUS ||
+            slot.loaded ||
+            slot.failed,
+        );
+        if (initialSettled || now - introState.readyAt > 3500) {
           goal = snapPoint(m, goal);
           pos = goal;
           beginIntro(s, m);
@@ -942,6 +1037,7 @@ export function FlexCarousel({
           introState.running = false;
           introState.done = true;
           setRevealed(true);
+          schedulePrefetch();
         }
         animating = true;
       }
@@ -981,6 +1077,7 @@ export function FlexCarousel({
       const current = nearest(m, pos);
       if (current !== activeIndex) {
         activeIndex = current;
+        ensureWindow(current, ACTIVE_WINDOW_RADIUS);
         setActive(current);
         callbacksRef.current.onChange?.(current, itemsRef.current[current]!);
       }
@@ -1161,6 +1258,7 @@ export function FlexCarousel({
         let first = true;
         for (const draw of draws) {
           const slot = slots[draw.i]!;
+          if (!slot.requested) slot.load();
           cardProgram.uniforms.tMap.value = slot.texture;
           cardProgram.uniforms.uRect.value = [
             draw.x,
@@ -1459,6 +1557,10 @@ export function FlexCarousel({
       event.preventDefault();
       alive = false;
       visible = false;
+      if (prefetchTimer) {
+        window.clearTimeout(prefetchTimer);
+        prefetchTimer = 0;
+      }
       cancelAnimationFrame(raf);
       raf = 0;
       canvas.style.display = 'none';
@@ -1491,6 +1593,7 @@ export function FlexCarousel({
         ? new IntersectionObserver(([entry]) => {
             visible = Boolean(entry?.isIntersecting);
             start();
+            if (visible) schedulePrefetch();
           })
         : null;
     intersectionObserver?.observe(container);
@@ -1525,9 +1628,14 @@ export function FlexCarousel({
       canvas.removeEventListener('webglcontextlost', onContextLost);
       canvas.removeEventListener('webglcontextrestored', onContextRestored);
       document.removeEventListener('visibilitychange', onVisibility);
+      if (prefetchTimer) {
+        window.clearTimeout(prefetchTimer);
+        prefetchTimer = 0;
+      }
       slots.forEach((slot) => slot.dispose());
       slots = [];
       if (!gl.isContextLost()) {
+        gl.deleteTexture(placeholderTexture.texture);
         gl.getExtension('WEBGL_lose_context')?.loseContext();
       }
       if (canvas.parentNode) canvas.parentNode.removeChild(canvas);

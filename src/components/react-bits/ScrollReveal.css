@@ -1,3 +1,7 @@
+.scroll-reveal {
+  contain: layout style;
+}
+
 .scroll-reveal--heading {
   margin: 20px 0;
 }

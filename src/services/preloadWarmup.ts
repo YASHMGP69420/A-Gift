@@ -11,10 +11,25 @@ export interface WarmupHandle {
 const decodedUrlCache = new Set<string>();
 let activeWarmup: WarmupHandle | null = null;
 
-function collectShowcaseImageUrls(): string[] {
+function collectHeroImageUrls(): string[] {
   const isMobileViewport =
     typeof window !== 'undefined' && window.innerWidth < 768;
 
+  const urls: string[] = [];
+  const seen = new Set<string>();
+
+  for (const look of HERO_LOOKS) {
+    const url = isMobileViewport ? (look.mobileImageUrl ?? look.imageUrl) : look.imageUrl;
+    if (url && !seen.has(url)) {
+      seen.add(url);
+      urls.push(url);
+    }
+  }
+
+  return urls;
+}
+
+function collectBackgroundImageUrls(): string[] {
   const urls: string[] = [];
   const seen = new Set<string>();
 
@@ -23,14 +38,6 @@ function collectShowcaseImageUrls(): string[] {
     seen.add(url);
     urls.push(url);
   };
-
-  for (const look of HERO_LOOKS) {
-    if (isMobileViewport) {
-      push(look.mobileImageUrl ?? look.imageUrl);
-    } else {
-      push(look.imageUrl);
-    }
-  }
 
   for (const item of GALLERY_ITEMS) {
     push(item.imageUrl);
@@ -78,10 +85,43 @@ function preloadAndDecodeImage(url: string): Promise<void> {
   });
 }
 
+function warmBackgroundInIdle(urls: readonly string[]): void {
+  if (typeof window === 'undefined' || urls.length === 0) return;
+
+  const run = () => {
+    let idx = 0;
+    const batch = () => {
+      const slice = urls.slice(idx, idx + 4);
+      idx += 4;
+      if (slice.length === 0) return;
+      void Promise.all(slice.map(preloadAndDecodeImage)).then(() => {
+        if (idx < urls.length) {
+          window.setTimeout(batch, 120);
+        }
+      });
+    };
+    batch();
+  };
+
+  const w = window as Window & {
+    requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+  };
+  if (typeof w.requestIdleCallback === 'function') {
+    w.requestIdleCallback(run, { timeout: 1500 });
+  } else {
+    window.setTimeout(run, 600);
+  }
+}
+
 /**
- * Warms heavy showcase assets (BirthdayExperience chunk, Hero/Lookbook/Project
- * bitmaps via img.decode(), and document.fonts.ready) during the preloader
- * window so first scroll and mode switches avoid main-thread decode hitches.
+ * Gates the preloader strictly on critical above-the-fold assets:
+ *   1. Web fonts (`document.fonts.ready`)
+ *   2. Active viewport Hero look portraits (`img.decode()`)
+ *   3. Optional `BirthdayExperience` lazy chunk
+ *
+ * Heavier below-the-fold images (Lookbook plates, project covers) are warmed
+ * quietly in small batches after critical assets settle so they never starve
+ * initial render bandwidth.
  */
 export function warmShowcaseAssets(options?: {
   preloadBirthday?: () => Promise<unknown>;
@@ -98,7 +138,8 @@ export function warmShowcaseAssets(options?: {
     };
   }
 
-  const urls = collectShowcaseImageUrls();
+  const criticalUrls = collectHeroImageUrls();
+  const backgroundUrls = collectBackgroundImageUrls();
   const tasks: Array<Promise<unknown>> = [];
   let completed = 0;
 
@@ -112,20 +153,20 @@ export function warmShowcaseAssets(options?: {
     );
   };
 
-  if (options?.preloadBirthday) {
-    track(options.preloadBirthday());
-  }
-
   if (typeof document !== 'undefined' && document.fonts?.ready) {
     track(document.fonts.ready);
   }
 
-  for (const url of urls) {
+  for (const url of criticalUrls) {
     track(preloadAndDecodeImage(url));
   }
 
+  if (options?.preloadBirthday) {
+    track(options.preloadBirthday());
+  }
+
   const total = tasks.length;
-  const maxWaitMs = options?.maxWaitMs ?? 4500;
+  const maxWaitMs = options?.maxWaitMs ?? 8000;
   let timedOut = false;
 
   const timeoutPromise = new Promise<void>((resolve) => {
@@ -135,16 +176,17 @@ export function warmShowcaseAssets(options?: {
     }, maxWaitMs);
   });
 
-  const allTasks = Promise.all(tasks).then(() => {
+  const allCritical = Promise.all(tasks).then(() => {
     try {
       ScrollTrigger.sort();
       ScrollTrigger.refresh();
     } catch {
       // ignore if ScrollTrigger is not initialized in test environments
     }
+    warmBackgroundInIdle(backgroundUrls);
   });
 
-  const done = Promise.race([allTasks, timeoutPromise]);
+  const done = Promise.race([allCritical, timeoutPromise]);
 
   activeWarmup = {
     getProgress: () => {

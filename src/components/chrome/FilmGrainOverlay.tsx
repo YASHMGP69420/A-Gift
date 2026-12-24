@@ -65,9 +65,8 @@ export function FilmGrainOverlay() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-30 opacity-[0.032] will-change-transform"
+      className="pointer-events-none fixed inset-0 z-30 opacity-[0.032]"
       style={{
-        transform: 'translateZ(0)',
         backgroundImage: `url(${tileUrl})`,
         backgroundRepeat: 'repeat',
         backgroundSize: '128px 128px',

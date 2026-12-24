@@ -39,6 +39,12 @@ export function LookbookGallery({
         alt: item.imageAlt,
         title: item.title,
         subtitle: `${item.lookTitle} · ${item.shootDate}`,
+        aspect:
+          item.aspect === 'square'
+            ? 1
+            : item.aspect === 'landscape'
+              ? 1.25
+              : 0.8,
       })),
     [],
   );
@@ -89,6 +95,11 @@ export function LookbookGallery({
   }, []);
 
   const activeItem = GALLERY_ITEMS[activeIndex] ?? GALLERY_ITEMS[0];
+  const activeGlowUrl = activeItem
+    ? activeItem.imageUrl
+        .replace('/images/originals/', '/images/glow/lookbook/')
+        .replace(/\.(jpg|jpeg|png|webp)$/i, '.webp')
+    : '';
 
   const handleScrollPastLookbook = useCallback(() => {
     const nextTarget =
@@ -140,7 +151,7 @@ export function LookbookGallery({
             <AnimatePresence mode="sync">
               <motion.img
                 key={activeItem.id}
-                src={activeItem.imageUrl}
+                src={activeGlowUrl}
                 alt=""
                 decoding="async"
                 initial={{ opacity: 0 }}
@@ -150,7 +161,7 @@ export function LookbookGallery({
                   duration: prefersReducedMotion ? 0 : 0.75,
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                className="absolute inset-0 h-full w-full scale-110 object-cover object-[50%_28%] blur-[26px] saturate-150 brightness-110 select-none will-change-transform [transform:translateZ(0)] [contain:layout_paint]"
+                className="absolute inset-0 h-full w-full scale-110 object-cover object-[50%_28%] select-none"
               />
             </AnimatePresence>
           </div>

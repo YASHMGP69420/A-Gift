@@ -3,7 +3,6 @@ import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { JhumkaChime } from '../fun/JhumkaChime';
 import { ArrowDown, Pause, Play, Sparkles } from 'lucide-react';
 import { useMode } from '../../context/ModeContext';
 import { useOptionalMotion } from '../../context/MotionContext';
@@ -39,6 +38,7 @@ export function HeroStage({
 }: HeroStageProps) {
   const { isBirthdayMode } = useMode();
   const smTapRef = useRef<{ count: number; timer: number }>({ count: 0, timer: 0 });
+  const [nearHero, setNearHero] = useState(true);
   const lenis = useOptionalMotion()?.lenis ?? null;
   const {
     looks,
@@ -73,6 +73,23 @@ export function HeroStage({
     mql.addEventListener('change', sync);
     return () => mql.removeEventListener('change', sync);
   }, []);
+
+  // Gate Hero pill WebGL2 refraction on viewport proximity so off-screen GPU work sleeps.
+  const hasActiveLook = Boolean(activeLook);
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setNearHero(entries.some((entry) => entry.isIntersecting));
+      },
+      { rootMargin: '250px 0px' },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasActiveLook]);
 
   // Pause auto-advance only while the intro is active.
   // Pointer hover is visual-only; scroll movement can place the hero beneath a
@@ -192,6 +209,9 @@ export function HeroStage({
     isMobileViewport && activeLook.mobileObjectPosition
       ? activeLook.mobileObjectPosition
       : desktopObjectPos.replace(/^center\b/i, '85%');
+  const heroGlowUrl = activeLook.imageUrl
+    .replace('/images/originals/', '/images/glow/hero/')
+    .replace(/\.(jpg|jpeg|png|webp)$/i, '.webp');
 
   return (
     <section
@@ -217,7 +237,7 @@ export function HeroStage({
           <AnimatePresence mode="sync">
             <motion.img
               key={`${activeLook.id}-glow`}
-              src={activeImageUrl}
+              src={heroGlowUrl}
               alt=""
               decoding="async"
               initial={{ opacity: 0 }}
@@ -231,8 +251,8 @@ export function HeroStage({
                 '--hero-object-pos-desktop': desktopObjectPos,
                 '--hero-object-pos-mobile': mobileObjectPos,
               } as React.CSSProperties}
-              className={`hero-portrait-img absolute inset-0 h-full w-full scale-110 object-cover blur-[56px] saturate-150 select-none will-change-transform [transform:translateZ(0)] transition-[filter] duration-1000 ${
-                introColorized ? 'grayscale-0' : 'grayscale'
+              className={`hero-portrait-img absolute inset-0 h-full w-full scale-110 object-cover select-none transition-[filter] duration-1000 ${
+                introColorized ? '' : 'grayscale'
               }`}
             />
           </AnimatePresence>
@@ -431,10 +451,6 @@ export function HeroStage({
             )}
           </AnimatePresence>
 
-          {activeLook.id === 'electric-cobalt' && !isMobileViewport && !hasImageError && !introActive && (
-            <JhumkaChime containerRef={portraitContainerRef} src={activeImageUrl} objectPosition={desktopObjectPos} />
-          )}
-
           {/* Bottom gradient scrim for razor-sharp typography over any dress color */}
           <div
             aria-hidden="true"
@@ -509,6 +525,7 @@ export function HeroStage({
                 redOffset={0}
                 greenOffset={8}
                 blueOffset={16}
+                refraction={nearHero}
                 style={{ overflow: 'visible' }}
                 className="border border-white/20 px-2 py-0.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
               >

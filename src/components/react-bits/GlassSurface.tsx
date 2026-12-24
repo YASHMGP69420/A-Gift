@@ -9,6 +9,7 @@ import {
   type RefObject,
 } from 'react';
 import './GlassSurface.css';
+import { scheduleFrame } from '../../services/frameHub';
 
 export type GlassSurfaceChannel = 'R' | 'G' | 'B';
 export type GlassSurfaceRenderer = 'auto' | 'svg' | 'mirror' | 'webgl';
@@ -1099,10 +1100,14 @@ const createMirror = (glass: HTMLElement, host: HTMLElement, pick: () => HTMLEle
     node.addEventListener('scroll', onScroll, true);
   };
 
+  let cancelWake: (() => void) | null = null;
   function wake() {
     if (waiting || !alive || !visible || document.hidden) return;
     waiting = true;
-    channel.port2.postMessage(0);
+    cancelWake = scheduleFrame((now) => {
+      cancelWake = null;
+      tick(now);
+    });
   }
 
   const tick = (now: number) => {
@@ -1146,6 +1151,8 @@ const createMirror = (glass: HTMLElement, host: HTMLElement, pick: () => HTMLEle
 
   return () => {
     alive = false;
+    cancelWake?.();
+    cancelWake = null;
     cancelAnimationFrame(frame);
     channel.port1.onmessage = null;
     channel.port1.close();

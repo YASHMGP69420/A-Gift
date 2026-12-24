@@ -69,7 +69,12 @@ const paintPiece = (piece: HTMLElement, t: number, look: PaintLook) => {
   const lift = look.offset * (1 - settle);
   piece.style.opacity = t >= 1 ? '' : (look.baseOpacity + (1 - look.baseOpacity) * fadeIn).toFixed(3);
   piece.style.transform = [lift ? `translateY(${lift.toFixed(2)}px)` : '', motion].filter(Boolean).join(' ');
-  piece.style.filter = look.blur && settle < 1 ? `blur(${(look.blur * (1 - settle)).toFixed(2)}px)` : '';
+  const rawBlur = look.blur && settle < 1 ? look.blur * (1 - settle) : 0;
+  const qBlur = rawBlur >= 0.25 ? Math.round(rawBlur * 2) / 2 : 0;
+  const nextFilter = qBlur > 0 ? `blur(${qBlur}px)` : '';
+  if (piece.style.filter !== nextFilter) {
+    piece.style.filter = nextFilter;
+  }
   if (t >= 1) {
     piece.style.willChange = '';
   }

@@ -34,6 +34,7 @@ const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 export function PracticeShowcase() {
   const prefersReducedMotion = Boolean(useReducedMotion());
   const sectionRef = useRef<HTMLElement | null>(null);
+  const wheelRowRef = useRef<HTMLDivElement | null>(null);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
   const certGridRef = useRef<HTMLDivElement | null>(null);
   const certGridRafRef = useRef<number>(0);
@@ -97,7 +98,7 @@ export function PracticeShowcase() {
 
     const ctx = gsap.context(() => {
       ScrollTrigger.create({
-        trigger: sectionRef.current,
+        trigger: wheelRowRef.current ?? sectionRef.current,
         start: 'top 55%',
         end: 'bottom 55%',
         scrub: 0.6,
@@ -154,7 +155,7 @@ export function PracticeShowcase() {
       id="practice"
       aria-label="Practice & Capabilities"
       style={{ contain: 'layout style' }}
-      className="relative mx-auto max-w-[1440px] overflow-x-clip px-5 py-12 md:px-10 md:py-16 lg:px-14 text-[#ffffff] border-b border-[#4d4d4d] [content-visibility:auto] [contain-intrinsic-size:auto_700px]"
+      className="relative mx-auto max-w-[1440px] overflow-x-clip px-5 py-12 md:px-10 md:py-16 lg:px-14 text-[#ffffff] border-b border-[#4d4d4d]"
     >
       <ScrollReveal
         as="div"
@@ -220,7 +221,7 @@ export function PracticeShowcase() {
         />
       </div>
 
-      <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-12 md:gap-5 lg:grid-cols-12 lg:gap-4">
+      <div ref={wheelRowRef} className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-12 md:gap-5 lg:grid-cols-12 lg:gap-4">
         <div className="md:col-span-5 lg:col-span-6 relative min-h-[340px] sm:min-h-[480px] lg:min-h-[560px] flex items-center">
           {/* Subtle accent radial glow behind the active wheel row */}
           <div
@@ -284,7 +285,7 @@ export function PracticeShowcase() {
               duration: prefersReducedMotion ? 0 : 0.32,
               ease: EDITORIAL_EASE,
             }}
-            className="relative flex flex-col justify-between rounded-[14px] bg-[#09090c]/85 p-5 md:p-7"
+            className="relative flex min-h-[460px] md:min-h-[500px] lg:min-h-[560px] flex-col justify-between rounded-[14px] bg-[#09090c]/85 p-5 md:p-7"
           >
             {/* Subtle oversized index watermark behind the open dossier */}
             <span
