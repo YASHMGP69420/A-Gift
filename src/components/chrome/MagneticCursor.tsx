@@ -320,10 +320,10 @@ export function MagneticCursor() {
         ref={dotRef}
         data-testid="magnetic-cursor-dot"
         className={`fixed top-0 left-0 -translate-x-1/2 -translate-y-1/2 will-change-transform transition-[width,height,opacity] duration-150 ${
-          hasLabel ? 'h-2 w-2 opacity-0' : 'h-6 w-6 opacity-100'
+          hasLabel ? 'h-2 w-2 opacity-0' : isInteractive ? 'h-10 w-10 opacity-100' : 'h-7 w-7 opacity-100'
         }`}
       >
-        <CursorFlower lookIndex={activeLookIndex} color={flowerColor} className="h-full w-full" />
+        <CursorFlower lookIndex={activeLookIndex} color={flowerColor} className="h-full w-full" alive />
       </div>
       <div
         ref={ringRef}
@@ -331,9 +331,7 @@ export function MagneticCursor() {
         className={`fixed top-0 left-0 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center border will-change-transform transition-[width,height,padding,background-color,border-color] duration-200 ${
           hasLabel
             ? 'h-11 w-auto min-w-[96px] rounded-[500px] border-[#4d4d4d] bg-black/85 px-5'
-            : isInteractive
-              ? 'h-[76px] w-[76px] rounded-full border-accent/65 bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--accent-primary)_26%,transparent),rgba(0,0,0,0.2))]'
-              : 'h-14 w-14 rounded-full border-white/25 bg-[radial-gradient(closest-side,rgba(255,255,255,0.12),rgba(0,0,0,0.08))]'
+            : 'h-0 w-0 border-transparent'
         }`}
       >
         {hasLabel ? (
