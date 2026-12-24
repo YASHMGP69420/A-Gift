@@ -155,6 +155,13 @@ describe('MagneticCursor & Magnet (MOTN-04)', () => {
   it('clamps Magnet pull within [-maxPull, +maxPull] on fine-pointer desktop and resets on pointerleave', () => {
     mockMedia({ hoverFine: true, reducedMotion: false });
     const gsapToSpy = vi.spyOn(gsap, 'to');
+    // Pointer moves go through gsap.quickTo setters; record what each receives
+    const setX = vi.fn();
+    const setY = vi.fn();
+    vi.spyOn(gsap, 'quickTo').mockImplementation(
+      (_target, property) =>
+        (property === 'x' ? setX : setY) as unknown as gsap.QuickToFunc,
+    );
 
     renderWithTheme(
       <Magnet maxPull={10}>
@@ -179,17 +186,13 @@ describe('MagneticCursor & Magnet (MOTN-04)', () => {
 
     // Far right/bottom edge -> clamped to +10, +10
     fireEvent.pointerMove(wrapper, { clientX: 250, clientY: 200 });
-    expect(gsapToSpy).toHaveBeenCalledWith(
-      wrapper,
-      expect.objectContaining({ x: 10, y: 10 }),
-    );
+    expect(setX).toHaveBeenLastCalledWith(10);
+    expect(setY).toHaveBeenLastCalledWith(10);
 
     // Far left/top edge -> clamped to -10, -10
     fireEvent.pointerMove(wrapper, { clientX: 0, clientY: 0 });
-    expect(gsapToSpy).toHaveBeenCalledWith(
-      wrapper,
-      expect.objectContaining({ x: -10, y: -10 }),
-    );
+    expect(setX).toHaveBeenLastCalledWith(-10);
+    expect(setY).toHaveBeenLastCalledWith(-10);
 
     // Leave resets to (0, 0)
     fireEvent.pointerLeave(wrapper);

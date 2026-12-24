@@ -60,7 +60,7 @@ describe('HeroStage & Dress-Palette Engine', () => {
     });
   });
 
-  it('renders Regular Mode headline, subtitle, header mark, glass nav pill, and SCROLL cue (SHOW-01)', () => {
+  it('renders Regular Mode headline, subtitle, header mark, and SCROLL cue (SHOW-01)', () => {
     render(<App />);
 
     expect(
@@ -68,12 +68,6 @@ describe('HeroStage & Dress-Palette Engine', () => {
     ).toBeInTheDocument();
     expect(screen.getByText(new RegExp(PROFILE.subtitle))).toBeInTheDocument();
     expect(screen.getAllByText('SM')[0]).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Works' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Practice' })).toHaveAttribute(
-      'href',
-      '#practice',
-    );
-    expect(screen.getByRole('link', { name: 'Connect' })).toBeInTheDocument();
     expect(screen.getByText('SCROLL')).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: 'Explore About Me' }),
@@ -88,10 +82,6 @@ describe('HeroStage & Dress-Palette Engine', () => {
       screen.getByRole('heading', { name: 'Happy Birthday, Sipra Mohanty!' }),
     ).toBeInTheDocument();
     expect(screen.getByText('01/07 EDITION')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Lookbook' })).toHaveAttribute(
-      'href',
-      '#lookbook',
-    );
     expect(
       screen.getByRole('link', { name: 'Explore Lookbook' }),
     ).toHaveAttribute('href', '#lookbook');
@@ -102,7 +92,7 @@ describe('HeroStage & Dress-Palette Engine', () => {
 
     expect(
       document.documentElement.style.getPropertyValue('--surface-tint'),
-    ).toBe('#070A12');
+    ).toBe('#0D0608');
 
     act(() => {
       vi.advanceTimersByTime(3000);
@@ -121,17 +111,17 @@ describe('HeroStage & Dress-Palette Engine', () => {
     renderHeroStage();
 
     const look03Button = screen.getByRole('button', {
-      name: /Select look 03: Crimson Organza/i,
+      name: /Select look 03: Electric Cobalt/i,
     });
     fireEvent.click(look03Button);
 
     expect(
       document.documentElement.style.getPropertyValue('--surface-tint'),
-    ).toBe('#0D0608');
+    ).toBe('#070A12');
     expect(
       document.documentElement.style.getPropertyValue('--accent-primary'),
-    ).toBe('#E11D48');
-    expect(screen.getByText('Crimson Organza')).toBeInTheDocument();
+    ).toBe('#3B82F6');
+    expect(screen.getByText('Electric Cobalt')).toBeInTheDocument();
   });
 
   it('continues 3000ms auto-advance on hover/focus and pauses only via the Pause/Play toggle (MODE-04)', () => {
@@ -160,7 +150,7 @@ describe('HeroStage & Dress-Palette Engine', () => {
     });
     expect(
       document.documentElement.style.getPropertyValue('--surface-tint'),
-    ).toBe('#0D0608');
+    ).toBe('#070A12');
 
     // Manual Pause button freezes auto-advance and updates aria-label
     const pauseButton = screen.getByRole('button', {
@@ -177,7 +167,7 @@ describe('HeroStage & Dress-Palette Engine', () => {
     });
     expect(
       document.documentElement.style.getPropertyValue('--surface-tint'),
-    ).toBe('#0D0608');
+    ).toBe('#070A12');
   });
 
   it('enforces >= 44px touch targets on look index buttons and Pause/Play button (UI-SPEC)', () => {
@@ -207,7 +197,7 @@ describe('HeroStage & Dress-Palette Engine', () => {
     // Still Look 01
     expect(
       document.documentElement.style.getPropertyValue('--surface-tint'),
-    ).toBe('#070A12');
+    ).toBe('#0D0608');
 
     // Manual selection still works
     fireEvent.click(
@@ -356,15 +346,14 @@ describe('HeroStage & Dress-Palette Engine', () => {
     expect(pauseButton.className).toContain('md:min-h-[44px]');
     expect(pauseButton.className).toContain('md:min-w-[44px]');
 
-    const popButton = screen.getByRole('button', {
-      name: 'Pop celebration confetti',
+    const rainButton = screen.getByRole('button', {
+      name: 'Trigger Polaroid Rain',
     });
-    expect(popButton.className).toContain('min-h-[48px]');
-    expect(popButton.className).toContain('min-w-[48px]');
-    expect(popButton.className).toContain('md:min-h-[44px]');
-    expect(popButton.className).toContain('md:min-w-[44px]');
-    expect(popButton.className).toContain('text-[12px]');
-    expect(popButton.className).toContain('md:text-[11px]');
+    expect(rainButton.className).toContain('min-h-[48px]');
+    expect(rainButton.className).toContain('min-w-[48px]');
+    expect(rainButton.className).toContain('md:min-h-[44px]');
+    expect(rainButton.className).toContain('md:min-w-[44px]');
+    expect(rainButton.className).toContain('text-[11px]');
 
     const scrollLink = screen.getByRole('link', { name: 'Explore Lookbook' });
     expect(scrollLink.className).toContain('min-h-[48px]');
