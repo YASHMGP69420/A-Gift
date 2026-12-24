@@ -417,7 +417,7 @@ export const GooeyNav = ({
     } catch {
       gl = null;
     }
-    const pipeline = gl ? build(gl) : null;
+    let pipeline = gl ? build(gl) : null;
     fallback.style.display = pipeline ? 'none' : 'block';
     canvas.style.display = pipeline ? 'block' : 'none';
 
@@ -913,7 +913,7 @@ export const GooeyNav = ({
 
     const go = (index: number, animate: boolean) => {
       if (index === target) return;
-      if (!rects[index] || !animate || reduced || target < 0) {
+      if (!rects[index] || !animate || reduced || target < 0 || !pipeline) {
         settle(index);
         return;
       }
@@ -977,6 +977,11 @@ export const GooeyNav = ({
       cancelFrame?.();
       cancelFrame = null;
       raf = 0;
+      // Swap to the CSS pill so a dead canvas is never left on screen
+      pipeline = null;
+      canvas.style.display = 'none';
+      fallback.style.display = 'block';
+      if (target >= 0) settle(target);
     };
     canvas.addEventListener('webglcontextlost', onContextLost);
     list.addEventListener('pointerover', onOver);
