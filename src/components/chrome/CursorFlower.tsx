@@ -118,7 +118,7 @@ export function CursorFlower({
         { duration: 520, easing: 'ease-out' },
       );
 
-      const count = flower.petals + Math.round(charge * 30);
+      const count = flower.petals + Math.round(charge * 6);
       for (let i = 0; i < count; i++) {
         const angle = (Math.PI * 2 * i) / count + Math.random() * 0.6;
         const reach = (30 + Math.random() * 26) * (1 + charge * 2.5);
@@ -131,27 +131,6 @@ export function CursorFlower({
         });
       }
     };
-
-    // Petal trail: quick movement sheds a petal now and then
-    let lastShed = 0;
-    let previous: { x: number; y: number } | null = null;
-    const unsubscribeTrail = subscribePointerMove((event) => {
-      const now = performance.now();
-      if (previous) {
-        const mx = event.clientX - previous.x;
-        const my = event.clientY - previous.y;
-        if (Math.hypot(mx, my) > 34 && now - lastShed > 90) {
-          lastShed = now;
-          dropPetal(event.clientX, event.clientY, latest.current.color, {
-            dx: -mx * 0.3 + (Math.random() - 0.5) * 24,
-            dy: -my * 0.3 + (Math.random() - 0.5) * 24,
-            fall: 40,
-            size: 0.75,
-          });
-        }
-      }
-      previous = { x: event.clientX, y: event.clientY };
-    });
 
     // Butterfly visitor: lands on the flower after a few quiet seconds
     let idleTimer = 0;
@@ -203,7 +182,6 @@ export function CursorFlower({
     return () => {
       stop?.();
       unsubscribeMove();
-      unsubscribeTrail();
       unsubscribeIdle();
       cancelHold();
       window.clearTimeout(idleTimer);
@@ -237,8 +215,8 @@ export function CursorFlower({
           rx={flower.rx}
           ry={flower.ry}
           fill={color}
-          stroke="rgba(0,0,0,0.35)"
-          strokeWidth={0.6}
+          stroke="rgba(255,255,255,0.85)"
+          strokeWidth={0.8}
           transform={`rotate(${(360 / flower.petals) * i})`}
         />
       ))}

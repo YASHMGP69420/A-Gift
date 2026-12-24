@@ -1,4 +1,5 @@
-const MAX_PETALS = 70;
+// Each animating petal is its own GPU layer, so keep the number small
+const MAX_PETALS = 14;
 
 /** Spawns one short-lived petal at a viewport point and lets it drift and fade. */
 export function dropPetal(
