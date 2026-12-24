@@ -95,6 +95,7 @@ describe('MagneticCursor & Magnet (MOTN-04)', () => {
 
     expect(screen.getByTestId('magnetic-cursor')).toBeInTheDocument();
     expect(screen.getByTestId('magnetic-cursor-dot')).toBeInTheDocument();
+    expect(screen.getByTestId('cursor-flower')).toHaveAttribute('data-flower', '0');
     expect(screen.getByTestId('magnetic-cursor-ring')).toBeInTheDocument();
     expect(document.documentElement.classList.contains('has-custom-cursor')).toBe(
       true,

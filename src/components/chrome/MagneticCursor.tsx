@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useTheme } from '../../context/ThemeContext';
+import { CursorFlower } from './CursorFlower';
 import { scheduleFrame, subscribePointerMove } from '../../services/frameHub';
 
 const HOVER_FINE_QUERY = '(hover: hover) and (pointer: fine)';
@@ -78,7 +79,8 @@ function resolveCursorTarget(rawTarget: Element | null): {
 }
 
 export function MagneticCursor() {
-  const { prefersReducedMotion } = useTheme();
+  const { prefersReducedMotion, activeLook, activeLookIndex } = useTheme();
+  const flowerColor = activeLook?.palette.accentPrimary ?? 'var(--accent-primary)';
   const [isHoverFine, setIsHoverFine] = useState<boolean>(matchesHoverFine);
   const [cursorLabel, setCursorLabel] = useState<string>('');
   const [isInteractive, setIsInteractive] = useState<boolean>(false);
@@ -317,10 +319,12 @@ export function MagneticCursor() {
       <div
         ref={dotRef}
         data-testid="magnetic-cursor-dot"
-        className={`fixed top-0 left-0 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent will-change-transform transition-[width,height,opacity] duration-150 ${
-          hasLabel ? 'h-2 w-2 opacity-0' : 'h-2.5 w-2.5 opacity-100'
+        className={`fixed top-0 left-0 -translate-x-1/2 -translate-y-1/2 will-change-transform transition-[width,height,opacity] duration-150 ${
+          hasLabel ? 'h-2 w-2 opacity-0' : 'h-6 w-6 opacity-100'
         }`}
-      />
+      >
+        <CursorFlower lookIndex={activeLookIndex} color={flowerColor} className="h-full w-full" />
+      </div>
       <div
         ref={ringRef}
         data-testid="magnetic-cursor-ring"
@@ -332,6 +336,9 @@ export function MagneticCursor() {
               : 'h-14 w-14 rounded-full border-white/25 bg-[radial-gradient(closest-side,rgba(255,255,255,0.12),rgba(0,0,0,0.08))]'
         }`}
       >
+        {hasLabel ? (
+          <CursorFlower lookIndex={activeLookIndex} color={flowerColor} className="mr-2 h-5 w-5 shrink-0" />
+        ) : null}
         {hasLabel ? (
           <span className="max-w-[240px] truncate whitespace-nowrap font-label text-[11px] font-normal uppercase tracking-[0.18em] text-[#ffffff]">
             {cursorLabel}
