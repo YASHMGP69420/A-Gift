@@ -419,3 +419,24 @@ html.tab-hidden *::after {
     transform: scale(1) rotate(0deg);
   }
 }
+
+/* Butterfly that visits a resting flower cursor */
+.cursor-butterfly {
+  position: absolute;
+  left: 50%;
+  top: -14px;
+  width: 26px;
+  height: 22px;
+  margin-left: -13px;
+}
+
+.cursor-butterfly .wing {
+  transform-origin: 0 0;
+  animation: wing-flap 420ms ease-in-out infinite alternate;
+}
+
+@keyframes wing-flap {
+  to {
+    transform: scaleX(0.35);
+  }
+}

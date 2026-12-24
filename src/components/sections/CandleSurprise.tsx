@@ -1,3 +1,4 @@
+import { subscribePointerMove } from '../../services/frameHub';
 import {
   useCallback,
   useEffect,
@@ -591,6 +592,26 @@ export function CandleSurprise() {
     };
   }, [prefersReducedMotion]);
 
+  const wispRef = useRef<SVGGElement | null>(null);
+
+  useEffect(() => {
+    if (prefersReducedMotion) return undefined;
+    return subscribePointerMove((event) => {
+      const wisp = wispRef.current;
+      const svg = wisp?.ownerSVGElement;
+      if (!wisp || !svg) return;
+      const box = svg.getBoundingClientRect();
+      // Flame sits about a third of the way down the candle artwork
+      const dx = box.left + box.width / 2 - event.clientX;
+      const dy = box.top + box.height * 0.2 - event.clientY;
+      const near = Math.max(0, 1 - Math.hypot(dx, dy) / 160);
+      const side = Math.max(-1, Math.min(1, dx / 50));
+      wisp.style.transform = near
+        ? `rotate(${side * near * 38}deg) skewX(${-side * near * 14}deg) scaleY(${1 - near * 0.28})`
+        : '';
+    });
+  }, [prefersReducedMotion]);
+
   const flameTiltDeg = prefersReducedMotion ? 0 : pointerOffset * 14;
   const flameSkewDeg = prefersReducedMotion ? 0 : pointerOffset * -8;
 
@@ -959,6 +980,11 @@ export function CandleSurprise() {
                   {/* Single Dynamic Top-Tip Flame */}
                   {isLit && (
                     <g
+                      ref={wispRef}
+                      data-testid="flame-wisp"
+                      style={{ transformOrigin: '48px 48px', transition: 'transform 220ms ease-out' }}
+                    >
+                    <g
                       style={{
                         transformOrigin: '48px 48px',
                         transform: `rotate(${flameTiltDeg}deg) skewX(${flameSkewDeg}deg)`,
@@ -1005,6 +1031,7 @@ export function CandleSurprise() {
                         d="M48 21.5 C50.5 27.5, 51 35, 48 43.5 C45 35, 45.5 27.5, 48 21.5 Z"
                         fill="#FFFDF8"
                       />
+                    </g>
                     </g>
                   )}
                 </svg>

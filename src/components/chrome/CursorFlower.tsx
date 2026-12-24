@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { subscribeFrame, subscribePointerMove } from '../../services/frameHub';
+import { clearPetals, dropPetal } from '../fun/petals';
 
 /** A small flower for each hero look: rose, jasmine, cornflower, periwinkle. */
 const FLOWERS = [
@@ -25,6 +26,10 @@ export function CursorFlower({
   const flower = FLOWERS[index];
   const svgRef = useRef<SVGSVGElement | null>(null);
 
+  // Read through a ref so a look change never restarts the idle timer or clears petals
+  const latest = useRef({ color, flower });
+  latest.current = { color, flower };
+
   useEffect(() => {
     if (!alive) return undefined;
 
@@ -36,6 +41,7 @@ export function CursorFlower({
 
     // Runs only while the pointer is moving, then unsubscribes itself
     const tick = () => {
+      const { flower } = latest.current;
       const svg = svgRef.current;
       if (!svg) return;
       const speed = Math.min(Math.hypot(vx, vy) / 30, 1);
@@ -74,14 +80,37 @@ export function CursorFlower({
       stop ??= subscribeFrame(tick);
     });
 
-    // Click: the flower squeezes shut and springs open while loose petals drift down
+    // Hold to bloom: the flower swells while pressed and bursts on release
+    let pressedAt = 0;
+    let grow: Animation | null = null;
+
+    const cancelHold = () => {
+      grow?.cancel();
+      grow = null;
+      pressedAt = 0;
+    };
+
     const onPointerDown = (event: PointerEvent) => {
       const svg = svgRef.current;
-      if (!svg || typeof svg.animate !== 'function') return;
+      if (event.button > 0 || !svg || typeof svg.animate !== 'function') return;
+      cancelHold();
+      pressedAt = performance.now();
+      grow = svg.animate(
+        [{ transform: 'scale(1) rotate(0deg)' }, { transform: 'scale(2.6) rotate(140deg)' }],
+        { duration: 1400, delay: 150, easing: 'ease-out', fill: 'forwards' },
+      );
+    };
+
+    const onPointerUp = (event: PointerEvent) => {
+      const { color, flower } = latest.current;
+      const svg = svgRef.current;
+      if (!pressedAt || !svg) return;
+      const charge = Math.min(1, Math.max(0, performance.now() - pressedAt - 150) / 1400);
+      cancelHold();
 
       svg.animate(
         [
-          { transform: 'scale(1) rotate(0deg)' },
+          { transform: `scale(${1 + charge * 1.6})` },
           { transform: 'scale(0.35) rotate(90deg)', offset: 0.3 },
           { transform: 'scale(1.35) rotate(180deg)', offset: 0.7 },
           { transform: 'scale(1) rotate(180deg)' },
@@ -89,37 +118,104 @@ export function CursorFlower({
         { duration: 520, easing: 'ease-out' },
       );
 
-      for (let i = 0; i < flower.petals; i++) {
-        const angle = (Math.PI * 2 * i) / flower.petals + Math.random() * 0.6;
-        const reach = 30 + Math.random() * 26;
-        const dx = Math.cos(angle) * reach;
-        const dy = Math.sin(angle) * reach;
-        const petal = document.createElement('span');
-        petal.setAttribute('aria-hidden', 'true');
-        petal.dataset.cursorPetal = '';
-        petal.style.cssText = `position:fixed;left:${event.clientX - 4}px;top:${event.clientY - 7}px;width:8px;height:14px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:${color};pointer-events:none;z-index:60`;
-        document.body.appendChild(petal);
-        const turn = (angle * 180) / Math.PI + 90;
-        const fall = petal.animate(
-          [
-            { transform: `translate(0px, 0px) rotate(${turn}deg)`, opacity: 1 },
-            { transform: `translate(${dx}px, ${dy}px) rotate(${turn + 120}deg)`, opacity: 0.95, offset: 0.45 },
-            { transform: `translate(${dx * 1.15}px, ${dy + 55}px) rotate(${turn + 260}deg)`, opacity: 0 },
-          ],
-          { duration: 800 + Math.random() * 300, easing: 'cubic-bezier(0.2, 0.7, 0.4, 1)' },
-        );
-        fall.onfinish = () => petal.remove();
+      const count = flower.petals + Math.round(charge * 30);
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.6;
+        const reach = (30 + Math.random() * 26) * (1 + charge * 2.5);
+        dropPetal(event.clientX, event.clientY, color, {
+          dx: Math.cos(angle) * reach,
+          dy: Math.sin(angle) * reach,
+          fall: 55 + charge * 40,
+          size: 1 + charge * 0.5,
+          duration: 800 + Math.random() * 300 + charge * 600,
+        });
       }
     };
+
+    // Petal trail: quick movement sheds a petal now and then
+    let lastShed = 0;
+    let previous: { x: number; y: number } | null = null;
+    const unsubscribeTrail = subscribePointerMove((event) => {
+      const now = performance.now();
+      if (previous) {
+        const mx = event.clientX - previous.x;
+        const my = event.clientY - previous.y;
+        if (Math.hypot(mx, my) > 34 && now - lastShed > 90) {
+          lastShed = now;
+          dropPetal(event.clientX, event.clientY, latest.current.color, {
+            dx: -mx * 0.3 + (Math.random() - 0.5) * 24,
+            dy: -my * 0.3 + (Math.random() - 0.5) * 24,
+            fall: 40,
+            size: 0.75,
+          });
+        }
+      }
+      previous = { x: event.clientX, y: event.clientY };
+    });
+
+    // Butterfly visitor: lands on the flower after a few quiet seconds
+    let idleTimer = 0;
+    let butterfly: HTMLSpanElement | null = null;
+
+    const shoo = () => {
+      const leaving = butterfly;
+      butterfly = null;
+      if (!leaving) return;
+      leaving.animate(
+        [{ opacity: 1 }, { transform: 'translate(70px, -90px) rotate(30deg)', opacity: 0 }],
+        { duration: 600, easing: 'ease-in', fill: 'forwards' },
+      ).onfinish = () => leaving.remove();
+    };
+
+    const land = () => {
+      const { color } = latest.current;
+      const host = svgRef.current?.parentElement;
+      if (!host || butterfly || typeof host.animate !== 'function') return;
+      butterfly = document.createElement('span');
+      butterfly.className = 'cursor-butterfly';
+      butterfly.dataset.testid = 'cursor-butterfly';
+      butterfly.innerHTML = `<svg viewBox="-14 -12 28 24"><g class="wing"><path d="M0 0C-6 -13-15 -8-11 -1C-15 7-6 11 0 2Z" fill="${color}" stroke="#fff" stroke-width="0.8"/></g><g class="wing"><path d="M0 0C6 -13 15 -8 11 -1C15 7 6 11 0 2Z" fill="${color}" stroke="#fff" stroke-width="0.8"/></g><path d="M0 -5V6M0 -5L-3 -10M0 -5L3 -10" stroke="#222" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>`;
+      host.appendChild(butterfly);
+      butterfly.animate(
+        [
+          { transform: 'translate(-90px, -70px) rotate(-25deg)', opacity: 0 },
+          { transform: 'translate(24px, -30px) rotate(20deg)', opacity: 1, offset: 0.6 },
+          { transform: 'translate(0px, 0px) rotate(0deg)', opacity: 1 },
+        ],
+        { duration: 1600, easing: 'ease-out' },
+      );
+    };
+
+    const restart = () => {
+      shoo();
+      window.clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(land, 4000);
+    };
+    const unsubscribeIdle = subscribePointerMove(restart);
+    restart();
+
     window.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointerdown', restart);
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', cancelHold);
+    window.addEventListener('blur', cancelHold);
 
     return () => {
       stop?.();
       unsubscribeMove();
+      unsubscribeTrail();
+      unsubscribeIdle();
+      cancelHold();
+      window.clearTimeout(idleTimer);
+      butterfly?.remove();
       window.removeEventListener('pointerdown', onPointerDown);
-      document.querySelectorAll('[data-cursor-petal]').forEach((el) => el.remove());
+      window.removeEventListener('pointerdown', restart);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', cancelHold);
+      window.removeEventListener('blur', cancelHold);
+      clearPetals();
     };
-  }, [alive, color, flower]);
+  }, [alive]);
 
   return (
     <svg

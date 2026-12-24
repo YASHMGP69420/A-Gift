@@ -3,6 +3,7 @@ import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { JhumkaChime } from '../fun/JhumkaChime';
 import { ArrowDown, Pause, Play, Sparkles } from 'lucide-react';
 import { useMode } from '../../context/ModeContext';
 import { useOptionalMotion } from '../../context/MotionContext';
@@ -429,6 +430,10 @@ export function HeroStage({
               />
             )}
           </AnimatePresence>
+
+          {activeLook.id === 'electric-cobalt' && !isMobileViewport && !hasImageError && !introActive && (
+            <JhumkaChime containerRef={portraitContainerRef} src={activeImageUrl} objectPosition={desktopObjectPos} />
+          )}
 
           {/* Bottom gradient scrim for razor-sharp typography over any dress color */}
           <div

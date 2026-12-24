@@ -12,6 +12,7 @@ import {
 import { FilmGrainOverlay } from './components/chrome/FilmGrainOverlay';
 import { FloatingScrollTop } from './components/chrome/FloatingScrollTop';
 import { MagneticCursor } from './components/chrome/MagneticCursor';
+import { ScrollVine } from './components/fun/ScrollVine';
 import { GooeyPreloader } from './components/chrome/GooeyPreloader';
 import { ScrollProgressHairline } from './components/chrome/ScrollProgressHairline';
 import { ShapeGridBackground } from './components/chrome/ShapeGridBackground';
@@ -401,6 +402,7 @@ function PortfolioShell() {
       <ScrollProgressHairline />
       <FilmGrainOverlay />
       <MagneticCursor />
+      <ScrollVine />
       <FloatingScrollTop onScrollTop={triggerSlingTopShower} />
       <Dock items={dockItems} />
       <AnimatePresence>
