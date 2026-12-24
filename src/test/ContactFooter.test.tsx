@@ -135,32 +135,24 @@ describe('ContactFooter (SHOW-05 & MODE-02)', () => {
     );
   });
 
-  it('toggles 01/07 Preview mode in-place, updates ?preview= via history.replaceState, and restores regular mode', () => {
+  it('hides the preview button in regular mode and allows exiting birthday mode via Exit Birthday Preview', () => {
     const replaceStateSpy = vi.spyOn(window.history, 'replaceState');
 
-    renderFooter('regular');
+    const { unmount } = renderFooter('regular');
+    expect(screen.queryByRole('button', { name: '01/07 Preview' })).toBeNull();
+    unmount();
 
-    const previewBtn = screen.getByRole('button', { name: '01/07 Preview' });
-    expect(previewBtn).toHaveAttribute('aria-pressed', 'false');
-
-    fireEvent.click(previewBtn);
-
-    expect(replaceStateSpy).toHaveBeenCalled();
-    expect(window.location.search).toBe('?preview=birthday');
+    renderFooter('birthday');
     const exitBtn = screen.getByRole('button', {
       name: 'Exit Birthday Preview',
     });
     expect(exitBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('status')).toHaveTextContent(
-      '01/07 Birthday Preview active',
-    );
 
     fireEvent.click(exitBtn);
 
+    expect(replaceStateSpy).toHaveBeenCalled();
     expect(window.location.search).toBe('?preview=regular');
-    expect(
-      screen.getByRole('button', { name: '01/07 Preview' }),
-    ).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.queryByRole('button', { name: 'Exit Birthday Preview' })).toBeNull();
     expect(screen.getByRole('status')).toHaveTextContent('Regular Mode active');
 
     replaceStateSpy.mockRestore();

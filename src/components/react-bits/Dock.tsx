@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { subscribeScroll } from '../../services/frameHub';
 import GlassSurface from './GlassSurface';
 import GooeyNav, { type GooeyNavItem } from './GooeyNav';
 
@@ -9,6 +10,7 @@ export interface DockItem {
   icon: ReactNode;
   onClick: () => void;
   isActive?: boolean;
+  sectionId?: string;
 }
 
 export interface DockProps {
@@ -20,27 +22,68 @@ export function Dock({ items, className = '' }: DockProps) {
   const prefersReducedMotion = Boolean(useReducedMotion());
   const [visible, setVisible] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const scrollLockUntilRef = useRef(0);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const onScroll = () => {
       const next = window.scrollY > 140;
       setVisible((prev) => (prev === next ? prev : next));
+      if (window.scrollY < 260 && performance.now() > scrollLockUntilRef.current) {
+        setSelectedIndex(0);
+      }
     };
     onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return subscribeScroll(onScroll);
   }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') {
+      return;
+    }
+
+    const targets: Array<{ el: HTMLElement; idx: number }> = [];
+    items.forEach((item, idx) => {
+      if (!item.sectionId) return;
+      const el = document.getElementById(item.sectionId);
+      if (el) targets.push({ el, idx });
+    });
+
+    if (targets.length === 0) return;
+
+    const indexByEl = new Map<Element, number>(targets.map((t) => [t.el, t.idx]));
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (performance.now() < scrollLockUntilRef.current) return;
+        const intersecting = entries.filter((entry) => entry.isIntersecting);
+        if (intersecting.length === 0) return;
+        const best = intersecting[intersecting.length - 1];
+        const nextIdx = indexByEl.get(best.target);
+        if (nextIdx !== undefined) {
+          setSelectedIndex((prev) => (prev === nextIdx ? prev : nextIdx));
+        }
+      },
+      { rootMargin: '-42% 0px -42% 0px', threshold: 0 },
+    );
+
+    targets.forEach(({ el }) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [items]);
 
   const activeIndex = Math.min(selectedIndex, Math.max(0, items.length - 1));
 
   const gooeyItems: GooeyNavItem[] = useMemo(
     () =>
-      items.map((item) => ({
+      items.map((item, idx) => ({
         icon: item.icon,
         ariaLabel: item.label || 'Section',
         dataCursor: (item.label || 'Section').toUpperCase(),
-        onClick: item.onClick,
+        onClick: () => {
+          scrollLockUntilRef.current = performance.now() + 950;
+          setSelectedIndex(idx);
+          item.onClick();
+        },
       })),
     [items],
   );

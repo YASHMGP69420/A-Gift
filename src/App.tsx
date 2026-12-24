@@ -16,7 +16,6 @@ import { GooeyPreloader } from './components/chrome/GooeyPreloader';
 import { ScrollProgressHairline } from './components/chrome/ScrollProgressHairline';
 import { ShapeGridBackground } from './components/chrome/ShapeGridBackground';
 import { SilkBackground } from './components/chrome/SilkBackground';
-import { TopNav } from './components/chrome/TopNav';
 import { BirthdayParticles } from './components/react-bits/BirthdayParticles';
 import { ClickSpark } from './components/react-bits/ClickSpark';
 import { Dock, type DockItem } from './components/react-bits/Dock';
@@ -119,6 +118,64 @@ function PortfolioShell() {
   }, [isBirthdayMode]);
 
   useEffect(() => {
+    if (isBirthdayMode || typeof window === 'undefined') {
+      return;
+    }
+
+    const SECRET_PHRASE = 'sipra';
+    const RESET_MS = 3000;
+    let buffer = '';
+    let resetTimer = 0;
+
+    const isEditableTarget = (target: EventTarget | null): boolean => {
+      if (!(target instanceof HTMLElement)) return false;
+      const tag = target.tagName;
+      return (
+        tag === 'INPUT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'SELECT' ||
+        target.isContentEditable
+      );
+    };
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (
+        event.ctrlKey ||
+        event.metaKey ||
+        event.altKey ||
+        event.repeat ||
+        event.key.length !== 1 ||
+        isEditableTarget(event.target)
+      ) {
+        return;
+      }
+
+      window.clearTimeout(resetTimer);
+      buffer = (buffer + event.key.toLowerCase()).slice(-SECRET_PHRASE.length);
+
+      if (buffer === SECRET_PHRASE) {
+        buffer = '';
+        void loadBirthdayExperience();
+        if (activeLook) {
+          fireEditorialConfetti(activeLook.palette, prefersReducedMotion, 'entry');
+        }
+        setPreviewMode('birthday');
+        return;
+      }
+
+      resetTimer = window.setTimeout(() => {
+        buffer = '';
+      }, RESET_MS);
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.clearTimeout(resetTimer);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [activeLook, isBirthdayMode, prefersReducedMotion, setPreviewMode]);
+
+  useEffect(() => {
     const el = mainRef.current;
     if (!el || typeof ResizeObserver === 'undefined') {
       return;
@@ -153,24 +210,28 @@ function PortfolioShell() {
           {
             id: 'lookbook',
             label: 'Lookbook',
+            sectionId: 'lookbook',
             icon: <Images className="h-5 w-5 md:h-4 md:w-4" aria-hidden="true" />,
             onClick: () => jumpTo('#lookbook'),
           },
           {
             id: 'works',
             label: 'Works',
+            sectionId: 'projects',
             icon: <Briefcase className="h-5 w-5 md:h-4 md:w-4" aria-hidden="true" />,
             onClick: () => jumpTo('#projects'),
           },
           {
             id: 'about',
             label: 'About',
+            sectionId: 'about',
             icon: <User className="h-5 w-5 md:h-4 md:w-4" aria-hidden="true" />,
             onClick: () => jumpTo('#about'),
           },
           {
             id: 'practice',
             label: 'Practice',
+            sectionId: 'practice',
             icon: <Layers className="h-5 w-5 md:h-4 md:w-4" aria-hidden="true" />,
             onClick: () => jumpTo('#practice'),
           },
@@ -179,18 +240,21 @@ function PortfolioShell() {
           {
             id: 'about',
             label: 'About',
+            sectionId: 'about',
             icon: <User className="h-5 w-5 md:h-4 md:w-4" aria-hidden="true" />,
             onClick: () => jumpTo('#about'),
           },
           {
             id: 'works',
             label: 'Works',
+            sectionId: 'projects',
             icon: <Briefcase className="h-5 w-5 md:h-4 md:w-4" aria-hidden="true" />,
             onClick: () => jumpTo('#projects'),
           },
           {
             id: 'practice',
             label: 'Practice',
+            sectionId: 'practice',
             icon: <Layers className="h-5 w-5 md:h-4 md:w-4" aria-hidden="true" />,
             onClick: () => jumpTo('#practice'),
           },
@@ -198,26 +262,27 @@ function PortfolioShell() {
     {
       id: 'connect',
       label: 'Connect',
+      sectionId: 'contact',
       icon: <Mail className="h-5 w-5 md:h-4 md:w-4" aria-hidden="true" />,
       onClick: () => jumpTo('#contact'),
     },
-    {
-      id: 'birthday-mode',
-      label: isBirthdayMode ? 'Regular Mode' : '01/07 Mode',
-      icon: (
-        <Sparkles
-          className={`h-5 w-5 md:h-4 md:w-4 transition-colors ${isBirthdayMode ? 'text-[#f472b6]' : ''}`}
-          aria-hidden="true"
-        />
-      ),
-      onClick: () => {
-        const nextMode = isBirthdayMode ? 'regular' : 'birthday';
-        if (nextMode === 'birthday') {
-          void loadBirthdayExperience();
-        }
-        setPreviewMode(nextMode);
-      },
-    },
+    ...(isBirthdayMode
+      ? [
+          {
+            id: 'birthday-mode',
+            label: 'Regular Mode',
+            icon: (
+              <Sparkles
+                className="h-5 w-5 md:h-4 md:w-4 transition-colors text-[#f472b6]"
+                aria-hidden="true"
+              />
+            ),
+            onClick: () => {
+              setPreviewMode('regular');
+            },
+          },
+        ]
+      : []),
   ];
 
   const triggerHeroElasticBounce = () => {
@@ -335,20 +400,6 @@ function PortfolioShell() {
       )}
       <ScrollProgressHairline />
       <FilmGrainOverlay />
-      <TopNav
-        introActive={introActive}
-        polaroidActive={polaroidState.burstId > 0}
-        onPolaroidRain={() => {
-          setPolaroidState((prev) => ({
-            burstId: prev.burstId + 1,
-            count: 14,
-            simultaneous: false,
-          }));
-          if (activeLook) {
-            fireEditorialConfetti(activeLook.palette, prefersReducedMotion, 'entry');
-          }
-        }}
-      />
       <MagneticCursor />
       <FloatingScrollTop onScrollTop={triggerSlingTopShower} />
       <Dock items={dockItems} />
@@ -366,7 +417,28 @@ function PortfolioShell() {
         )}
       </AnimatePresence>
       <main ref={mainRef} className="relative z-10 overflow-x-clip">
-        <HeroStage introActive={introActive} introColorized={introColorized} />
+        <HeroStage
+          introActive={introActive}
+          introColorized={introColorized}
+          polaroidActive={polaroidState.burstId > 0}
+          onUnlockBirthday={() => {
+            void loadBirthdayExperience();
+            if (activeLook) {
+              fireEditorialConfetti(activeLook.palette, prefersReducedMotion, 'entry');
+            }
+            setPreviewMode('birthday');
+          }}
+          onPolaroidRain={() => {
+            setPolaroidState((prev) => ({
+              burstId: prev.burstId + 1,
+              count: 14,
+              simultaneous: false,
+            }));
+            if (activeLook) {
+              fireEditorialConfetti(activeLook.palette, prefersReducedMotion, 'entry');
+            }
+          }}
+        />
         <section
           aria-label="Editorial Marquee"
           style={

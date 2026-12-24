@@ -158,12 +158,17 @@ export function PracticeShowcase() {
     >
       <ScrollReveal
         as="div"
-        mode="enter"
+        highlightColor={null}
+        mode="scrub"
+        splitBy="words"
         effect="fade"
-        duration={0.75}
-        baseOpacity={0.12}
-        baseRotation={2.5}
-        enableBlur
+        stagger={0.05}
+        duration={0.8}
+        smoothing={0}
+        baseOpacity={0.1}
+        baseRotation={3}
+        baseOffset={0}
+        enableBlur={true}
         blurStrength={4}
       >
         <header className="mb-10 md:mb-12 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">

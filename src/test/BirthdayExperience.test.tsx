@@ -97,9 +97,11 @@ describe('Phase 4: BirthdayExperience & CandleSurprise (BDAY-01..04, MODE-03)', 
       screen.getByText((content) => content.includes(PROFILE.subtitle.trim())),
     ).toBeInTheDocument();
 
-    // Toggle into 01/07 Birthday Mode via ContactFooter preview button
-    const toggleBtn = screen.getByRole('button', { name: /01\/07 Preview/i });
-    fireEvent.click(toggleBtn);
+    // Enter 01/07 Birthday Mode by typing the secret phrase "sipra"
+    expect(screen.queryByRole('button', { name: /01\/07 Preview/i })).toBeNull();
+    for (const ch of 'SiPrA') {
+      fireEvent.keyDown(window, { key: ch });
+    }
 
     const birthdaySection = await screen.findByTestId(
       'birthday-experience',

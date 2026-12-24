@@ -3,7 +3,7 @@ import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { ArrowDown, PartyPopper, Pause, Play, Sparkles } from 'lucide-react';
+import { ArrowDown, Pause, Play, Sparkles } from 'lucide-react';
 import { useMode } from '../../context/ModeContext';
 import { useOptionalMotion } from '../../context/MotionContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -24,13 +24,20 @@ const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 interface HeroStageProps {
   introActive?: boolean;
   introColorized?: boolean;
+  polaroidActive?: boolean;
+  onPolaroidRain?: () => void;
+  onUnlockBirthday?: () => void;
 }
 
 export function HeroStage({
   introActive = false,
   introColorized = true,
+  polaroidActive = false,
+  onPolaroidRain,
+  onUnlockBirthday,
 }: HeroStageProps) {
   const { isBirthdayMode } = useMode();
+  const smTapRef = useRef<{ count: number; timer: number }>({ count: 0, timer: 0 });
   const lenis = useOptionalMotion()?.lenis ?? null;
   const {
     looks,
@@ -310,15 +317,33 @@ export function HeroStage({
           <BuntingGarland palette={activeLook.palette} visible={!introActive} />
         )}
 
-        {/* Edge-pinned header (hidden on <768px where MobileTopNav already renders SM) */}
+        {/* Edge-pinned header (triple-click/tap SM to unlock Birthday Mode) */}
         <header
-          className={`relative z-20 hidden md:flex items-center justify-between gap-3 p-4 md:p-6 transition-opacity duration-700 ease-out ${
+          className={`relative z-20 flex items-center justify-between gap-3 p-4 md:p-6 transition-opacity duration-700 ease-out ${
             introActive ? 'opacity-0' : 'opacity-100'
           }`}
         >
-          <span className="font-label text-xs font-semibold uppercase tracking-[0.18em] text-[#ffffff]">
+          <button
+            type="button"
+            aria-label={PROFILE.brandMark}
+            onClick={() => {
+              if (isBirthdayMode) return;
+              window.clearTimeout(smTapRef.current.timer);
+              const next = smTapRef.current.count + 1;
+              if (next >= 3) {
+                smTapRef.current.count = 0;
+                onUnlockBirthday?.();
+                return;
+              }
+              smTapRef.current.count = next;
+              smTapRef.current.timer = window.setTimeout(() => {
+                smTapRef.current.count = 0;
+              }, 650);
+            }}
+            className="inline-flex min-h-[36px] min-w-[36px] items-center justify-start font-label text-xs font-semibold uppercase tracking-[0.18em] text-[#ffffff] transition-opacity hover:opacity-80 select-none cursor-pointer focus-visible:outline-2 focus-visible:outline-accent-soft"
+          >
             {PROFILE.brandMark}
-          </span>
+          </button>
           <span className="h-8" aria-hidden="true" />
         </header>
 
@@ -565,19 +590,28 @@ export function HeroStage({
                       <Magnet maxPull={8}>
                         <button
                           type="button"
-                          data-cursor="POP"
-                          onClick={() =>
-                            fireEditorialConfetti(
-                              activeLook.palette,
-                              prefersReducedMotion,
-                              'entry',
-                            )
-                          }
-                          aria-label="Pop celebration confetti"
-                          className="inline-flex min-h-[48px] min-w-[48px] md:min-h-[44px] md:min-w-[44px] items-center justify-center gap-1.5 rounded-[500px] px-2.5 font-label text-[12px] md:text-[11px] font-bold uppercase tracking-[0.14em] text-accent-soft hover:text-[#ffffff] transition-colors duration-200 ease-out focus-visible:outline-2 focus-visible:outline-accent-soft"
+                          data-cursor="POLAROID"
+                          aria-label="Trigger Polaroid Rain"
+                          aria-pressed={polaroidActive}
+                          onClick={() => {
+                            if (onPolaroidRain) {
+                              onPolaroidRain();
+                            } else {
+                              fireEditorialConfetti(
+                                activeLook.palette,
+                                prefersReducedMotion,
+                                'entry',
+                              );
+                            }
+                          }}
+                          className={`relative inline-flex min-h-[48px] min-w-[48px] md:min-h-[44px] md:min-w-[44px] items-center justify-center gap-1.5 rounded-[500px] border px-3 py-0.5 font-label text-[11px] font-semibold uppercase tracking-[0.14em] text-[#ffffff] whitespace-nowrap transition-all duration-200 focus-visible:outline-2 focus-visible:outline-accent-soft ${
+                            polaroidActive
+                              ? 'border-accent bg-accent/25 shadow-[0_0_20px_rgba(244,114,182,0.55)]'
+                              : 'border-accent/80 bg-gradient-to-r from-black/55 via-white/[0.12] to-black/55 hover:border-accent hover:bg-accent/20'
+                          }`}
                         >
-                          <PartyPopper className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span className="hidden sm:inline">Pop</span>
+                          <Sparkles className="h-3.5 w-3.5 text-accent-soft shrink-0" aria-hidden="true" />
+                          <span>{BIRTHDAY_DATA.editionBadge}</span>
                         </button>
                       </Magnet>
                     </>

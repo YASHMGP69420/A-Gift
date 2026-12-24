@@ -673,12 +673,17 @@ export function ContactFooter() {
           <div className="lg:col-span-6 space-y-3">
             <ScrollReveal
               as="div"
-              mode="enter"
+              highlightColor={null}
+              mode="scrub"
+              splitBy="words"
               effect="fade"
-              duration={0.75}
-              baseOpacity={0.12}
-              baseRotation={2.5}
-              enableBlur
+              stagger={0.05}
+              duration={0.8}
+              smoothing={0}
+              baseOpacity={0.1}
+              baseRotation={3}
+              baseOffset={0}
+              enableBlur={true}
               blurStrength={4}
             >
             <div className="inline-flex items-center gap-2.5">
@@ -1001,27 +1006,17 @@ export function ContactFooter() {
             &copy; {currentYear} {PROFILE.name}. All rights reserved.
           </p>
 
-          <button
-            type="button"
-            onClick={handleTogglePreview}
-            onMouseEnter={() => {
-              if (!isBirthdayMode) {
-                void import('./BirthdayExperience');
-              }
-            }}
-            onFocus={() => {
-              if (!isBirthdayMode) {
-                void import('./BirthdayExperience');
-              }
-            }}
-            aria-pressed={isBirthdayMode}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-[5px] border-2 border-white/60 px-[6px] py-[2px] font-label text-[11px] font-normal uppercase tracking-[0.12em] text-[#ffffff] hover:border-white hover:bg-white/10 transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-accent"
-          >
-            <Sparkles className="h-3.5 w-3.5 text-[#c6c6c6]" aria-hidden="true" />
-            <span>
-              {isBirthdayMode ? 'Exit Birthday Preview' : '01/07 Preview'}
-            </span>
-          </button>
+          {isBirthdayMode && (
+            <button
+              type="button"
+              onClick={handleTogglePreview}
+              aria-pressed={isBirthdayMode}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-[5px] border-2 border-white/60 px-[6px] py-[2px] font-label text-[11px] font-normal uppercase tracking-[0.12em] text-[#ffffff] hover:border-white hover:bg-white/10 transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-[#c6c6c6]" aria-hidden="true" />
+              <span>Exit Birthday Preview</span>
+            </button>
+          )}
         </div>
       </div>
 

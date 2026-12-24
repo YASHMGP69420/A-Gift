@@ -615,12 +615,17 @@ export function CandleSurprise() {
       {/* Centered Compact Editorial Header */}
       <ScrollReveal
         as="div"
-        mode="enter"
+        highlightColor={null}
+        mode="scrub"
+        splitBy="words"
         effect="fade"
-        duration={0.75}
-        baseOpacity={0.12}
-        baseRotation={2.5}
-        enableBlur
+        stagger={0.05}
+        duration={0.8}
+        smoothing={0}
+        baseOpacity={0.1}
+        baseRotation={3}
+        baseOffset={0}
+        enableBlur={true}
         blurStrength={4}
       >
         <div className="relative z-10 mx-auto max-w-3xl text-center">

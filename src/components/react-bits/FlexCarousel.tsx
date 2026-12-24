@@ -518,7 +518,7 @@ export function FlexCarousel({
       width: 2,
       height: 2,
       depth: false,
-      minFilter: gl.LINEAR_MIPMAP_LINEAR,
+      minFilter: gl.LINEAR,
       magFilter: gl.LINEAR,
     });
 
@@ -551,9 +551,7 @@ export function FlexCarousel({
 
     const reducedMotion =
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    const anisotropy = renderer.getExtension('EXT_texture_filter_anisotropic')
-      ? 8
-      : 0;
+    const anisotropy = 0;
 
     let slots: Slot[] = [];
     let width = 1;
@@ -612,8 +610,8 @@ export function FlexCarousel({
 
     const loadSlot = (item: FlexCarouselItem, index: number): Slot => {
       const texture = new Texture(gl, {
-        generateMipmaps: true,
-        minFilter: gl.LINEAR_MIPMAP_LINEAR,
+        generateMipmaps: false,
+        minFilter: gl.LINEAR,
         magFilter: gl.LINEAR,
         anisotropy,
       });
@@ -1195,7 +1193,6 @@ export function FlexCarousel({
         }
         renderer.bindFramebuffer();
         target.texture.bind();
-        gl.generateMipmap(gl.TEXTURE_2D);
 
         lensUniforms.uResolution.value = [width, height];
         lensUniforms.uDpr.value = dpr;

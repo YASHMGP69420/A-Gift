@@ -452,6 +452,10 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
     let lastTime = 0;
 
     const animate = (time: number) => {
+      if (document.documentElement.getAttribute('data-lookbook-active') === 'true') {
+        lastTime = 0;
+        return;
+      }
       if (lastTime !== 0 && time - lastTime < 32) {
         return;
       }
@@ -529,7 +533,6 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
           className="pointer-events-none absolute inset-0 overflow-hidden opacity-0"
           style={{
             transform: 'translateZ(0) scale(1.015)',
-            filter: 'blur(2px)',
             visibility: 'hidden',
           }}
         >

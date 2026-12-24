@@ -182,7 +182,7 @@ export function ScrollReveal({
       effect,
       masked: effect === 'rise' && wrappers.length > 0,
       baseOpacity,
-      blur: 0,
+      blur: enableBlur ? blurStrength : 0,
       offset: baseOffset,
       highlightColor: highlightColor ?? '',
     };

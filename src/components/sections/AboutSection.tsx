@@ -67,12 +67,17 @@ export function AboutSection() {
     >
       <ScrollReveal
         as="div"
-        mode="enter"
+        highlightColor={null}
+        mode="scrub"
+        splitBy="words"
         effect="fade"
-        duration={0.75}
-        baseOpacity={0.12}
-        baseRotation={2.5}
-        enableBlur
+        stagger={0.05}
+        duration={0.8}
+        smoothing={0}
+        baseOpacity={0.1}
+        baseRotation={3}
+        baseOffset={0}
+        enableBlur={true}
         blurStrength={4}
       >
         <div className="mb-8 flex flex-col gap-5 lg:mb-10 lg:flex-row lg:items-end lg:justify-between">
@@ -115,9 +120,22 @@ export function AboutSection() {
       >
             <ScrollReveal
               as="p"
-              text={ABOUT_BIO}
+              highlightColor={null}
+              mode="scrub"
+              splitBy="words"
+              effect="fade"
+              stagger={0.05}
+              duration={0.8}
+              smoothing={0}
+              baseOpacity={0.1}
+              baseRotation={3}
+              baseOffset={0}
+              enableBlur={true}
+              blurStrength={4}
               className="font-sans text-lg leading-[1.75] text-[#f5f3ef] md:text-2xl md:leading-[1.6]"
-            />
+            >
+              {ABOUT_BIO}
+            </ScrollReveal>
 
             <div className="mt-8 grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-4 border-t border-[#4d4d4d] pt-6">
               <div>
