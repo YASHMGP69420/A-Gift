@@ -402,7 +402,7 @@ function PortfolioShell() {
       <FilmGrainOverlay />
       <MagneticCursor />
       <FloatingScrollTop onScrollTop={triggerSlingTopShower} />
-      <Dock items={dockItems} />
+      <Dock items={dockItems} webglEnabled={isBirthdayMode} />
       <AnimatePresence>
         {transitionPulse > 0 && !prefersReducedMotion && (
           <motion.div
