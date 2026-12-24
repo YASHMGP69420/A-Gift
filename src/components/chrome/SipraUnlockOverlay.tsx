@@ -7,7 +7,6 @@ import {
   useSpring,
 } from 'motion/react';
 import { CursorFlower } from './CursorFlower';
-import { SipraPortalShader } from './SipraPortalShader';
 
 export interface SipraUnlockOverlayProps {
   /** Active only when in Regular Mode */
@@ -97,7 +96,6 @@ export function SipraUnlockOverlay({
   const [typed, setTyped] = useState('');
   const [phase, setPhase] = useState<'idle' | 'typing' | 'hold' | 'reveal' | 'dismiss'>('idle');
   const [boopedIdx, setBoopedIdx] = useState<number | null>(null);
-  const [portalFallback, setPortalFallback] = useState(false);
   const onUnlockRef = useRef(onUnlock);
   onUnlockRef.current = onUnlock;
   const accentColorRef = useRef(accentColor);
@@ -304,20 +302,8 @@ export function SipraUnlockOverlay({
             background: `radial-gradient(ellipse 68% 58% at 50% 48%, color-mix(in srgb, ${accentColor} 24%, rgba(16, 10, 22, 0.8)) 0%, rgba(5, 3, 9, 0.9) 100%)`,
           }}
         >
-          {/* Single-quad GLSL portal ring shader (Spike 005) — falls back cleanly to CSS ring on WebGL loss */}
-          {!prefersReducedMotion && !portalFallback && (
-            <SipraPortalShader
-              phase={phase}
-              progress={typed.length / SECRET.length}
-              accentColor={accentColor}
-              revealDurationMs={REVEAL_DURATION_MS}
-              dismissDurationMs={DISMISS_DURATION_MS}
-              onFallback={() => setPortalFallback(true)}
-            />
-          )}
-
-          {/* Fallback expanding golden-rose iris shockwave ring if WebGL is unavailable or lost */}
-          {isRevealing && !prefersReducedMotion && portalFallback && (
+          {/* Expanding golden-rose iris shockwave ring during reveal */}
+          {isRevealing && !prefersReducedMotion && (
             <motion.div
               initial={{ scale: 0.15, opacity: 0.9 }}
               animate={{ scale: 5.4, opacity: 0 }}
