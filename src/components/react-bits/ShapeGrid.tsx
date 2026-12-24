@@ -71,7 +71,7 @@ const DIRECTIONS: Record<ShapeGridDirection, readonly [number, number]> = {
 const SQRT3 = Math.sqrt(3);
 const OFFSET = 32768;
 const FAR = 2.5;
-const MAX_PIXELS = 8e6;
+const MAX_PIXELS = 4.5e6;
 
 const clamp = (value: number, min: number, max: number) =>
   Math.min(Math.max(value, min), max);
