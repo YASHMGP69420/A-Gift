@@ -16,9 +16,10 @@ export interface DockItem {
 export interface DockProps {
   items: ReadonlyArray<DockItem>;
   className?: string;
+  webglEnabled?: boolean;
 }
 
-export function Dock({ items, className = '' }: DockProps) {
+export function Dock({ items, className = '', webglEnabled = true }: DockProps) {
   const prefersReducedMotion = Boolean(useReducedMotion());
   const [visible, setVisible] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -116,10 +117,12 @@ export function Dock({ items, className = '' }: DockProps) {
             redOffset={0}
             greenOffset={10}
             blueOffset={20}
+            refraction={false}
             style={{ overflow: 'visible' }}
             className="border border-white/25 px-1 py-0.5 shadow-[0_12px_40px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.22)] md:px-2 md:py-0.5"
           >
             <GooeyNav
+              webglEnabled={webglEnabled}
               items={gooeyItems}
               activeIndex={activeIndex}
               onChange={(idx) => setSelectedIndex(idx)}
