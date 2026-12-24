@@ -43,6 +43,8 @@ export interface GooeyNavProps {
   gooeyness?: number;
   wobble?: number;
   hoverEffect?: boolean;
+  /** Disable the WebGL effect and use the lightweight CSS pill fallback. */
+  webglEnabled?: boolean;
   ariaLabel?: string;
   className?: string;
   itemClassName?: string;
@@ -321,6 +323,7 @@ export const GooeyNav = ({
   gooeyness = 0.5,
   wobble = 0.5,
   hoverEffect = true,
+  webglEnabled = true,
   ariaLabel,
   className = '',
   itemClassName = '',
@@ -408,14 +411,17 @@ export const GooeyNav = ({
     const reduced =
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     let gl: WebGL2RenderingContext | null = null;
-    try {
-      gl = canvas.getContext('webgl2', {
-        alpha: true,
-        premultipliedAlpha: true,
-        antialias: false,
-      });
-    } catch {
-      gl = null;
+    if (webglEnabled) {
+      try {
+        gl = canvas.getContext('webgl2', {
+          alpha: true,
+          premultipliedAlpha: true,
+          antialias: false,
+          powerPreference: 'low-power',
+        });
+      } catch {
+        gl = null;
+      }
     }
     let pipeline = gl ? build(gl) : null;
     fallback.style.display = pipeline ? 'none' : 'block';
@@ -448,7 +454,7 @@ export const GooeyNav = ({
 
     const measure = () => {
       const box = stage.getBoundingClientRect();
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
       view.width = box.width;
       view.height = box.height;
       const outerWidth = box.width + MARGIN * 2;
@@ -1020,7 +1026,7 @@ export const GooeyNav = ({
       }
       engineRef.current = null;
     };
-  }, [items.length]);
+  }, [items.length, webglEnabled]);
 
   useIsomorphicLayoutEffect(() => {
     engineRef.current?.remeasure();
