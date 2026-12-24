@@ -419,7 +419,6 @@ interface FloatingSocialPillProps {
   scrollVelocity: MotionValue<number>;
   prefersReducedMotion: boolean;
   constraintsRef: RefObject<HTMLElement | null>;
-  refraction: boolean;
 }
 
 function FloatingSocialPill({
@@ -428,7 +427,6 @@ function FloatingSocialPill({
   scrollVelocity,
   prefersReducedMotion,
   constraintsRef,
-  refraction,
 }: FloatingSocialPillProps) {
   return (
     <ZeroGravityPill
@@ -452,7 +450,7 @@ function FloatingSocialPill({
         redOffset={0}
         greenOffset={8}
         blueOffset={16}
-        refraction={refraction}
+        refraction={false}
         className="border border-white/20 px-1 py-0.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)] transition-colors hover:border-accent/65"
       >
         <a
@@ -519,25 +517,8 @@ export function ContactFooter() {
   const [noteSender, setNoteSender] = useState('');
   const [noteBody, setNoteBody] = useState('');
   const [istTime, setIstTime] = useState(() => formatIstTime());
-  const [nearContact, setNearContact] = useState(false);
   const footerRef = useRef<HTMLElement | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    const el = footerRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') {
-      setNearContact(true);
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        setNearContact(entries.some((entry) => entry.isIntersecting));
-      },
-      { rootMargin: '400px 0px' },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -750,7 +731,7 @@ export function ContactFooter() {
                   redOffset={0}
                   greenOffset={8}
                   blueOffset={16}
-                  refraction={nearContact}
+                  refraction={false}
                   className="w-full sm:w-auto border border-white/25 bg-[#343755]/35 px-1 py-0.5 shadow-[0_8px_28px_rgba(0,0,0,0.45)] transition-colors hover:border-accent/75 hover:bg-accent/25"
                 >
                   <button
@@ -794,7 +775,7 @@ export function ContactFooter() {
                   redOffset={0}
                   greenOffset={8}
                   blueOffset={16}
-                  refraction={nearContact}
+                  refraction={false}
                   className="w-full sm:w-auto border border-white/20 px-1 py-0.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)] transition-colors hover:border-accent/65"
                 >
                   <a
@@ -830,7 +811,7 @@ export function ContactFooter() {
                   redOffset={0}
                   greenOffset={8}
                   blueOffset={16}
-                  refraction={nearContact}
+                  refraction={false}
                   className={`w-full sm:w-auto border px-1 py-0.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)] transition-colors ${
                     composerOpen
                       ? 'border-accent bg-accent/20'
@@ -870,7 +851,6 @@ export function ContactFooter() {
                   scrollVelocity={scrollVelocity}
                   prefersReducedMotion={prefersReducedMotion}
                   constraintsRef={footerRef}
-                  refraction={nearContact}
                 />
               ))}
             </ul>
