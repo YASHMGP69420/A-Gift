@@ -1,45 +1,83 @@
 import type { EditorialMode } from './dateMode';
 
 /**
- * Curtain between Regular and Birthday mode: it grows from the last tap,
- * the page swaps while fully covered, then the curtain melts away.
- * Only transform and opacity are animated, to stay light on the GPU.
+ * Change between Regular and Birthday mode: a soft sky fades over the page,
+ * the page swaps underneath, then the new page's pieces rise in one by one
+ * as the sky clears. Only opacity, translate, scale and rotate are animated.
  */
-const COVER_MS = 560;
-const REVEAL_MS = 620;
-const HOLD_MS = 320;
-const EASE = 'cubic-bezier(0.65, 0, 0.35, 1)';
+const COVER_MS = 650;
+const REVEAL_MS = 1100;
+const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
-const THEMES = {
-  birthday: {
-    circle: 'radial-gradient(circle, #3b0a1c 0%, #16040c 55%, #050203 100%)',
-    eyebrow: '01 · 07',
-    title: 'Happy Birthday, Sipra',
-    petals: ['#E11D48', '#FDA4AF', '#F3E5AB'],
-  },
-  regular: {
-    circle: 'radial-gradient(circle, #141414 0%, #000000 70%)',
-    eyebrow: 'SM',
-    title: 'Portfolio',
-    petals: [] as string[],
-  },
+// Same colours as the birthday page's twilight backdrop
+const SKY = {
+  birthday:
+    'radial-gradient(ellipse 90% 45% at 50% 78%, rgba(245,166,35,0.28), rgba(243,229,171,0.08) 45%, transparent 75%), linear-gradient(180deg, #070B1A 0%, #121936 34%, #242146 62%, #3e2644 100%)',
+  regular: '#000',
 };
-
-let lastTap: { x: number; y: number; at: number } | null = null;
-if (typeof window !== 'undefined') {
-  window.addEventListener(
-    'pointerdown',
-    (e) => {
-      lastTap = { x: e.clientX, y: e.clientY, at: Date.now() };
-    },
-    { capture: true, passive: true },
-  );
-}
 
 let running = false;
 const wait = (ms: number) => new Promise<void>((done) => window.setTimeout(done, ms));
 const nextPaint = () =>
   new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())));
+
+function layer(css: string) {
+  const el = document.createElement('div');
+  el.style.cssText = css;
+  return el;
+}
+
+/** Stars stay with the sky; lanterns drift on above the new page. */
+function decorate(sky: HTMLElement, drift: HTMLElement) {
+  for (let i = 0; i < 40; i++) {
+    const star = layer(
+      `position:absolute;left:${(i * 61.8) % 100}%;top:${(i * 37.3) % 62}%;width:${1 + (i % 3)}px;height:${1 + (i % 3)}px;border-radius:50%;background:#FFF8E7`,
+    );
+    sky.appendChild(star);
+    star.animate([{ opacity: 0.15 }, { opacity: 0.9 }, { opacity: 0.15 }], {
+      duration: 1100 + (i % 5) * 220,
+      delay: (i % 7) * 90,
+      iterations: Infinity,
+    });
+  }
+  for (let i = 0; i < 11; i++) {
+    const size = 12 + (i % 4) * 6;
+    const lantern = layer(
+      `position:absolute;left:${6 + ((i * 41) % 88)}%;top:100%;width:${size}px;height:${size * 1.35}px;border-radius:45% 45% 38% 38%;background:linear-gradient(180deg,#FFF7E0,#FDBA74 45%,#EA580C);box-shadow:0 0 ${size}px ${size / 3}px rgba(245,166,35,0.35)`,
+    );
+    drift.appendChild(lantern);
+    const rise = window.innerHeight * (0.45 + (i % 5) * 0.14);
+    lantern.animate(
+      [
+        { translate: '0 0', opacity: 0 },
+        { opacity: 1, offset: 0.2 },
+        { opacity: 0.9, offset: 0.65 },
+        { translate: `${(i % 2 ? 1 : -1) * 28}px ${-rise}px`, opacity: 0 },
+      ],
+      { duration: 2600 + (i % 3) * 300, delay: (i % 6) * 110, easing: 'ease-out', fill: 'both' },
+    );
+  }
+}
+
+/** Bring the freshly swapped page in piece by piece. */
+function riseIn() {
+  const enter = (selector: string, from: Keyframe, delay: number, step = 0, duration = 850) => {
+    document.querySelectorAll<HTMLElement>(selector).forEach((el, i) => {
+      el.animate([{ opacity: 0, ...from }, {}], {
+        duration,
+        delay: delay + i * step,
+        easing: EASE,
+        fill: 'backwards',
+      });
+    });
+  };
+  enter('.hero-portrait-frame', { scale: '1.06' }, 80, 0, 1200);
+  enter('.bunting-garland svg', { translate: '0 -24px' }, 250);
+  enter('.bunting-flag', { translate: '0 -46px', rotate: '-14deg' }, 300, 28, 700);
+  enter('.hero-stage-frame > header', { translate: '0 -18px' }, 380);
+  enter('.hero-stage-frame > div:last-child > *', { translate: '0 44px' }, 520, 160);
+  enter('[aria-label="Editorial Marquee"]', { translate: '0 30px' }, 820);
+}
 
 export function runModeVeil(mode: EditorialMode, commit: () => void) {
   const canAnimate =
@@ -53,60 +91,20 @@ export function runModeVeil(mode: EditorialMode, commit: () => void) {
   }
   running = true;
 
-  const theme = THEMES[mode];
-  const { innerWidth: w, innerHeight: h } = window;
-  const fresh = lastTap && Date.now() - lastTap.at < 1500 ? lastTap : null;
-  const x = fresh?.x ?? w / 2;
-  const y = fresh?.y ?? h / 2;
-  const radius = Math.hypot(Math.max(x, w - x), Math.max(y, h - y)) + 4;
-
-  const veil = document.createElement('div');
+  const veil = layer('position:fixed;inset:0;z-index:90;overflow:hidden');
   veil.setAttribute('aria-hidden', 'true');
   veil.dataset.testid = 'mode-veil';
-  veil.style.cssText = 'position:fixed;inset:0;z-index:90;overflow:hidden';
-
-  const circle = document.createElement('div');
-  circle.style.cssText = `position:absolute;left:${x - radius}px;top:${y - radius}px;width:${radius * 2}px;height:${radius * 2}px;border-radius:50%;background:${theme.circle};transform:scale(0)`;
-
-  const label = document.createElement('div');
-  label.style.cssText =
-    'position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;color:#fff;opacity:0';
-  label.innerHTML = `<span class="font-label" style="font-size:13px;letter-spacing:0.5em;color:#F3E5AB">${theme.eyebrow}</span><span class="font-display" style="font-size:clamp(28px,5vw,60px);font-weight:700;line-height:1.1">${theme.title}</span>`;
-  veil.append(circle, label);
+  const sky = layer(`position:absolute;inset:0;background:${SKY[mode]}`);
+  const drift = layer('position:absolute;inset:0');
+  veil.append(sky, drift);
   document.body.appendChild(veil);
 
-  circle.animate([{ transform: 'scale(0)' }, { transform: 'scale(1)' }], {
+  sky.animate([{ opacity: 0 }, { opacity: 1 }], {
     duration: COVER_MS,
-    easing: EASE,
+    easing: 'ease-in-out',
     fill: 'forwards',
   });
-  label.animate(
-    [
-      { opacity: 0, transform: 'translateY(18px)' },
-      { opacity: 1, transform: 'translateY(0)' },
-    ],
-    { duration: 420, delay: COVER_MS - 220, easing: 'ease-out', fill: 'forwards' },
-  );
-
-  theme.petals.length &&
-    Array.from({ length: 12 }, (_, i) => {
-      const petal = document.createElement('span');
-      const angle = (Math.PI * 2 * i) / 12;
-      const reach = 140 + (i % 3) * 90;
-      petal.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:10px;height:17px;border-radius:50%/60% 60% 40% 40%;background:${theme.petals[i % theme.petals.length]}`;
-      veil.appendChild(petal);
-      petal.animate(
-        [
-          { transform: 'translate(0,0) rotate(0deg)', opacity: 0 },
-          { opacity: 1, offset: 0.15 },
-          {
-            transform: `translate(${Math.cos(angle) * reach}px, ${Math.sin(angle) * reach + 90}px) rotate(${200 + i * 40}deg)`,
-            opacity: 0,
-          },
-        ],
-        { duration: 1300, delay: 120, easing: 'cubic-bezier(0.2, 0.7, 0.4, 1)', fill: 'both' },
-      );
-    });
+  if (mode === 'birthday') decorate(sky, drift);
 
   const run = async () => {
     // Fetch the birthday bundle while covering, so the swap has no loading gap
@@ -118,16 +116,15 @@ export function runModeVeil(mode: EditorialMode, commit: () => void) {
     await Promise.race([ready, wait(1500)]);
     commit();
     await nextPaint();
-    await wait(HOLD_MS);
+    riseIn();
     veil.style.pointerEvents = 'none';
-    veil.animate(
-      [
-        { opacity: 1, transform: 'scale(1)' },
-        { opacity: 0, transform: 'scale(1.08)' },
-      ],
-      { duration: REVEAL_MS, easing: 'ease-in-out', fill: 'forwards' },
-    );
-    await wait(REVEAL_MS);
+    sky.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: REVEAL_MS,
+      easing: 'ease-in-out',
+      fill: 'forwards',
+    });
+    // Let the last lanterns finish rising
+    await wait(mode === 'birthday' ? 2500 : REVEAL_MS);
   };
 
   void run().finally(() => {
