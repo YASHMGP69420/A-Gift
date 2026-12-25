@@ -5,6 +5,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -17,6 +18,7 @@ import {
   writeStoredPreviewMode,
   type EditorialMode,
 } from '../services/dateMode';
+import { runModeVeil } from '../services/modeVeil';
 
 export interface ModeContextValue {
   mode: EditorialMode;
@@ -43,14 +45,20 @@ export function ModeProvider({ children, initialMode }: ModeProviderProps) {
       ),
   );
 
+  const modeRef = useRef(mode);
+  modeRef.current = mode;
+
   const setPreviewMode = useCallback((nextMode: EditorialMode) => {
     if (nextMode !== 'birthday' && nextMode !== 'regular') {
       return;
     }
 
-    startTransition(() => {
-      setMode(nextMode);
-    });
+    const commit = () => startTransition(() => setMode(nextMode));
+    if (nextMode === modeRef.current) {
+      commit();
+    } else {
+      runModeVeil(nextMode, commit);
+    }
     writeStoredPreviewMode(nextMode);
 
     if (
@@ -97,7 +105,9 @@ export function ModeProvider({ children, initialMode }: ModeProviderProps) {
         getUrlPreviewMode(window.location.search) !== null ||
         readStoredPreviewMode() !== null;
       if (!hasExplicitPreview) {
-        setMode(detectEditorialMode(new Date(), window.location.search));
+        const next = detectEditorialMode(new Date(), window.location.search);
+        // Midnight on 7 January gets the same curtain as a manual switch
+        if (next !== modeRef.current) runModeVeil(next, () => setMode(next));
       }
     };
 

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { AnimatePresence, MotionConfig, animate, motion, useReducedMotion } from 'motion/react';
+import { MotionConfig, animate, useReducedMotion } from 'motion/react';
 import {
   Briefcase,
   Images,
@@ -44,7 +44,6 @@ function PortfolioShell() {
   const lenis = motionCtx?.lenis ?? null;
   const [introActive, setIntroActive] = useState(true);
   const [introColorized, setIntroColorized] = useState(false);
-  const [transitionPulse, setTransitionPulse] = useState(0);
   const [isModeTransitioning, setIsModeTransitioning] = useState(false);
   const [polaroidState, setPolaroidState] = useState<{
     burstId: number;
@@ -96,15 +95,18 @@ function PortfolioShell() {
       return;
     }
     prevBirthdayRef.current = isBirthdayMode;
-    setTransitionPulse((c) => c + 1);
 
     const scrolledDown = typeof window !== 'undefined' && window.scrollY > 120;
     if (scrolledDown) {
       setIsModeTransitioning(true);
-      jumpTo(0, 0.9);
+      if (lenis) {
+        lenis.scrollTo(0, { immediate: true, force: true });
+      } else {
+        window.scrollTo(0, 0);
+      }
     }
 
-    const settleDelay = scrolledDown ? 960 : 180;
+    const settleDelay = 180;
     const settleTimer = window.setTimeout(() => {
       setIsModeTransitioning(false);
       ScrollTrigger.sort();
@@ -403,19 +405,6 @@ function PortfolioShell() {
       <MagneticCursor />
       <FloatingScrollTop onScrollTop={triggerSlingTopShower} />
       <Dock items={dockItems} webglEnabled={isBirthdayMode} />
-      <AnimatePresence>
-        {transitionPulse > 0 && !prefersReducedMotion && (
-          <motion.div
-            key={transitionPulse}
-            aria-hidden="true"
-            initial={{ opacity: 0.36 }}
-            animate={{ opacity: 0 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="pointer-events-none fixed inset-0 z-40 bg-black will-change-[opacity]"
-          />
-        )}
-      </AnimatePresence>
       <main ref={mainRef} className="relative z-10 overflow-x-clip">
         <HeroStage
           introActive={introActive}
