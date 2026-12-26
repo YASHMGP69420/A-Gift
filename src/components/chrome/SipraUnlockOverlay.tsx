@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+﻿import { useEffect, useRef, useState } from 'react';
 import {
   AnimatePresence,
   motion,
@@ -19,9 +19,9 @@ export interface SipraUnlockOverlayProps {
 
 const SECRET = 'sipra';
 const IDLE_RESET_MS = 3200;
-const HOLD_BEFORE_REVEAL_MS = 750;
-const REVEAL_DURATION_MS = 1850;
-const DISMISS_DURATION_MS = 620;
+const HOLD_BEFORE_REVEAL_MS = 260;
+const REVEAL_DURATION_MS = 640;
+const DISMISS_DURATION_MS = 480;
 
 const SPARKLES: ReadonlyArray<{
   x: string;
@@ -289,10 +289,10 @@ export function SipraUnlockOverlay({
             duration: prefersReducedMotion
               ? 0
               : isRevealing
-                ? 1.55
+                ? 0.58
                 : isDismissing
-                  ? 0.6
-                  : 0.38,
+                  ? 0.45
+                  : 0.3,
             ease: [0.16, 1, 0.3, 1],
           }}
           className="fixed inset-0 z-[70] flex flex-col items-center justify-center pointer-events-none overflow-hidden"
@@ -307,7 +307,7 @@ export function SipraUnlockOverlay({
             <motion.div
               initial={{ scale: 0.15, opacity: 0.9 }}
               animate={{ scale: 5.4, opacity: 0 }}
-              transition={{ duration: 1.65, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.62, ease: [0.16, 1, 0.3, 1] }}
               className="pointer-events-none absolute h-64 w-64 rounded-full"
               style={{
                 border: `2px solid ${accentColor}`,
@@ -321,7 +321,7 @@ export function SipraUnlockOverlay({
             <motion.div
               initial={{ opacity: 0.5 }}
               animate={{ opacity: 0 }}
-              transition={{ duration: 1.35, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.52, ease: [0.16, 1, 0.3, 1] }}
               className="pointer-events-none absolute inset-0"
               style={{
                 background: `radial-gradient(circle at 50% 50%, rgba(243,229,171,0.55) 0%, color-mix(in srgb, ${accentColor} 32%, transparent) 42%, transparent 72%)`,
