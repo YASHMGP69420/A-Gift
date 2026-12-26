@@ -113,7 +113,6 @@ export default function BirthdayExperience({
         <RiverDivider />
         <CandleSurprise />
         <WishDawn />
-        <RiverDivider />
       </div>
       <LookbookGallery suppressEffects={transitioning} />
     </motion.div>
