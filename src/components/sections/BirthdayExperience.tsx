@@ -8,7 +8,6 @@ import {
   resetEditorialConfetti,
 } from '../../services/editorialConfetti';
 import { RiverDivider, WishDawn } from '../birthday/HerEvening';
-import { Aurora } from '../birthday/Aurora';
 import { BirthdayTribute } from './BirthdayTribute';
 import { CandleSurprise } from './CandleSurprise';
 import { LookbookGallery } from './LookbookGallery';
@@ -99,18 +98,17 @@ export default function BirthdayExperience({
             className="absolute inset-0"
             style={{
               background:
-                'linear-gradient(180deg, #100c17 0%, #1a1422 16%, rgba(36, 24, 38, 0.94) 32%, rgba(52, 32, 52, 0.64) 48%, rgba(43, 26, 46, 0.28) 62%, rgba(25, 16, 28, 0.12) 78%, transparent 100%)',
+                'linear-gradient(180deg, #070B1A 0%, #121936 16%, rgba(36, 33, 70, 0.92) 32%, rgba(62, 38, 68, 0.62) 48%, rgba(43, 26, 46, 0.28) 62%, rgba(25, 16, 28, 0.12) 78%, transparent 100%)',
             }}
           />
           <div
             className="absolute inset-0"
             style={{
               background:
-                'radial-gradient(ellipse 88% 28% at 50% 47%, rgba(201, 162, 143, 0.16) 0%, rgba(232, 195, 196, 0.07) 38%, rgba(74, 44, 74, 0.08) 62%, transparent 82%)',
+                'radial-gradient(ellipse 88% 28% at 50% 47%, rgba(245, 166, 35, 0.2) 0%, rgba(243, 229, 171, 0.08) 38%, rgba(74, 44, 74, 0.08) 62%, transparent 82%)',
             }}
           />
         </div>
-        <Aurora />
         <BirthdayTribute />
         <RiverDivider />
         <CandleSurprise />
