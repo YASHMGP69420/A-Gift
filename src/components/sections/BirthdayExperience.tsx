@@ -8,6 +8,7 @@ import {
   resetEditorialConfetti,
 } from '../../services/editorialConfetti';
 import { RiverDivider, WishDawn } from '../birthday/HerEvening';
+import Aurora from '../react-bits/Aurora';
 import { BirthdayTribute } from './BirthdayTribute';
 import { CandleSurprise } from './CandleSurprise';
 import { LookbookGallery } from './LookbookGallery';
@@ -107,6 +108,20 @@ export default function BirthdayExperience({
               background:
                 'radial-gradient(ellipse 88% 28% at 50% 47%, rgba(245, 166, 35, 0.2) 0%, rgba(243, 229, 171, 0.08) 38%, rgba(74, 44, 74, 0.08) 62%, transparent 82%)',
             }}
+          />
+        </div>
+        {/* Northern lights across the top, in her colours. Low resolution to go easy on the GPU. */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[92vh]">
+          <Aurora
+            colorStops={['#8E9BEF', '#E8C3C4', '#9CB39A']}
+            height={0.42}
+            amplitude={1}
+            blend={0.6}
+            speed={0.8}
+            scale={0.8}
+            opacity={0.65}
+            mouseInteraction={false}
+            dpr={0.75}
           />
         </div>
         <BirthdayTribute />
