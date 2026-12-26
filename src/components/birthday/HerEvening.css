@@ -5,8 +5,8 @@
 .her-divider svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .her-ripples { opacity: 0.45; }
 .her-sky-lantern {
-  position: absolute; border-radius: 45% 45% 38% 38%; background: linear-gradient(#fff7e0, #fdba74 45%, #ea580c);
-  box-shadow: 0 0 18px 5px rgba(245, 166, 35, 0.35); animation: her-bob 7s ease-in-out infinite;
+  position: absolute; border-radius: 45% 45% 38% 38%; background: linear-gradient(#FBEDE7, #EFC3AE 45%, #CF9486);
+  box-shadow: 0 0 18px 5px rgba(201, 162, 143, 0.35); animation: her-bob 7s ease-in-out infinite;
 }
 .her-reflection {
   position: absolute; top: 80%; height: 34px; border-radius: 50%; opacity: 0.45;

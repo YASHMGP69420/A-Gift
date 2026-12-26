@@ -10,12 +10,12 @@ export function JhumkaStrings({ stirred }: { stirred: boolean }) {
           <button type="button" aria-label={`Chime the ${side} jhumka`} onClick={() => playTaperExtinguishChime(i * 2)}>
             <svg viewBox="0 0 40 68" aria-hidden="true">
               <circle cx="20" cy="6" r="5" />
-              <path d="M20 11v7" stroke="#D8C79B" strokeWidth="1.5" />
+              <path d="M20 11v7" stroke="#C9A28F" strokeWidth="1.5" />
               <path d="M20 17c12 0 16 13 18 27H2c2-14 6-27 18-27z" />
-              <path d="M8 36h24" stroke="#7a5b2e" strokeWidth="1.5" />
+              <path d="M8 36h24" stroke="#8a6456" strokeWidth="1.5" />
               {[5, 12.5, 20, 27.5, 35].map((x) => (
                 <g key={x}>
-                  <path d={`M${x} 44v7`} stroke="#D8C79B" />
+                  <path d={`M${x} 44v7`} stroke="#C9A28F" />
                   <circle cx={x} cy="54" r="3.2" />
                 </g>
               ))}

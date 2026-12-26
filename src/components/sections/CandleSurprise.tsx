@@ -57,9 +57,9 @@ const WISH_BOKEH: ReadonlyArray<{
   bg: string;
   delay: string;
 }> = [
-  { left: '-4%', top: '8%', size: 'clamp(160px, 24vw, 320px)', bg: 'radial-gradient(circle, rgba(253,164,175,0.16) 0%, transparent 70%)', delay: '0s' },
-  { left: '82%', top: '10%', size: 'clamp(180px, 26vw, 340px)', bg: 'radial-gradient(circle, rgba(243,217,139,0.14) 0%, transparent 70%)', delay: '-3s' },
-  { left: '4%', top: '64%', size: 'clamp(150px, 22vw, 300px)', bg: 'radial-gradient(circle, rgba(243,217,139,0.12) 0%, transparent 70%)', delay: '-5s' },
+  { left: '-4%', top: '8%', size: 'clamp(160px, 24vw, 320px)', bg: 'radial-gradient(circle, rgba(232, 195, 196,0.16) 0%, transparent 70%)', delay: '0s' },
+  { left: '82%', top: '10%', size: 'clamp(180px, 26vw, 340px)', bg: 'radial-gradient(circle, rgba(232, 195, 196,0.14) 0%, transparent 70%)', delay: '-3s' },
+  { left: '4%', top: '64%', size: 'clamp(150px, 22vw, 300px)', bg: 'radial-gradient(circle, rgba(232, 195, 196,0.12) 0%, transparent 70%)', delay: '-5s' },
   { left: '78%', top: '60%', size: 'clamp(170px, 24vw, 320px)', bg: 'radial-gradient(circle, rgba(190,96,128,0.16) 0%, transparent 70%)', delay: '-2s' },
 ];
 
@@ -69,7 +69,7 @@ function WishCornerBotanical({ className }: { className: string }) {
       <path
         d="M-6 196 Q38 134, 72 104 T152 46"
         fill="none"
-        stroke="#f3e5ab"
+        stroke="#C9A28F"
         strokeOpacity="0.6"
         strokeWidth="1.2"
         strokeLinecap="round"
@@ -77,7 +77,7 @@ function WishCornerBotanical({ className }: { className: string }) {
       <path
         d="M28 158 Q68 152, 102 162"
         fill="none"
-        stroke="#fda4af"
+        stroke="#E8C3C4"
         strokeOpacity="0.52"
         strokeWidth="0.95"
         strokeLinecap="round"
@@ -85,16 +85,16 @@ function WishCornerBotanical({ className }: { className: string }) {
       <path
         d="M66 112 Q58 76, 76 52"
         fill="none"
-        stroke="#f3e5ab"
+        stroke="#C9A28F"
         strokeOpacity="0.46"
         strokeWidth="0.9"
         strokeLinecap="round"
       />
-      <ellipse cx="104" cy="162" rx="7" ry="3.2" fill="#fda4af" fillOpacity="0.5" transform="rotate(14 104 162)" />
-      <ellipse cx="77" cy="50" rx="6.5" ry="3" fill="#f3e5ab" fillOpacity="0.48" transform="rotate(-54 77 50)" />
-      <ellipse cx="122" cy="76" rx="7" ry="3.1" fill="#fda4af" fillOpacity="0.42" transform="rotate(-24 122 76)" />
-      <circle cx="154" cy="45" r="3.4" fill="#f3e5ab" fillOpacity="0.72" />
-      <circle cx="96" cy="92" r="2.2" fill="#fda4af" fillOpacity="0.62" />
+      <ellipse cx="104" cy="162" rx="7" ry="3.2" fill="#E8C3C4" fillOpacity="0.5" transform="rotate(14 104 162)" />
+      <ellipse cx="77" cy="50" rx="6.5" ry="3" fill="#C9A28F" fillOpacity="0.48" transform="rotate(-54 77 50)" />
+      <ellipse cx="122" cy="76" rx="7" ry="3.1" fill="#E8C3C4" fillOpacity="0.42" transform="rotate(-24 122 76)" />
+      <circle cx="154" cy="45" r="3.4" fill="#C9A28F" fillOpacity="0.72" />
+      <circle cx="96" cy="92" r="2.2" fill="#E8C3C4" fillOpacity="0.62" />
     </svg>
   );
 }
@@ -235,7 +235,7 @@ export function CandleSurprise() {
           void playConfettiBurstSound();
         }
         fireEditorialConfetti(
-          activeLook?.palette ?? DEFAULT_PALETTE,
+          { ...DEFAULT_PALETTE, accentPrimary: '#E8C3C4', accentSecondary: '#C9A28F', accentFg: '#F6ECE8' },
           prefersReducedMotion,
           'wish',
         );
@@ -691,8 +691,8 @@ export function CandleSurprise() {
     >
       <div aria-hidden="true" className="wish-sky">
         <svg className="wish-water" viewBox="0 0 1200 900" preserveAspectRatio="none">
-          {Array.from({ length: 26 }, (_, k) => (
-            <path key={k} d={`M${(k * 457) % 1100} ${30 + k * 31}h${40 + ((k * 53) % 110)}`} />
+          {Array.from({ length: 12 }, (_, k) => (
+            <path key={k} d={`M${(k * 457) % 1100} ${50 + k * 68}h${40 + ((k * 53) % 110)}`} />
           ))}
         </svg>
         {Array.from({ length: 34 }, (_, k) => (
@@ -751,7 +751,7 @@ export function CandleSurprise() {
       <JhumkaStrings stirred={!isExtinguished && breathProgress > 0} />
 
       <div className="relative z-10 mx-auto max-w-3xl px-10 text-center">
-        <p className="flex items-center justify-center gap-3 font-label text-[11px] uppercase tracking-[0.3em] text-[#e6d3a3]/85">
+        <p className="flex items-center justify-center gap-3 font-label text-[11px] uppercase tracking-[0.3em] wish-eyebrow">
           <span aria-hidden="true" className="wish-eyebrow-rule" />
           <span>01 · 07</span>
           <span aria-hidden="true" className="wish-eyebrow-rule" />
@@ -783,7 +783,7 @@ export function CandleSurprise() {
               <h2 className="wish-title">Make a Wish</h2>
             </div>
             <p className="wish-line">Close your eyes, Sipra.</p>
-            <p className="wish-prompt">Swipe, hold, or blow gently</p>
+            <p className="wish-prompt">Swipe, hold or blow gently</p>
           </>
         )}
       </div>
@@ -832,10 +832,10 @@ export function CandleSurprise() {
               transition={{ duration: prefersReducedMotion ? 0 : 0.25 }}
               className="relative z-30 mx-auto mb-4 flex flex-col items-center justify-center text-center"
             >
-              <span className="font-label text-[11px] font-semibold uppercase tracking-[0.22em] text-[#FDA4AF]">
+              <span className="font-label text-[11px] font-semibold uppercase tracking-[0.22em] text-[#E8C3C4]">
                 Get Ready to Blow
               </span>
-              <span className="mt-1 font-display text-6xl md:text-7xl font-black leading-none text-[#F3E5AB] drop-shadow-[0_0_24px_rgba(243,229,171,0.45)]">
+              <span className="mt-1 font-display text-6xl md:text-7xl font-black leading-none text-[#C9A28F] drop-shadow-[0_0_24px_rgba(232, 195, 196,0.45)]">
                 {micCountdown}
               </span>
             </motion.div>
@@ -1417,7 +1417,7 @@ export function CandleSurprise() {
               >
                 <div
                   className={`h-full transition-[width] duration-75 ${
-                    micLevel >= micTargetPct ? 'bg-accent' : 'bg-[#FDA4AF]/75'
+                    micLevel >= micTargetPct ? 'bg-accent' : 'bg-[#E8C3C4]/75'
                   }`}
                   style={{ width: `${micCountdown !== null ? 0 : micLevel}%` }}
                 />
@@ -1451,7 +1451,7 @@ export function CandleSurprise() {
                   backgroundOpacity={0.34}
                   saturation={1.15}
                   refraction={false}
-                  className="wish-pill-shell border border-[#e6d3a3]/30 bg-[#1a0f22]/45 shadow-[0_8px_24px_rgba(0,0,0,0.4)]"
+                  className="wish-pill-shell border border-[#C9A28F]/30 bg-[#1a0f22]/45 shadow-[0_8px_24px_rgba(0,0,0,0.4)]"
                 >
                   <button
                     type="button"
@@ -1460,7 +1460,7 @@ export function CandleSurprise() {
                     aria-pressed={isHolding}
                     className="wish-link min-h-[48px] min-w-[48px] md:min-h-[44px]"
                   >
-                    <Wind className="h-3.5 w-3.5 text-[#f3e5ab]" aria-hidden="true" />
+                    <Wind className="h-3.5 w-3.5 text-[#C9A28F]" aria-hidden="true" />
                     <span>Hold or press to blow</span>
                   </button>
                 </GlassSurface>
@@ -1474,7 +1474,7 @@ export function CandleSurprise() {
                   backgroundOpacity={0.34}
                   saturation={1.15}
                   refraction={false}
-                  className="wish-pill-shell border border-[#e6d3a3]/30 bg-[#1a0f22]/45 shadow-[0_8px_24px_rgba(0,0,0,0.4)]"
+                  className="wish-pill-shell border border-[#C9A28F]/30 bg-[#1a0f22]/45 shadow-[0_8px_24px_rgba(0,0,0,0.4)]"
                 >
                   <button
                     type="button"
@@ -1482,7 +1482,7 @@ export function CandleSurprise() {
                     aria-pressed={micActive || micCountdown !== null}
                     className="wish-link min-h-[48px] min-w-[48px] md:min-h-[44px]"
                   >
-                    <Mic className="h-3.5 w-3.5 text-[#fda4af]" aria-hidden="true" />
+                    <Mic className="h-3.5 w-3.5 text-[#E8C3C4]" aria-hidden="true" />
                     <span>
                       {micCountdown !== null
                         ? `Starting in ${micCountdown}…`
@@ -1504,10 +1504,10 @@ export function CandleSurprise() {
                 backgroundOpacity={0.34}
                 saturation={1.15}
                 refraction={false}
-                className="wish-pill-shell border border-[#e6d3a3]/35 bg-[#1a0f22]/45 shadow-[0_8px_24px_rgba(0,0,0,0.4)]"
+                className="wish-pill-shell border border-[#C9A28F]/35 bg-[#1a0f22]/45 shadow-[0_8px_24px_rgba(0,0,0,0.4)]"
               >
                 <button type="button" onClick={handleRelight} className="wish-link min-h-[48px] min-w-[48px] md:min-h-[44px]">
-                  <RotateCcw className="h-3.5 w-3.5 text-[#f3e5ab]" aria-hidden="true" />
+                  <RotateCcw className="h-3.5 w-3.5 text-[#C9A28F]" aria-hidden="true" />
                   <span>{BIRTHDAY_DATA.relightLabel}</span>
                 </button>
               </GlassSurface>
@@ -1515,7 +1515,7 @@ export function CandleSurprise() {
           </div>
 
           {micStatus && (
-            <p role="status" className="mt-3 text-center font-sans text-xs text-[#FDA4AF]">
+            <p role="status" className="mt-3 text-center font-sans text-xs text-[#E8C3C4]">
               {micStatus}
             </p>
           )}
@@ -1530,7 +1530,7 @@ export function CandleSurprise() {
             transition={{ duration: prefersReducedMotion ? 0 : 0.8, delay: prefersReducedMotion ? 0 : 2, ease: [0.22, 1, 0.36, 1] }}
             className="wish-letter"
           >
-            <h3 className="font-label text-[12px] uppercase tracking-[0.2em] text-[#e6d3a3] mb-3">
+            <h3 className="font-label text-[12px] uppercase tracking-[0.2em] text-[#C9A28F] mb-3">
               {BIRTHDAY_DATA.wishTitle}
             </h3>
             <p>{BIRTHDAY_DATA.wishMessage}</p>
