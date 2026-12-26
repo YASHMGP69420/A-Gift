@@ -259,7 +259,7 @@ describe('Phase 4: BirthdayExperience & CandleSurprise (BDAY-01..04, MODE-03)', 
     renderWithProviders(<CandleSurprise />);
 
     const blowBtn = screen.getByRole('button', {
-      name: /Hold or press to blow/i,
+      name: /Hold or Press to Blow Out Candle/i,
     });
     expect(blowBtn).toHaveClass('min-h-[48px]', 'md:min-h-[44px]');
 
@@ -305,7 +305,7 @@ describe('Phase 4: BirthdayExperience & CandleSurprise (BDAY-01..04, MODE-03)', 
 
     const micBtn = screen.getByRole('button', { name: /Blow via Mic/i });
     const blowBtn = screen.getByRole('button', {
-      name: /Hold or press to blow/i,
+      name: /Hold or Press to Blow Out Candle/i,
     });
     expect(micBtn).toHaveClass('min-h-[48px]', 'min-w-[48px]', 'md:min-h-[44px]');
     expect(blowBtn).toHaveClass('min-h-[48px]', 'min-w-[48px]', 'md:min-h-[44px]');

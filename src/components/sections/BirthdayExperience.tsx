@@ -7,7 +7,7 @@ import {
   fireEditorialConfetti,
   resetEditorialConfetti,
 } from '../../services/editorialConfetti';
-import { RiverDivider, WishDawn } from '../birthday/HerEvening';
+import { RiverDivider } from '../birthday/HerEvening';
 import { BirthdayTribute } from './BirthdayTribute';
 import { CandleSurprise } from './CandleSurprise';
 import { LookbookGallery } from './LookbookGallery';
@@ -81,7 +81,7 @@ export default function BirthdayExperience({
       transition={{ duration: prefersReducedMotion ? 0 : 0.42, ease: [0.22, 1, 0.36, 1] }}
       className="relative"
     >
-      <div className="her-evening relative overflow-x-clip">
+      <div className="relative overflow-x-clip">
         {/* Single continuous twilight-to-translucent backdrop: flush under marquee, seamless across In Her Own Light & Make a Wish, lets SilkBackground photo belt shine through the cake */}
         <div
           aria-hidden="true"
@@ -112,7 +112,6 @@ export default function BirthdayExperience({
         <BirthdayTribute />
         <RiverDivider />
         <CandleSurprise />
-        <WishDawn />
       </div>
       <LookbookGallery suppressEffects={transitioning} />
     </motion.div>

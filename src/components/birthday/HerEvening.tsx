@@ -72,17 +72,3 @@ export function HerDetails() {
     </div>
   );
 }
-
-export function WishDawn() {
-  return (
-    <div className="her-dawn" aria-hidden="true">
-      {Array.from({ length: 10 }, (_, i) => (
-        <span
-          key={i}
-          className="her-lantern"
-          style={{ left: `${6 + ((i * 41) % 88)}%`, animationDelay: `${(i % 5) * 0.45}s` }}
-        />
-      ))}
-    </div>
-  );
-}
