@@ -26,12 +26,6 @@
   border-radius: 50% / 60% 60% 40% 40%; animation: her-fall 13s linear infinite;
 }
 
-/* The handwritten message after the candle is blown out */
-[data-testid='wish-reveal'] h3 + p {
-  font-family: 'Caveat', 'Segoe Print', cursive; font-size: clamp(24px, 3vw, 32px);
-  line-height: 1.45; color: #fff3d6;
-}
-
 /* Sky brightens and lanterns lift once the wish is revealed */
 .her-dawn { position: absolute; inset: 0; overflow: hidden; pointer-events: none; display: none; }
 .her-evening:has([data-testid='wish-reveal']) .her-dawn { display: block; }

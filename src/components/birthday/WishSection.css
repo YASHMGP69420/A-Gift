@@ -9,7 +9,8 @@
   font-size: clamp(34px, 4.5vw, 60px); line-height: 1;
 }
 .wish-written {
-  font-family: 'Caveat', 'Segoe Print', cursive; color: #fff3d6; font-size: clamp(38px, 5vw, 64px); line-height: 1.1;
+  font-family: var(--font-display); font-weight: 800; text-transform: uppercase; color: #e6d3a3;
+  font-size: clamp(38px, 5vw, 64px); line-height: 1;
   animation: wish-write 2.2s ease-out 1s both;
 }
 .wish-line { margin-top: 6px; color: #f3dfe2; font-size: 15px; }
@@ -30,6 +31,7 @@
   pointer-events: none; fill: none; stroke: #f3e5ab; stroke-width: 2; stroke-linecap: round;
 }
 
+.wish-line, .wish-link, .wish-tabs button, .wish-blessing { font-family: var(--font-sans); }
 .wish-link {
   display: inline-flex; align-items: center; gap: 8px; padding: 0 12px; color: #f3dfe2;
   font-size: 13px; letter-spacing: 0.08em; text-decoration: underline; text-underline-offset: 6px;
@@ -42,7 +44,7 @@
   border: 1px solid rgba(230, 211, 163, 0.4); border-radius: 18px; background: rgba(30, 14, 34, 0.88);
 }
 .wish-letter > p {
-  font-family: 'Caveat', 'Segoe Print', cursive; font-size: clamp(23px, 2.6vw, 29px); line-height: 1.45; color: #fff3d6;
+  font-family: var(--font-sans); font-size: clamp(16px, 1.6vw, 18px); line-height: 1.75; color: #fff3d6;
 }
 .wish-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 22px 0 12px; }
 .wish-tabs button {
