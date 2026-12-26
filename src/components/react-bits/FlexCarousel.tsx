@@ -384,6 +384,7 @@ export function FlexCarousel({
     setItems: (next: FlexCarouselItem[]) => void;
   } | null>(null);
   const callbacksRef = useRef({ onChange, onSelect });
+  const retriedWebglRef = useRef(false);
   const [active, setActive] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [focusOpen, setFocusOpen] = useState(false);
@@ -472,12 +473,20 @@ export function FlexCarousel({
     } catch {
       setWebglUnavailable(true);
       setRevealed(true);
-      return undefined;
+      if (retriedWebglRef.current) return undefined;
+      retriedWebglRef.current = true;
+      const retry = window.setTimeout(() => {
+        setWebglUnavailable(false);
+        setRestoreKey((k) => k + 1);
+      }, 1000);
+      return () => {
+        window.clearTimeout(retry);
+      };
     }
+    retriedWebglRef.current = false;
 
     const gl = renderer.gl;
     if (!renderer.isWebgl2) {
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
       setWebglUnavailable(true);
       setRevealed(true);
       return undefined;
@@ -514,7 +523,7 @@ export function FlexCarousel({
         uReady: { value: 0 },
         uShift: { value: 0 },
         uDpr: { value: 1 },
-        uPlaceholder: { value: [0.5, 0.5, 0.5] },
+        uPlaceholder: { value: [0.08, 0.07, 0.1] },
       },
     });
     cardProgram.setBlendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -1636,7 +1645,6 @@ export function FlexCarousel({
       slots = [];
       if (!gl.isContextLost()) {
         gl.deleteTexture(placeholderTexture.texture);
-        gl.getExtension('WEBGL_lose_context')?.loseContext();
       }
       if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
     };

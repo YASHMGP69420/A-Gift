@@ -744,6 +744,8 @@ export function CandleSurprise() {
       id="candle-surprise"
       aria-label="Interactive Candle Surprise"
       style={{ contain: 'layout style' }}
+      onPointerEnter={() => document.documentElement.setAttribute('data-wish-hover', 'true')}
+      onPointerLeave={() => document.documentElement.removeAttribute('data-wish-hover')}
       className={`relative flex min-h-dvh w-full flex-col justify-center overflow-x-clip px-5 text-[#ffffff] md:px-10 lg:px-14 [content-visibility:auto] [contain-intrinsic-size:auto_860px] ${
         isExtinguished ? 'pt-4 pb-16 md:pt-5 md:pb-12' : 'pt-8 pb-28 md:pt-10 md:pb-16'
       }`}

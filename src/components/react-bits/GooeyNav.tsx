@@ -335,6 +335,7 @@ export const GooeyNav = ({
   const listRef = useRef<HTMLUListElement | null>(null);
   const overlayRef = useRef<HTMLUListElement | null>(null);
   const fallbackRef = useRef<HTMLSpanElement | null>(null);
+  const [restoreKey, setRestoreKey] = useState(0);
   const engineRef = useRef<{
     go: (index: number) => void;
     refresh: () => void;
@@ -985,7 +986,11 @@ export const GooeyNav = ({
       fallback.style.display = 'block';
       if (target >= 0) settle(target);
     };
+    const onContextRestored = () => {
+      setRestoreKey((k) => k + 1);
+    };
     canvas.addEventListener('webglcontextlost', onContextLost);
+    canvas.addEventListener('webglcontextrestored', onContextRestored);
     list.addEventListener('pointerover', onOver);
     list.addEventListener('pointerleave', onLeave);
 
@@ -1014,19 +1019,17 @@ export const GooeyNav = ({
       window.clearTimeout(t2);
       resizeObserver?.disconnect();
       canvas.removeEventListener('webglcontextlost', onContextLost);
+      canvas.removeEventListener('webglcontextrestored', onContextRestored);
       list.removeEventListener('pointerover', onOver);
       list.removeEventListener('pointerleave', onLeave);
-      if (gl && !gl.isContextLost()) {
-        if (pipeline) {
-          gl.deleteBuffer(pipeline.buffer);
-          gl.deleteProgram(pipeline.program);
-        }
-        gl.getExtension?.('WEBGL_lose_context')?.loseContext();
+      if (gl && !gl.isContextLost() && pipeline) {
+        gl.deleteBuffer(pipeline.buffer);
+        gl.deleteProgram(pipeline.program);
       }
       canvas.remove();
       engineRef.current = null;
     };
-  }, [items.length]);
+  }, [items.length, restoreKey]);
 
   useIsomorphicLayoutEffect(() => {
     engineRef.current?.remeasure();

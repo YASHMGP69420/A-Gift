@@ -200,6 +200,9 @@ export function BuntingGarland({ palette, visible = true }: BuntingGarlandProps)
       className={`pointer-events-none absolute inset-x-0 top-0 z-[15] h-28 overflow-hidden rounded-t-[18px] transition-opacity duration-1000 ease-out ${
         visible ? 'opacity-100' : 'opacity-0'
       }`}
+      style={{
+        filter: `drop-shadow(0 6px 12px rgba(0,0,0,0.42)) drop-shadow(0 2px 8px ${palette.accentPrimary}29)`,
+      }}
     >
       {/* Draped braided champagne garland cord */}
       <svg
@@ -279,9 +282,6 @@ export function BuntingGarland({ palette, visible = true }: BuntingGarlandProps)
                 <svg
                   viewBox="0 0 36 54"
                   className="h-9 w-[26px] sm:h-[42px] sm:w-[30px]"
-                  style={{
-                    filter: `drop-shadow(0 6px 12px rgba(0,0,0,0.42)) drop-shadow(0 2px 8px ${palette.accentPrimary}29)`,
-                  }}
                 >
                 <defs>
                   <linearGradient id={sheenId} x1="0" y1="0" x2="1" y2="1">

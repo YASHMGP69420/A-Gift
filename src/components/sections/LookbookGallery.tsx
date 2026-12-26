@@ -323,7 +323,7 @@ export function LookbookGallery({
               redOffset={0}
               greenOffset={8}
               blueOffset={16}
-              refraction={true}
+              refraction={isInView}
               className="border border-white/25 px-1 py-0.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
             >
               <button

@@ -79,34 +79,28 @@ export default function BirthdayExperience({
       transition={{ duration: prefersReducedMotion ? 0 : 0.42, ease: [0.22, 1, 0.36, 1] }}
       className="relative"
     >
-      <div className="her-evening relative overflow-x-clip">
-        {/* Continuous twilight backdrop: crisp start under marquee, extends behind Make a Wish & fades smoothly into Lookbook */}
+      {/* Single unbroken twilight backdrop behind BirthdayTribute, RiverDivider, CandleSurprise, and top of Lookbook */}
+      <div
+        aria-hidden="true"
+        data-testid="twilight-unified-backdrop"
+        className="pointer-events-none absolute inset-0"
+      >
         <div
-          aria-hidden="true"
-          data-testid="twilight-unified-backdrop"
-          className="pointer-events-none absolute inset-x-0 top-0 -bottom-56"
+          className="absolute inset-0"
           style={{
-            maskImage:
-              'linear-gradient(to bottom, #000 0%, #000 calc(100% - 580px), rgba(0, 0, 0, 0.56) calc(100% - 260px), transparent 100%)',
-            WebkitMaskImage:
-              'linear-gradient(to bottom, #000 0%, #000 calc(100% - 580px), rgba(0, 0, 0, 0.56) calc(100% - 260px), transparent 100%)',
+            background:
+              'linear-gradient(180deg, #070B1A 0%, #101733 22%, #121936 42%, #0E142B 58%, rgba(11, 16, 36, 0.62) 72%, rgba(7, 9, 20, 0.24) 86%, rgba(5, 4, 8, 0) 100%)',
           }}
-        >
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(180deg, #070B1A 0%, #121936 16%, rgba(24, 28, 58, 0.92) 34%, rgba(16, 22, 48, 0.8) 58%, rgba(12, 16, 36, 0.58) 78%, rgba(7, 10, 22, 0.2) 92%, transparent 100%)',
-            }}
-          />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'radial-gradient(ellipse 92% 30% at 50% 47%, rgba(245, 166, 35, 0.17) 0%, rgba(243, 229, 171, 0.07) 34%, rgba(74, 44, 74, 0.04) 56%, transparent 78%)',
-            }}
-          />
-        </div>
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 92% 28% at 50% 42%, rgba(245, 166, 35, 0.16) 0%, rgba(243, 229, 171, 0.065) 34%, rgba(74, 44, 74, 0.03) 56%, transparent 76%)',
+          }}
+        />
+      </div>
+      <div className="her-evening relative z-10 overflow-x-clip">
         <BirthdayTribute />
         <RiverDivider />
         <CandleSurprise />
