@@ -3,7 +3,7 @@ import { Flame, Sparkles, X } from 'lucide-react';
 import { AnimatePresence, LayoutGroup, motion, type Variants } from 'motion/react';
 import { useTheme } from '../../context/ThemeContext';
 import { BIRTHDAY_DATA } from '../../data/birthday';
-import { HerDetails, JhumkaDivider, RiversidePortrait } from '../birthday/HerEvening';
+import { HerDetails, JhumkaDivider } from '../birthday/HerEvening';
 import { ScrollReveal } from '../react-bits/ScrollReveal';
 import { ShinyText } from '../react-bits/ShinyText';
 import './BirthdayTribute.css';
@@ -572,8 +572,6 @@ export function BirthdayTribute() {
             </p>
           </header>
         </ScrollReveal>
-
-        <RiversidePortrait />
 
         {/* Layers 6 & 7: Persistent 4-lantern strip & single-lantern spotlight stage */}
         <LayoutGroup id="birthday-lanterns">

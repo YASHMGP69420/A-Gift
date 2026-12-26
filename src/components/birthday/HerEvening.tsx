@@ -21,24 +21,32 @@ export function JhumkaDivider() {
   );
 }
 
-export function RiversidePortrait() {
+/** Lanterns over mountains and a river: the break between birthday sections. */
+export function RiverDivider() {
   return (
-    <div className="her-portrait">
-      <svg className="her-river" viewBox="0 0 1200 190" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 95 160 55 300 90 470 40 640 88 820 48 990 92 1200 60V190H0Z" fill="#1b1838" opacity="0.8" />
-        <path d="M0 130Q300 108 600 128T1200 122V190H0Z" fill="#0d0c22" />
-        <g stroke="#F5A623" strokeWidth="1.5" opacity="0.45">
-          <path d="M120 150h90M330 168h60M520 148h150M760 164h80M940 150h120" />
+    <div className="her-divider" aria-hidden="true">
+      <svg viewBox="0 0 1200 300" preserveAspectRatio="none">
+        <path d="M0 190 130 112 230 160 390 74 540 168 690 100 830 172 990 88 1110 150 1200 120V232H0Z" fill="#2c2752" opacity="0.75" />
+        <path d="M0 214 170 156 320 205 480 148 650 212 820 160 1000 214 1200 168V232H0Z" fill="#1b1838" />
+        <path d="M0 226Q300 214 600 228T1200 222V300H0Z" fill="#141a3a" />
+        <g className="her-ripples" stroke="#F5A623" strokeWidth="1.5" strokeLinecap="round">
+          <path d="M90 250h80M300 272h55M470 244h130M690 266h70M880 248h120M1060 278h60M180 286h40M590 288h90" />
         </g>
       </svg>
-      <figure className="her-arch">
-        <img
-          src="/images/originals/sip27.webp"
-          alt="Sipra Mohanty by the river at dusk"
-          loading="lazy"
-          decoding="async"
-        />
-      </figure>
+      {Array.from({ length: 9 }, (_, i) => {
+        const left = `${5 + ((i * 41) % 90)}%`;
+        const size = 12 + (i % 3) * 5;
+        const delay = `${-i * 0.9}s`;
+        return (
+          <span key={i}>
+            <b
+              className="her-sky-lantern"
+              style={{ left, top: `${6 + ((i * 17) % 34)}%`, width: size, height: size * 1.35, animationDelay: delay }}
+            />
+            <b className="her-reflection" style={{ left, width: size * 0.7, animationDelay: delay }} />
+          </span>
+        );
+      })}
     </div>
   );
 }

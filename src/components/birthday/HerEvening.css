@@ -1,11 +1,17 @@
-.her-portrait { position: relative; margin: 2.5rem auto 0; max-width: 56rem; }
-.her-arch {
-  position: relative; z-index: 1; width: min(300px, 72vw); margin: 0 auto; padding: 8px;
-  border: 1px solid rgba(243, 229, 171, 0.55); border-radius: 999px 999px 14px 14px;
-  box-shadow: 0 0 60px rgba(245, 166, 35, 0.18);
+.her-divider {
+  position: relative; z-index: 1; height: clamp(200px, 26vw, 300px); pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent);
 }
-.her-arch img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 999px 999px 8px 8px; }
-.her-river { position: absolute; left: 50%; bottom: -34px; width: 100vw; height: 190px; translate: -50% 0; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+.her-divider svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.her-ripples { opacity: 0.45; }
+.her-sky-lantern {
+  position: absolute; border-radius: 45% 45% 38% 38%; background: linear-gradient(#fff7e0, #fdba74 45%, #ea580c);
+  box-shadow: 0 0 18px 5px rgba(245, 166, 35, 0.35); animation: her-bob 7s ease-in-out infinite;
+}
+.her-reflection {
+  position: absolute; top: 80%; height: 34px; border-radius: 50%; opacity: 0.45;
+  background: linear-gradient(rgba(253, 186, 116, 0.9), transparent); animation: her-shimmer 3.5s ease-in-out infinite;
+}
 .her-jhumka { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 1rem; }
 .her-jhumka i { width: min(120px, 24vw); height: 1px; background: linear-gradient(90deg, transparent, #d8c79b); }
 .her-jhumka i:last-child { scale: -1 1; }
@@ -40,6 +46,8 @@
   box-shadow: 0 0 18px 5px rgba(245, 166, 35, 0.35); animation: her-lift 7s ease-out forwards;
 }
 
+@keyframes her-bob { 0%, 100% { translate: 0 0; } 50% { translate: 8px -18px; } }
+@keyframes her-shimmer { 0%, 100% { opacity: 0.2; scale: 1 0.8; } 50% { opacity: 0.55; scale: 1 1.1; } }
 @keyframes her-sway { 0%, 100% { rotate: -6deg; } 50% { rotate: 6deg; } }
 @keyframes her-glint { 0%, 100% { opacity: 0.1; scale: 0.6; } 50% { opacity: 0.9; scale: 1; } }
 @keyframes her-fall {
@@ -52,6 +60,6 @@
   100% { opacity: 0; translate: 24px -720px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .her-jhumka svg, .her-glint, .her-petal, .her-lantern { animation: none; }
+  .her-jhumka svg, .her-sky-lantern, .her-reflection, .her-glint, .her-petal, .her-lantern { animation: none; }
   .her-dawn::before { animation: none; opacity: 1; }
 }

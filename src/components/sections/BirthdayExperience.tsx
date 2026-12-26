@@ -7,7 +7,7 @@ import {
   fireEditorialConfetti,
   resetEditorialConfetti,
 } from '../../services/editorialConfetti';
-import { WishDawn } from '../birthday/HerEvening';
+import { RiverDivider, WishDawn } from '../birthday/HerEvening';
 import { BirthdayTribute } from './BirthdayTribute';
 import { CandleSurprise } from './CandleSurprise';
 import { LookbookGallery } from './LookbookGallery';
@@ -110,8 +110,10 @@ export default function BirthdayExperience({
           />
         </div>
         <BirthdayTribute />
+        <RiverDivider />
         <CandleSurprise />
         <WishDawn />
+        <RiverDivider />
       </div>
       <LookbookGallery suppressEffects={transitioning} />
     </motion.div>
