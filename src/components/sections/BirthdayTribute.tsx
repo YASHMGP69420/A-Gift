@@ -3,6 +3,7 @@ import { Flame, Sparkles, X } from 'lucide-react';
 import { AnimatePresence, LayoutGroup, motion, type Variants } from 'motion/react';
 import { useTheme } from '../../context/ThemeContext';
 import { BIRTHDAY_DATA } from '../../data/birthday';
+import { HerDetails, JhumkaDivider, RiversidePortrait } from '../birthday/HerEvening';
 import { ScrollReveal } from '../react-bits/ScrollReveal';
 import { ShinyText } from '../react-bits/ShinyText';
 import './BirthdayTribute.css';
@@ -526,6 +527,8 @@ export function BirthdayTribute() {
         })}
       </div>
 
+      <HerDetails />
+
       {/* Foreground Content */}
       <div className="relative z-10 mx-auto max-w-[1440px] px-5 pt-10 pb-12 md:px-10 md:pt-14 md:pb-16 lg:px-14">
         {/* Layer 5: Header & concise editorial dedication */}
@@ -563,11 +566,14 @@ export function BirthdayTribute() {
                 followPointer
               />
             </h2>
+            <JhumkaDivider />
             <p className="mx-auto mt-5 max-w-2xl font-serif text-[16px] leading-[1.8] text-[#FAF8F5]/85 md:text-[17px]">
               {BIRTHDAY_DATA.essayParagraphs[0]}
             </p>
           </header>
         </ScrollReveal>
+
+        <RiversidePortrait />
 
         {/* Layers 6 & 7: Persistent 4-lantern strip & single-lantern spotlight stage */}
         <LayoutGroup id="birthday-lanterns">
