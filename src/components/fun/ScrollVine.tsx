@@ -78,17 +78,27 @@ export function ScrollVine() {
       paint();
     };
 
+    let measureTimer = 0;
+    const scheduleMeasure = () => {
+      if (measureTimer) return;
+      measureTimer = window.setTimeout(() => {
+        measureTimer = 0;
+        measure();
+      }, 120);
+    };
+
     measure();
     const unsubScroll = subscribeScroll(paint);
-    const unsubResize = subscribeResize(measure);
+    const unsubResize = subscribeResize(scheduleMeasure);
     const mainEl = document.querySelector('main');
     const ro =
       mainEl && typeof ResizeObserver !== 'undefined'
-        ? new ResizeObserver(measure)
+        ? new ResizeObserver(scheduleMeasure)
         : null;
     if (mainEl) ro?.observe(mainEl);
 
     return () => {
+      if (measureTimer) window.clearTimeout(measureTimer);
       unsubScroll();
       unsubResize();
       ro?.disconnect();

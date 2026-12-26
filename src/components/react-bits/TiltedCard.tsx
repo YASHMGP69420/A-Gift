@@ -179,7 +179,7 @@ export function TiltedCard({
           rotateY,
           transformStyle: 'preserve-3d',
         }}
-        className="relative h-full w-full will-change-transform"
+        className="relative h-full w-full"
       >
         {children}
         <motion.div

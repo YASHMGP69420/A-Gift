@@ -264,7 +264,7 @@ export function BuntingGarland({ palette, visible = true }: BuntingGarlandProps)
               ref={(el) => {
                 innerRefs.current[idx] = el;
               }}
-              className="block origin-top will-change-transform"
+              className="block origin-top"
             >
               <span
                 className={`block origin-top ${

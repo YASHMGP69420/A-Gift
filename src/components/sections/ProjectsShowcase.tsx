@@ -115,31 +115,43 @@ export function ProjectsShowcase() {
       return;
     }
 
-    const getDistance = () => Math.max(0, track.scrollWidth - stage.clientWidth);
+    const metrics = {
+      wrapperTop: 0,
+      scrollable: 1,
+      distance: 0,
+      maxIdx: Math.max(0, filteredProjects.length - 1),
+    };
 
-    const syncWrapperHeight = () => {
-      const span = Math.max(getDistance() + 180, window.innerHeight * 0.9);
+    const syncMetrics = () => {
+      const distance = Math.max(0, track.scrollWidth - stage.clientWidth);
       const stageHeight = stage.offsetHeight || window.innerHeight;
-      wrapper.style.height = `${Math.round(stageHeight + span)}px`;
+      const span = Math.max(distance + 180, window.innerHeight * 0.9);
+      const totalHeight = Math.round(stageHeight + span);
+      wrapper.style.height = `${totalHeight}px`;
+      const rect = wrapper.getBoundingClientRect();
+      metrics.wrapperTop = rect.top + window.scrollY;
+      metrics.scrollable = Math.max(1, totalHeight - stageHeight);
+      metrics.distance = distance;
     };
 
     const updateHorizontalProgress = () => {
-      const rect = wrapper.getBoundingClientRect();
-      const stageHeight = stage.offsetHeight || window.innerHeight;
-      const scrollable = Math.max(1, rect.height - stageHeight);
-      const rawProgress = Math.max(0, Math.min(1, -rect.top / scrollable));
+      const rawProgress = Math.max(
+        0,
+        Math.min(1, (window.scrollY - metrics.wrapperTop) / metrics.scrollable),
+      );
       // Finish horizontal travel slightly before unsticking so the last project rests cleanly in view
       const progress = Math.min(1, rawProgress * 1.08);
-      const distance = getDistance();
 
-      track.style.transform = `translate3d(${-progress * distance}px, 0, 0)`;
+      track.style.transform = `translate3d(${-progress * metrics.distance}px, 0, 0)`;
 
       if (progressBarRef.current) {
         progressBarRef.current.style.transform = `scaleX(${Math.max(0.08, progress)})`;
       }
 
-      const maxIdx = Math.max(0, filteredProjects.length - 1);
-      const nextIndex = Math.min(maxIdx, Math.round(progress * maxIdx));
+      const nextIndex = Math.min(
+        metrics.maxIdx,
+        Math.round(progress * metrics.maxIdx),
+      );
       setActiveIndex((prev) => (prev === nextIndex ? prev : nextIndex));
     };
 
@@ -153,17 +165,21 @@ export function ProjectsShowcase() {
       });
     };
 
-    syncWrapperHeight();
+    syncMetrics();
     updateHorizontalProgress();
 
     const handleResize = () => {
-      syncWrapperHeight();
+      syncMetrics();
       updateHorizontalProgress();
     };
 
     const unsubResize = subscribeResize(handleResize);
-    const unsubScroll = subscribeScroll(scheduleProgressUpdate);
-    lenis?.on('scroll', scheduleProgressUpdate);
+    let unsubScroll: (() => void) | null = null;
+    if (lenis) {
+      lenis.on('scroll', scheduleProgressUpdate);
+    } else {
+      unsubScroll = subscribeScroll(scheduleProgressUpdate);
+    }
 
     const resizeObserver =
       typeof ResizeObserver !== 'undefined'
@@ -176,7 +192,7 @@ export function ProjectsShowcase() {
       cancelScrollFrame?.();
       cancelScrollFrame = null;
       unsubResize();
-      unsubScroll();
+      unsubScroll?.();
       lenis?.off('scroll', scheduleProgressUpdate);
       resizeObserver?.disconnect();
       wrapper.style.height = '';

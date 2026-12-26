@@ -403,7 +403,11 @@ html[data-lookbook-active="true"] .birthday-collage-track {
 
 html.tab-hidden *,
 html.tab-hidden *::before,
-html.tab-hidden *::after {
+html.tab-hidden *::after,
+[data-offscreen="true"],
+[data-offscreen="true"] *,
+[data-offscreen="true"] *::before,
+[data-offscreen="true"] *::after {
   animation-play-state: paused !important;
 }
 

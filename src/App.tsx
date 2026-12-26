@@ -145,6 +145,61 @@ function PortfolioShell() {
     };
   }, []);
 
+  // Pause CSS keyframe animations on off-screen sections/garlands (zero visual change).
+  useEffect(() => {
+    const main = mainRef.current;
+    if (!main || typeof IntersectionObserver === 'undefined') {
+      return undefined;
+    }
+
+    const observed = new WeakSet<Element>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const el = entry.target as HTMLElement;
+          if (entry.isIntersecting) {
+            el.removeAttribute('data-offscreen');
+          } else {
+            el.setAttribute('data-offscreen', 'true');
+          }
+        }
+      },
+      { rootMargin: '180px 0px' },
+    );
+
+    const scan = () => {
+      const targets = main.querySelectorAll(
+        'section[id], footer[id], [data-testid="bunting-garland"], .her-divider, .her-dawn',
+      );
+      targets.forEach((node) => {
+        if (!observed.has(node)) {
+          observed.add(node);
+          io.observe(node);
+        }
+      });
+    };
+
+    scan();
+    let pending = 0;
+    const mo =
+      typeof MutationObserver !== 'undefined'
+        ? new MutationObserver(() => {
+            if (pending) return;
+            pending = window.requestAnimationFrame(() => {
+              pending = 0;
+              scan();
+            });
+          })
+        : null;
+    mo?.observe(main, { childList: true, subtree: true });
+
+    return () => {
+      if (pending) window.cancelAnimationFrame(pending);
+      mo?.disconnect();
+      io.disconnect();
+    };
+  }, [isBirthdayMode]);
+
   const dockItems: DockItem[] = [
     ...(isBirthdayMode
       ? [

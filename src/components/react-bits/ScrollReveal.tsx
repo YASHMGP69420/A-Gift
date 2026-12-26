@@ -67,8 +67,14 @@ const paintPiece = (piece: HTMLElement, t: number, look: PaintLook) => {
   if (look.highlightColor) fadeIn = Math.max(fadeIn, clamp01(t / 0.35));
   const settle = clamp01(reveal);
   const lift = look.offset * (1 - settle);
-  piece.style.opacity = t >= 1 ? '' : (look.baseOpacity + (1 - look.baseOpacity) * fadeIn).toFixed(3);
-  piece.style.transform = [lift ? `translateY(${lift.toFixed(2)}px)` : '', motion].filter(Boolean).join(' ');
+  const nextOpacity = t >= 1 ? '' : (look.baseOpacity + (1 - look.baseOpacity) * fadeIn).toFixed(3);
+  if (piece.style.opacity !== nextOpacity) {
+    piece.style.opacity = nextOpacity;
+  }
+  const nextTransform = [lift ? `translateY(${lift.toFixed(2)}px)` : '', motion].filter(Boolean).join(' ');
+  if (piece.style.transform !== nextTransform) {
+    piece.style.transform = nextTransform;
+  }
   const rawBlur = look.blur && settle < 1 ? look.blur * (1 - settle) : 0;
   const qBlur = rawBlur >= 0.25 ? Math.round(rawBlur * 2) / 2 : 0;
   const nextFilter = qBlur > 0 ? `blur(${qBlur}px)` : '';

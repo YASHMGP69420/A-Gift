@@ -470,7 +470,7 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
         lastTime = 0;
         return;
       }
-      if (lastTime !== 0 && time - lastTime < 32) {
+      if (lastTime !== 0 && time - lastTime < 14) {
         return;
       }
       const dt = lastTime === 0 ? 0.016 : Math.min((time - lastTime) / 1000, 0.1);

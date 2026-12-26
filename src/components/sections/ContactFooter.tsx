@@ -176,21 +176,19 @@ function ZeroGravityPill({
     if (!pill || !boundsEl) return undefined;
 
     let last = performance.now();
-    let visible = true;
-
-    measureBounds();
+    let visible = false;
 
     const ro =
       typeof ResizeObserver !== 'undefined'
         ? new ResizeObserver(() => {
-            measureBounds();
+            if (visible) measureBounds();
           })
         : null;
     ro?.observe(boundsEl);
     ro?.observe(pill);
 
     const handleResize = () => {
-      measureBounds();
+      if (visible) measureBounds();
     };
     window.addEventListener('resize', handleResize, { passive: true });
 
@@ -275,7 +273,12 @@ function ZeroGravityPill({
         : null;
     io?.observe(boundsEl);
 
-    let cancelStep: (() => void) | null = scheduleFrame(step);
+    let cancelStep: (() => void) | null = null;
+    if (!io) {
+      visible = true;
+      measureBounds();
+      cancelStep = scheduleFrame(step);
+    }
 
     return () => {
       cancelStep?.();

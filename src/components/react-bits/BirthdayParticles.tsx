@@ -122,10 +122,9 @@ export function BirthdayParticles() {
     let lastTime = 0;
 
     const draw = (time: number) => {
-      if (lastTime !== 0 && time - lastTime < 32) {
-        return;
-      }
+      const dtMs = lastTime === 0 ? 16.67 : Math.min(64, Math.max(1, time - lastTime));
       lastTime = time;
+      const dtScale = dtMs / 33.33;
       if (!ctx) return;
 
       const w = window.innerWidth;
@@ -149,20 +148,21 @@ export function BirthdayParticles() {
             const falloff = 1 - dist / CURSOR_RADIUS;
             const nx = dx / dist;
             const ny = dy / dist;
-            p.vx += nx * falloff * 1.45 + pointer.vx * falloff * 0.09;
-            p.vy += ny * falloff * 1.1 + pointer.vy * falloff * 0.07;
-            p.rot += p.rotSpeed * 2.5 * falloff;
+            p.vx += (nx * falloff * 1.45 + pointer.vx * falloff * 0.09) * dtScale;
+            p.vy += (ny * falloff * 1.1 + pointer.vy * falloff * 0.07) * dtScale;
+            p.rot += p.rotSpeed * 2.5 * falloff * dtScale;
           }
         }
 
-        // Gentle horizontal sway + velocity damping
+        // Gentle horizontal sway + velocity damping (dt-normalized for 60-120Hz)
         const sway = Math.sin(time * 0.0014 + p.swayPhase) * 0.32;
-        p.x += p.vx + sway;
-        p.y += p.vy;
-        p.vx *= 0.93;
-        p.vy += (p.baseVy - p.vy) * 0.04;
-        p.rot += p.rotSpeed;
-        p.flutterPhase += p.flutterSpeed;
+        p.x += (p.vx + sway) * dtScale;
+        p.y += p.vy * dtScale;
+        const damp = Math.pow(0.93, dtScale);
+        p.vx *= damp;
+        p.vy += (p.baseVy - p.vy) * Math.min(1, 0.04 * dtScale);
+        p.rot += p.rotSpeed * dtScale;
+        p.flutterPhase += p.flutterSpeed * dtScale;
 
         // Wrap around viewport edges
         if (p.y > h + 16) {

@@ -85,6 +85,7 @@ export function Magnet({
 
   const handlePointerEnter = () => {
     if (!isEnabled || !wrapperRef.current) return;
+    wrapperRef.current.style.willChange = 'transform';
     rectRef.current = wrapperRef.current.getBoundingClientRect();
   };
 
@@ -114,16 +115,20 @@ export function Magnet({
 
   const handlePointerLeave = () => {
     rectRef.current = null;
-    if (!isEnabled || !wrapperRef.current) {
+    const el = wrapperRef.current;
+    if (!isEnabled || !el) {
       return;
     }
 
-    gsap.to(wrapperRef.current, {
+    gsap.to(el, {
       x: 0,
       y: 0,
       duration: 0.42,
       ease: 'elastic.out(1, 0.42)',
       overwrite: 'auto',
+      onComplete: () => {
+        el.style.willChange = '';
+      },
     });
   };
 
@@ -134,7 +139,7 @@ export function Magnet({
       onPointerEnter={handlePointerEnter}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className={`will-change-transform ${className}`.trim()}
+      className={className.trim()}
     >
       {children}
     </div>
