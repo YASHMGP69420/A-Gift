@@ -5,6 +5,7 @@ import {
   useId,
   useRef,
   useState,
+  type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
 } from 'react';
@@ -22,6 +23,7 @@ import {
   unlockBirthdayAudio,
 } from '../../services/birthdayAudio';
 import { fireEditorialConfetti } from '../../services/editorialConfetti';
+import { JhumkaDivider } from '../birthday/HerEvening';
 import { JhumkaStrings } from '../birthday/JhumkaStrings';
 import '../birthday/WishSection.css';
 
@@ -615,7 +617,19 @@ export function CandleSurprise() {
       style={{ contain: 'layout style' }}
       className="relative flex min-h-dvh w-full flex-col justify-center overflow-x-clip px-5 py-8 text-[#ffffff] md:px-10 md:py-10 lg:px-14 [content-visibility:auto] [contain-intrinsic-size:auto_860px]"
     >
-      <div aria-hidden="true" className="wish-sky" />
+      <div aria-hidden="true" className="wish-sky">
+        <svg className="wish-water" viewBox="0 0 1200 900" preserveAspectRatio="none">
+          {Array.from({ length: 26 }, (_, k) => (
+            <path key={k} d={`M${(k * 457) % 1100} ${30 + k * 31}h${40 + ((k * 53) % 110)}`} />
+          ))}
+        </svg>
+        {Array.from({ length: 34 }, (_, k) => (
+          <i key={k} className="wish-star" style={{ left: `${(k * 61.8) % 100}%`, top: `${((k * k * 7.3) % 90)}%`, animationDelay: `${(k % 9) * 0.4}s` }} />
+        ))}
+        {Array.from({ length: 6 }, (_, k) => (
+          <b key={k} className="wish-far" style={{ left: `${[7, 19, 28, 70, 81, 92][k]}%`, top: `${[22, 48, 12, 16, 52, 30][k]}%`, animationDelay: `${-k * 1.3}s` }} />
+        ))}
+      </div>
       <div
         aria-hidden="true"
         className="wish-shade"
@@ -626,9 +640,26 @@ export function CandleSurprise() {
       <div className="relative z-10 mx-auto max-w-3xl px-10 text-center">
         <p className="font-label text-[11px] uppercase tracking-[0.3em] text-[#e6d3a3]/80">01 · 07</p>
         {isExtinguished ? (
-          <p data-testid="birthday-popup" className="wish-written">
-            Happy Birthday, Sipra{'\u00a0'}!!
-          </p>
+          <div data-testid="birthday-popup" className="wish-hero">
+            <p className="sr-only">Happy Birthday, Sipra !!</p>
+            <div aria-hidden="true">
+              <span className="wish-hero-small">Happy Birthday</span>
+              <span className="wish-hero-name">Sipra</span>
+              <JhumkaDivider />
+              {Array.from({ length: 18 }, (_, k) => (
+                <i
+                  key={k}
+                  className="wish-spark"
+                  style={
+                    {
+                      '--x': `${Math.round(Math.cos((k / 18) * Math.PI * 2) * (130 + (k % 3) * 55))}px`,
+                      '--y': `${Math.round(Math.sin((k / 18) * Math.PI * 2) * (60 + (k % 3) * 25))}px`,
+                    } as CSSProperties
+                  }
+                />
+              ))}
+            </div>
+          </div>
         ) : (
           <>
             <h2 className="wish-title mt-2">Make a Wish</h2>
