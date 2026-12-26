@@ -25,7 +25,79 @@ import {
 import { fireEditorialConfetti } from '../../services/editorialConfetti';
 import { JhumkaDivider } from '../birthday/HerEvening';
 import { JhumkaStrings } from '../birthday/JhumkaStrings';
+import GlassSurface from '../react-bits/GlassSurface';
 import '../birthday/WishSection.css';
+
+const WISH_MOTES: ReadonlyArray<{
+  left: string;
+  top: string;
+  size: number;
+  dx: string;
+  dur: string;
+  delay: string;
+}> = [
+  { left: '18%', top: '62%', size: 6, dx: '12px', dur: '8.4s', delay: '-0.8s' },
+  { left: '26%', top: '48%', size: 5, dx: '-10px', dur: '9.6s', delay: '-3.1s' },
+  { left: '34%', top: '70%', size: 7, dx: '16px', dur: '7.8s', delay: '-1.5s' },
+  { left: '42%', top: '54%', size: 5, dx: '-8px', dur: '10.2s', delay: '-4.2s' },
+  { left: '48%', top: '38%', size: 6, dx: '10px', dur: '8.9s', delay: '-2.0s' },
+  { left: '54%', top: '46%', size: 5, dx: '-14px', dur: '9.1s', delay: '-5.4s' },
+  { left: '61%', top: '66%', size: 7, dx: '14px', dur: '8.2s', delay: '-0.4s' },
+  { left: '69%', top: '52%', size: 5, dx: '-12px', dur: '9.8s', delay: '-3.8s' },
+  { left: '76%', top: '68%', size: 6, dx: '10px', dur: '8.6s', delay: '-1.9s' },
+  { left: '84%', top: '56%', size: 5, dx: '-10px', dur: '10.4s', delay: '-4.7s' },
+  { left: '22%', top: '34%', size: 5, dx: '12px', dur: '10.8s', delay: '-6.1s' },
+  { left: '78%', top: '32%', size: 6, dx: '-10px', dur: '9.4s', delay: '-2.6s' },
+];
+
+const WISH_BOKEH: ReadonlyArray<{
+  left: string;
+  top: string;
+  size: string;
+  bg: string;
+  delay: string;
+}> = [
+  { left: '-4%', top: '8%', size: 'clamp(160px, 24vw, 320px)', bg: 'radial-gradient(circle, rgba(253,164,175,0.16) 0%, transparent 70%)', delay: '0s' },
+  { left: '82%', top: '10%', size: 'clamp(180px, 26vw, 340px)', bg: 'radial-gradient(circle, rgba(243,217,139,0.14) 0%, transparent 70%)', delay: '-3s' },
+  { left: '4%', top: '64%', size: 'clamp(150px, 22vw, 300px)', bg: 'radial-gradient(circle, rgba(243,217,139,0.12) 0%, transparent 70%)', delay: '-5s' },
+  { left: '78%', top: '60%', size: 'clamp(170px, 24vw, 320px)', bg: 'radial-gradient(circle, rgba(190,96,128,0.16) 0%, transparent 70%)', delay: '-2s' },
+];
+
+function WishCornerBotanical({ className }: { className: string }) {
+  return (
+    <svg viewBox="0 0 220 190" className={className} aria-hidden="true">
+      <path
+        d="M-6 196 Q38 134, 72 104 T152 46"
+        fill="none"
+        stroke="#f3e5ab"
+        strokeOpacity="0.6"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+      />
+      <path
+        d="M28 158 Q68 152, 102 162"
+        fill="none"
+        stroke="#fda4af"
+        strokeOpacity="0.52"
+        strokeWidth="0.95"
+        strokeLinecap="round"
+      />
+      <path
+        d="M66 112 Q58 76, 76 52"
+        fill="none"
+        stroke="#f3e5ab"
+        strokeOpacity="0.46"
+        strokeWidth="0.9"
+        strokeLinecap="round"
+      />
+      <ellipse cx="104" cy="162" rx="7" ry="3.2" fill="#fda4af" fillOpacity="0.5" transform="rotate(14 104 162)" />
+      <ellipse cx="77" cy="50" rx="6.5" ry="3" fill="#f3e5ab" fillOpacity="0.48" transform="rotate(-54 77 50)" />
+      <ellipse cx="122" cy="76" rx="7" ry="3.1" fill="#fda4af" fillOpacity="0.42" transform="rotate(-24 122 76)" />
+      <circle cx="154" cy="45" r="3.4" fill="#f3e5ab" fillOpacity="0.72" />
+      <circle cx="96" cy="92" r="2.2" fill="#fda4af" fillOpacity="0.62" />
+    </svg>
+  );
+}
 
 const S_CANDLE_PATH =
   'M 48 53 C 56 53, 62 55.5, 65.5 58.5 L 67.5 54.5 L 69.5 55.2 L 68.5 72.5 L 66 72.5 C 64.5 64, 57.5 58, 48.5 58 C 39 58, 35 63.5, 35 69.5 C 35 76.5, 42 81, 51.5 86 C 63 92.5, 70 99, 70 112 C 70 127.5, 58.5 138.5, 46.5 138.5 C 37 138.5, 30.5 135.5, 26.5 132 L 24.5 136.5 L 22.5 135.8 L 23.8 117.5 L 26.5 117.5 C 28 127, 36.5 133, 46.5 133 C 56 133, 60.5 126.5, 60.5 118.5 C 60.5 110, 53 105, 43.5 99.5 C 32.5 93, 26.5 86, 26.5 74 C 26.5 60.5, 36.5 53, 48 53 Z';
@@ -624,11 +696,52 @@ export function CandleSurprise() {
           ))}
         </svg>
         {Array.from({ length: 34 }, (_, k) => (
-          <i key={k} className="wish-star" style={{ left: `${(k * 61.8) % 100}%`, top: `${((k * k * 7.3) % 90)}%`, animationDelay: `${(k % 9) * 0.4}s` }} />
+          <i
+            key={k}
+            className={`wish-star${k % 7 === 0 ? ' wish-star--lg' : ''}`}
+            style={{ left: `${(k * 61.8) % 100}%`, top: `${((k * k * 7.3) % 90)}%`, animationDelay: `${(k % 9) * 0.4}s` }}
+          />
         ))}
         {Array.from({ length: 6 }, (_, k) => (
           <b key={k} className="wish-far" style={{ left: `${[7, 19, 28, 70, 81, 92][k]}%`, top: `${[22, 48, 12, 16, 52, 30][k]}%`, animationDelay: `${-k * 1.3}s` }} />
         ))}
+        {/* Soft corner bokeh depth (pure radial gradients — zero blur filter cost) */}
+        {WISH_BOKEH.map((orb, k) => (
+          <span
+            key={`bokeh-${k}`}
+            className="wish-bokeh"
+            style={{
+              left: orb.left,
+              top: orb.top,
+              width: orb.size,
+              height: orb.size,
+              background: orb.bg,
+              animationDelay: orb.delay,
+            }}
+          />
+        ))}
+        {/* Rising golden firefly motes while candle is lit */}
+        {!isExtinguished &&
+          WISH_MOTES.map((mote, k) => (
+            <span
+              key={`mote-${k}`}
+              className="wish-mote"
+              style={
+                {
+                  left: mote.left,
+                  top: mote.top,
+                  width: mote.size,
+                  height: mote.size,
+                  '--mote-dx': mote.dx,
+                  '--mote-dur': mote.dur,
+                  '--mote-delay': mote.delay,
+                } as CSSProperties
+              }
+            />
+          ))}
+        {/* Delicate corner botanical linework framing */}
+        <WishCornerBotanical className="wish-botanical wish-botanical--left" />
+        <WishCornerBotanical className="wish-botanical wish-botanical--right" />
       </div>
       <div
         aria-hidden="true"
@@ -638,7 +751,11 @@ export function CandleSurprise() {
       <JhumkaStrings stirred={!isExtinguished && breathProgress > 0} />
 
       <div className="relative z-10 mx-auto max-w-3xl px-10 text-center">
-        <p className="font-label text-[11px] uppercase tracking-[0.3em] text-[#e6d3a3]/80">01 · 07</p>
+        <p className="flex items-center justify-center gap-3 font-label text-[11px] uppercase tracking-[0.3em] text-[#e6d3a3]/85">
+          <span aria-hidden="true" className="wish-eyebrow-rule" />
+          <span>01 · 07</span>
+          <span aria-hidden="true" className="wish-eyebrow-rule" />
+        </p>
         {isExtinguished ? (
           <div data-testid="birthday-popup" className="wish-hero">
             <p className="sr-only">Happy Birthday, Sipra !!</p>
@@ -662,8 +779,11 @@ export function CandleSurprise() {
           </div>
         ) : (
           <>
-            <h2 className="wish-title mt-2">Make a Wish</h2>
+            <div className="wish-title-wrap mt-2">
+              <h2 className="wish-title">Make a Wish</h2>
+            </div>
             <p className="wish-line">Close your eyes, Sipra.</p>
+            <p className="wish-prompt">Swipe, hold, or blow gently</p>
           </>
         )}
       </div>
@@ -682,6 +802,15 @@ export function CandleSurprise() {
           className="relative touch-pan-y select-none px-2 pt-4 pb-2 md:px-6 md:pt-5 md:pb-3"
         >
           <div aria-hidden="true" className="wish-moon" />
+          <div
+            aria-hidden="true"
+            className="wish-candle-aura"
+            style={{
+              opacity: isExtinguished
+                ? 0
+                : Math.max(0.25, 1 - (breathProgress / 100) * 0.72),
+            }}
+          />
 
           {/* 60fps Canvas Ember & Smoke Overlay */}
           {!prefersReducedMotion && (
@@ -1308,41 +1437,80 @@ export function CandleSurprise() {
 
           <div
             onPointerDown={(e) => e.stopPropagation()}
-            className="relative z-30 mt-2 flex flex-wrap justify-center gap-3"
+            className="relative z-30 mt-4 flex flex-wrap justify-center gap-3"
           >
             {!isExtinguished ? (
               <>
-                <button
-                  type="button"
-                  onClick={startAccessibleSweep}
-                  onKeyDown={handleBlowButtonKeyDown}
-                  aria-pressed={isHolding}
-                  className="wish-link min-h-[48px] min-w-[48px] md:min-h-[44px]"
+                <GlassSurface
+                  width="fit-content"
+                  height="auto"
+                  borderRadius={999}
+                  borderWidth={0.06}
+                  blur={8}
+                  opacity={0.9}
+                  backgroundOpacity={0.34}
+                  saturation={1.15}
+                  refraction={false}
+                  className="wish-pill-shell border border-[#e6d3a3]/30 bg-[#1a0f22]/45 shadow-[0_8px_24px_rgba(0,0,0,0.4)]"
                 >
-                  <Wind className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Hold or press to blow</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handleToggleMic}
-                  aria-pressed={micActive || micCountdown !== null}
-                  className="wish-link min-h-[48px] min-w-[48px] md:min-h-[44px]"
+                  <button
+                    type="button"
+                    onClick={startAccessibleSweep}
+                    onKeyDown={handleBlowButtonKeyDown}
+                    aria-pressed={isHolding}
+                    className="wish-link min-h-[48px] min-w-[48px] md:min-h-[44px]"
+                  >
+                    <Wind className="h-3.5 w-3.5 text-[#f3e5ab]" aria-hidden="true" />
+                    <span>Hold or press to blow</span>
+                  </button>
+                </GlassSurface>
+                <GlassSurface
+                  width="fit-content"
+                  height="auto"
+                  borderRadius={999}
+                  borderWidth={0.06}
+                  blur={8}
+                  opacity={0.9}
+                  backgroundOpacity={0.34}
+                  saturation={1.15}
+                  refraction={false}
+                  className="wish-pill-shell border border-[#e6d3a3]/30 bg-[#1a0f22]/45 shadow-[0_8px_24px_rgba(0,0,0,0.4)]"
                 >
-                  <Mic className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>
-                    {micCountdown !== null
-                      ? `Starting in ${micCountdown}…`
-                      : micActive
-                        ? 'Listening… Blow Now!'
-                        : 'Blow via Mic'}
-                  </span>
-                </button>
+                  <button
+                    type="button"
+                    onClick={handleToggleMic}
+                    aria-pressed={micActive || micCountdown !== null}
+                    className="wish-link min-h-[48px] min-w-[48px] md:min-h-[44px]"
+                  >
+                    <Mic className="h-3.5 w-3.5 text-[#fda4af]" aria-hidden="true" />
+                    <span>
+                      {micCountdown !== null
+                        ? `Starting in ${micCountdown}…`
+                        : micActive
+                          ? 'Listening… Blow Now!'
+                          : 'Blow via Mic'}
+                    </span>
+                  </button>
+                </GlassSurface>
               </>
             ) : (
-              <button type="button" onClick={handleRelight} className="wish-link min-h-[48px] min-w-[48px] md:min-h-[44px]">
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{BIRTHDAY_DATA.relightLabel}</span>
-              </button>
+              <GlassSurface
+                width="fit-content"
+                height="auto"
+                borderRadius={999}
+                borderWidth={0.06}
+                blur={8}
+                opacity={0.9}
+                backgroundOpacity={0.34}
+                saturation={1.15}
+                refraction={false}
+                className="wish-pill-shell border border-[#e6d3a3]/35 bg-[#1a0f22]/45 shadow-[0_8px_24px_rgba(0,0,0,0.4)]"
+              >
+                <button type="button" onClick={handleRelight} className="wish-link min-h-[48px] min-w-[48px] md:min-h-[44px]">
+                  <RotateCcw className="h-3.5 w-3.5 text-[#f3e5ab]" aria-hidden="true" />
+                  <span>{BIRTHDAY_DATA.relightLabel}</span>
+                </button>
+              </GlassSurface>
             )}
           </div>
 
