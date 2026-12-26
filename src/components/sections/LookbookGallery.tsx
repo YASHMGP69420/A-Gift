@@ -132,9 +132,9 @@ export function LookbookGallery({
         className="pointer-events-none absolute inset-0 overflow-hidden"
         style={{
           WebkitMaskImage:
-            'linear-gradient(to bottom, transparent 0%, black 24%, black 76%, transparent 100%)',
+            'linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.55) 16%, black 34%, black 76%, transparent 100%)',
           maskImage:
-            'linear-gradient(to bottom, transparent 0%, black 24%, black 76%, transparent 100%)',
+            'linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.55) 16%, black 34%, black 76%, transparent 100%)',
         }}
       >
         <div
@@ -143,6 +143,7 @@ export function LookbookGallery({
             background: 'rgba(0, 0, 0, 0.36)',
           }}
         />
+        <div className="lookbook-shimmer" aria-hidden="true" />
         {activeItem && !suppressEffects && (
           <div
             className="absolute inset-0"

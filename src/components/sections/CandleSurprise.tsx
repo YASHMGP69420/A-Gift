@@ -23,9 +23,10 @@ import {
   unlockBirthdayAudio,
 } from '../../services/birthdayAudio';
 import { fireEditorialConfetti } from '../../services/editorialConfetti';
-import { JhumkaDivider } from '../birthday/HerEvening';
+import { JhumkaDivider, ShootingStars } from '../birthday/HerEvening';
 import { JhumkaStrings } from '../birthday/JhumkaStrings';
 import GlassSurface from '../react-bits/GlassSurface';
+import { ShinyText } from '../react-bits/ShinyText';
 import '../birthday/WishSection.css';
 
 const WISH_MOTES: ReadonlyArray<{
@@ -57,10 +58,10 @@ const WISH_BOKEH: ReadonlyArray<{
   bg: string;
   delay: string;
 }> = [
-  { left: '-4%', top: '8%', size: 'clamp(160px, 24vw, 320px)', bg: 'radial-gradient(circle, rgba(232, 195, 196,0.16) 0%, transparent 70%)', delay: '0s' },
-  { left: '82%', top: '10%', size: 'clamp(180px, 26vw, 340px)', bg: 'radial-gradient(circle, rgba(232, 195, 196,0.14) 0%, transparent 70%)', delay: '-3s' },
-  { left: '4%', top: '64%', size: 'clamp(150px, 22vw, 300px)', bg: 'radial-gradient(circle, rgba(232, 195, 196,0.12) 0%, transparent 70%)', delay: '-5s' },
-  { left: '78%', top: '60%', size: 'clamp(170px, 24vw, 320px)', bg: 'radial-gradient(circle, rgba(190,96,128,0.16) 0%, transparent 70%)', delay: '-2s' },
+  { left: '-4%', top: '8%', size: 'clamp(170px, 24vw, 330px)', bg: 'radial-gradient(circle, rgba(129, 140, 248, 0.14) 0%, transparent 70%)', delay: '0s' },
+  { left: '80%', top: '10%', size: 'clamp(180px, 26vw, 340px)', bg: 'radial-gradient(circle, rgba(243, 229, 171, 0.13) 0%, transparent 70%)', delay: '-3s' },
+  { left: '4%', top: '62%', size: 'clamp(160px, 22vw, 310px)', bg: 'radial-gradient(circle, rgba(253, 186, 116, 0.1) 0%, transparent 70%)', delay: '-5s' },
+  { left: '76%', top: '58%', size: 'clamp(170px, 24vw, 320px)', bg: 'radial-gradient(circle, rgba(147, 197, 253, 0.11) 0%, transparent 70%)', delay: '-2s' },
 ];
 
 function WishCornerBotanical({ className }: { className: string }) {
@@ -69,32 +70,67 @@ function WishCornerBotanical({ className }: { className: string }) {
       <path
         d="M-6 196 Q38 134, 72 104 T152 46"
         fill="none"
-        stroke="#C9A28F"
-        strokeOpacity="0.6"
+        stroke="#D8C79B"
+        strokeOpacity="0.62"
         strokeWidth="1.2"
         strokeLinecap="round"
       />
       <path
         d="M28 158 Q68 152, 102 162"
         fill="none"
-        stroke="#E8C3C4"
-        strokeOpacity="0.52"
+        stroke="#F3E5AB"
+        strokeOpacity="0.48"
         strokeWidth="0.95"
         strokeLinecap="round"
       />
       <path
         d="M66 112 Q58 76, 76 52"
         fill="none"
-        stroke="#C9A28F"
-        strokeOpacity="0.46"
+        stroke="#D8C79B"
+        strokeOpacity="0.44"
         strokeWidth="0.9"
         strokeLinecap="round"
       />
-      <ellipse cx="104" cy="162" rx="7" ry="3.2" fill="#E8C3C4" fillOpacity="0.5" transform="rotate(14 104 162)" />
-      <ellipse cx="77" cy="50" rx="6.5" ry="3" fill="#C9A28F" fillOpacity="0.48" transform="rotate(-54 77 50)" />
-      <ellipse cx="122" cy="76" rx="7" ry="3.1" fill="#E8C3C4" fillOpacity="0.42" transform="rotate(-24 122 76)" />
-      <circle cx="154" cy="45" r="3.4" fill="#C9A28F" fillOpacity="0.72" />
-      <circle cx="96" cy="92" r="2.2" fill="#E8C3C4" fillOpacity="0.62" />
+      <ellipse cx="104" cy="162" rx="7" ry="3.2" fill="#F3E5AB" fillOpacity="0.44" transform="rotate(14 104 162)" />
+      <ellipse cx="77" cy="50" rx="6.5" ry="3" fill="#D8C79B" fillOpacity="0.48" transform="rotate(-54 77 50)" />
+      <ellipse cx="122" cy="76" rx="7" ry="3.1" fill="#E6ECFF" fillOpacity="0.34" transform="rotate(-24 122 76)" />
+      <circle cx="154" cy="45" r="3.4" fill="#FDBA74" fillOpacity="0.72" />
+      <circle cx="96" cy="92" r="2.2" fill="#F3E5AB" fillOpacity="0.65" />
+    </svg>
+  );
+}
+
+function WishCelestialArch() {
+  return (
+    <svg viewBox="0 0 560 440" className="wish-arch" aria-hidden="true">
+      <path
+        d="M72 426 V222 A208 208 0 0 1 488 222 V426"
+        fill="none"
+        stroke="rgba(216, 199, 155, 0.34)"
+        strokeWidth="1"
+      />
+      <path
+        d="M90 426 V222 A190 190 0 0 1 470 222 V426"
+        fill="none"
+        stroke="rgba(243, 229, 171, 0.16)"
+        strokeWidth="0.8"
+        strokeDasharray="4 6"
+      />
+      <path
+        d="M280 6 L283 14 L291 17 L283 20 L280 28 L277 20 L269 17 L277 14 Z"
+        fill="#F3E5AB"
+        fillOpacity="0.68"
+      />
+      <circle cx="132" cy="94" r="1.8" fill="#FDBA74" fillOpacity="0.72" />
+      <circle cx="428" cy="94" r="1.8" fill="#FDBA74" fillOpacity="0.72" />
+    </svg>
+  );
+}
+
+function WishCrestStar({ className }: { className: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
+      <path d="M12 1 L14.4 9.6 L23 12 L14.4 14.4 L12 23 L9.6 14.4 L1 12 L9.6 9.6 Z" />
     </svg>
   );
 }
@@ -165,7 +201,6 @@ export function CandleSurprise() {
   const [micTargetPct, setMicTargetPct] = useState(72);
   const [micStatus, setMicStatus] = useState<string | null>(null);
   const [isInView, setIsInView] = useState(true);
-  const [blessingIdx, setBlessingIdx] = useState(0);
 
   const sectionRef = useRef<HTMLElement | null>(null);
   const intervalRef = useRef<number | null>(null);
@@ -235,7 +270,7 @@ export function CandleSurprise() {
           void playConfettiBurstSound();
         }
         fireEditorialConfetti(
-          { ...DEFAULT_PALETTE, accentPrimary: '#E8C3C4', accentSecondary: '#C9A28F', accentFg: '#F6ECE8' },
+          { ...DEFAULT_PALETTE, accentPrimary: '#D8C79B', accentSecondary: '#FDBA74', accentFg: '#FFF8E7' },
           prefersReducedMotion,
           'wish',
         );
@@ -274,7 +309,6 @@ export function CandleSurprise() {
     if (isExtinguished) {
       return;
     }
-    unlockBirthdayAudio();
     unlockBirthdayAudio();
     clearBreathTimer();
     setIsHolding(true);
@@ -710,7 +744,9 @@ export function CandleSurprise() {
       id="candle-surprise"
       aria-label="Interactive Candle Surprise"
       style={{ contain: 'layout style' }}
-      className="relative flex min-h-dvh w-full flex-col justify-center overflow-x-clip px-5 py-8 text-[#ffffff] md:px-10 md:py-10 lg:px-14 [content-visibility:auto] [contain-intrinsic-size:auto_860px]"
+      className={`relative flex min-h-dvh w-full flex-col justify-center overflow-x-clip px-5 text-[#ffffff] md:px-10 lg:px-14 [content-visibility:auto] [contain-intrinsic-size:auto_860px] ${
+        isExtinguished ? 'pt-4 pb-16 md:pt-5 md:pb-12' : 'pt-8 pb-28 md:pt-10 md:pb-16'
+      }`}
     >
       <div aria-hidden="true" className="wish-sky">
         <svg className="wish-water" viewBox="0 0 1200 900" preserveAspectRatio="none">
@@ -721,7 +757,7 @@ export function CandleSurprise() {
         {Array.from({ length: 34 }, (_, k) => (
           <i
             key={k}
-            className={`wish-star${k % 7 === 0 ? ' wish-star--lg' : ''}`}
+            className={`wish-star${k % 7 === 0 ? ' wish-star--lg' : k % 5 === 0 ? ' wish-star--ice' : ''}`}
             style={{ left: `${(k * 61.8) % 100}%`, top: `${((k * k * 7.3) % 90)}%`, animationDelay: `${(k % 9) * 0.4}s` }}
           />
         ))}
@@ -762,6 +798,8 @@ export function CandleSurprise() {
               }
             />
           ))}
+        <ShootingStars />
+        <WishCelestialArch />
         {/* Delicate corner botanical linework framing */}
         <WishCornerBotanical className="wish-botanical wish-botanical--left" />
         <WishCornerBotanical className="wish-botanical wish-botanical--right" />
@@ -773,18 +811,64 @@ export function CandleSurprise() {
       />
       <JhumkaStrings stirred={!isExtinguished && breathProgress > 0} />
 
-      <div className="relative z-10 mx-auto max-w-3xl px-10 text-center">
-        <p className="flex items-center justify-center gap-3 font-label text-[11px] uppercase tracking-[0.3em] wish-eyebrow">
+      <div className="relative z-10 mx-auto w-full max-w-[1440px] px-4 text-center sm:px-8">
+        <p className="flex items-center justify-center gap-3 font-label text-[11px] uppercase tracking-[0.28em] wish-eyebrow">
           <span aria-hidden="true" className="wish-eyebrow-rule" />
-          <span>01 · 07</span>
+          <span aria-hidden="true" className="wish-eyebrow-diamond" />
+          <span>{isExtinguished ? '01 · 07 · Wish Made' : '01 · 07 · Make a Wish'}</span>
+          <span aria-hidden="true" className="wish-eyebrow-diamond" />
           <span aria-hidden="true" className="wish-eyebrow-rule" />
         </p>
         {isExtinguished ? (
           <div data-testid="birthday-popup" className="wish-hero">
             <p className="sr-only">Happy Birthday, Sipra !!</p>
-            <div aria-hidden="true">
-              <span className="wish-hero-small">Happy Birthday</span>
-              <span className="wish-hero-name">Sipra</span>
+            <svg viewBox="0 0 600 220" className="wish-hero-rays" aria-hidden="true">
+              {Array.from({ length: 16 }, (_, i) => {
+                const angle = ((i / 16) * Math.PI * 2);
+                const x1 = 300 + Math.cos(angle) * 64;
+                const y1 = 110 + Math.sin(angle) * 34;
+                const x2 = 300 + Math.cos(angle) * (i % 2 === 0 ? 290 : 210);
+                const y2 = 110 + Math.sin(angle) * (i % 2 === 0 ? 108 : 84);
+                return (
+                  <line
+                    key={i}
+                    x1={x1.toFixed(1)}
+                    y1={y1.toFixed(1)}
+                    x2={x2.toFixed(1)}
+                    y2={y2.toFixed(1)}
+                    stroke="#F3E5AB"
+                    strokeOpacity={i % 2 === 0 ? 0.34 : 0.18}
+                    strokeWidth={i % 2 === 0 ? 0.9 : 0.6}
+                  />
+                );
+              })}
+            </svg>
+            <div aria-hidden="true" className="wish-hero-lockup">
+              <div className="wish-hero-small-row">
+                <span className="wish-hero-rule" />
+                <span className="wish-hero-small">
+                  <ShinyText
+                    text="Happy Birthday"
+                    color="#D8C79B"
+                    shineColor="#FFF8E7"
+                    speed={2.4}
+                    shineWidth={52}
+                    softness={0.95}
+                    trigger="loop"
+                    yoyo
+                    glow={0}
+                  />
+                </span>
+                <span className="wish-hero-rule wish-hero-rule--right" />
+              </div>
+              <div className="wish-hero-name-wrap">
+                <WishCrestStar className="wish-crest-star wish-crest-star--left" />
+                <WishCrestStar className="wish-crest-star wish-crest-star--sub-left" />
+                <span className="wish-hero-name-echo">Sipra</span>
+                <span className="wish-hero-name">Sipra</span>
+                <WishCrestStar className="wish-crest-star wish-crest-star--sub-right" />
+                <WishCrestStar className="wish-crest-star wish-crest-star--right" />
+              </div>
               <JhumkaDivider />
               {Array.from({ length: 18 }, (_, k) => (
                 <i
@@ -792,8 +876,8 @@ export function CandleSurprise() {
                   className="wish-spark"
                   style={
                     {
-                      '--x': `${Math.round(Math.cos((k / 18) * Math.PI * 2) * (130 + (k % 3) * 55))}px`,
-                      '--y': `${Math.round(Math.sin((k / 18) * Math.PI * 2) * (60 + (k % 3) * 25))}px`,
+                      '--x': `${Math.round(Math.cos((k / 18) * Math.PI * 2) * (135 + (k % 3) * 58))}px`,
+                      '--y': `${Math.round(Math.sin((k / 18) * Math.PI * 2) * (62 + (k % 3) * 26))}px`,
                     } as CSSProperties
                   }
                 />
@@ -803,26 +887,46 @@ export function CandleSurprise() {
         ) : (
           <>
             <div className="wish-title-wrap mt-2">
-              <h2 className="wish-title">Make a Wish</h2>
+              <h2 className="wish-title">
+                <ShinyText
+                  text="Make a Wish"
+                  color="#D8C79B"
+                  shineColor="#FFF8E7"
+                  speed={2.8}
+                  shineWidth={54}
+                  softness={0.95}
+                  trigger="loop"
+                  yoyo
+                  glow={0}
+                />
+              </h2>
             </div>
-            <p className="wish-line">Close your eyes, Sipra.</p>
-            <p className="wish-prompt">Swipe, hold or blow gently</p>
+            <p className="wish-line">Close your eyes, Sipra — and let the light carry it.</p>
+            <div className="wish-hints" aria-hidden="true">
+              <span className="wish-hint-chip">Swipe</span>
+              <span className="wish-hint-sep" />
+              <span className="wish-hint-chip">Hold</span>
+              <span className="wish-hint-sep" />
+              <span className="wish-hint-chip">Blow via Mic</span>
+            </div>
           </>
         )}
       </div>
 
       {/* Open Full-Bleed Cake & Candles Stage (no outer border/box) */}
-      <div className="relative z-10 mx-auto mt-4 w-full max-w-6xl">
+      <div className={`relative z-10 mx-auto w-full max-w-6xl ${isExtinguished ? 'mt-0.5' : 'mt-4'}`}>
         <div
           ref={stageBoxRef}
           data-testid="candle-stage"
-          data-cursor="BLOW"
+          data-cursor={isExtinguished ? undefined : 'BLOW'}
           onPointerDown={handleStagePointerDown}
           onPointerMove={handleStagePointerMove}
           onPointerUp={handleStagePointerRelease}
           onPointerCancel={handleStagePointerRelease}
           onPointerLeave={handleStagePointerLeave}
-          className="relative touch-pan-y select-none px-2 pt-4 pb-2 md:px-6 md:pt-5 md:pb-3"
+          className={`relative touch-pan-y select-none px-2 md:px-6 ${
+            isExtinguished ? 'pt-1 pb-1 md:pt-1.5 md:pb-1' : 'pt-4 pb-2 md:pt-5 md:pb-3'
+          }`}
         >
           <div aria-hidden="true" className="wish-moon" />
           <div
@@ -845,22 +949,31 @@ export function CandleSurprise() {
             />
           )}
 
-          {/* 3 -> 1 Mic Blow Countdown */}
+          {/* Zero-layout-shift 3 -> 1 Mic Blow Countdown Overlay Ring */}
           {micCountdown !== null && !isExtinguished && (
             <motion.div
               key={micCountdown}
               data-testid="mic-countdown"
-              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.7 }}
+              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.78 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: prefersReducedMotion ? 0 : 0.25 }}
-              className="relative z-30 mx-auto mb-4 flex flex-col items-center justify-center text-center"
+              transition={{ duration: prefersReducedMotion ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className="wish-countdown-overlay"
             >
-              <span className="font-label text-[11px] font-semibold uppercase tracking-[0.22em] text-[#E8C3C4]">
-                Get Ready to Blow
-              </span>
-              <span className="mt-1 font-display text-6xl md:text-7xl font-black leading-none text-[#C9A28F] drop-shadow-[0_0_24px_rgba(232, 195, 196,0.45)]">
-                {micCountdown}
-              </span>
+              <svg viewBox="0 0 100 100" className="wish-countdown-ring" aria-hidden="true">
+                <circle cx="50" cy="50" r="46" stroke="rgba(216,199,155,0.18)" strokeWidth="2.5" />
+                <circle
+                  cx="50"
+                  cy="50"
+                  r="46"
+                  stroke="#F3E5AB"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  pathLength="3"
+                  strokeDasharray={`${micCountdown} 3`}
+                />
+              </svg>
+              <span className="wish-countdown-num">{micCountdown}</span>
+              <span className="wish-countdown-label">Get Ready</span>
             </motion.div>
           )}
 
@@ -1432,149 +1545,173 @@ export function CandleSurprise() {
             />
           </div>
 
-          {(micCountdown !== null || micActive) && !isExtinguished && (
-            <div className="relative z-30 mt-3 flex flex-col items-center gap-1.5">
-              <div
-                aria-label="Microphone breath level"
-                className="relative h-2 w-56 overflow-hidden rounded-full border border-white/15 bg-black/50"
-              >
-                <div
-                  className={`h-full transition-[width] duration-75 ${
-                    micLevel >= micTargetPct ? 'bg-accent' : 'bg-[#E8C3C4]/75'
-                  }`}
-                  style={{ width: `${micCountdown !== null ? 0 : micLevel}%` }}
-                />
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-y-0 w-0.5 bg-[#ffffff]/85"
-                  style={{ left: `${micTargetPct}%` }}
-                />
-              </div>
-              <span className="font-label text-[10px] uppercase tracking-[0.16em] text-[#c6c6c6]">
-                {micCountdown !== null
-                  ? 'Calibrating room noise…'
-                  : `Mic ${micLevel}% · Target ${micTargetPct}%`}
-              </span>
-            </div>
-          )}
-
           <div
             onPointerDown={(e) => e.stopPropagation()}
-            className="relative z-30 mt-4 flex flex-wrap justify-center gap-3"
+            className="relative z-30 mt-4 flex flex-col items-center"
           >
-            {!isExtinguished ? (
-              <>
-                <GlassSurface
-                  width="fit-content"
-                  height="auto"
-                  borderRadius={999}
-                  borderWidth={0.06}
-                  blur={8}
-                  opacity={0.9}
-                  backgroundOpacity={0.34}
-                  saturation={1.15}
-                  refraction={false}
-                  className="wish-pill-shell border border-[#C9A28F]/30 bg-[#1a0f22]/45 shadow-[0_8px_24px_rgba(0,0,0,0.4)]"
-                >
-                  <button
-                    type="button"
-                    onClick={startAccessibleSweep}
-                    onKeyDown={handleBlowButtonKeyDown}
-                    aria-pressed={isHolding}
-                    className="wish-link min-h-[48px] min-w-[48px] md:min-h-[44px]"
-                  >
-                    <Wind className="h-3.5 w-3.5 text-[#C9A28F]" aria-hidden="true" />
-                    <span>Hold or press to blow</span>
-                  </button>
-                </GlassSurface>
-                <GlassSurface
-                  width="fit-content"
-                  height="auto"
-                  borderRadius={999}
-                  borderWidth={0.06}
-                  blur={8}
-                  opacity={0.9}
-                  backgroundOpacity={0.34}
-                  saturation={1.15}
-                  refraction={false}
-                  className="wish-pill-shell border border-[#C9A28F]/30 bg-[#1a0f22]/45 shadow-[0_8px_24px_rgba(0,0,0,0.4)]"
-                >
-                  <button
-                    type="button"
-                    onClick={handleToggleMic}
-                    aria-pressed={micActive || micCountdown !== null}
-                    className="wish-link min-h-[48px] min-w-[48px] md:min-h-[44px]"
-                  >
-                    <Mic className="h-3.5 w-3.5 text-[#E8C3C4]" aria-hidden="true" />
-                    <span>
-                      {micCountdown !== null
-                        ? `Starting in ${micCountdown}…`
-                        : micActive
-                          ? 'Listening… Blow Now!'
-                          : 'Blow via Mic'}
-                    </span>
-                  </button>
-                </GlassSurface>
-              </>
-            ) : (
-              <GlassSurface
-                width="fit-content"
-                height="auto"
-                borderRadius={999}
-                borderWidth={0.06}
-                blur={8}
-                opacity={0.9}
-                backgroundOpacity={0.34}
-                saturation={1.15}
-                refraction={false}
-                className="wish-pill-shell border border-[#C9A28F]/35 bg-[#1a0f22]/45 shadow-[0_8px_24px_rgba(0,0,0,0.4)]"
-              >
-                <button type="button" onClick={handleRelight} className="wish-link min-h-[48px] min-w-[48px] md:min-h-[44px]">
-                  <RotateCcw className="h-3.5 w-3.5 text-[#C9A28F]" aria-hidden="true" />
-                  <span>{BIRTHDAY_DATA.relightLabel}</span>
-                </button>
-              </GlassSurface>
+            {!isExtinguished && (
+              <div className="wish-meter-panel">
+                <div className="wish-meter-head">
+                  <span>{breathProgress > 0 ? 'Blowing out flame…' : 'Breath charge'}</span>
+                  <strong>{Math.round(breathProgress)}%</strong>
+                </div>
+                <div aria-hidden="true" className="wish-charge-track">
+                  <div
+                    className="wish-charge-fill"
+                    style={{ transform: `scaleX(${clamp(breathProgress, 0, 100) / 100})` }}
+                  />
+                  <span className="wish-charge-ticks" />
+                </div>
+
+                {(micCountdown !== null || micActive) && (
+                  <div className="wish-vu-wrap">
+                    <div className="wish-meter-head">
+                      <span>
+                        {micCountdown !== null ? 'Calibrating room noise…' : 'Mic input level'}
+                      </span>
+                      <strong>
+                        {micCountdown !== null
+                          ? `${micCountdown}s`
+                          : `${micLevel}% · Target ${micTargetPct}%`}
+                      </strong>
+                    </div>
+                    <div
+                      aria-label="Microphone breath level"
+                      className="wish-vu-bars"
+                    >
+                      {Array.from({ length: 20 }, (_, i) => {
+                        const segPct = (i + 1) * 5;
+                        const activeLvl = micCountdown !== null ? 0 : micLevel;
+                        const isLitSeg = activeLvl >= segPct - 2;
+                        const isHot = isLitSeg && segPct >= micTargetPct;
+                        const isPeak = isLitSeg && segPct >= 90;
+                        return (
+                          <span
+                            key={i}
+                            className={`wish-vu-seg${isPeak ? ' is-peak' : isHot ? ' is-hot' : isLitSeg ? ' is-lit' : ''}`}
+                          />
+                        );
+                      })}
+                      <span
+                        aria-hidden="true"
+                        className="wish-vu-pin"
+                        style={{ left: `calc(${clamp(micTargetPct, 4, 98)}% - 1px)` }}
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
             )}
+
+            <GlassSurface
+              width="fit-content"
+              height="auto"
+              borderRadius={29}
+              borderWidth={0.06}
+              blur={8}
+              opacity={0.92}
+              backgroundOpacity={0.34}
+              saturation={1.15}
+              refraction={false}
+              className="wish-dock-shell max-w-full"
+            >
+              <div className="wish-dock-inner">
+                {!isExtinguished ? (
+                  <>
+                    <button
+                      type="button"
+                      data-cursor="BLOW"
+                      onClick={startAccessibleSweep}
+                      onKeyDown={handleBlowButtonKeyDown}
+                      aria-pressed={isHolding}
+                      className="wish-btn-primary min-h-[48px] min-w-[48px] md:min-h-[44px]"
+                    >
+                      {breathProgress > 0 && (
+                        <span
+                          aria-hidden="true"
+                          className="wish-btn-progress"
+                          style={{ transform: `scaleX(${clamp(breathProgress, 0, 100) / 100})` }}
+                        />
+                      )}
+                      <Wind className="relative z-10 h-4 w-4" aria-hidden="true" />
+                      <span className="relative z-10">Hold or press to blow</span>
+                    </button>
+                    <span aria-hidden="true" className="wish-dock-divider" />
+                    <button
+                      type="button"
+                      data-cursor="MIC"
+                      onClick={handleToggleMic}
+                      aria-pressed={micActive || micCountdown !== null}
+                      className="wish-btn-secondary min-h-[48px] min-w-[48px] md:min-h-[44px]"
+                    >
+                      {micActive ? (
+                        <span aria-hidden="true" className="wish-live-dot" />
+                      ) : (
+                        <Mic className="h-4 w-4 text-[#F3E5AB]" aria-hidden="true" />
+                      )}
+                      <span>
+                        {micCountdown !== null
+                          ? `Starting in ${micCountdown}…`
+                          : micActive
+                            ? 'Listening… Blow Now!'
+                            : 'Blow via Mic'}
+                      </span>
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    data-cursor="RELIGHT"
+                    onClick={handleRelight}
+                    className="wish-btn-primary min-h-[48px] min-w-[48px] md:min-h-[44px]"
+                  >
+                    <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                    <span>{BIRTHDAY_DATA.relightLabel}</span>
+                  </button>
+                )}
+              </div>
+            </GlassSurface>
           </div>
 
           {micStatus && (
-            <p role="status" className="mt-3 text-center font-sans text-xs text-[#E8C3C4]">
+            <p role="status" className="mt-3 text-center font-sans text-xs text-[#F3E5AB]">
               {micStatus}
             </p>
           )}
         </div>
 
-        {/* Post-blowout letter with four blessings */}
+        {/* Post-blowout keepsake letter */}
         {isExtinguished && (
           <motion.div
             data-testid="wish-reveal"
-            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 40 }}
+            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 28 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: prefersReducedMotion ? 0 : 0.8, delay: prefersReducedMotion ? 0 : 2, ease: [0.22, 1, 0.36, 1] }}
-            className="wish-letter"
+            transition={{
+              duration: prefersReducedMotion ? 0 : 0.72,
+              delay: prefersReducedMotion ? 0 : 0.45,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            className="wish-reveal-stack"
           >
-            <h3 className="font-label text-[12px] uppercase tracking-[0.2em] text-[#C9A28F] mb-3">
-              {BIRTHDAY_DATA.wishTitle}
-            </h3>
-            <p>{BIRTHDAY_DATA.wishMessage}</p>
-            <div className="wish-tabs" role="tablist" aria-label="Blessings">
-              {BIRTHDAY_DATA.candleBlessings.map((blessing, idx) => (
-                <button
-                  key={blessing.index}
-                  type="button"
-                  role="tab"
-                  aria-selected={idx === blessingIdx}
-                  onClick={() => setBlessingIdx(idx)}
-                >
-                  {blessing.label}
-                </button>
-              ))}
-            </div>
-            {BIRTHDAY_DATA.candleBlessings.map((blessing, idx) => (
-              <p key={blessing.index} role="tabpanel" hidden={idx !== blessingIdx} className="wish-blessing">
-                {blessing.message}
+            <article className="wish-letter">
+              <span aria-hidden="true" className="wish-corner wish-corner--tl" />
+              <span aria-hidden="true" className="wish-corner wish-corner--tr" />
+              <span aria-hidden="true" className="wish-corner wish-corner--bl" />
+              <span aria-hidden="true" className="wish-corner wish-corner--br" />
+              <div aria-hidden="true" className="wish-seal">SM</div>
+              <p className="relative mb-2 font-label text-[11px] uppercase tracking-[0.26em] text-[#AEB6CC]">
+                01 / 07 · A Note for You
               </p>
-            ))}
+              <h3 className="relative mb-4 font-display text-[clamp(26px,3.6vw,38px)] font-bold uppercase tracking-[0.04em] text-[#F3E5AB]">
+                {BIRTHDAY_DATA.wishTitle}
+              </h3>
+              <p className="wish-letter-body">{BIRTHDAY_DATA.wishMessage}</p>
+              <div className="wish-letter-sign" aria-hidden="true">
+                <span className="wish-eyebrow-rule" />
+                <span>With Warmth · 01/07</span>
+                <span className="wish-eyebrow-rule" />
+              </div>
+            </article>
           </motion.div>
         )}
       </div>

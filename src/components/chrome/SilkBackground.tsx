@@ -201,15 +201,37 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
     const factor = Math.min(Math.max(window.scrollY / threshold, 0), 1);
     targetBlurRef.current = factor;
     if (collageLayerRef.current) {
+      const vh = Math.max(window.innerHeight, 1);
+      const midY = vh * 0.5;
       const heroExitProgress = Math.min(
-        Math.max(window.scrollY / Math.max(window.innerHeight * 0.95, 1), 0),
+        Math.max(window.scrollY / Math.max(vh * 0.95, 1), 0),
         1,
       );
-      const nextOpacity = (heroExitProgress * 0.14).toFixed(3);
+
+      // Smoothly suppress the collage behind In Her Own Light, Make a Wish, and Lookbook.
+      const trib = document.getElementById('birthday-tribute')?.getBoundingClientRect();
+      const look = document.getElementById('lookbook')?.getBoundingClientRect();
+      let quietFactor = 1;
+      if (trib && look) {
+        const fadeOutStart = trib.top - vh * 0.25;
+        const fadeOutEnd = trib.top + vh * 0.15;
+        const fadeInStart = look.bottom - vh * 0.55;
+        const fadeInEnd = look.bottom + vh * 0.1;
+
+        if (midY >= fadeOutEnd && midY <= fadeInStart) {
+          quietFactor = 0;
+        } else if (midY > fadeOutStart && midY < fadeOutEnd) {
+          quietFactor = 1 - (midY - fadeOutStart) / Math.max(1, fadeOutEnd - fadeOutStart);
+        } else if (midY > fadeInStart && midY < fadeInEnd) {
+          quietFactor = (midY - fadeInStart) / Math.max(1, fadeInEnd - fadeInStart);
+        }
+      }
+
+      const nextOpacity = (heroExitProgress * quietFactor * 0.14).toFixed(3);
       if (collageLayerRef.current.style.opacity !== nextOpacity) {
         collageLayerRef.current.style.opacity = nextOpacity;
       }
-      const isHidden = nextOpacity === '0.000';
+      const isHidden = Number(nextOpacity) <= 0.002;
       const nextPaused = isHidden ? 'true' : 'false';
       const nextVis = isHidden ? 'hidden' : 'visible';
       if (collageLayerRef.current.style.visibility !== nextVis) {
@@ -551,6 +573,7 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
           style={{
             transform: 'translateZ(0) scale(1.015)',
             visibility: 'hidden',
+            transition: 'opacity 700ms cubic-bezier(0.22, 1, 0.36, 1)',
           }}
         >
           <div className="flex h-full w-full -rotate-6 scale-125 flex-col justify-center gap-4">

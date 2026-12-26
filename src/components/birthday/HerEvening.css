@@ -5,8 +5,8 @@
 .her-divider svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .her-ripples { opacity: 0.45; }
 .her-sky-lantern {
-  position: absolute; border-radius: 45% 45% 38% 38%; background: linear-gradient(#FBEDE7, #EFC3AE 45%, #CF9486);
-  box-shadow: 0 0 18px 5px rgba(201, 162, 143, 0.35); animation: her-bob 7s ease-in-out infinite;
+  position: absolute; border-radius: 45% 45% 38% 38%; background: linear-gradient(#FFF7E0, #FDBA74 48%, #D97706);
+  box-shadow: 0 0 18px 5px rgba(245, 166, 35, 0.34); animation: her-bob 7s ease-in-out infinite;
 }
 .her-reflection {
   position: absolute; top: 80%; height: 34px; border-radius: 50%; opacity: 0.45;
@@ -27,11 +27,15 @@
 }
 
 /* Sky brightens and lanterns lift once the wish is revealed */
-.her-dawn { position: absolute; inset: 0; overflow: hidden; pointer-events: none; display: none; }
+.her-dawn {
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none; display: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 62%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 62%, transparent 100%);
+}
 .her-evening:has([data-testid='wish-reveal']) .her-dawn { display: block; }
 .her-dawn::before {
   content: ''; position: absolute; inset: 0; opacity: 0;
-  background: radial-gradient(ellipse 80% 45% at 50% 68%, rgba(255, 190, 110, 0.3), rgba(253, 164, 175, 0.1) 50%, transparent 78%);
+  background: radial-gradient(ellipse 84% 48% at 50% 62%, rgba(255, 190, 110, 0.24) 0%, rgba(253, 164, 175, 0.08) 38%, rgba(253, 164, 175, 0.015) 58%, transparent 76%);
   animation: her-bright 2.4s ease forwards;
 }
 .her-lantern {
@@ -40,6 +44,60 @@
   box-shadow: 0 0 18px 5px rgba(245, 166, 35, 0.35); animation: her-lift 7s ease-out forwards;
 }
 
+/* Occasional shooting stars (pure transform + opacity, head-first down-right, zero blur cost) */
+.her-shooting-stars { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.her-shooting-star {
+  position: absolute;
+  height: 1.5px;
+  border-radius: 999px;
+  opacity: 0;
+  transform-origin: right center;
+  background: linear-gradient(90deg, rgba(255, 248, 231, 0) 0%, rgba(243, 229, 171, 0.55) 68%, #FFFDF5 100%);
+  transform: rotate(28deg) translate3d(0, 0, 0);
+  animation: her-shoot 4.5s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+}
+.her-shooting-star::after {
+  content: '';
+  position: absolute;
+  right: -1px;
+  top: 50%;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  translate: 0 -50%;
+  background: #FFFDF5;
+  box-shadow: 0 0 6px 1px rgba(243, 229, 171, 0.85);
+}
+
+/* Soft drifting diagonal caustic light shimmer for Lookbook backdrop */
+.lookbook-shimmer {
+  position: absolute;
+  inset: -25% -35%;
+  pointer-events: none;
+  opacity: 0.42;
+  background:
+    linear-gradient(
+      118deg,
+      transparent 28%,
+      rgba(243, 229, 171, 0.09) 42%,
+      rgba(255, 248, 231, 0.14) 50%,
+      rgba(216, 199, 155, 0.07) 58%,
+      transparent 72%
+    );
+  animation: lookbook-caustic-drift 14s ease-in-out infinite alternate;
+}
+
+@keyframes her-shoot {
+  0% { opacity: 0; transform: rotate(28deg) translate3d(-160px, 0, 0) scaleX(0.5); }
+  4% { opacity: 0.92; transform: rotate(28deg) translate3d(-60px, 0, 0) scaleX(1); }
+  17% { opacity: 0; transform: rotate(28deg) translate3d(260px, 0, 0) scaleX(0.85); }
+  100% { opacity: 0; transform: rotate(28deg) translate3d(260px, 0, 0) scaleX(0.85); }
+}
+@keyframes lookbook-caustic-drift {
+  0% { transform: translate3d(-12%, -4%, 0); opacity: 0.3; }
+  50% { opacity: 0.56; }
+  100% { transform: translate3d(12%, 4%, 0); opacity: 0.34; }
+}
 @keyframes her-bob { 0%, 100% { translate: 0 0; } 50% { translate: 8px -18px; } }
 @keyframes her-shimmer { 0%, 100% { opacity: 0.2; scale: 1 0.8; } 50% { opacity: 0.55; scale: 1 1.1; } }
 @keyframes her-sway { 0%, 100% { rotate: -6deg; } 50% { rotate: 6deg; } }
@@ -54,6 +112,6 @@
   100% { opacity: 0; translate: 24px -720px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .her-jhumka svg, .her-sky-lantern, .her-reflection, .her-glint, .her-petal, .her-lantern { animation: none; }
+  .her-jhumka svg, .her-sky-lantern, .her-reflection, .her-glint, .her-petal, .her-lantern, .her-shooting-star, .lookbook-shimmer { animation: none; }
   .her-dawn::before { animation: none; opacity: 1; }
 }

@@ -3,6 +3,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { AnimatePresence, MotionConfig, animate, motion, useReducedMotion } from 'motion/react';
 import {
   Briefcase,
+  Cake,
+  Flame,
   Images,
   Layers,
   Mail,
@@ -200,9 +202,109 @@ function PortfolioShell() {
     };
   }, [isBirthdayMode]);
 
+  // Light springy idle settle-snap to section tops (never fights active scrolling or Projects pinned track).
+  useEffect(() => {
+    if (!lenis || prefersReducedMotion) {
+      return undefined;
+    }
+
+    const SECTION_IDS = [
+      'hero',
+      'birthday-tribute',
+      'candle-surprise',
+      'lookbook',
+      'about',
+      'practice',
+      'contact',
+    ];
+
+    let settleTimer: number | null = null;
+    let snapping = false;
+
+    const clearTimer = () => {
+      if (settleTimer !== null) {
+        window.clearTimeout(settleTimer);
+        settleTimer = null;
+      }
+    };
+
+    const scheduleSnap = () => {
+      if (snapping) return;
+      clearTimer();
+      settleTimer = window.setTimeout(() => {
+        settleTimer = null;
+        const vh = window.innerHeight;
+        const projects = document.getElementById('projects');
+        if (projects) {
+          const pRect = projects.getBoundingClientRect();
+          if (pRect.top < -20 && pRect.bottom > vh * 0.5) {
+            return;
+          }
+        }
+
+        const threshold = vh * 0.28;
+        let bestTop: number | null = null;
+        let bestDist = threshold;
+
+        for (const id of SECTION_IDS) {
+          const el = document.getElementById(id);
+          if (!el) continue;
+          const top = el.getBoundingClientRect().top;
+          const dist = Math.abs(top);
+          if (dist > 6 && dist < bestDist) {
+            bestDist = dist;
+            bestTop = window.scrollY + top;
+          }
+        }
+
+        if (bestTop === null) return;
+        snapping = true;
+        lenis.scrollTo(Math.max(0, bestTop), {
+          duration: 0.65,
+          easing: (t) => 1 - Math.pow(1 - t, 3),
+          onComplete: () => {
+            snapping = false;
+          },
+        });
+      }, 75);
+    };
+
+    const cancelSnap = () => {
+      clearTimer();
+      snapping = false;
+    };
+
+    lenis.on('scroll', scheduleSnap);
+    window.addEventListener('wheel', cancelSnap, { passive: true });
+    window.addEventListener('pointerdown', cancelSnap, { passive: true });
+    window.addEventListener('keydown', cancelSnap, { passive: true });
+
+    return () => {
+      clearTimer();
+      lenis.off('scroll', scheduleSnap);
+      window.removeEventListener('wheel', cancelSnap);
+      window.removeEventListener('pointerdown', cancelSnap);
+      window.removeEventListener('keydown', cancelSnap);
+    };
+  }, [lenis, prefersReducedMotion, isBirthdayMode]);
+
   const dockItems: DockItem[] = [
     ...(isBirthdayMode
       ? [
+          {
+            id: 'birthday-tribute',
+            label: 'Her Light',
+            sectionId: 'birthday-tribute',
+            icon: <Flame className="h-5 w-5 md:h-4 md:w-4 text-[#FDBA74]" aria-hidden="true" />,
+            onClick: () => jumpTo('#birthday-tribute'),
+          },
+          {
+            id: 'candle-surprise',
+            label: 'Make a Wish',
+            sectionId: 'candle-surprise',
+            icon: <Cake className="h-5 w-5 md:h-4 md:w-4 text-[#F3E5AB]" aria-hidden="true" />,
+            onClick: () => jumpTo('#candle-surprise'),
+          },
           {
             id: 'lookbook',
             label: 'Lookbook',

@@ -120,6 +120,39 @@ export function BirthdayParticles() {
     });
 
     let lastTime = 0;
+    let visAlpha = 1;
+    let targetAlpha = 1;
+    let lastZoneCheck = -9999;
+    let clearedWhenHidden = false;
+
+    const resolveTargetAlpha = (): number => {
+      const vh = window.innerHeight;
+      const midY = vh * 0.5;
+      const overlap = (r: DOMRect | undefined) =>
+        r ? Math.max(0, Math.min(vh, r.bottom) - Math.max(0, r.top)) : 0;
+
+      const trib = document.getElementById('birthday-tribute')?.getBoundingClientRect();
+      const wish = document.getElementById('candle-surprise')?.getBoundingClientRect();
+      const look = document.getElementById('lookbook')?.getBoundingClientRect();
+      const blown = Boolean(
+        document.querySelector('#candle-surprise [data-testid="birthday-popup"]'),
+      );
+
+      // Once candle is blown out and Make a Wish dominates, bring confetti back
+      if (wish && blown && overlap(wish) >= vh * 0.4 && wish.top <= midY && wish.bottom >= midY) {
+        return 1;
+      }
+
+      // Quiet zone spans In Her Own Light, RiverDivider, lit Make a Wish, and Lookbook
+      if (trib && look && trib.top <= midY && look.bottom >= midY) {
+        return 0;
+      }
+      if (overlap(trib) >= vh * 0.25 || overlap(wish) >= vh * 0.25 || overlap(look) >= vh * 0.25) {
+        return 0;
+      }
+
+      return 1;
+    };
 
     const draw = (time: number) => {
       const dtMs = lastTime === 0 ? 16.67 : Math.min(64, Math.max(1, time - lastTime));
@@ -127,8 +160,33 @@ export function BirthdayParticles() {
       const dtScale = dtMs / 33.33;
       if (!ctx) return;
 
+      if (time - lastZoneCheck >= 80) {
+        lastZoneCheck = time;
+        targetAlpha = resolveTargetAlpha();
+      }
+
+      // Quick fade-out (~0.65s) so no stray confetti lingers over quiet sections; gentle fade-in (~1.1s)
+      const step = targetAlpha < visAlpha ? dtMs / 650 : dtMs / 1100;
+      if (visAlpha < targetAlpha) {
+        visAlpha = Math.min(targetAlpha, visAlpha + step);
+      } else if (visAlpha > targetAlpha) {
+        visAlpha = Math.max(targetAlpha, visAlpha - step);
+      }
+
       const w = window.innerWidth;
       const h = window.innerHeight;
+      if (visAlpha <= 0.004 && targetAlpha === 0) {
+        if (!clearedWhenHidden) {
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.clearRect(0, 0, w, h);
+          clearedWhenHidden = true;
+        }
+        pointer.vx *= 0.7;
+        pointer.vy *= 0.7;
+        return;
+      }
+      clearedWhenHidden = false;
+
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, w, h);
 
@@ -181,7 +239,7 @@ export function BirthdayParticles() {
         const sin = Math.sin(p.rot);
 
         ctx.setTransform(cos, sin, -sin * flutterScaleY, cos * flutterScaleY, p.x, p.y);
-        ctx.globalAlpha = p.alpha;
+        ctx.globalAlpha = p.alpha * visAlpha;
         ctx.fillStyle = p.color;
 
         if (p.shape === 'ribbon') {

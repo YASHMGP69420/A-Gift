@@ -80,30 +80,30 @@ export default function BirthdayExperience({
       className="relative"
     >
       <div className="her-evening relative overflow-x-clip">
-        {/* Single continuous twilight-to-translucent backdrop: flush under marquee, seamless across In Her Own Light & Make a Wish, lets SilkBackground photo belt shine through the cake */}
+        {/* Continuous twilight backdrop: crisp start under marquee, extends behind Make a Wish & fades smoothly into Lookbook */}
         <div
           aria-hidden="true"
           data-testid="twilight-unified-backdrop"
-          className="pointer-events-none absolute inset-0"
+          className="pointer-events-none absolute inset-x-0 top-0 -bottom-56"
           style={{
             maskImage:
-              'linear-gradient(to bottom, #000 0%, #000 calc(100% - 260px), transparent 100%)',
+              'linear-gradient(to bottom, #000 0%, #000 calc(100% - 580px), rgba(0, 0, 0, 0.56) calc(100% - 260px), transparent 100%)',
             WebkitMaskImage:
-              'linear-gradient(to bottom, #000 0%, #000 calc(100% - 260px), transparent 100%)',
+              'linear-gradient(to bottom, #000 0%, #000 calc(100% - 580px), rgba(0, 0, 0, 0.56) calc(100% - 260px), transparent 100%)',
           }}
         >
           <div
             className="absolute inset-0"
             style={{
               background:
-                'linear-gradient(180deg, #070B1A 0%, #121936 16%, rgba(36, 33, 70, 0.92) 32%, rgba(62, 38, 68, 0.62) 48%, rgba(43, 26, 46, 0.28) 62%, rgba(25, 16, 28, 0.12) 78%, transparent 100%)',
+                'linear-gradient(180deg, #070B1A 0%, #121936 16%, rgba(24, 28, 58, 0.92) 34%, rgba(16, 22, 48, 0.8) 58%, rgba(12, 16, 36, 0.58) 78%, rgba(7, 10, 22, 0.2) 92%, transparent 100%)',
             }}
           />
           <div
             className="absolute inset-0"
             style={{
               background:
-                'radial-gradient(ellipse 88% 28% at 50% 47%, rgba(245, 166, 35, 0.2) 0%, rgba(243, 229, 171, 0.08) 38%, rgba(74, 44, 74, 0.08) 62%, transparent 82%)',
+                'radial-gradient(ellipse 92% 30% at 50% 47%, rgba(245, 166, 35, 0.17) 0%, rgba(243, 229, 171, 0.07) 34%, rgba(74, 44, 74, 0.04) 56%, transparent 78%)',
             }}
           />
         </div>

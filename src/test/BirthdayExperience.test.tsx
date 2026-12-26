@@ -272,7 +272,7 @@ describe('Phase 4: BirthdayExperience & CandleSurprise (BDAY-01..04, MODE-03)', 
     expect(screen.getByText(BIRTHDAY_DATA.wishMessage)).toBeInTheDocument();
   });
 
-  it('BDAY-05: renders birthday cake and reveals Happy Birthday, Sipra !! popup + 4 blessing cards after blowout (no wish jar)', () => {
+  it('BDAY-05: renders birthday cake and reveals Happy Birthday, Sipra !! popup + keepsake letter after blowout (no wish jar or blessing cards)', () => {
     renderWithProviders(<CandleSurprise />);
 
     expect(
@@ -289,9 +289,8 @@ describe('Phase 4: BirthdayExperience & CandleSurprise (BDAY-01..04, MODE-03)', 
     expect(screen.getByTestId('birthday-popup')).toHaveTextContent(
       'Happy Birthday, Sipra !!',
     );
-    for (const blessing of BIRTHDAY_DATA.candleBlessings) {
-      expect(screen.getByText(blessing.message)).toBeInTheDocument();
-    }
+    expect(screen.getByText(BIRTHDAY_DATA.wishMessage)).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: /Four Birthday Blessings/i })).toBeNull();
     expect(confettiMock).toHaveBeenCalledTimes(3);
   });
 
