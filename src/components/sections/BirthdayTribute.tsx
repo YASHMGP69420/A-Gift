@@ -180,15 +180,15 @@ function PaperLanternSvg({
           fx="50%"
           fy="62%"
         >
-          <stop offset="0%" stopColor="#FFF7E0" />
-          <stop offset="46%" stopColor="#FDBA74" />
-          <stop offset="86%" stopColor="#EA580C" />
-          <stop offset="100%" stopColor="#9A3412" />
+          <stop offset="0%" stopColor="#FBEDE7" />
+          <stop offset="46%" stopColor="#EFC3AE" />
+          <stop offset="86%" stopColor="#CF9486" />
+          <stop offset="100%" stopColor="#8A5A5A" />
         </radialGradient>
         <radialGradient id={glowId} cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#FFFDF5" stopOpacity="0.95" />
-          <stop offset="55%" stopColor="#FCD34D" stopOpacity="0.45" />
-          <stop offset="100%" stopColor="#EA580C" stopOpacity="0" />
+          <stop offset="0%" stopColor="#FBF4F1" stopOpacity="0.95" />
+          <stop offset="55%" stopColor="#EBC6B4" stopOpacity="0.45" />
+          <stop offset="100%" stopColor="#CF9486" stopOpacity="0" />
         </radialGradient>
       </defs>
 
@@ -196,7 +196,7 @@ function PaperLanternSvg({
       <path
         d="M28 18 Q50 10 72 18 L82 68 Q83 84 68 92 L32 92 Q17 84 18 68 Z"
         fill={`url(#${gradientId})`}
-        stroke="#F3E5AB"
+        stroke="#E8C3C4"
         strokeOpacity="0.35"
         strokeWidth="1"
       />
@@ -248,7 +248,7 @@ function PaperLanternSvg({
         rx="12"
         ry="2"
         fill="#2A1409"
-        stroke="#D4AF37"
+        stroke="#C9A28F"
         strokeOpacity="0.4"
         strokeWidth="0.8"
       />
@@ -429,7 +429,7 @@ export function BirthdayTribute() {
         {STARS.map((star) => (
           <span
             key={star.id}
-            className="twilight-star absolute rounded-full bg-[#FFF8E7]"
+            className="twilight-star absolute rounded-full bg-[#F6ECE8]"
             style={{
               left: `${star.leftPct}%`,
               top: `${star.topPct}%`,
@@ -474,7 +474,7 @@ export function BirthdayTribute() {
                   width: `${orb.sizePx}px`,
                   height: `${orb.sizePx * 1.25}px`,
                   background:
-                    'radial-gradient(ellipse at 50% 58%, rgba(255, 247, 224, 0.95) 0%, rgba(253, 186, 116, 0.65) 38%, rgba(234, 88, 12, 0.22) 68%, transparent 100%)',
+                    'radial-gradient(ellipse at 50% 58%, rgba(251, 237, 231, 0.95) 0%, rgba(239, 195, 174, 0.65) 38%, rgba(207, 148, 134, 0.22) 68%, transparent 100%)',
                 }}
               />
             </div>
@@ -519,7 +519,7 @@ export function BirthdayTribute() {
                   width: '26px',
                   height: '32px',
                   background:
-                    'radial-gradient(ellipse at 50% 58%, rgba(255, 247, 224, 0.98) 0%, rgba(253, 186, 116, 0.8) 36%, rgba(234, 88, 12, 0.34) 68%, transparent 100%)',
+                    'radial-gradient(ellipse at 50% 58%, rgba(251, 237, 231, 0.98) 0%, rgba(239, 195, 174, 0.8) 36%, rgba(207, 148, 134, 0.34) 68%, transparent 100%)',
                 }}
               />
             </div>
@@ -548,15 +548,15 @@ export function BirthdayTribute() {
           blurStrength={4}
         >
           <header className="mx-auto max-w-3xl text-center">
-            <p className="inline-flex items-center gap-2 font-label text-xs font-normal uppercase tracking-[0.18em] text-[#F3E5AB]/90">
-              <Sparkles className="h-3.5 w-3.5 text-[#FDBA74]" aria-hidden="true" />
+            <p className="inline-flex items-center gap-2 font-label text-xs font-normal uppercase tracking-[0.18em] text-[#E8C3C4]/90">
+              <Sparkles className="h-3.5 w-3.5 text-[#EFC3AE]" aria-hidden="true" />
               <ShinyText text={BIRTHDAY_DATA.tributeEyebrow} />
             </p>
             <h2 className="mt-3 font-display text-[clamp(44px,7vw,108px)] font-bold uppercase leading-[0.9] tracking-[-0.03em]">
               <ShinyText
                 text={BIRTHDAY_DATA.tributeTitle}
-                color="#D8C79B"
-                shineColor="#FFF8E7"
+                color="#C9A9B6"
+                shineColor="#F6ECE8"
                 speed={2.4}
                 shineWidth={54}
                 softness={0.95}
@@ -634,11 +634,11 @@ export function BirthdayTribute() {
                             isSelected ? 'Close' : 'Open'
                           } birthday wish.`}
                           onClick={() => handleToggleLantern(note.id)}
-                          className={`group relative flex min-h-[48px] min-w-[48px] flex-col items-center rounded-2xl px-4 py-3 transition-[transform,opacity] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3E5AB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1B1A38] ${
+                          className={`group relative flex min-h-[48px] min-w-[48px] flex-col items-center rounded-2xl px-4 py-3 transition-[transform,opacity] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C3C4] focus-visible:ring-offset-2 focus-visible:ring-offset-[#241826] ${
                             prefersReducedMotion ? 'duration-0' : 'duration-300'
                           } ${
                             isSelected
-                              ? 'scale-[0.9] bg-[#F3E5AB]/[0.08] opacity-100 ring-1 ring-[#F3E5AB]/70'
+                              ? 'scale-[0.9] bg-[#E8C3C4]/[0.08] opacity-100 ring-1 ring-[#E8C3C4]/70'
                               : isDimmed
                                 ? 'scale-[0.78] opacity-50 hover:scale-[0.86] hover:opacity-85'
                                 : 'hover:scale-105'
@@ -656,7 +656,7 @@ export function BirthdayTribute() {
                             }`}
                             style={{
                               background:
-                                'radial-gradient(circle, rgba(253, 186, 116, 0.34) 0%, rgba(243, 229, 171, 0.14) 42%, transparent 72%)',
+                                'radial-gradient(circle, rgba(239, 195, 174, 0.34) 0%, rgba(232, 195, 196, 0.14) 42%, transparent 72%)',
                             }}
                           />
 
@@ -665,7 +665,7 @@ export function BirthdayTribute() {
                             <span
                               aria-hidden="true"
                               data-testid={`lantern-anchor-${note.id}`}
-                              className="relative z-10 aspect-[5/6] h-28 w-24 rounded-xl border border-dashed border-[#F3E5AB]/45 bg-[#F3E5AB]/[0.04] md:h-32 md:w-28"
+                              className="relative z-10 aspect-[5/6] h-28 w-24 rounded-xl border border-dashed border-[#E8C3C4]/45 bg-[#E8C3C4]/[0.04] md:h-32 md:w-28"
                             />
                           ) : (
                             <motion.div
@@ -681,10 +681,10 @@ export function BirthdayTribute() {
                             </motion.div>
                           )}
 
-                          <span className="relative z-10 mt-1 font-display text-lg font-semibold tracking-[0.04em] text-[#FFF8E7]">
+                          <span className="relative z-10 mt-1 font-display text-lg font-semibold tracking-[0.04em] text-[#F6ECE8]">
                             {note.author}
                           </span>
-                          <span className="relative z-10 mt-0.5 font-label text-[10px] uppercase tracking-[0.16em] text-[#F3E5AB]/80">
+                          <span className="relative z-10 mt-0.5 font-label text-[10px] uppercase tracking-[0.16em] text-[#E8C3C4]/80">
                             {note.index}
                           </span>
                         </button>
@@ -723,7 +723,7 @@ export function BirthdayTribute() {
                           className="pointer-events-none absolute h-64 w-64 rounded-full md:h-80 md:w-80"
                           style={{
                             background:
-                              'radial-gradient(circle, rgba(253, 186, 116, 0.38) 0%, rgba(243, 229, 171, 0.16) 40%, transparent 72%)',
+                              'radial-gradient(circle, rgba(239, 195, 174, 0.38) 0%, rgba(232, 195, 196, 0.16) 40%, transparent 72%)',
                           }}
                         />
                       ) : null}
@@ -754,11 +754,11 @@ export function BirthdayTribute() {
                         initial="hidden"
                         animate="visible"
                         exit="exit"
-                        className="relative rounded-2xl border border-[#D4AF37]/60 bg-[#FAF6EC] p-6 text-[#1C1917] shadow-[0_24px_60px_rgba(7,11,26,0.52)] md:col-span-7 md:p-9"
+                        className="relative rounded-2xl border border-[#C9A28F]/60 bg-[#F8F1EE] p-6 text-[#1C1917] shadow-[0_24px_60px_rgba(7,11,26,0.52)] md:col-span-7 md:p-9"
                       >
                         <div
                           aria-hidden="true"
-                          className="pointer-events-none absolute inset-[6px] rounded-[12px] border border-[#D4AF37]/25"
+                          className="pointer-events-none absolute inset-[6px] rounded-[12px] border border-[#C9A28F]/25"
                         />
 
                         <motion.div
@@ -767,7 +767,7 @@ export function BirthdayTribute() {
                           className="relative flex items-start justify-between gap-4"
                         >
                           <div className="flex items-center gap-4 md:gap-5">
-                            <div className="h-20 w-20 shrink-0 overflow-hidden rounded-full border-2 border-[#D4AF37]/70 bg-[#EDE3CC] md:h-24 md:w-24">
+                            <div className="h-20 w-20 shrink-0 overflow-hidden rounded-full border-2 border-[#C9A28F]/70 bg-[#EBDDD8] md:h-24 md:w-24">
                               {spotlightNote.portraitUrl ? (
                                 <img
                                   src={spotlightNote.portraitUrl}
@@ -790,7 +790,7 @@ export function BirthdayTribute() {
                               ) : null}
                             </div>
                             <div>
-                              <span className="inline-block font-label text-[10px] uppercase tracking-[0.18em] text-[#9A7422]">
+                              <span className="inline-block font-label text-[10px] uppercase tracking-[0.18em] text-[#8A5F52]">
                                 Lantern {spotlightNote.index}
                               </span>
                               <h3 className="font-display text-3xl font-bold leading-tight text-[#1C1917] md:text-4xl">
@@ -806,7 +806,7 @@ export function BirthdayTribute() {
                             type="button"
                             aria-label="Close wish card"
                             onClick={handleCloseLantern}
-                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#D4AF37]/40 text-[#44403C] transition-colors hover:bg-[#EDE3CC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8860B]"
+                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#C9A28F]/40 text-[#44403C] transition-colors hover:bg-[#EBDDD8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A9806C]"
                           >
                             <X className="h-4 w-4" aria-hidden="true" />
                           </button>
@@ -823,7 +823,7 @@ export function BirthdayTribute() {
                         <motion.footer
                           variants={spotlightInnerVariants}
                           custom={prefersReducedMotion}
-                          className="relative mt-6 flex items-center justify-between border-t border-[#D4AF37]/25 pt-3 font-label text-[10px] uppercase tracking-[0.18em] text-[#78716C]"
+                          className="relative mt-6 flex items-center justify-between border-t border-[#C9A28F]/25 pt-3 font-label text-[10px] uppercase tracking-[0.18em] text-[#78716C]"
                         >
                           <span>{spotlightNote.dateLabel}</span>
                           <span>In Her Own Light</span>
@@ -847,7 +847,7 @@ export function BirthdayTribute() {
                       y: -6,
                       transition: { duration: prefersReducedMotion ? 0 : 0.2 },
                     }}
-                    className="text-center font-label text-[11px] uppercase tracking-[0.18em] text-[#F3E5AB]/75"
+                    className="text-center font-label text-[11px] uppercase tracking-[0.18em] text-[#E8C3C4]/75"
                   >
                     Tap a lantern to pause it and open its birthday wish
                   </motion.p>
@@ -862,17 +862,17 @@ export function BirthdayTribute() {
           <button
             type="button"
             onClick={handleReleaseLantern}
-            className={`inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full border border-[#F3E5AB]/60 bg-gradient-to-b from-[#FDBA74]/25 to-[#EA580C]/20 px-7 font-label text-xs font-medium uppercase tracking-[0.18em] text-[#FFF8E7] transition-transform duration-200 hover:scale-[1.03] hover:border-[#F3E5AB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3E5AB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#2B1A2E] ${
-              calmPulse ? 'ring-2 ring-[#F3E5AB]/80' : ''
+            className={`inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full border border-[#E8C3C4]/60 bg-gradient-to-b from-[#EFC3AE]/25 to-[#CF9486]/20 px-7 font-label text-xs font-medium uppercase tracking-[0.18em] text-[#F6ECE8] transition-transform duration-200 hover:scale-[1.03] hover:border-[#E8C3C4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C3C4] focus-visible:ring-offset-2 focus-visible:ring-offset-[#2B1A2E] ${
+              calmPulse ? 'ring-2 ring-[#E8C3C4]/80' : ''
             }`}
           >
-            <Flame className="h-4 w-4 text-[#FDBA74]" aria-hidden="true" />
+            <Flame className="h-4 w-4 text-[#EFC3AE]" aria-hidden="true" />
             <span>Release a Lantern</span>
           </button>
 
           <p
             aria-live="polite"
-            className="min-h-[1.25rem] font-label text-[11px] uppercase tracking-[0.16em] text-[#F3E5AB]/85"
+            className="min-h-[1.25rem] font-label text-[11px] uppercase tracking-[0.16em] text-[#E8C3C4]/85"
           >
             {releasedCount > 0 ? wishCountLabel : ''}
           </p>

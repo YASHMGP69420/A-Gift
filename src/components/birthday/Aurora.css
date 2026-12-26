@@ -1,0 +1,19 @@
+.aurora {
+  position: absolute; inset: 0 0 auto; height: clamp(480px, 92vh, 880px); overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent);
+}
+.aurora-ribbon {
+  position: absolute; top: 0; left: -12%; width: 124%; height: 100%;
+  /* vertical rays, like the folds of a curtain */
+  -webkit-mask-image: repeating-linear-gradient(94deg, #000 0, rgba(0,0,0,0.68) 34px, #000 78px);
+  mask-image: repeating-linear-gradient(94deg, #000 0, rgba(0,0,0,0.68) 34px, #000 78px);
+  animation: aurora-flow 16s ease-in-out infinite alternate;
+}
+.aurora-ribbon--1 { animation-duration: 21s; animation-delay: -7s; animation-direction: alternate-reverse; }
+.aurora-ribbon--2 { animation-duration: 26s; animation-delay: -13s; }
+@keyframes aurora-flow {
+  0% { translate: -5% -2%; scale: 1 0.92; opacity: 0.75; }
+  50% { opacity: 1; }
+  100% { translate: 5% 3%; scale: 1.08 1.12; opacity: 0.8; }
+}
+@media (prefers-reduced-motion: reduce) { .aurora-ribbon { animation: none; } }

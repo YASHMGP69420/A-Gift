@@ -1,14 +1,14 @@
 import './HerEvening.css';
 
 // Colours taken from her outfits: rust organza, periwinkle, champagne, sage, rose
-const PETAL_COLORS = ['#C2562F', '#8E9BEF', '#E8C77E', '#9CB39A', '#D4507A'];
+const PETAL_COLORS = ['#C9887A', '#8E9BEF', '#C9A28F', '#9CB39A', '#E8C3C4'];
 
 export function JhumkaDivider() {
   return (
     <div className="her-jhumka" aria-hidden="true">
       <i />
-      <svg viewBox="0 0 22 40" fill="#D8C79B">
-        <path d="M11 0v6" stroke="#D8C79B" />
+      <svg viewBox="0 0 22 40" fill="#C9A28F">
+        <path d="M11 0v6" stroke="#C9A28F" />
         <circle cx="11" cy="9" r="3.5" />
         <path d="M11 13c7 0 9 8 10 15H1c1-7 3-15 10-15z" />
         <circle cx="3" cy="32" r="2" />

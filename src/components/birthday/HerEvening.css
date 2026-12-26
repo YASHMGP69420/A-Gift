@@ -13,7 +13,7 @@
   background: linear-gradient(rgba(253, 186, 116, 0.9), transparent); animation: her-shimmer 3.5s ease-in-out infinite;
 }
 .her-jhumka { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 1rem; }
-.her-jhumka i { width: min(120px, 24vw); height: 1px; background: linear-gradient(90deg, transparent, #d8c79b); }
+.her-jhumka i { width: min(120px, 24vw); height: 1px; background: linear-gradient(90deg, transparent, #C9A28F); }
 .her-jhumka i:last-child { scale: -1 1; }
 .her-jhumka svg { width: 22px; height: 40px; transform-origin: top center; animation: her-sway 4.5s ease-in-out infinite; }
 .her-details { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
