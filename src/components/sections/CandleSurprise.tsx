@@ -1,4 +1,4 @@
-import { subscribePointerMove } from '../../services/frameHub';
+import { scheduleFrame, subscribePointerMove } from '../../services/frameHub';
 import {
   useCallback,
   useEffect,
@@ -659,10 +659,18 @@ export function CandleSurprise() {
   }, [prefersReducedMotion]);
 
   const wispRef = useRef<SVGGElement | null>(null);
+  const isInViewRef = useRef(isInView);
+  isInViewRef.current = isInView;
 
   useEffect(() => {
     if (prefersReducedMotion) return undefined;
-    return subscribePointerMove((event) => {
+    let pendingEvent: PointerEvent | null = null;
+    let cancelFrame: (() => void) | null = null;
+    const flush = () => {
+      cancelFrame = null;
+      const event = pendingEvent;
+      pendingEvent = null;
+      if (!event || !isInViewRef.current) return;
       const wisp = wispRef.current;
       const svg = wisp?.ownerSVGElement;
       if (!wisp || !svg) return;
@@ -672,10 +680,25 @@ export function CandleSurprise() {
       const dy = box.top + box.height * 0.2 - event.clientY;
       const near = Math.max(0, 1 - Math.hypot(dx, dy) / 160);
       const side = Math.max(-1, Math.min(1, dx / 50));
-      wisp.style.transform = near
+      const nextTransform = near
         ? `rotate(${side * near * 38}deg) skewX(${-side * near * 14}deg) scaleY(${1 - near * 0.28})`
         : '';
+      if (wisp.style.transform !== nextTransform) {
+        wisp.style.transform = nextTransform;
+      }
+    };
+    const unsub = subscribePointerMove((event) => {
+      if (!isInViewRef.current) return;
+      pendingEvent = event as unknown as PointerEvent;
+      if (!cancelFrame) {
+        cancelFrame = scheduleFrame(flush);
+      }
     });
+    return () => {
+      cancelFrame?.();
+      cancelFrame = null;
+      unsub();
+    };
   }, [prefersReducedMotion]);
 
   const flameTiltDeg = prefersReducedMotion ? 0 : pointerOffset * 14;

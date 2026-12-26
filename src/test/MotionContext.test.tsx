@@ -43,6 +43,7 @@ vi.mock('gsap/ScrollTrigger', () => ({
   ScrollTrigger: {
     update: mocks.scrollTriggerUpdate,
     refresh: mocks.scrollTriggerRefresh,
+    config: vi.fn(),
   },
 }));
 

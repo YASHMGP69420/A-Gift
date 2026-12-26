@@ -70,13 +70,18 @@ export function LookbookGallery({
   }, []);
 
   useEffect(() => {
-    if (isInView && !suppressEffects) {
-      setAccentOverride(activeAccent);
-      document.documentElement.setAttribute('data-lookbook-active', 'true');
-    } else {
+    if (!isInView || suppressEffects) {
       setAccentOverride(null);
       document.documentElement.removeAttribute('data-lookbook-active');
+      return undefined;
     }
+    const timerId = window.setTimeout(() => {
+      setAccentOverride(activeAccent);
+      document.documentElement.setAttribute('data-lookbook-active', 'true');
+    }, 180);
+    return () => {
+      window.clearTimeout(timerId);
+    };
   }, [activeAccent, isInView, setAccentOverride, suppressEffects]);
 
   useEffect(() => {
@@ -180,7 +185,7 @@ export function LookbookGallery({
           baseOpacity={0.1}
           baseRotation={3}
           baseOffset={0}
-          enableBlur={true}
+          enableBlur={false}
           blurStrength={4}
         >
           <div className="relative z-20 mb-0 flex flex-col gap-4 px-5 sm:flex-row sm:items-end sm:justify-between md:px-8 lg:px-10">
@@ -296,7 +301,6 @@ export function LookbookGallery({
             interval={2.5}
             focusOnClick
             captions
-            captureWheel
             pauseInit={suppressEffects}
             onChange={handleCarouselChange}
           />

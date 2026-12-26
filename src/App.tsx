@@ -108,7 +108,6 @@ function PortfolioShell() {
     const settleDelay = scrolledDown ? 960 : 180;
     const settleTimer = window.setTimeout(() => {
       setIsModeTransitioning(false);
-      ScrollTrigger.sort();
       ScrollTrigger.refresh();
     }, settleDelay);
 
@@ -129,15 +128,14 @@ function PortfolioShell() {
 
     const observer = new ResizeObserver((entries) => {
       const nextHeight = entries[0]?.contentRect.height ?? el.getBoundingClientRect().height;
-      if (Math.abs(nextHeight - lastHeight) < 2) {
+      if (Math.abs(nextHeight - lastHeight) < 8) {
         return;
       }
       lastHeight = nextHeight;
       window.clearTimeout(rafTimer);
       rafTimer = window.setTimeout(() => {
-        ScrollTrigger.sort();
         ScrollTrigger.refresh();
-      }, 120);
+      }, 200);
     });
 
     observer.observe(el);
@@ -322,7 +320,6 @@ function PortfolioShell() {
           setIntroColorized(true);
           setIntroActive(false);
           requestAnimationFrame(() => {
-            ScrollTrigger.sort();
             ScrollTrigger.refresh();
           });
         }}

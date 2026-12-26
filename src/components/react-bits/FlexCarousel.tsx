@@ -125,7 +125,7 @@ const FIT_ASPECT: Partial<Record<FlexCarouselFit, number>> = {
 };
 
 const TAPS = 8;
-const PIXEL_BUDGET = 2.2e6;
+const PIXEL_BUDGET = 1.5e6;
 const INTRO_DURATION: Record<string, number> = {
   rise: 2.1,
   bloom: 1.6,
@@ -463,7 +463,7 @@ export function FlexCarousel({
     let renderer: Renderer;
     try {
       renderer = new Renderer({
-        dpr: Math.min(window.devicePixelRatio || 1, 1.5),
+        dpr: Math.min(window.devicePixelRatio || 1, 1.25),
         alpha: true,
         premultipliedAlpha: true,
         antialias: false,

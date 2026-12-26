@@ -43,13 +43,17 @@ export function CountUp({
       if (hasAnimatedRef.current) return;
       hasAnimatedRef.current = true;
       const startTime = performance.now();
+      let lastCurrent = from;
 
       const tick = (now: number) => {
         const elapsed = now - startTime;
         const t = Math.min(1, elapsed / Math.max(1, durationMs));
         const eased = 1 - Math.pow(1 - t, 3);
         const current = Math.round(from + (to - from) * eased);
-        setValue(current);
+        if (current !== lastCurrent) {
+          lastCurrent = current;
+          setValue(current);
+        }
         if (t < 1) {
           rafId = window.requestAnimationFrame(tick);
         }

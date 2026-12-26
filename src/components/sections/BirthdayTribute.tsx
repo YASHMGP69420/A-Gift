@@ -544,7 +544,7 @@ export function BirthdayTribute() {
           baseOpacity={0.1}
           baseRotation={3}
           baseOffset={0}
-          enableBlur={true}
+          enableBlur={false}
           blurStrength={4}
         >
           <header className="mx-auto max-w-3xl text-center">

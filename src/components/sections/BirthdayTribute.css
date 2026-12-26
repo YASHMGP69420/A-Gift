@@ -52,14 +52,12 @@
   animation-name: twilight-twinkle;
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
-  will-change: opacity;
 }
 
 .twilight-lantern-ambient {
   animation-name: twilight-drift-up;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
-  will-change: transform, opacity;
 }
 
 .twilight-lantern-released {
@@ -74,12 +72,10 @@
   animation-name: twilight-hero-float;
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
-  will-change: transform;
 }
 
 .twilight-flame {
   animation: twilight-flame-pulse 2.4s ease-in-out infinite;
-  will-change: opacity;
 }
 
 /* Reduced motion — explicit class (driven by ThemeContext) & media query fallback */

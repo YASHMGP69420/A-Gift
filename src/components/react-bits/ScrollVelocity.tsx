@@ -81,6 +81,17 @@ function AnimatedVelocityTrack({
   const directionFactor = useRef<number>(1);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const isInViewRef = useRef(true);
+  const isDocVisibleRef = useRef(
+    typeof document === 'undefined' ? true : !document.hidden,
+  );
+
+  useEffect(() => {
+    const onVisibility = () => {
+      isDocVisibleRef.current = !document.hidden;
+    };
+    document.addEventListener('visibilitychange', onVisibility, { passive: true });
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
 
   useEffect(() => {
     const el = trackRef.current;
@@ -96,7 +107,7 @@ function AnimatedVelocityTrack({
   }, []);
 
   useAnimationFrame((_t, delta) => {
-    if (!isInViewRef.current) return;
+    if (!isInViewRef.current || !isDocVisibleRef.current) return;
     const vf = velocityFactor.get();
     if (vf < 0) {
       directionFactor.current = -1;

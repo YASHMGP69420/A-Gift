@@ -130,6 +130,7 @@ export function BirthdayParticles() {
 
       const w = window.innerWidth;
       const h = window.innerHeight;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, w, h);
 
       const currentColors = colorsRef.current;
@@ -176,11 +177,10 @@ export function BirthdayParticles() {
         if (p.x > w + 16) p.x = -16;
 
         const flutterScaleY = 0.35 + 0.65 * Math.abs(Math.cos(p.flutterPhase));
+        const cos = Math.cos(p.rot);
+        const sin = Math.sin(p.rot);
 
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.rot);
-        ctx.scale(1, flutterScaleY);
+        ctx.setTransform(cos, sin, -sin * flutterScaleY, cos * flutterScaleY, p.x, p.y);
         ctx.globalAlpha = p.alpha;
         ctx.fillStyle = p.color;
 
@@ -195,8 +195,9 @@ export function BirthdayParticles() {
           ctx.closePath();
           ctx.fill();
         }
-        ctx.restore();
       }
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalAlpha = 1;
 
       pointer.vx *= 0.7;
       pointer.vy *= 0.7;

@@ -332,7 +332,6 @@ export const GooeyNav = ({
     Math.max(0, items.length - 1),
   );
   const stageRef = useRef<HTMLDivElement | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const listRef = useRef<HTMLUListElement | null>(null);
   const overlayRef = useRef<HTMLUListElement | null>(null);
   const fallbackRef = useRef<HTMLSpanElement | null>(null);
@@ -390,13 +389,11 @@ export const GooeyNav = ({
 
   useIsomorphicLayoutEffect(() => {
     const stage = stageRef.current;
-    const canvas = canvasRef.current;
     const list = listRef.current;
     const overlay = overlayRef.current;
     const fallback = fallbackRef.current;
     if (
       !stage ||
-      !canvas ||
       !list ||
       !overlay ||
       !fallback ||
@@ -404,6 +401,11 @@ export const GooeyNav = ({
     ) {
       return undefined;
     }
+
+    const canvas = document.createElement('canvas');
+    canvas.className = 'gooey-nav__canvas';
+    canvas.setAttribute('aria-hidden', 'true');
+    stage.prepend(canvas);
 
     const reduced =
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -448,7 +450,7 @@ export const GooeyNav = ({
 
     const measure = () => {
       const box = stage.getBoundingClientRect();
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
       view.width = box.width;
       view.height = box.height;
       const outerWidth = box.width + MARGIN * 2;
@@ -1014,10 +1016,14 @@ export const GooeyNav = ({
       canvas.removeEventListener('webglcontextlost', onContextLost);
       list.removeEventListener('pointerover', onOver);
       list.removeEventListener('pointerleave', onLeave);
-      if (gl && pipeline) {
-        gl.deleteBuffer(pipeline.buffer);
-        gl.deleteProgram(pipeline.program);
+      if (gl && !gl.isContextLost()) {
+        if (pipeline) {
+          gl.deleteBuffer(pipeline.buffer);
+          gl.deleteProgram(pipeline.program);
+        }
+        gl.getExtension?.('WEBGL_lose_context')?.loseContext();
       }
+      canvas.remove();
       engineRef.current = null;
     };
   }, [items.length]);
@@ -1106,11 +1112,6 @@ export const GooeyNav = ({
     >
       {frame && <span className="gooey-nav__rim" />}
       <div ref={stageRef} className="gooey-nav__stage">
-        <canvas
-          ref={canvasRef}
-          className="gooey-nav__canvas"
-          aria-hidden="true"
-        />
         <span
           ref={fallbackRef}
           className="gooey-nav__fallback"

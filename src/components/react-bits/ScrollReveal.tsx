@@ -75,7 +75,12 @@ const paintPiece = (piece: HTMLElement, t: number, look: PaintLook) => {
   if (piece.style.filter !== nextFilter) {
     piece.style.filter = nextFilter;
   }
-  if (t >= 1) {
+  if (t > 0 && t < 1) {
+    if (!piece.style.willChange) {
+      piece.style.willChange =
+        look.effect === 'fade' && !look.offset ? 'opacity' : 'opacity, transform';
+    }
+  } else if (piece.style.willChange) {
     piece.style.willChange = '';
   }
   if (look.highlightColor) {
@@ -228,8 +233,6 @@ export function ScrollReveal({
 
       measure();
       pieces.forEach((piece) => {
-        piece.style.willChange =
-          pieces.length > 80 ? '' : effect === 'fade' && !baseOffset ? 'opacity' : 'opacity, transform';
         piece.style.transformOrigin = effect === 'flip' ? '50% 100%' : '';
       });
       if (look.masked) {
@@ -255,7 +258,7 @@ export function ScrollReveal({
               ? scroller.getBoundingClientRect().top + scroller.clientTop - scroller.scrollTop
               : -window.scrollY);
           const raw = top - view + 0.2 * Math.min(el.offsetHeight, view);
-          return Math.min(raw, ScrollTrigger.maxScroll(scroller) - 1);
+          return Math.min(raw, Math.max(0, ScrollTrigger.maxScroll(scroller) - 1));
         };
         if (baseRotation) gsap.set(el, { transformOrigin: '0% 50%', rotate: baseRotation });
         ScrollTrigger.create({

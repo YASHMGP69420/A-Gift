@@ -15,6 +15,7 @@ import { ReactLenis, type LenisRef } from 'lenis/react';
 import { useTheme } from './ThemeContext';
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config?.({ ignoreMobileResize: true });
 
 export interface MotionContextValue {
   lenis: Lenis | null;
@@ -104,6 +105,7 @@ export function MotionProvider({ children }: MotionProviderProps) {
     return () => {
       attachedLenis?.off('scroll', ScrollTrigger.update);
       gsap.ticker.remove(update);
+      gsap.ticker.lagSmoothing(500, 33);
       setLenisInstance(null);
     };
   }, [isSmoothScrollEnabled]);

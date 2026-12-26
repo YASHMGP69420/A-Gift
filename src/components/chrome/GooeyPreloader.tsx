@@ -388,7 +388,7 @@ export function GooeyPreloader({
     };
 
     function tick() {
-      if (!running) return;
+      if (!running || document.hidden) return;
       const now = performance.now();
       const dt = flow.t ? Math.min(0.05, (now - flow.t) / 1000) : 0;
       flow.t = now;
@@ -449,8 +449,13 @@ export function GooeyPreloader({
     }
 
     function handleVisibility() {
-      if (document.hidden) gsap.globalTimeline.pause();
-      else gsap.globalTimeline.resume();
+      if (document.hidden) {
+        follow?.pause();
+        exitTl?.pause();
+      } else {
+        follow?.resume();
+        exitTl?.resume();
+      }
     }
 
     measure();

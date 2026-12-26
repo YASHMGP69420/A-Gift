@@ -118,13 +118,14 @@ void main() {
     highFreq
   );
 
-  // Soft, painterly out-of-focus couture folds (shader-side blur avoids CSS filter repaints)
-  float fold = smoothstep(0.05 - uBlur * 0.35, 0.98 + uBlur * 0.35, pattern);
-  float rim = mix(pow(fold, 1.6), fold * 0.65, uBlur);
+  // Rich dark couture folds so look accent colors stay vivid even while blurred
+  float fold = smoothstep(0.08 - uBlur * 0.14, 0.94 + uBlur * 0.14, pattern);
+  float rim = mix(pow(fold, 1.8), fold * 0.72, uBlur);
 
-  vec3 base = mix(uColorBg, uColorPrimary * 0.52, fold);
-  vec3 col = mix(base, uColorSecondary * 0.75, rim * 0.28);
-  col -= (rnd / 28.0) * uNoiseIntensity;
+  vec3 deepBg = uColorBg * 0.35;
+  vec3 base = mix(deepBg, uColorPrimary * 0.68, fold);
+  vec3 col = mix(base, uColorSecondary * 0.85, rim * 0.34);
+  col -= (rnd / 42.0) * uNoiseIntensity;
 
   gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }
@@ -167,9 +168,7 @@ function compileShader(
 }
 
 export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps = {}) {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const silkLayerRef = useRef<HTMLDivElement | null>(null);
-  const dotLayerRef = useRef<HTMLDivElement | null>(null);
   const scrimLayerRef = useRef<HTMLDivElement | null>(null);
   const collageLayerRef = useRef<HTMLDivElement | null>(null);
   const { activeLook, accentOverride, prefersReducedMotion } = useTheme();
@@ -210,8 +209,9 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
       if (collageLayerRef.current.style.opacity !== nextOpacity) {
         collageLayerRef.current.style.opacity = nextOpacity;
       }
-      const nextPaused = heroExitProgress === 0 ? 'true' : 'false';
-      const nextVis = heroExitProgress === 0 ? 'hidden' : 'visible';
+      const isHidden = nextOpacity === '0.000';
+      const nextPaused = isHidden ? 'true' : 'false';
+      const nextVis = isHidden ? 'hidden' : 'visible';
       if (collageLayerRef.current.style.visibility !== nextVis) {
         collageLayerRef.current.style.visibility = nextVis;
       }
@@ -224,13 +224,10 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
     }
     lastFactorRef.current = factor;
     if (silkLayerRef.current) {
-      silkLayerRef.current.style.opacity = (0.44 + factor * 0.1).toFixed(3);
-    }
-    if (dotLayerRef.current) {
-      dotLayerRef.current.style.opacity = (factor * 0.55).toFixed(3);
+      silkLayerRef.current.style.opacity = (0.44 + factor * 0.14).toFixed(3);
     }
     if (scrimLayerRef.current) {
-      scrimLayerRef.current.style.opacity = (factor * 0.5).toFixed(3);
+      scrimLayerRef.current.style.opacity = (factor * 0.38).toFixed(3);
     }
   };
 
@@ -289,10 +286,14 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
       setWebglReady(false);
       return undefined;
     }
-    const canvas = canvasRef.current;
-    if (!canvas || typeof window === 'undefined') {
-      return;
+    const host = silkLayerRef.current;
+    if (!host || typeof window === 'undefined') {
+      return undefined;
     }
+
+    const canvas = document.createElement('canvas');
+    canvas.className = 'block h-full w-full';
+    host.prepend(canvas);
 
     const isFinePointer = window.matchMedia?.('(pointer: fine)').matches ?? false;
     const dpr = isFinePointer ? 0.35 : 0.25;
@@ -316,7 +317,9 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
 
     if (!gl) {
       setWebglReady(false);
-      return;
+      return () => {
+        canvas.remove();
+      };
     }
 
     const vert = compileShader(gl, gl.VERTEX_SHADER, SILK_VERTEX_SHADER);
@@ -392,14 +395,20 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
     };
 
     handleResize();
+    let contextLost = false;
+    let unsubFrame: (() => void) | null = null;
     const onContextLost = (event: Event) => {
       event.preventDefault();
+      contextLost = true;
+      unsubFrame?.();
+      unsubFrame = null;
+      setWebglReady(false);
     };
     canvas.addEventListener('webglcontextlost', onContextLost);
     window.addEventListener('resize', handleResize);
 
     const drawFrame = (timeSec: number) => {
-      if (!gl || gl.isContextLost()) return;
+      if (!gl || contextLost || gl.isContextLost()) return;
       gl.useProgram(program);
       gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
       if (aPosLoc >= 0) {
@@ -429,11 +438,16 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
     if (prefersReducedMotion) {
       drawFrame(0);
       return () => {
+        canvas.removeEventListener('webglcontextlost', onContextLost);
         window.removeEventListener('resize', handleResize);
-        gl?.deleteBuffer(buffer);
-        gl?.deleteProgram(program);
-        gl?.deleteShader(vert);
-        gl?.deleteShader(frag);
+        if (gl && !gl.isContextLost()) {
+          gl.deleteBuffer(buffer);
+          gl.deleteProgram(program);
+          gl.deleteShader(vert);
+          gl.deleteShader(frag);
+          gl.getExtension?.('WEBGL_lose_context')?.loseContext();
+        }
+        canvas.remove();
       };
     }
 
@@ -452,7 +466,7 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
     let lastTime = 0;
 
     const animate = (time: number) => {
-      if (document.documentElement.getAttribute('data-lookbook-active') === 'true') {
+      if (contextLost || document.documentElement.getAttribute('data-lookbook-active') === 'true') {
         lastTime = 0;
         return;
       }
@@ -485,28 +499,32 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
       drawFrame(time * 0.001);
     };
 
-    const unsubFrame = subscribeFrame(animate);
+    unsubFrame = subscribeFrame(animate);
 
     return () => {
-      unsubFrame();
+      unsubFrame?.();
+      unsubFrame = null;
       canvas.removeEventListener('webglcontextlost', onContextLost);
       window.removeEventListener('resize', handleResize);
       unsubPointerMove?.();
-      gl?.deleteBuffer(buffer);
-      gl?.deleteProgram(program);
-      gl?.deleteShader(vert);
-      gl?.deleteShader(frag);
+      if (gl && !gl.isContextLost()) {
+        gl.deleteBuffer(buffer);
+        gl.deleteProgram(program);
+        gl.deleteShader(vert);
+        gl.deleteShader(frag);
+        gl.getExtension?.('WEBGL_lose_context')?.loseContext();
+      }
+      canvas.remove();
     };
   }, [prefersReducedMotion, isMobileViewport]);
 
   const silkOpacity = prefersReducedMotion ? 0.36 : 0.44;
-  const dotOpacity = prefersReducedMotion ? 0.25 : 0;
 
   return (
     <div
       aria-hidden="true"
       data-testid="silk-background"
-      className="fixed inset-0 z-0 pointer-events-none"
+      className="fixed inset-0 z-0 pointer-events-none bg-[#050408]"
     >
       <div
         ref={silkLayerRef}
@@ -518,11 +536,10 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
             ? undefined
             : {
                 background:
-                  'radial-gradient(ellipse 80% 60% at 25% 20%, color-mix(in srgb, var(--accent-primary) 26%, transparent), transparent 65%), radial-gradient(ellipse 70% 55% at 75% 75%, color-mix(in srgb, var(--accent-secondary) 18%, transparent), transparent 70%)',
+                  'radial-gradient(ellipse 80% 60% at 25% 20%, color-mix(in srgb, var(--accent-primary) 38%, transparent), transparent 65%), radial-gradient(ellipse 70% 55% at 75% 75%, color-mix(in srgb, var(--accent-secondary) 26%, transparent), transparent 70%), #050408',
               }),
         }}
       >
-        {!isMobileViewport && <canvas ref={canvasRef} className="block h-full w-full" />}
       </div>
       {isBirthdayMode && (
         <div
@@ -543,7 +560,7 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
                   <div
                     data-testid="birthday-collage-track"
                     data-direction={row.direction}
-                    className={`birthday-collage-track flex h-full w-max gap-0 will-change-transform ${row.direction === 'right' ? 'birthday-collage-track--right' : 'birthday-collage-track--left'}`}
+                    className={`birthday-collage-track flex h-full w-max gap-0 ${row.direction === 'right' ? 'birthday-collage-track--right' : 'birthday-collage-track--left'}`}
                     style={{ '--collage-duration': `${row.duration}s` } as CSSProperties}
                   >
                     {[0, 1].map((dup) => (
@@ -573,24 +590,14 @@ export function SilkBackground({ isBirthdayMode = false }: SilkBackgroundProps =
       )}
       <div
         ref={scrimLayerRef}
-        className="absolute inset-0 bg-black"
+        className="absolute inset-0 bg-[#050408]"
         style={{ opacity: prefersReducedMotion ? 0.35 : 0 }}
-      />
-      <div
-        ref={dotLayerRef}
-        className="absolute inset-0"
-        style={{
-          opacity: dotOpacity,
-          backgroundImage:
-            'radial-gradient(circle, rgba(255, 255, 255, 0.14) 1px, transparent 1px)',
-          backgroundSize: '28px 28px',
-        }}
       />
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            'radial-gradient(circle at 50% 45%, transparent 28%, rgba(0, 0, 0, 0.72) 72%, #000000 100%)',
+            'radial-gradient(circle at 50% 45%, transparent 32%, rgba(5, 4, 8, 0.72) 74%, #050408 100%)',
         }}
       />
     </div>

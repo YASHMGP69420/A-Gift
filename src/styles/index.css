@@ -225,6 +225,10 @@
   animation-play-state: paused;
 }
 
+[data-paused="false"] .birthday-collage-track {
+  will-change: transform;
+}
+
 html[data-lookbook-active="true"] [data-testid="birthday-collage-backdrop"] {
   opacity: 0 !important;
   visibility: hidden !important;

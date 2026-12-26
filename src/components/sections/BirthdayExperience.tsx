@@ -53,7 +53,6 @@ export default function BirthdayExperience({
 
   useEffect(() => {
     const refreshTriggers = () => {
-      ScrollTrigger.sort();
       ScrollTrigger.refresh();
     };
 
@@ -67,7 +66,6 @@ export default function BirthdayExperience({
       hasFiredEntryRef.current = false;
       resetEditorialConfetti();
       requestAnimationFrame(() => {
-        ScrollTrigger.sort();
         ScrollTrigger.refresh();
       });
     };

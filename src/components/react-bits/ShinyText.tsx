@@ -262,7 +262,7 @@ export function ShinyText({
 
     const tick = (now: number) => {
       raf = 0;
-      if (!alive || document.hidden) return;
+      if (!alive || document.hidden || !state.visible) return;
       const s = getS();
       const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
       last = now;
@@ -382,6 +382,10 @@ export function ShinyText({
     observer?.observe(root);
 
     root.addEventListener('pointerenter', onEnter);
+    const onVisibility = () => {
+      if (!document.hidden && state.visible) wake();
+    };
+    document.addEventListener('visibilitychange', onVisibility, { passive: true });
     root.addEventListener('pointermove', onMove, { passive: true });
     root.addEventListener('pointerleave', onLeave);
 
@@ -405,6 +409,7 @@ export function ShinyText({
       cancelAnimationFrame(raf);
       window.clearTimeout(timer);
       observer?.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
       root.removeEventListener('pointerenter', onEnter);
       root.removeEventListener('pointermove', onMove);
       root.removeEventListener('pointerleave', onLeave);
