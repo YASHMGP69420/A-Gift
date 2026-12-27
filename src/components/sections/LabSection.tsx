@@ -1,28 +1,33 @@
-import { useState, type KeyboardEvent } from 'react';
+import { useMemo, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { GooeyNav, type GooeyNavItem } from '../react-bits/GooeyNav';
 import { ApiPlayground } from './ApiPlayground';
 import { PathfindingDemo } from './PathfindingDemo';
 import { SchemaExplorer } from './SchemaExplorer';
+import { SosSimulator } from './SosSimulator';
 
-type LabTabId = 'api' | 'schema' | 'pathfinding';
+type LabTabId = 'api' | 'schema' | 'pathfinding' | 'sos';
 
 const LAB_TABS: ReadonlyArray<{ id: LabTabId; label: string }> = [
   { id: 'api', label: 'API Playground' },
   { id: 'schema', label: 'Schema Explorer' },
   { id: 'pathfinding', label: 'Pathfinding' },
+  { id: 'sos', label: 'SOS Simulator' },
 ];
 
 export function LabSection() {
-  const [activeTab, setActiveTab] = useState<LabTabId>('api');
+  const [activeIndex, setActiveIndex] = useState(0);
   const prefersReducedMotion = Boolean(useReducedMotion());
+  const activeTab = LAB_TABS[activeIndex]?.id ?? 'api';
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
-    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
-    event.preventDefault();
-    const delta = event.key === 'ArrowRight' ? 1 : -1;
-    const next = (index + delta + LAB_TABS.length) % LAB_TABS.length;
-    setActiveTab(LAB_TABS[next]!.id);
-  };
+  const navItems: GooeyNavItem[] = useMemo(
+    () =>
+      LAB_TABS.map((tab) => ({
+        label: tab.label,
+        ariaLabel: `Show ${tab.label}`,
+      })),
+    [],
+  );
 
   return (
     <section
@@ -44,35 +49,29 @@ export function LabSection() {
             </p>
           </div>
           <p className="mt-1.5 font-sans text-sm leading-[1.5] text-[#c6c6c6]">
-            Live browser previews from my work — test an API endpoint, trace database relations, or
-            compare two search algorithms.
+            Live browser previews from my work — test an API endpoint, trace database relations,
+            compare search algorithms, or simulate an SOS dispatch.
           </p>
         </header>
 
-        <div
-          role="tablist"
-          aria-label="Lab demos"
-          className="inline-flex w-fit shrink-0 flex-wrap items-center gap-1.5 rounded-full border border-[#4d4d4d] bg-[#0a0a0a] p-1"
-        >
-          {LAB_TABS.map((tab, index) => {
-            const selected = tab.id === activeTab;
-            return (
-              <button
-                key={tab.id}
-                id={`lab-tab-${tab.id}`}
-                type="button"
-                role="tab"
-                aria-selected={selected}
-                aria-controls={`lab-panel-${tab.id}`}
-                tabIndex={selected ? 0 : -1}
-                onClick={() => setActiveTab(tab.id)}
-                onKeyDown={(event) => handleKeyDown(event, index)}
-                className="relative rounded-full px-3.5 py-1.5 font-label text-xs font-semibold uppercase tracking-[0.16em] text-[#c6c6c6] transition-colors hover:text-white aria-selected:bg-white aria-selected:text-black"
-              >
-                {tab.label}
-              </button>
-            );
-          })}
+        <div className="shrink-0">
+          <GooeyNav
+            items={navItems}
+            activeIndex={activeIndex}
+            onChange={(index) => setActiveIndex(index)}
+            theme="dark"
+            color="#f4f4f5"
+            activeTextColor="#09090b"
+            size="sm"
+            frame
+            animationTime={520}
+            particleCount={12}
+            spread={42}
+            gooeyness={0.55}
+            wobble={0.45}
+            ariaLabel="Lab demos"
+            itemClassName="!font-label !text-xs !font-semibold !uppercase !tracking-[0.14em]"
+          />
         </div>
       </div>
 
@@ -82,7 +81,7 @@ export function LabSection() {
             key={activeTab}
             id={`lab-panel-${activeTab}`}
             role="tabpanel"
-            aria-labelledby={`lab-tab-${activeTab}`}
+            aria-label={LAB_TABS[activeIndex]?.label}
             initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
@@ -92,6 +91,7 @@ export function LabSection() {
             {activeTab === 'api' && <ApiPlayground embedded />}
             {activeTab === 'schema' && <SchemaExplorer embedded />}
             {activeTab === 'pathfinding' && <PathfindingDemo embedded />}
+            {activeTab === 'sos' && <SosSimulator embedded />}
           </motion.div>
         </AnimatePresence>
       </div>
