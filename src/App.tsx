@@ -41,6 +41,9 @@ const BirthdayExperience = lazy(loadBirthdayExperience);
 const ApiPlayground = lazy(() =>
   import('./components/sections/ApiPlayground').then((m) => ({ default: m.ApiPlayground })),
 );
+const SchemaExplorer = lazy(() =>
+  import('./components/sections/SchemaExplorer').then((m) => ({ default: m.SchemaExplorer })),
+);
 
 function PortfolioShell() {
   const { isBirthdayMode, setPreviewMode } = useMode();
@@ -614,6 +617,7 @@ function PortfolioShell() {
         ) : (
           <Suspense fallback={null}>
             <ApiPlayground />
+            <SchemaExplorer />
           </Suspense>
         )}
         <PracticeShowcase />
