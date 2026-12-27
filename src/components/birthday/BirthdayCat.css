@@ -20,11 +20,9 @@
 .bcat[data-mood='nap'] .bcat-breathe { animation: bcat-breathe 3.4s ease-in-out infinite; }
 .bcat[data-mood='stretch'] .bcat-breathe { animation: bcat-stretch 1.2s ease-in-out; }
 .bcat[data-mood='run'] .bcat-breathe { animation: bcat-hop 0.3s ease-in-out infinite; }
-.bcat-tail { transform-origin: 90px 94px; animation: bcat-tail 2.8s ease-in-out infinite; }
-.bcat-paw { transform-origin: 46px 90px; }
-.bcat[data-mood='paw'] .bcat-paw { animation: bcat-paw 0.6s ease-in-out infinite; }
+.bcat[data-mood='paw'] .bcat-paw { animation: bcat-paw 0.6s steps(2) infinite; }
 .bcat-z { animation: bcat-z 2.6s ease-in-out infinite; }
-.bcat-mouth-flower { position: absolute; left: 37%; top: 48%; width: 26%; aspect-ratio: 1; pointer-events: none; }
+.bcat-mouth-flower { position: absolute; left: 37%; top: 50%; width: 26%; aspect-ratio: 1; pointer-events: none; }
 .bcat-bubble {
   position: absolute;
   right: 0;
@@ -60,8 +58,7 @@ html.cat-has-cursor [data-testid='magnetic-cursor'] { opacity: 0 !important; }
 @keyframes bcat-breathe { 50% { transform: scale(1.03, 0.97); } }
 @keyframes bcat-stretch { 40% { transform: scale(1.12, 0.9); } 70% { transform: scale(0.94, 1.08); } }
 @keyframes bcat-hop { 50% { transform: translateY(-6px); } }
-@keyframes bcat-tail { 50% { transform: rotate(12deg); } }
-@keyframes bcat-paw { 50% { transform: rotate(38deg) translateY(-4px); } }
+@keyframes bcat-paw { 50% { transform: translate(-1px, -3px); } }
 @keyframes bcat-z { 0% { opacity: 0; transform: translateY(4px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(-10px); } }
 @media (prefers-reduced-motion: reduce) {
   .bcat *, .bcat { animation: none !important; transition: none !important; }

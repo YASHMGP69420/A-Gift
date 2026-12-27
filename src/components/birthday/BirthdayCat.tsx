@@ -12,10 +12,9 @@ import {
 } from '../../services/catBehaviour';
 import { CursorFlower } from '../chrome/CursorFlower';
 import './BirthdayCat.css';
+import { PixelCat } from './PixelCat';
 
-const FUR = '#f6e3cf';
 const BLUSH = '#eaa0ae';
-const INK = '#3b1f2b';
 
 export function BirthdayCat() {
   const { activeLook, activeLookIndex, prefersReducedMotion } = useTheme();
@@ -200,30 +199,9 @@ export function BirthdayCat() {
         <button type="button" ref={bodyRef} className="bcat-body" aria-label="Pet the cat" onClick={pet}>
           <div className="bcat-face">
             <svg viewBox="0 0 120 112" aria-hidden="true">
-              <ellipse cx="60" cy="104" rx="48" ry="8" fill="#6d2f4a" />
+              <ellipse cx="62" cy="107" rx="48" ry="5" fill="#0006" />
               <g className="bcat-breathe">
-                <path className="bcat-tail" d="M88 96c18 2 24-14 16-24" fill="none" stroke={FUR} strokeWidth="10" strokeLinecap="round" />
-                <ellipse cx="60" cy="84" rx="32" ry="21" fill={FUR} />
-                <path d="M32 40 34 12l20 16zM88 40 86 12 66 28z" fill={FUR} />
-                <path d="M37 32l1-12 9 8zM83 32l-1-12-9 8z" fill={BLUSH} />
-                <circle cx="60" cy="50" r="29" fill={FUR} />
-                <path d="M60 3 51 24h18z" fill={BLUSH} />
-                <circle cx="60" cy="3" r="3.5" fill="#fff" />
-                <circle cx="40" cy="59" r="5" fill={BLUSH} opacity="0.6" />
-                <circle cx="80" cy="59" r="5" fill={BLUSH} opacity="0.6" />
-                {asleep || happy || mood === 'offended' ? (
-                  <path d="M43 50q6 5 12 0M65 50q6 5 12 0" fill="none" stroke={INK} strokeWidth="2.5" strokeLinecap="round" />
-                ) : (
-                  <g fill={INK}>
-                    <circle cx={49 + eyes.x} cy={50 + eyes.y} r="4.5" />
-                    <circle cx={71 + eyes.x} cy={50 + eyes.y} r="4.5" />
-                  </g>
-                )}
-                <path d="M57 58h6l-3 4z" fill={BLUSH} />
-                <path d="M54 65q3 3 6 0 3 3 6 0" fill="none" stroke={INK} strokeWidth="1.8" strokeLinecap="round" />
-                <path d="M36 56l-16-3M36 62l-15 3M84 56l16-3M84 62l15 3" stroke={FUR} strokeWidth="1.4" />
-                <ellipse className="bcat-paw" cx="46" cy="99" rx="9" ry="7" fill="#fff4ea" />
-                <ellipse cx="74" cy="99" rx="9" ry="7" fill="#fff4ea" />
+                <PixelCat closed={asleep || happy || mood === 'offended'} eyes={eyes} />
               </g>
               {asleep && (
                 <text className="bcat-z" x="94" y="28" fontSize="16" fill="#fff4ea">
