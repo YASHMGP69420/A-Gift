@@ -12,6 +12,7 @@ import { PROFILE } from '../../data/profile';
 import { fireEditorialConfetti } from '../../services/editorialConfetti';
 import { BlurText } from '../react-bits/BlurText';
 import { BuntingGarland } from '../react-bits/BuntingGarland';
+import { isOff } from '../../services/debugSwitches';
 import { FloralHeroText } from '../birthday/FloralHeroText';
 import GlassSurface from '../react-bits/GlassSurface';
 import GooeyNav from '../react-bits/GooeyNav';
@@ -472,6 +473,9 @@ export function HeroStage({
               }`}
               data-cursor={isBirthdayMode ? 'CELEBRATE' : undefined}
             >
+              {isOff('flowers') ? (
+                <h1 className="font-display text-[clamp(38px,9.5vw,136px)] font-black uppercase leading-[0.86]">{headline}</h1>
+              ) : (
               <FloralHeroText
                 key={isBirthdayMode ? 'birthday-head' : 'regular-head'}
                 text={headline}
@@ -494,6 +498,7 @@ export function HeroStage({
                     : undefined
                 }
               />
+              )}
               <BlurText
                 key={isBirthdayMode ? 'birthday-sub' : 'regular-sub'}
                 as="p"

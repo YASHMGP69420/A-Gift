@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTheme } from '../../context/ThemeContext';
 import { ShapeGrid } from '../react-bits/ShapeGrid';
+import { isOff } from '../../services/debugSwitches';
 
 export function ShapeGridBackground() {
   const { activeLook, accentOverride, prefersReducedMotion } = useTheme();
@@ -33,7 +34,7 @@ export function ShapeGridBackground() {
       data-testid="shape-grid-background"
       className="fixed inset-0 z-0 pointer-events-none bg-black"
     >
-      <ShapeGrid
+      {!isOff('grid') && <ShapeGrid
         shape="square"
         direction="diagonal"
         cellSize={44}
@@ -53,7 +54,7 @@ export function ShapeGridBackground() {
         paused={prefersReducedMotion}
         dpr={isMobileViewport ? 0.75 : 1}
         opacity={0.9}
-      />
+      />}
       <div
         className="pointer-events-none absolute inset-0"
         style={{
