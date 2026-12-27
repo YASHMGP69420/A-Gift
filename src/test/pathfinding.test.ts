@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { COLS, ROWS, search } from '../services/pathfinding';
+import { COLS, ROWS, generateRandomWalls, search } from '../services/pathfinding';
 
 const start = 4 * COLS + 1;
 const goal = 4 * COLS + 10;
@@ -17,5 +17,12 @@ describe('search', () => {
   it('returns no route when the goal is walled off', () => {
     const walls = new Set(Array.from({ length: ROWS }, (_, y) => y * COLS + 6));
     expect(search('astar', start, goal, walls).path).toEqual([]);
+  });
+
+  it('generateRandomWalls keeps endpoints open and always produces a solvable board', () => {
+    const walls = generateRandomWalls(start, goal);
+    expect(walls.has(start)).toBe(false);
+    expect(walls.has(goal)).toBe(false);
+    expect(search('bfs', start, goal, walls).path.length).toBeGreaterThan(0);
   });
 });

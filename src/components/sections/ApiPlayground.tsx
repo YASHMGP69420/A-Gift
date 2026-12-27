@@ -35,7 +35,7 @@ function Panel({ title, aside, children }: { title: string; aside?: ReactNode; c
   );
 }
 
-export function ApiPlayground() {
+export function ApiPlayground({ embedded = false }: { embedded?: boolean } = {}) {
   const [request, setRequest] = useState<QuoteRequest>(() => ({
     warehouse_id: 1,
     pricing_plan: 'weekly',
@@ -66,40 +66,59 @@ export function ApiPlayground() {
     }, ms);
   };
 
-  return (
-    <section
-      id="api-playground"
-      aria-label="API Playground"
-      className="relative mx-auto max-w-[1440px] border-b border-[#4d4d4d] px-5 py-12 text-white md:px-10 md:py-16 lg:px-14"
-    >
-      <header className="mb-8 max-w-2xl">
-        <p className="font-label text-xs font-semibold uppercase tracking-[0.22em] text-accent">
-          Try the backend
-        </p>
-        <h2 className="mt-3 font-display text-[clamp(36px,5vw,64px)] font-bold uppercase leading-[0.95] tracking-[-0.02em]">
-          API Playground
-        </h2>
-        <p className="mt-4 font-sans text-base leading-[1.75] text-[#c6c6c6]">
-          The quote endpoint from MicroHub, my micro-warehouse booking platform. Change the request
-          and send it. It runs in your browser on sample listings, using the same pricing rules.
-        </p>
-        <a
-          href="https://github.com/sipra32/microhub"
-          target="_blank"
-          rel="noreferrer"
-          className="mt-3 inline-flex items-center gap-1 font-label text-xs font-semibold uppercase tracking-[0.18em] text-white underline-offset-4 hover:underline"
-        >
-          Source code <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </a>
-      </header>
+  const content = (
+    <>
+      {embedded ? (
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="inline-flex items-center rounded-full border border-accent/60 bg-white/5 px-2.5 py-0.5 font-label text-[10px] font-semibold uppercase tracking-[0.18em] text-accent">
+              Used in · MicroHub
+            </span>
+            <p className="font-sans text-xs leading-snug text-[#c6c6c6] sm:text-sm">
+              Quote endpoint from my micro-warehouse booking platform, running in your browser on
+              sample listings.
+            </p>
+          </div>
+          <a
+            href="https://github.com/sipra32/microhub"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex shrink-0 items-center gap-1 font-label text-[11px] font-semibold uppercase tracking-[0.18em] text-white underline-offset-4 hover:underline"
+          >
+            Source code <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+        </div>
+      ) : (
+        <header className="mb-8 max-w-2xl">
+          <p className="font-label text-xs font-semibold uppercase tracking-[0.22em] text-accent">
+            Try the backend
+          </p>
+          <h2 className="mt-3 font-display text-[clamp(36px,5vw,64px)] font-bold uppercase leading-[0.95] tracking-[-0.02em]">
+            API Playground
+          </h2>
+          <p className="mt-4 font-sans text-base leading-[1.75] text-[#c6c6c6]">
+            The quote endpoint from MicroHub, my micro-warehouse booking platform. Change the
+            request and send it. It runs in your browser on sample listings, using the same pricing
+            rules.
+          </p>
+          <a
+            href="https://github.com/sipra32/microhub"
+            target="_blank"
+            rel="noreferrer"
+            className="mt-3 inline-flex items-center gap-1 font-label text-xs font-semibold uppercase tracking-[0.18em] text-white underline-offset-4 hover:underline"
+          >
+            Source code <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+        </header>
+      )}
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className={`grid lg:grid-cols-2 ${embedded ? 'gap-3' : 'gap-4'}`}>
         <Panel
           title="Request"
           aside={<code className="truncate text-xs text-accent">POST /api/bookings/quote</code>}
         >
           <form
-            className="grid gap-4 p-4 sm:grid-cols-2"
+            className={`grid sm:grid-cols-2 ${embedded ? 'gap-2.5 p-3' : 'gap-4 p-4'}`}
             onSubmit={(e) => {
               e.preventDefault();
               send();
@@ -108,7 +127,7 @@ export function ApiPlayground() {
             <label className={`${LABEL} sm:col-span-2`}>
               Listing
               <select
-                className={FIELD}
+                className={`${FIELD} ${embedded ? 'mt-1 py-1.5 text-xs' : ''}`}
                 value={request.warehouse_id}
                 onChange={(e) => update({ warehouse_id: Number(e.target.value) })}
               >
@@ -125,14 +144,14 @@ export function ApiPlayground() {
 
             <fieldset className="sm:col-span-2">
               <legend className={LABEL}>Plan</legend>
-              <div className="mt-2 grid grid-cols-3 gap-2">
+              <div className={`grid grid-cols-3 gap-2 ${embedded ? 'mt-1' : 'mt-2'}`}>
                 {PLANS.map((plan) => (
                   <button
                     key={plan}
                     type="button"
                     aria-pressed={request.pricing_plan === plan}
                     onClick={() => update({ pricing_plan: plan })}
-                    className="rounded-lg border border-[#4d4d4d] px-3 py-2 font-sans text-sm capitalize text-[#c6c6c6] transition-colors aria-pressed:border-accent aria-pressed:bg-white/10 aria-pressed:text-white"
+                    className={`rounded-lg border border-[#4d4d4d] px-3 font-sans capitalize text-[#c6c6c6] transition-colors aria-pressed:border-accent aria-pressed:bg-white/10 aria-pressed:text-white ${embedded ? 'py-1.5 text-xs' : 'py-2 text-sm'}`}
                   >
                     {plan}
                   </button>
@@ -144,7 +163,7 @@ export function ApiPlayground() {
               Start date
               <input
                 type="date"
-                className={FIELD}
+                className={`${FIELD} ${embedded ? 'mt-1 py-1.5 text-xs' : ''}`}
                 value={request.start_date}
                 onChange={(e) => update({ start_date: e.target.value })}
               />
@@ -153,7 +172,7 @@ export function ApiPlayground() {
               End date
               <input
                 type="date"
-                className={FIELD}
+                className={`${FIELD} ${embedded ? 'mt-1 py-1.5 text-xs' : ''}`}
                 value={request.end_date}
                 onChange={(e) => update({ end_date: e.target.value })}
               />
@@ -166,7 +185,7 @@ export function ApiPlayground() {
                 min={40}
                 max={620}
                 step={20}
-                className="mt-3 w-full accent-[var(--accent-primary)]"
+                className={`${embedded ? 'mt-1.5' : 'mt-3'} w-full accent-[var(--accent-primary)]`}
                 value={request.requested_sqft}
                 onChange={(e) => update({ requested_sqft: Number(e.target.value) })}
               />
@@ -175,7 +194,7 @@ export function ApiPlayground() {
             <button
               type="submit"
               disabled={sending}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-3 font-label text-sm font-bold uppercase tracking-[0.18em] text-black disabled:opacity-60 sm:col-span-2"
+              className={`inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 font-label text-sm font-bold uppercase tracking-[0.18em] text-black disabled:opacity-60 sm:col-span-2 ${embedded ? 'py-2' : 'py-3'}`}
             >
               <Send className="h-4 w-4" aria-hidden="true" />
               {sending ? 'Sending…' : 'Send request'}
@@ -183,9 +202,9 @@ export function ApiPlayground() {
           </form>
         </Panel>
 
-        <div className="grid min-w-0 content-start gap-4">
+        <div className={`grid min-w-0 content-start ${embedded ? 'gap-3' : 'gap-4'}`}>
           <Panel title="Request body">
-            <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-[#c6c6c6]">
+            <pre className={`overflow-auto font-mono leading-relaxed text-[#c6c6c6] ${embedded ? 'max-h-[168px] p-3 text-xs' : 'p-4 text-[13px]'}`}>
               {JSON.stringify(request, null, 2)}
             </pre>
           </Panel>
@@ -203,7 +222,7 @@ export function ApiPlayground() {
           >
             <pre
               aria-live="polite"
-              className="min-h-[9.5rem] overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-white"
+              className={`overflow-auto font-mono leading-relaxed text-white ${embedded ? 'min-h-[7rem] max-h-[175px] p-3 text-xs' : 'min-h-[9.5rem] p-4 text-[13px]'}`}
             >
               {response
                 ? JSON.stringify(response.body, null, 2)
@@ -214,6 +233,20 @@ export function ApiPlayground() {
           </Panel>
         </div>
       </div>
+    </>
+  );
+
+  if (embedded) {
+    return <div>{content}</div>;
+  }
+
+  return (
+    <section
+      id="api-playground"
+      aria-label="API Playground"
+      className="relative mx-auto max-w-[1440px] border-b border-[#4d4d4d] px-5 py-12 text-white md:px-10 md:py-16 lg:px-14"
+    >
+      {content}
     </section>
   );
 }

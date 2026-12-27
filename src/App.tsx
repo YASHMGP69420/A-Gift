@@ -5,6 +5,7 @@ import {
   Briefcase,
   Cake,
   Flame,
+  FlaskConical,
   Images,
   Layers,
   Mail,
@@ -38,14 +39,8 @@ import { warmShowcaseAssets } from './services/preloadWarmup';
 const loadBirthdayExperience = () =>
   import('./components/sections/BirthdayExperience');
 const BirthdayExperience = lazy(loadBirthdayExperience);
-const ApiPlayground = lazy(() =>
-  import('./components/sections/ApiPlayground').then((m) => ({ default: m.ApiPlayground })),
-);
-const SchemaExplorer = lazy(() =>
-  import('./components/sections/SchemaExplorer').then((m) => ({ default: m.SchemaExplorer })),
-);
-const PathfindingDemo = lazy(() =>
-  import('./components/sections/PathfindingDemo').then((m) => ({ default: m.PathfindingDemo })),
+const LabSection = lazy(() =>
+  import('./components/sections/LabSection').then((m) => ({ default: m.LabSection })),
 );
 
 function PortfolioShell() {
@@ -223,6 +218,7 @@ function PortfolioShell() {
       'candle-surprise',
       'lookbook',
       'about',
+      'lab',
       'practice',
       'contact',
     ];
@@ -336,6 +332,13 @@ function PortfolioShell() {
             onClick: () => jumpTo('#about'),
           },
           {
+            id: 'lab',
+            label: 'Lab',
+            sectionId: 'lab',
+            icon: <FlaskConical className="h-5 w-5 md:h-4 md:w-4" aria-hidden="true" />,
+            onClick: () => jumpTo('#lab'),
+          },
+          {
             id: 'practice',
             label: 'Practice',
             sectionId: 'practice',
@@ -357,6 +360,13 @@ function PortfolioShell() {
             sectionId: 'projects',
             icon: <Briefcase className="h-5 w-5 md:h-4 md:w-4" aria-hidden="true" />,
             onClick: () => jumpTo('#projects'),
+          },
+          {
+            id: 'lab',
+            label: 'Lab',
+            sectionId: 'lab',
+            icon: <FlaskConical className="h-5 w-5 md:h-4 md:w-4" aria-hidden="true" />,
+            onClick: () => jumpTo('#lab'),
           },
           {
             id: 'practice',
@@ -615,15 +625,10 @@ function PortfolioShell() {
           <AboutSection />
         )}
         <ProjectsShowcase />
-        {isBirthdayMode ? (
-          <AboutSection />
-        ) : (
-          <Suspense fallback={null}>
-            <ApiPlayground />
-            <SchemaExplorer />
-            <PathfindingDemo />
-          </Suspense>
-        )}
+        {isBirthdayMode && <AboutSection />}
+        <Suspense fallback={null}>
+          <LabSection />
+        </Suspense>
         <PracticeShowcase />
         <ContactFooter />
       </main>

@@ -1,5 +1,5 @@
 /** Grid search that records the order cells are explored, for replaying. */
-export const COLS = 12;
+export const COLS = 20;
 export const ROWS = 9;
 
 export type Algorithm = 'bfs' | 'astar';
@@ -69,4 +69,47 @@ export function search(
     }
   }
   return { visited, path: [] };
+}
+
+/** Generate a solvable scattered-obstacle wall layout, keeping start/goal and neighbours open. */
+export function generateRandomWalls(
+  start: number,
+  goal: number,
+  density = 0.3,
+): Set<number> {
+  const safe = new Set<number>([
+    start,
+    goal,
+    ...neighbours(start),
+    ...neighbours(goal),
+  ]);
+
+  for (let attempt = 0; attempt < 24; attempt++) {
+    const walls = new Set<number>();
+    for (let cell = 0; cell < COLS * ROWS; cell++) {
+      if (safe.has(cell)) continue;
+      if (Math.random() < density) {
+        walls.add(cell);
+      }
+    }
+    if (search('bfs', start, goal, walls).path.length > 0) {
+      return walls;
+    }
+  }
+
+  // Fallback: carve a guaranteed corridor along the start row so the board is always solvable.
+  const walls = new Set<number>();
+  const row = Math.floor(start / COLS);
+  const minX = Math.min(start % COLS, goal % COLS);
+  const maxX = Math.max(start % COLS, goal % COLS);
+  for (let cell = 0; cell < COLS * ROWS; cell++) {
+    if (safe.has(cell)) continue;
+    const x = cell % COLS;
+    const y = Math.floor(cell / COLS);
+    if (y === row && x >= minX && x <= maxX) continue;
+    if (Math.random() < density) {
+      walls.add(cell);
+    }
+  }
+  return walls;
 }

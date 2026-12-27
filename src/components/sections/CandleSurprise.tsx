@@ -512,6 +512,10 @@ export function CandleSurprise() {
       };
 
       setMicStatus(null);
+      sectionRef.current?.scrollIntoView({
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        block: 'center',
+      });
       let remaining = 3;
       setMicCountdown(remaining);
       rafId = window.requestAnimationFrame(calibrate);
@@ -748,7 +752,7 @@ export function CandleSurprise() {
       onPointerEnter={() => document.documentElement.setAttribute('data-wish-hover', 'true')}
       onPointerLeave={() => document.documentElement.removeAttribute('data-wish-hover')}
       className={`relative flex min-h-dvh w-full flex-col justify-center overflow-x-clip px-5 text-[#ffffff] md:px-10 lg:px-14 [content-visibility:auto] [contain-intrinsic-size:auto_860px] ${
-        isExtinguished ? 'pt-4 pb-16 md:pt-5 md:pb-12' : 'pt-8 pb-28 md:pt-10 md:pb-16'
+        isExtinguished ? 'pt-4 pb-16 md:pt-5 md:pb-12' : 'pt-6 pb-20 md:pt-6 md:pb-12'
       }`}
     >
       <div aria-hidden="true" className="wish-sky">
@@ -1553,17 +1557,21 @@ export function CandleSurprise() {
             className="relative z-30 mt-4 flex flex-col items-center"
           >
             {!isExtinguished && (
-              <div className="wish-meter-panel">
-                <div className="wish-meter-head">
-                  <span>{breathProgress > 0 ? 'Blowing out flame…' : 'Breath charge'}</span>
-                  <strong>{Math.round(breathProgress)}%</strong>
-                </div>
-                <div aria-hidden="true" className="wish-charge-track">
-                  <div
-                    className="wish-charge-fill"
-                    style={{ transform: `scaleX(${clamp(breathProgress, 0, 100) / 100})` }}
-                  />
-                  <span className="wish-charge-ticks" />
+              <div
+                className={`wish-meter-panel${micCountdown !== null || micActive ? ' wish-meter-panel--dual' : ''}`}
+              >
+                <div>
+                  <div className="wish-meter-head">
+                    <span>{breathProgress > 0 ? 'Blowing out flame…' : 'Breath charge'}</span>
+                    <strong>{Math.round(breathProgress)}%</strong>
+                  </div>
+                  <div aria-hidden="true" className="wish-charge-track">
+                    <div
+                      className="wish-charge-fill"
+                      style={{ transform: `scaleX(${clamp(breathProgress, 0, 100) / 100})` }}
+                    />
+                    <span className="wish-charge-ticks" />
+                  </div>
                 </div>
 
                 {(micCountdown !== null || micActive) && (
@@ -1623,11 +1631,36 @@ export function CandleSurprise() {
                   <>
                     <button
                       type="button"
+                      data-cursor="MIC"
+                      onClick={handleToggleMic}
+                      aria-pressed={micActive || micCountdown !== null}
+                      className="wish-btn-primary min-h-[48px] min-w-[48px] md:min-h-[44px]"
+                    >
+                      {micActive ? (
+                        <span
+                          aria-hidden="true"
+                          className="wish-live-dot"
+                          style={{ background: '#0b1124' }}
+                        />
+                      ) : (
+                        <Mic className="h-4 w-4" aria-hidden="true" />
+                      )}
+                      <span>
+                        {micCountdown !== null
+                          ? `Starting in ${micCountdown}…`
+                          : micActive
+                            ? 'Listening… Blow Now!'
+                            : 'Blow via Mic'}
+                      </span>
+                    </button>
+                    <span aria-hidden="true" className="wish-dock-divider" />
+                    <button
+                      type="button"
                       data-cursor="BLOW"
                       onClick={startAccessibleSweep}
                       onKeyDown={handleBlowButtonKeyDown}
                       aria-pressed={isHolding}
-                      className="wish-btn-primary min-h-[48px] min-w-[48px] md:min-h-[44px]"
+                      className="wish-btn-secondary min-h-[48px] min-w-[48px] md:min-h-[44px]"
                     >
                       {breathProgress > 0 && (
                         <span
@@ -1638,27 +1671,6 @@ export function CandleSurprise() {
                       )}
                       <Wind className="relative z-10 h-4 w-4" aria-hidden="true" />
                       <span className="relative z-10">Hold or press to blow</span>
-                    </button>
-                    <span aria-hidden="true" className="wish-dock-divider" />
-                    <button
-                      type="button"
-                      data-cursor="MIC"
-                      onClick={handleToggleMic}
-                      aria-pressed={micActive || micCountdown !== null}
-                      className="wish-btn-secondary min-h-[48px] min-w-[48px] md:min-h-[44px]"
-                    >
-                      {micActive ? (
-                        <span aria-hidden="true" className="wish-live-dot" />
-                      ) : (
-                        <Mic className="h-4 w-4 text-[#F3E5AB]" aria-hidden="true" />
-                      )}
-                      <span>
-                        {micCountdown !== null
-                          ? `Starting in ${micCountdown}…`
-                          : micActive
-                            ? 'Listening… Blow Now!'
-                            : 'Blow via Mic'}
-                      </span>
                     </button>
                   </>
                 ) : (

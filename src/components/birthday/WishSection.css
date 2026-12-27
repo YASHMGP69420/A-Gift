@@ -357,22 +357,54 @@
   transform: scale(0.82);
   transform-origin: center top;
 }
-/* Viewport-aware cake, candle & reflection sizing so header + cake + dock fit inside 100dvh */
-#candle-surprise:has([data-testid='birthday-popup']) [data-testid='s-candle'] > svg {
-  width: clamp(56px, min(16vw, 9.6svh), 84px);
+/* Viewport-aware cake, candle & reflection sizing so header + cake + meter + dock fit inside 100dvh both before and after blowout */
+#candle-surprise:not(:has([data-testid='birthday-popup'])) .wish-title {
+  font-size: clamp(36px, min(5.4vw, 8.2svh), 72px);
 }
-#candle-surprise:has([data-testid='birthday-popup']) [data-testid='candle-stage'] svg[aria-label^='Three-tier'] {
-  max-width: min(355px, 78vw, 38svh);
+#candle-surprise:not(:has([data-testid='birthday-popup'])) .wish-line {
+  margin-top: clamp(4px, 0.8svh, 8px);
 }
-#candle-surprise:has([data-testid='birthday-popup']) .wish-reflection {
-  height: clamp(34px, 5.2svh, 52px);
+#candle-surprise:not(:has([data-testid='birthday-popup'])) .wish-hints {
+  margin-top: clamp(6px, 0.9svh, 10px);
+}
+#candle-surprise [data-testid='s-candle'] > svg {
+  width: clamp(54px, min(15vw, 9.2svh), 82px);
+}
+#candle-surprise [data-testid='candle-stage'] svg[aria-label^='Three-tier'] {
+  max-width: min(355px, 78vw, 35svh);
+}
+#candle-surprise .wish-reflection {
+  height: clamp(24px, 4svh, 46px);
   margin: -6px auto -12px;
 }
-#candle-surprise:has([data-testid='birthday-popup']) [data-testid='candle-stage'] > div:has(.wish-dock-shell) {
+#candle-surprise [data-testid='candle-stage'] > div:has(.wish-dock-shell) {
   margin-top: clamp(6px, 1svh, 12px);
 }
-#candle-surprise:has([data-testid='birthday-popup']) .wish-moon {
-  width: min(460px, 88vw, 54svh);
+#candle-surprise .wish-moon {
+  width: min(460px, 88vw, 52svh);
+}
+#candle-surprise .wish-meter-panel {
+  margin-bottom: clamp(8px, 1.2svh, 12px);
+  padding: 8px 12px;
+}
+#candle-surprise .wish-meter-panel--dual {
+  width: min(560px, 100%);
+  display: grid;
+  gap: 10px;
+}
+@media (min-width: 640px) {
+  #candle-surprise .wish-meter-panel--dual {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: 14px;
+  }
+  #candle-surprise .wish-meter-panel--dual .wish-vu-wrap {
+    margin-top: 0;
+    padding-top: 0;
+    padding-left: 14px;
+    border-top: none;
+    border-left: 1px solid rgba(216, 199, 155, 0.14);
+  }
 }
 .wish-spark {
   position: absolute;
