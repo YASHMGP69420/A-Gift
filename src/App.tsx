@@ -38,15 +38,7 @@ import { warmShowcaseAssets } from './services/preloadWarmup';
 const loadBirthdayExperience = () =>
   import('./components/sections/BirthdayExperience');
 const BirthdayExperience = lazy(loadBirthdayExperience);
-const ApiPlayground = lazy(() =>
-  import('./components/sections/ApiPlayground').then((m) => ({ default: m.ApiPlayground })),
-);
-const SchemaExplorer = lazy(() =>
-  import('./components/sections/SchemaExplorer').then((m) => ({ default: m.SchemaExplorer })),
-);
-const PathfindingDemo = lazy(() =>
-  import('./components/sections/PathfindingDemo').then((m) => ({ default: m.PathfindingDemo })),
-);
+const Lab = lazy(() => import('./components/sections/Lab').then((m) => ({ default: m.Lab })));
 
 function PortfolioShell() {
   const { isBirthdayMode, setPreviewMode } = useMode();
@@ -619,9 +611,7 @@ function PortfolioShell() {
           <AboutSection />
         ) : (
           <Suspense fallback={null}>
-            <ApiPlayground />
-            <SchemaExplorer />
-            <PathfindingDemo />
+            <Lab />
           </Suspense>
         )}
         <PracticeShowcase />
