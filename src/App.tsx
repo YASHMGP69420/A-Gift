@@ -44,6 +44,9 @@ const ApiPlayground = lazy(() =>
 const SchemaExplorer = lazy(() =>
   import('./components/sections/SchemaExplorer').then((m) => ({ default: m.SchemaExplorer })),
 );
+const PathfindingDemo = lazy(() =>
+  import('./components/sections/PathfindingDemo').then((m) => ({ default: m.PathfindingDemo })),
+);
 
 function PortfolioShell() {
   const { isBirthdayMode, setPreviewMode } = useMode();
@@ -618,6 +621,7 @@ function PortfolioShell() {
           <Suspense fallback={null}>
             <ApiPlayground />
             <SchemaExplorer />
+            <PathfindingDemo />
           </Suspense>
         )}
         <PracticeShowcase />
