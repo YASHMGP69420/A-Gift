@@ -1026,6 +1026,8 @@ export const GooeyNav = ({
         gl.deleteBuffer(pipeline.buffer);
         gl.deleteProgram(pipeline.program);
       }
+      // Free the GPU context now instead of waiting for garbage collection
+      gl?.getExtension('WEBGL_lose_context')?.loseContext();
       canvas.remove();
       engineRef.current = null;
     };

@@ -1727,6 +1727,8 @@ export const GlassSurface = ({
       gl.deleteBuffer(buffer);
       gl.deleteVertexArray(vao);
       gl.deleteProgram(program);
+      // Only when the canvas is really gone: a re-run effect reuses the same context
+      if (!canvas.isConnected) gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
   }, [webgl]);
 

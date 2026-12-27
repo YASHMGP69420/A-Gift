@@ -1646,6 +1646,7 @@ export function FlexCarousel({
       if (!gl.isContextLost()) {
         gl.deleteTexture(placeholderTexture.texture);
       }
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
       if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
     };
   }, [nearViewport, restoreKey]);
