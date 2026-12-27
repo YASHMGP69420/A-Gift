@@ -251,6 +251,7 @@ export function CandleSurprise() {
     return () => {
       clearBreathTimer();
       stopMic();
+      document.documentElement.removeAttribute('data-wish-hover');
     };
   }, [clearBreathTimer, stopMic]);
 

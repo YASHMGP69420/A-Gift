@@ -961,11 +961,22 @@ export const GooeyNav = ({
       wake();
     };
 
+    let prevRectCount = 0;
+
     const remeasure = () => {
       if (disposed) return;
       measure();
-      if (!drops.length) settle(target < 0 ? indexRef.current : target);
-      else render();
+      if (rects.length !== prevRectCount) {
+        prevRectCount = rects.length;
+        hover.index = -1;
+        hover.alpha = 0;
+        const safeIndex = Math.min(indexRef.current, Math.max(0, rects.length - 1));
+        settle(safeIndex);
+      } else if (!drops.length) {
+        settle(target < 0 ? indexRef.current : Math.min(target, Math.max(0, rects.length - 1)));
+      } else {
+        render();
+      }
     };
 
     const resizeObserver =
@@ -1029,7 +1040,7 @@ export const GooeyNav = ({
       canvas.remove();
       engineRef.current = null;
     };
-  }, [items.length, restoreKey]);
+  }, [restoreKey]);
 
   useIsomorphicLayoutEffect(() => {
     engineRef.current?.remeasure();

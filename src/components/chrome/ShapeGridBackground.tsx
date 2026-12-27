@@ -38,7 +38,7 @@ export function ShapeGridBackground() {
         direction="diagonal"
         cellSize={44}
         lineWidth={1}
-        speed={0.4}
+        speed={0}
         lineColor="#24222c"
         hoverColor={hoverAccent}
         hoverFillColor={hoverAccent}
@@ -46,8 +46,8 @@ export function ShapeGridBackground() {
         radius={1.5}
         trail={0.6}
         glow={0.35}
-        twinkle={prefersReducedMotion ? 0 : 0.25}
-        fade={1}
+        twinkle={0}
+        fade={0}
         clickCascade={!prefersReducedMotion}
         intro={!prefersReducedMotion}
         paused={prefersReducedMotion}

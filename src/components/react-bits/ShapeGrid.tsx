@@ -90,30 +90,6 @@ const hash = (i: number, j: number) => {
 
 const keyOf = (i: number, j: number) => (i + OFFSET) * 65536 + (j + OFFSET);
 
-const fadeMask = (amount: number) => {
-  if (amount <= 0) return 'none';
-  const edge = amount * 26;
-  const stops: string[] = [];
-  for (let k = 0; k <= 8; k++) {
-    const t = k / 8;
-    stops.push(
-      `rgba(0, 0, 0, ${smootherstep(t).toFixed(3)}) ${(t * edge).toFixed(2)}%`,
-    );
-  }
-  const inner = stops.join(', ');
-  const outer = [...stops]
-    .reverse()
-    .map((stop) =>
-      stop.replace(
-        / ([\d.]+)%$/,
-        (_, value: string) => ` ${(100 - parseFloat(value)).toFixed(2)}%`,
-      ),
-    )
-    .join(', ');
-  const axis = (direction: string) => `linear-gradient(${direction}, ${inner}, ${outer})`;
-  return `${axis('to right')}, ${axis('to bottom')}`;
-};
-
 const lightnessOf = (color: string) => {
   let hex = String(color).trim().replace(/^#/, '');
   if (hex.length === 3 || hex.length === 4) hex = hex.replace(/./g, '$&$&');
@@ -797,20 +773,28 @@ export function ShapeGrid({
             markers ? value * size * 0.08 : s.lineWidth * 0.5,
           );
           if (markers) {
-            ctx.globalAlpha = Math.min(1, value);
-            if (glowing) {
-              ctx.shadowColor = color;
-              ctx.shadowBlur = s.glow * 14 * value;
-            }
+            const alpha = Math.min(1, value);
             if (s.shape === 'dot') {
+              if (glowing) {
+                ctx.globalAlpha = alpha * s.glow * 0.32;
+                ctx.fillStyle = color;
+                ctx.fill();
+              }
+              ctx.globalAlpha = alpha;
               ctx.fillStyle = color;
               ctx.fill();
             } else {
+              if (glowing) {
+                ctx.globalAlpha = alpha * s.glow * 0.32;
+                ctx.strokeStyle = color;
+                ctx.lineWidth = s.lineWidth * (2.6 + value * 1.4);
+                ctx.stroke();
+              }
+              ctx.globalAlpha = alpha;
               ctx.strokeStyle = color;
               ctx.lineWidth = s.lineWidth * (1 + value * 0.6);
               ctx.stroke();
             }
-            ctx.shadowBlur = 0;
             continue;
           }
           if (s.fillOpacity > 0) {
@@ -818,15 +802,18 @@ export function ShapeGrid({
             ctx.fillStyle = s.rainbow ? color : s.hoverFillColor;
             ctx.fill();
           }
-          ctx.globalAlpha = Math.min(1, value) * 0.85;
+          const strokeAlpha = Math.min(1, value) * 0.85;
           if (glowing) {
-            ctx.shadowColor = color;
-            ctx.shadowBlur = s.glow * 16 * value;
+            // Double-stroke soft halo (replaces expensive per-cell ctx.shadowBlur)
+            ctx.globalAlpha = strokeAlpha * s.glow * 0.35;
+            ctx.strokeStyle = color;
+            ctx.lineWidth = s.lineWidth * (3.2 + value * 1.8);
+            ctx.stroke();
           }
+          ctx.globalAlpha = strokeAlpha;
           ctx.strokeStyle = color;
           ctx.lineWidth = s.lineWidth;
           ctx.stroke();
-          ctx.shadowBlur = 0;
         }
       }
       ctx.globalAlpha = 1;
@@ -950,6 +937,30 @@ export function ShapeGrid({
       state.inside = false;
     };
 
+    const onBlur = () => {
+      state.inside = false;
+      state.visible = false;
+      cancelShapeFrame?.();
+      cancelShapeFrame = null;
+      state.raf = 0;
+    };
+
+    const onFocus = () => {
+      state.visible = !document.hidden;
+      if (state.visible) wake();
+    };
+
+    const onVisibility = () => {
+      state.visible = !document.hidden;
+      if (state.visible) {
+        wake();
+      } else {
+        cancelShapeFrame?.();
+        cancelShapeFrame = null;
+        state.raf = 0;
+      }
+    };
+
     const onDown = (event: PointerEvent) => {
       const s = settingsRef.current!;
       if (!s.clickCascade) return;
@@ -989,7 +1000,9 @@ export function ShapeGrid({
     window.addEventListener('pointermove', onMove, { passive: true });
     window.addEventListener('pointerdown', onDown, { passive: true });
     document.documentElement.addEventListener('pointerleave', onLeave);
-    window.addEventListener('blur', onLeave);
+    window.addEventListener('blur', onBlur);
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisibility);
 
     engineRef.current = {
       redraw: () => {
@@ -1012,16 +1025,39 @@ export function ShapeGrid({
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerdown', onDown);
       document.documentElement.removeEventListener('pointerleave', onLeave);
-      window.removeEventListener('blur', onLeave);
+      window.removeEventListener('blur', onBlur);
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisibility);
       engineRef.current = null;
     };
   }, []);
 
   useEffect(() => {
     engineRef.current?.redraw();
-  });
+  }, [
+    shape,
+    cellSize,
+    lineWidth,
+    direction,
+    speed,
+    lineColor,
+    hoverColor,
+    hoverFillColor,
+    fillOpacity,
+    rainbow,
+    tiltX,
+    tiltY,
+    radius,
+    trail,
+    glow,
+    twinkle,
+    clickCascade,
+    intro,
+    paused,
+    dpr,
+  ]);
 
-  const mask = fadeMask(clamp(fade, 0, 1));
+  const clampedFade = clamp(fade, 0, 1);
 
   return (
     <div
@@ -1030,18 +1066,19 @@ export function ShapeGrid({
       style={{
         opacity: clamp(opacity, 0, 1),
         backgroundColor,
-        ...(mask === 'none'
-          ? null
-          : {
-              maskImage: mask,
-              WebkitMaskImage: mask,
-              maskComposite: 'intersect',
-              WebkitMaskComposite: 'source-in',
-            }),
         ...style,
       }}
     >
       <canvas ref={canvasRef} className="shape-grid-canvas" />
+      {clampedFade > 0 && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background: `radial-gradient(ellipse 74% 74% at 50% 50%, transparent ${Math.round((1 - clampedFade * 0.45) * 100)}%, #000000 100%)`,
+          }}
+        />
+      )}
     </div>
   );
 }
