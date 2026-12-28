@@ -38,6 +38,9 @@ import { warmShowcaseAssets } from './services/preloadWarmup';
 const loadBirthdayExperience = () =>
   import('./components/sections/BirthdayExperience');
 const BirthdayExperience = lazy(loadBirthdayExperience);
+const BirthSky = lazy(() =>
+  import('./components/birthday/BirthSky').then((m) => ({ default: m.BirthSky })),
+);
 
 function PortfolioShell() {
   const { isBirthdayMode, setPreviewMode } = useMode();
@@ -606,6 +609,11 @@ function PortfolioShell() {
           <AboutSection />
         )}
         <ProjectsShowcase />
+        {isBirthdayMode && (
+          <Suspense fallback={null}>
+            <BirthSky />
+          </Suspense>
+        )}
         {isBirthdayMode && <AboutSection />}
         <PracticeShowcase />
         <ContactFooter />
