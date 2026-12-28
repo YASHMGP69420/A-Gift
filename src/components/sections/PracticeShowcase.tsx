@@ -221,56 +221,8 @@ export function PracticeShowcase() {
         />
       </div>
 
-      {/* Mobile-only sticky pill strip replacing the tall OptionWheel */}
-      <div
-        role="tablist"
-        aria-label="Practice disciplines"
-        className="sticky top-14 z-20 -mx-5 mb-4 flex gap-2 overflow-x-auto bg-black/85 px-5 py-2.5 backdrop-blur-md [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:hidden"
-      >
-        {PRACTICE_DISCIPLINES.map((discipline) => {
-          const isActive = discipline.id === activeDiscipline.id;
-          return (
-            <button
-              key={discipline.id}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              onClick={() => {
-                handleSelectDiscipline(discipline.id);
-                if (progressBarRef.current) {
-                  const idx = PRACTICE_DISCIPLINES.findIndex((d) => d.id === discipline.id);
-                  const ratio = (idx + 1) / Math.max(1, PRACTICE_DISCIPLINES.length);
-                  progressBarRef.current.style.transform = `scaleX(${ratio})`;
-                }
-              }}
-              className={`relative shrink-0 whitespace-nowrap rounded-[500px] border px-3.5 py-2 font-label text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors ${
-                isActive
-                  ? 'border-accent/80 text-[#ffffff]'
-                  : 'border-[#4d4d4d] bg-black/50 text-[#c6c6c6]'
-              }`}
-            >
-              {isActive && (
-                <motion.span
-                  layoutId="practice-mobile-pill"
-                  transition={
-                    prefersReducedMotion
-                      ? { duration: 0 }
-                      : { type: 'spring', stiffness: 380, damping: 32 }
-                  }
-                  aria-hidden="true"
-                  className="absolute inset-0 rounded-[500px] bg-accent/25"
-                />
-              )}
-              <span className="relative z-10">
-                {discipline.index} {WHEEL_SHORT_TITLES[discipline.id] ?? discipline.title}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
       <div ref={wheelRowRef} className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-12 md:gap-5 lg:grid-cols-12 lg:gap-4">
-        <div className="hidden md:flex md:col-span-5 lg:col-span-6 relative min-h-[480px] lg:min-h-[560px] items-center">
+        <div className="md:col-span-5 lg:col-span-6 relative min-h-[340px] sm:min-h-[480px] lg:min-h-[560px] flex items-center">
           {/* Subtle accent radial glow behind the active wheel row */}
           <div
             aria-hidden="true"
