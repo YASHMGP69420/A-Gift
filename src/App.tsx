@@ -21,6 +21,7 @@ import { ShapeGridBackground } from './components/chrome/ShapeGridBackground';
 import { SilkBackground } from './components/chrome/SilkBackground';
 import { SipraUnlockOverlay } from './components/chrome/SipraUnlockOverlay';
 import { BirthdayParticles } from './components/react-bits/BirthdayParticles';
+import { BirthdayCat } from './components/birthday/BirthdayCat';
 import { ClickSpark } from './components/react-bits/ClickSpark';
 import { Dock, type DockItem } from './components/react-bits/Dock';
 import { PolaroidRain } from './components/react-bits/PolaroidRain';
@@ -514,6 +515,7 @@ function PortfolioShell() {
       ) : (
         <ShapeGridBackground />
       )}
+      {!introActive && <BirthdayCat mode={isBirthdayMode ? 'birthday' : 'regular'} />}
       <FilmGrainOverlay />
       <SipraUnlockOverlay
         active={!isBirthdayMode}

@@ -375,7 +375,7 @@ export function ProjectsShowcase() {
               >
               <div
                 ref={trackRef}
-                className="flex w-max items-center gap-6 md:gap-10 pl-2 pr-8 md:pr-16 will-change-transform"
+                className="flex w-max items-stretch md:items-center gap-6 md:gap-10 pl-2 pr-8 md:pr-16 will-change-transform"
               >
                 {filteredProjects.length === 0 ? (
                   <div className="w-[82vw] max-w-md rounded-[14px] border border-[#4d4d4d] bg-[#141416] p-6 text-left">
@@ -397,8 +397,8 @@ export function ProjectsShowcase() {
                   filteredProjects.map((project) => {
                   const isPortrait = project.aspectRatio === '4:5';
                   const aspectClass = isPortrait
-                    ? 'aspect-[4/5]'
-                    : 'aspect-[16/10]';
+                    ? 'aspect-[4/3] md:aspect-[4/5]'
+                    : 'aspect-[4/3] md:aspect-[16/10]';
                   const widthClass = isPortrait
                     ? 'w-[82vw] sm:w-[76vw] md:w-[36vw] lg:w-[30vw]'
                     : 'w-[82vw] sm:w-[76vw] md:w-[48vw] lg:w-[40vw]';
@@ -406,18 +406,18 @@ export function ProjectsShowcase() {
                   return (
                     <article
                       key={project.id}
-                      className={`snap-start md:snap-center shrink-0 ${widthClass}`}
+                      className={`flex shrink-0 snap-start md:snap-center flex-col ${widthClass}`}
                     >
                       <TiltedCard
                         data-cursor={project.title}
-                        className="overflow-visible rounded-[12px]"
+                        className="flex h-full flex-col overflow-visible rounded-[12px]"
                       >
                         <button
                           type="button"
                           onClick={(event) =>
                             handleOpenProject(project, event.currentTarget)
                           }
-                          className="group block min-h-[44px] w-full rounded-[12px] border border-[#4d4d4d] bg-black/50 px-4 py-5 text-left transition-[opacity,transform,border-color] duration-300 ease-out hover:-translate-y-1 hover:border-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-6 lg:px-[28px]"
+                          className="group flex h-full min-h-[44px] w-full flex-col justify-between rounded-[12px] border border-[#4d4d4d] bg-black/50 px-4 py-5 text-left transition-[opacity,transform,border-color] duration-300 ease-out hover:-translate-y-1 hover:border-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-6 lg:px-[28px]"
                         >
                           <div
                             className={`relative max-h-[54dvh] w-full overflow-hidden rounded-[12px] border border-[#4d4d4d]/60 bg-black ${aspectClass}`}

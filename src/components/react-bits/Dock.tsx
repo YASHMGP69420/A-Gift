@@ -132,7 +132,8 @@ export function Dock({ items, className = '' }: DockProps) {
               animationTime={520}
               gooeyness={0.55}
               wobble={0.55}
-              itemClassName="min-h-[48px] min-w-[48px] flex items-center justify-center !px-2 !py-2 md:min-h-[44px] md:min-w-[44px] md:!px-3 md:!py-2 lg:min-h-0 lg:min-w-0"
+              className="max-w-full [&_.gooey-nav__list]:!flex-nowrap [&_.gooey-nav__list]:!gap-0.5 md:[&_.gooey-nav__list]:!gap-1"
+              itemClassName="min-h-[38px] min-w-[34px] flex items-center justify-center !px-1.5 !py-1.5 sm:min-h-[42px] sm:min-w-[40px] sm:!px-2 md:min-h-[44px] md:min-w-[44px] md:!px-3 md:!py-2 lg:min-h-0 lg:min-w-0"
             />
           </GlassSurface>
         </motion.div>

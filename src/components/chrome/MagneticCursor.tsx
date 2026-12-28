@@ -42,7 +42,7 @@ function resolveCursorTarget(rawTarget: Element | null): {
   label: string;
   interactive: boolean;
 } {
-  if (!rawTarget) {
+  if (!rawTarget || rawTarget.closest?.('[data-cursor-ignore]')) {
     return { label: '', interactive: false };
   }
 
