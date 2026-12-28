@@ -21,7 +21,6 @@ import { ShapeGridBackground } from './components/chrome/ShapeGridBackground';
 import { SilkBackground } from './components/chrome/SilkBackground';
 import { SipraUnlockOverlay } from './components/chrome/SipraUnlockOverlay';
 import { BirthdayParticles } from './components/react-bits/BirthdayParticles';
-import { BirthdayCat } from './components/birthday/BirthdayCat';
 import { ClickSpark } from './components/react-bits/ClickSpark';
 import { Dock, type DockItem } from './components/react-bits/Dock';
 import { PolaroidRain } from './components/react-bits/PolaroidRain';
@@ -40,6 +39,9 @@ import { warmShowcaseAssets } from './services/preloadWarmup';
 const loadBirthdayExperience = () =>
   import('./components/sections/BirthdayExperience');
 const BirthdayExperience = lazy(loadBirthdayExperience);
+const RoamingCat = lazy(() =>
+  import('./components/birthday/RoamingCat').then((m) => ({ default: m.RoamingCat })),
+);
 const LabSection = lazy(() =>
   import('./components/sections/LabSection').then((m) => ({ default: m.LabSection })),
 );
@@ -515,7 +517,11 @@ function PortfolioShell() {
       ) : (
         <ShapeGridBackground />
       )}
-      {!introActive && <BirthdayCat mode={isBirthdayMode ? 'birthday' : 'regular'} />}
+      {!introActive && isBirthdayMode && (
+        <Suspense fallback={null}>
+          <RoamingCat />
+        </Suspense>
+      )}
       <FilmGrainOverlay />
       <SipraUnlockOverlay
         active={!isBirthdayMode}
