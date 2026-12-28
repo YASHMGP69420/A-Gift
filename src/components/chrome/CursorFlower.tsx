@@ -100,6 +100,7 @@ export function CursorFlower({
       const { color, flower } = latest.current;
       const svg = svgRef.current;
       if (event.button > 0 || !svg) return;
+      if (document.documentElement.classList.contains('cat-has-cursor')) return;
 
       if (typeof svg.animate === 'function') {
         svg.animate(

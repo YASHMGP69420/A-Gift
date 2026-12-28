@@ -240,7 +240,12 @@ export function SosSimulator({ embedded = false }: { embedded?: boolean } = {}) 
       logs.push({ atMs: elapsed, text: 'Alert cancelled.' });
     }
   }
-  logs.sort((a, b) => a.atMs - b.atMs);
+  const sortedLogs = logs
+    .map((entry, seq) => ({ entry, seq }))
+    .sort((a, b) => a.entry.atMs - b.entry.atMs || a.seq - b.seq)
+    .map((item) => item.entry);
+  logs.length = 0;
+  logs.push(...sortedLogs);
 
   const sender = toMap(origin);
   const activeVolunteerPos = toMap(assigned);
@@ -537,6 +542,8 @@ export function SosSimulator({ embedded = false }: { embedded?: boolean } = {}) 
               <button
                 type="button"
                 onClick={() => {
+                  window.clearTimeout(holdTimer.current);
+                  setHolding(false);
                   setAwaitingAccept(false);
                   setPhase('cancelled');
                 }}
@@ -608,7 +615,7 @@ export function SosSimulator({ embedded = false }: { embedded?: boolean } = {}) 
             </ol>
           </div>
 
-          {live && awaitingAccept && view === 'volunteer' ? (
+          {live && awaitingAccept ? (
             <div className="mt-3 rounded-xl border border-rose-400/60 bg-rose-950/25 p-3">
               <div className="flex items-center justify-between gap-2">
                 <p className="font-label text-[10px] font-semibold uppercase tracking-[0.18em] text-rose-300">

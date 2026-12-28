@@ -515,7 +515,12 @@ function PortfolioShell() {
       ) : (
         <ShapeGridBackground />
       )}
-      {!introActive && <BirthdayCat mode={isBirthdayMode ? 'birthday' : 'regular'} />}
+      {!introActive && (
+        <BirthdayCat
+          key={isBirthdayMode ? 'birthday' : 'regular'}
+          mode={isBirthdayMode ? 'birthday' : 'regular'}
+        />
+      )}
       <FilmGrainOverlay />
       <SipraUnlockOverlay
         active={!isBirthdayMode}

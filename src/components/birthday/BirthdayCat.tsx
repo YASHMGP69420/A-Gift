@@ -92,7 +92,7 @@ export function BirthdayCat({ mode = 'birthday' }: { mode?: 'birthday' | 'regula
   const [wallSide, setWallSide] = useState<'none' | 'left' | 'right'>('none');
   const [message, setMessage] = useState('');
   const [hearts, setHearts] = useState(false);
-  const [hidden, setHidden] = useState(false);
+  const hidden = false;
   const [stealPhase, setStealPhase] = useState<'none' | 'sprint' | 'gone'>('none');
   const [hasFlower, setHasFlower] = useState(false);
   const [entry, setEntry] = useState<'off' | 'in' | 'out' | 'ready'>(() =>
@@ -140,8 +140,11 @@ export function BirthdayCat({ mode = 'birthday' }: { mode?: 'birthday' | 'regula
     setMood(next);
   };
   const clearTimers = () => {
+    window.clearTimeout(boopTimer.current);
     timers.current.forEach((t) => window.clearTimeout(t));
     timers.current = [];
+    setStrolling(false);
+    setFollowDurationMs(520);
   };
   const later = (ms: number, fn: () => void) => {
     timers.current.push(window.setTimeout(fn, ms));
@@ -605,6 +608,12 @@ export function BirthdayCat({ mode = 'birthday' }: { mode?: 'birthday' | 'regula
       window.clearTimeout(boopTimer.current);
       if (distance < BOOP_PX && !overCat) {
         boopTimer.current = window.setTimeout(() => {
+          if (
+            stealPhaseRef.current !== 'none' ||
+            document.documentElement.classList.contains('cat-has-cursor')
+          ) {
+            return;
+          }
           if (moodRef.current === 'watch' || moodRef.current === 'paw') {
             // Stationary cursor near the cat -> playful pounce & chomp!
             clearTimers();
@@ -835,21 +844,6 @@ export function BirthdayCat({ mode = 'birthday' }: { mode?: 'birthday' | 'regula
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
-
-  if (hidden) {
-    return (
-      <button
-        type="button"
-        data-cursor-ignore=""
-        className="bcat-restore"
-        aria-label="Show the cat"
-        title="Show the cat"
-        onClick={() => setHidden(false)}
-      >
-        🐾
-      </button>
-    );
-  }
 
   const pet = () => {
     // Prevent trailing click after a belly-rub hold from overwriting `belly` with `purr`.
