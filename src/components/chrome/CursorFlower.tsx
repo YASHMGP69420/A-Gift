@@ -95,54 +95,33 @@ export function CursorFlower({
       stop ??= subscribeFrame(tick);
     });
 
-    // Hold to bloom: the flower swells while pressed and bursts on release
-    let pressedAt = 0;
-    let grow: Animation | null = null;
-
-    const cancelHold = () => {
-      grow?.cancel();
-      grow = null;
-      pressedAt = 0;
-    };
-
-    const onPointerDown = (event: PointerEvent) => {
-      const svg = svgRef.current;
-      if (event.button > 0 || !svg || typeof svg.animate !== 'function') return;
-      cancelHold();
-      pressedAt = performance.now();
-      grow = svg.animate(
-        [{ transform: 'scale(1) rotate(0deg)' }, { transform: 'scale(2.6) rotate(140deg)' }],
-        { duration: 1400, delay: 150, easing: 'ease-out', fill: 'forwards' },
-      );
-    };
-
+    // Scatter petals on click without swelling the flower while held
     const onPointerUp = (event: PointerEvent) => {
       const { color, flower } = latest.current;
       const svg = svgRef.current;
-      if (!pressedAt || !svg) return;
-      const charge = Math.min(1, Math.max(0, performance.now() - pressedAt - 150) / 1400);
-      cancelHold();
+      if (event.button > 0 || !svg) return;
 
-      svg.animate(
-        [
-          { transform: `scale(${1 + charge * 1.6})` },
-          { transform: 'scale(0.35) rotate(90deg)', offset: 0.3 },
-          { transform: 'scale(1.35) rotate(180deg)', offset: 0.7 },
-          { transform: 'scale(1) rotate(180deg)' },
-        ],
-        { duration: 520, easing: 'ease-out' },
-      );
+      if (typeof svg.animate === 'function') {
+        svg.animate(
+          [
+            { transform: 'scale(1) rotate(0deg)' },
+            { transform: 'scale(0.88) rotate(90deg)', offset: 0.4 },
+            { transform: 'scale(1) rotate(180deg)' },
+          ],
+          { duration: 360, easing: 'ease-out' },
+        );
+      }
 
-      const count = flower.petals + Math.round(charge * 6);
+      const count = flower.petals;
       for (let i = 0; i < count; i++) {
         const angle = (Math.PI * 2 * i) / count + Math.random() * 0.6;
-        const reach = (30 + Math.random() * 26) * (1 + charge * 2.5);
+        const reach = 30 + Math.random() * 26;
         dropPetal(event.clientX, event.clientY, color, {
           dx: Math.cos(angle) * reach,
           dy: Math.sin(angle) * reach,
-          fall: 55 + charge * 40,
-          size: 1 + charge * 0.5,
-          duration: 800 + Math.random() * 300 + charge * 600,
+          fall: 55,
+          size: 1,
+          duration: 800 + Math.random() * 300,
         });
       }
     };
@@ -188,24 +167,17 @@ export function CursorFlower({
     const unsubscribeIdle = subscribePointerMove(restart);
     restart();
 
-    window.addEventListener('pointerdown', onPointerDown);
     window.addEventListener('pointerdown', restart);
     window.addEventListener('pointerup', onPointerUp);
-    window.addEventListener('pointercancel', cancelHold);
-    window.addEventListener('blur', cancelHold);
 
     return () => {
       stop?.();
       unsubscribeMove();
       unsubscribeIdle();
-      cancelHold();
       window.clearTimeout(idleTimer);
       butterfly?.remove();
-      window.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointerdown', restart);
       window.removeEventListener('pointerup', onPointerUp);
-      window.removeEventListener('pointercancel', cancelHold);
-      window.removeEventListener('blur', cancelHold);
       clearPetals();
     };
   }, [alive]);

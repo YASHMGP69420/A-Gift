@@ -173,6 +173,7 @@ export function HeroStage({
   if (!activeLook) {
     return (
       <section
+        id="hero"
         aria-label="Hero Stage"
         className="min-h-dvh text-ink p-4 md:p-6 flex flex-col"
       >
@@ -215,6 +216,7 @@ export function HeroStage({
 
   return (
     <section
+      id="hero"
       ref={sectionRef}
       aria-label="Hero Stage"
       style={{ overflowAnchor: 'none' }}

@@ -54,7 +54,7 @@ export function LabSection() {
           </p>
         </header>
 
-        <div className="shrink-0">
+        <div className="w-full max-w-full shrink-0 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:w-auto lg:overflow-visible lg:pb-0">
           <GooeyNav
             items={navItems}
             activeIndex={activeIndex}
@@ -70,7 +70,8 @@ export function LabSection() {
             gooeyness={0.55}
             wobble={0.45}
             ariaLabel="Lab demos"
-            itemClassName="!font-label !text-xs !font-semibold !uppercase !tracking-[0.14em]"
+            className="[&_.gooey-nav__list]:!flex-nowrap [&_.gooey-nav__list]:!gap-0.5 sm:[&_.gooey-nav__list]:!gap-1"
+            itemClassName="!font-label !px-2.5 !py-1.5 !text-[10.5px] !font-semibold !uppercase !tracking-[0.08em] sm:!px-3 sm:!py-1.5 sm:!text-xs sm:!tracking-[0.14em]"
           />
         </div>
       </div>
