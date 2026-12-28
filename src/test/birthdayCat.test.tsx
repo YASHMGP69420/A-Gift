@@ -117,7 +117,7 @@ describe('BirthdayCat', () => {
     );
     const cat = screen.getByTestId('birthday-cat');
     expect(cat.getAttribute('data-mood')).toBe('nap');
-    expect(['white', 'ginger', 'gray', 'black']).toContain(cat.getAttribute('data-coat'));
+    expect(['white', 'ginger', 'gray']).toContain(cat.getAttribute('data-coat'));
 
     fireEvent.click(screen.getByRole('button', { name: 'Pet the cat' }));
     expect(screen.getByRole('status').textContent).toBe('Happy birthday, Sipra!');

@@ -1,9 +1,9 @@
 import type { ReactElement } from 'react';
 import type { CatPose } from '../../services/catBehaviour';
 
-export type CatCoat = 'white' | 'ginger' | 'gray' | 'black';
+export type CatCoat = 'white' | 'ginger' | 'gray';
 
-export const CAT_COATS: readonly CatCoat[] = ['white', 'ginger', 'gray', 'black'];
+export const CAT_COATS: readonly CatCoat[] = ['white', 'ginger', 'gray'];
 
 interface CoatPalette {
   outline: string;
@@ -54,18 +54,6 @@ const PALETTES: Record<CatCoat, CoatPalette> = {
     eyeTop: '#ffffff',
     nose: '#09090b',
     whisker: '#120f16',
-  },
-  black: {
-    outline: '#4f4859',
-    body: '#221f26',
-    stripe: '#141218',
-    belly: '#2b2830',
-    pad: '#f4a9aa',
-    earInner: '#f4a9aa',
-    eyeMain: '#141218',
-    eyeTop: '#f59e0b',
-    nose: '#09090b',
-    whisker: '#a1a1aa',
   },
 };
 

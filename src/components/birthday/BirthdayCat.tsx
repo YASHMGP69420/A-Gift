@@ -76,7 +76,10 @@ export function BirthdayCat({ mode = 'birthday' }: { mode?: 'birthday' | 'regula
   const { activeLook, activeLookIndex, prefersReducedMotion } = useTheme();
   const [mood, setMood] = useState<CatMood>('nap');
   const [personality, setPersonality] = useState<CatPersonality>(() => pickPersonality());
-  const [coatIndex] = useState(() => Math.floor(Math.random() * CAT_COATS.length));
+  const [coatIndex] = useState(() => {
+    const roll = Math.random();
+    return roll < 0.6 ? 0 : roll < 0.8 ? 1 : 2;
+  });
   const [frame, setFrame] = useState(0);
   const [blink, setBlink] = useState(false);
   const [eyes, setEyes] = useState({ x: 0, y: 0 });
