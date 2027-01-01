@@ -20,7 +20,7 @@ export const BIRTHDAY_DATA: BirthdayData = {
 
   // Swap: concise editorial dedication sentence integrated above the twilight sky horizon
   essayParagraphs: [
-    'Four lanterns rising for the quiet radiance you carry into every room—poise without hurry, laughter after dusk, courage for every horizon, and warmth that stays long after the evening fades.',
+    'Four lanterns you can always open again—a little grace for the quiet days, joy for the good ones, courage for what’s next, and light to carry with you.',
   ],
 
   // Swap: 4 personal birthday keepsake wishes for the interactive twilight sky lanterns
@@ -29,8 +29,8 @@ export const BIRTHDAY_DATA: BirthdayData = {
       id: 'note-01',
       index: '01',
       author: 'Grace',
-      role: 'Poise in Stillness',
-      note: 'Happy 01/07, Sipra. You move through busy days and quiet corners alike with an unhurried poise that makes everything around you feel softer, calmer, and effortlessly composed.',
+      role: 'For the Quiet Days',
+      note: 'Not every day has to be fast or loud. Give yourself permission to slow down, leave things unfinished for tomorrow, and be as patient with yourself as you are with everyone else.',
       dateLabel: '01 / 07 · LANTERN 01',
       portraitUrl: '/images/originals/sip4.webp',
       portraitAlt: 'Sipra Mohanty in a warm champagne-gold tissue saree',
@@ -39,8 +39,8 @@ export const BIRTHDAY_DATA: BirthdayData = {
       id: 'note-02',
       index: '02',
       author: 'Joy',
-      role: 'Laughter After Dusk',
-      note: 'May this year hold more unscripted smiles, warm fairy lights after sunset, and the kind of wholehearted laughter that lingers long after the night winds down.',
+      role: 'For the Good Ones',
+      note: 'When a day feels light, let yourself actually stay in it. Laugh a little louder, save the small moments, and don’t wait for a big occasion to celebrate something good.',
       dateLabel: '01 / 07 · LANTERN 02',
       portraitUrl: '/images/originals/sip28.webp',
       portraitAlt: 'Sipra Mohanty smiling in soft golden-hour mist',
@@ -50,8 +50,8 @@ export const BIRTHDAY_DATA: BirthdayData = {
       id: 'note-03',
       index: '03',
       author: 'Courage',
-      role: 'Every Bold Horizon',
-      note: 'Here is to trusting your own compass—taking on bigger dreams, stepping toward distant horizons with quiet certainty, and never doubting how brightly you belong there.',
+      role: 'For What’s Next',
+      note: 'You don’t need the whole map before taking the next step. Trust what you’ve already figured out, try even when you’re unsure, and remember you’ve handled hard days before.',
       dateLabel: '01 / 07 · LANTERN 03',
       portraitUrl: '/images/originals/sip27.webp',
       portraitAlt: 'Sipra Mohanty framed against a dusk pastel horizon',
@@ -61,8 +61,8 @@ export const BIRTHDAY_DATA: BirthdayData = {
       id: 'note-04',
       index: '04',
       author: 'Light',
-      role: 'Warmth You Carry',
-      note: 'Thank you for being the warmth people remember after the lights dim—generous, grounded, and unmistakably your own. Wishing you a luminous 01/07 and an unforgettable year ahead.',
+      role: 'To Carry With You',
+      note: 'Even after the darkest stretch, the light always finds its way back. This year is going to be a superb one, Sipra—everything that feels uncertain right now will fall into place soon, the right things will find you, and everything is going to be more than okay. Carry that light forward; the best days are already on their way.',
       dateLabel: '01 / 07 · LANTERN 04',
       portraitUrl: '/images/originals/sip18.webp',
       portraitAlt: 'Sipra Mohanty in an evening fairy-light study',
@@ -72,9 +72,9 @@ export const BIRTHDAY_DATA: BirthdayData = {
 
   // Swap: Interactive candle wish reveal copy (used in CandleSurprise)
   wishEyebrow: '01/07 · MAKE A BIRTHDAY WISH',
-  wishTitle: 'Every Good Thing for You, Sipra',
+  wishTitle: 'Just Keep Being You, Sipra',
   wishMessage:
-    'Happy 01/07, Sipra. May this year bring you gentle mornings, fearless builds, warm laughter that lingers past midnight, and every happiness you so effortlessly give to everyone around you.',
+    'Happy 01/07, Sipra. Wishing you a future that feels genuinely yours—kind years ahead, good people, and the freedom to grow at your own pace. Never shrink yourself to fit anywhere; whatever changes around you, just keep being yourself—unhurried, honest, and unmistakably you. It’s more than enough, and everything good will find its way to you.',
   relightLabel: 'Light It Again',
   candleBlessings: [
     {

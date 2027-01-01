@@ -228,4 +228,51 @@ describe('BirthdayTribute (Interactive Twilight Sky Lanterns)', () => {
       expect(btn).toHaveAttribute('aria-pressed', 'false');
     }
   });
+
+  it('shows desktop/mobile lantern cue and supports Prev/Next buttons plus ArrowLeft, ArrowRight, and Escape keys', async () => {
+    renderTribute(true);
+
+    expect(
+      screen.getByText(/Click a lantern to open its birthday note/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Tap a lantern to open its birthday note/i),
+    ).toBeInTheDocument();
+
+    const notes = BIRTHDAY_DATA.memoryNotes;
+    const firstBtn = screen.getByRole('button', {
+      name: new RegExp(`^${notes[0].author} — ${notes[0].role}`, 'i'),
+    });
+
+    fireEvent.click(firstBtn);
+    expect(await screen.findByText(notes[0].note)).toBeInTheDocument();
+    expect(screen.getByText('01 / 04')).toBeInTheDocument();
+
+    // Next button -> note 02
+    fireEvent.click(screen.getByRole('button', { name: /Next wish note/i }));
+    expect(await screen.findByText(notes[1].note)).toBeInTheDocument();
+    expect(screen.getByText('02 / 04')).toBeInTheDocument();
+
+    // Prev button -> back to note 01, then wrap to note 04
+    fireEvent.click(screen.getByRole('button', { name: /Previous wish note/i }));
+    expect(await screen.findByText(notes[0].note)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Previous wish note/i }));
+    expect(await screen.findByText(notes[3].note)).toBeInTheDocument();
+    expect(screen.getByText('04 / 04')).toBeInTheDocument();
+
+    // Keyboard ArrowRight wraps 04 -> 01
+    fireEvent.keyDown(window, { key: 'ArrowRight' });
+    expect(await screen.findByText(notes[0].note)).toBeInTheDocument();
+
+    // Keyboard ArrowLeft wraps 01 -> 04
+    fireEvent.keyDown(window, { key: 'ArrowLeft' });
+    expect(await screen.findByText(notes[3].note)).toBeInTheDocument();
+
+    // Keyboard Escape closes the spotlight card
+    fireEvent.keyDown(window, { key: 'Escape' });
+    await waitFor(() => {
+      expect(screen.queryByTestId('spotlight-lantern')).toBeNull();
+      expect(screen.queryByText(notes[3].note)).toBeNull();
+    });
+  });
 });

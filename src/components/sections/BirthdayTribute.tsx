@@ -1,9 +1,15 @@
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react';
-import { Flame, Sparkles, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Flame, Sparkles, X } from 'lucide-react';
 import { AnimatePresence, LayoutGroup, motion, type Variants } from 'motion/react';
 import { useTheme } from '../../context/ThemeContext';
 import { BIRTHDAY_DATA } from '../../data/birthday';
-import { HerDetails, JhumkaDivider } from '../birthday/HerEvening';
+import {
+  CanopySprig,
+  FairyLightSwag,
+  HerDetails,
+  JhumkaDivider,
+  WhiteBlossom,
+} from '../birthday/HerEvening';
 import { ScrollReveal } from '../react-bits/ScrollReveal';
 import { ShinyText } from '../react-bits/ShinyText';
 import './BirthdayTribute.css';
@@ -367,6 +373,49 @@ export function BirthdayTribute() {
     [activeId, clearExitTimer, prefersReducedMotion, spotlightId],
   );
 
+  const handleStepLantern = useCallback(
+    (delta: -1 | 1) => {
+      const notes = BIRTHDAY_DATA.memoryNotes;
+      if (notes.length <= 1) return;
+      const currentIdx = notes.findIndex(
+        (item) => item.id === (activeId ?? spotlightId),
+      );
+      const safeIdx = currentIdx === -1 ? 0 : currentIdx;
+      const nextNote = notes[(safeIdx + delta + notes.length) % notes.length];
+      if (!nextNote) return;
+      handleToggleLantern(nextNote.id);
+    },
+    [activeId, handleToggleLantern, spotlightId],
+  );
+
+  useEffect(() => {
+    if (activeId === null) return undefined;
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        handleCloseLantern();
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        handleStepLantern(1);
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        handleStepLantern(-1);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeId, handleCloseLantern, handleStepLantern]);
+
   const handleReleaseLantern = useCallback(() => {
     const id = nextLanternIdRef.current++;
     const leftPct = 22 + Math.random() * 56;
@@ -528,6 +577,9 @@ export function BirthdayTribute() {
       </div>
 
       <HerDetails />
+      <FairyLightSwag />
+      <CanopySprig side="left" />
+      <CanopySprig side="right" />
 
       {/* Foreground Content */}
       <div className="relative z-10 mx-auto max-w-[1440px] px-5 pt-10 pb-12 md:px-10 md:pt-14 md:pb-16 lg:px-14">
@@ -577,13 +629,13 @@ export function BirthdayTribute() {
         <LayoutGroup id="birthday-lanterns">
           <div className="flex flex-col">
             {/* Layer 6: 4 interactive hero paper lanterns (permanently mounted; staggered fly-up on scroll into view) */}
-            <div className={spotlightNote ? 'order-2' : 'order-1'}>
+            <div className="order-2">
               <div
                 aria-label="Birthday Wish Lanterns"
                 className={`mx-auto grid max-w-4xl grid-cols-2 place-items-center gap-x-4 md:grid-cols-4 md:items-start md:gap-y-0 ${
                   spotlightNote
                     ? 'mt-8 gap-y-4 md:mt-10 md:gap-x-6'
-                    : 'mt-10 gap-y-8 md:mt-14 md:gap-x-8'
+                    : 'mt-7 gap-y-8 md:mt-9 md:gap-x-8'
                 }`}
               >
                 {BIRTHDAY_DATA.memoryNotes.map((note, idx) => {
@@ -634,14 +686,14 @@ export function BirthdayTribute() {
                             isSelected ? 'Close' : 'Open'
                           } birthday wish.`}
                           onClick={() => handleToggleLantern(note.id)}
-                          className={`group relative flex min-h-[48px] min-w-[48px] flex-col items-center rounded-2xl px-4 py-3 transition-[transform,opacity] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3E5AB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1B1A38] ${
+                          className={`group relative flex min-h-[48px] min-w-[48px] cursor-pointer flex-col items-center rounded-2xl px-4 py-3 transition-[transform,opacity,background-color,box-shadow] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3E5AB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1B1A38] ${
                             prefersReducedMotion ? 'duration-0' : 'duration-300'
                           } ${
                             isSelected
                               ? 'scale-[0.9] bg-[#F3E5AB]/[0.08] opacity-100 ring-1 ring-[#F3E5AB]/70'
                               : isDimmed
-                                ? 'scale-[0.78] opacity-50 hover:scale-[0.86] hover:opacity-85'
-                                : 'hover:scale-105'
+                                ? 'scale-[0.78] opacity-50 hover:scale-[0.86] hover:bg-[#F3E5AB]/[0.05] hover:opacity-85 hover:ring-1 hover:ring-[#F3E5AB]/30'
+                                : 'hover:scale-105 hover:bg-[#F3E5AB]/[0.06] hover:ring-1 hover:ring-[#F3E5AB]/40'
                           }`}
                         >
                           {/* Static radial-gradient halo behind SVG lantern */}
@@ -652,11 +704,11 @@ export function BirthdayTribute() {
                             } ${
                               isSelected
                                 ? 'opacity-100'
-                                : 'opacity-70 group-hover:opacity-95'
+                                : 'opacity-70 group-hover:opacity-100'
                             }`}
                             style={{
                               background:
-                                'radial-gradient(circle, rgba(253, 186, 116, 0.34) 0%, rgba(243, 229, 171, 0.14) 42%, transparent 72%)',
+                                'radial-gradient(circle, rgba(253, 186, 116, 0.38) 0%, rgba(243, 229, 171, 0.16) 44%, transparent 72%)',
                             }}
                           />
 
@@ -684,8 +736,8 @@ export function BirthdayTribute() {
                           <span className="relative z-10 mt-1 font-display text-lg font-semibold tracking-[0.04em] text-[#FFF8E7]">
                             {note.author}
                           </span>
-                          <span className="relative z-10 mt-0.5 font-label text-[10px] uppercase tracking-[0.16em] text-[#F3E5AB]/80">
-                            {note.index}
+                          <span className="relative z-10 mt-0.5 font-label text-[10px] uppercase tracking-[0.16em] text-[#F3E5AB]/75 transition-colors group-hover:text-[#FFF8E7]">
+                            {isSelected ? 'Reading' : `${note.index} · Open`}
                           </span>
                         </button>
                       </div>
@@ -695,12 +747,12 @@ export function BirthdayTribute() {
               </div>
             </div>
 
-            {/* Layer 7: Spotlight focus stage (above strip when active) or hint (below arc when idle) */}
+            {/* Layer 7: Spotlight focus stage OR crisp discoverability cue (both sit above the 4-lantern strip) */}
             <div
               className={
                 spotlightNote
                   ? 'order-1 w-full'
-                  : 'order-2 mx-auto mt-10 max-w-xl md:mt-12'
+                  : 'order-1 mx-auto mt-8 flex justify-center md:mt-10'
               }
             >
               {spotlightNote ? (
@@ -760,6 +812,7 @@ export function BirthdayTribute() {
                           aria-hidden="true"
                           className="pointer-events-none absolute inset-[6px] rounded-[12px] border border-[#D4AF37]/25"
                         />
+                        <WhiteBlossom className="pointer-events-none absolute -right-4 -top-4 h-11 w-14 opacity-95" />
 
                         <motion.div
                           variants={spotlightInnerVariants}
@@ -806,7 +859,7 @@ export function BirthdayTribute() {
                             type="button"
                             aria-label="Close wish card"
                             onClick={handleCloseLantern}
-                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#D4AF37]/40 text-[#44403C] transition-colors hover:bg-[#EDE3CC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8860B]"
+                            className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#D4AF37]/40 text-[#44403C] transition-colors hover:bg-[#EDE3CC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8860B]"
                           >
                             <X className="h-4 w-4" aria-hidden="true" />
                           </button>
@@ -823,10 +876,35 @@ export function BirthdayTribute() {
                         <motion.footer
                           variants={spotlightInnerVariants}
                           custom={prefersReducedMotion}
-                          className="relative mt-6 flex items-center justify-between border-t border-[#D4AF37]/25 pt-3 font-label text-[10px] uppercase tracking-[0.18em] text-[#78716C]"
+                          className="relative mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#D4AF37]/25 pt-3 font-label text-[10px] uppercase tracking-[0.18em] text-[#78716C]"
                         >
                           <span>{spotlightNote.dateLabel}</span>
-                          <span>In Her Own Light</span>
+
+                          <div className="flex items-center gap-2">
+                            <span className="mr-1 hidden text-[#9A7422]/80 sm:inline">
+                              ← → · Esc
+                            </span>
+                            <button
+                              type="button"
+                              aria-label="Previous wish note"
+                              onClick={() => handleStepLantern(-1)}
+                              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#D4AF37]/45 text-[#44403C] transition-colors hover:bg-[#EDE3CC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8860B]"
+                            >
+                              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                            </button>
+                            <span className="min-w-[3rem] text-center tabular-nums text-[#57534E]">
+                              {spotlightNote.index} /{' '}
+                              {String(BIRTHDAY_DATA.memoryNotes.length).padStart(2, '0')}
+                            </span>
+                            <button
+                              type="button"
+                              aria-label="Next wish note"
+                              onClick={() => handleStepLantern(1)}
+                              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#D4AF37]/45 text-[#44403C] transition-colors hover:bg-[#EDE3CC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8860B]"
+                            >
+                              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                            </button>
+                          </div>
                         </motion.footer>
                       </motion.article>
                     ) : null}
@@ -836,7 +914,7 @@ export function BirthdayTribute() {
                 <AnimatePresence>
                   <motion.p
                     key="lantern-hint"
-                    initial={{ opacity: 0, y: 8 }}
+                    initial={{ opacity: 0, y: 6 }}
                     animate={{
                       opacity: 1,
                       y: 0,
@@ -847,9 +925,15 @@ export function BirthdayTribute() {
                       y: -6,
                       transition: { duration: prefersReducedMotion ? 0 : 0.2 },
                     }}
-                    className="text-center font-label text-[11px] uppercase tracking-[0.18em] text-[#F3E5AB]/75"
+                    className="inline-flex items-center gap-2 rounded-full border border-[#F3E5AB]/35 bg-[#F3E5AB]/[0.08] px-4 py-1.5 text-center font-label text-[11px] uppercase tracking-[0.18em] text-[#FFF8E7]/95"
                   >
-                    Tap a lantern to pause it and open its birthday wish
+                    <Sparkles className="h-3 w-3 shrink-0 text-[#FDBA74]" aria-hidden="true" />
+                    <span className="hidden md:inline">
+                      Click a lantern to open its birthday note
+                    </span>
+                    <span className="md:hidden">
+                      Tap a lantern to open its birthday note
+                    </span>
                   </motion.p>
                 </AnimatePresence>
               )}

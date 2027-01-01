@@ -1003,7 +1003,111 @@
   }
 }
 
+/* Breath-revealed memory backdrop (pure opacity + transform, zero blur/mask) */
+.wish-memory-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(1.06);
+  transform-origin: center;
+  transition:
+    opacity 900ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1100ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.wish-memory-backdrop[data-revealed="true"] {
+  opacity: 1;
+  transform: scale(1);
+}
+.wish-memory-stage {
+  position: absolute;
+  inset: -6% 0;
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+}
+.wish-memory-track {
+  display: flex;
+  width: max-content;
+  height: 100%;
+  align-items: stretch;
+  animation: wish-memory-drift 46s linear infinite;
+  backface-visibility: hidden;
+}
+.wish-memory-backdrop[data-paused="true"] .wish-memory-track {
+  animation-play-state: paused;
+}
+.wish-memory-backdrop[data-paused="false"] .wish-memory-track {
+  will-change: transform;
+}
+.wish-memory-group {
+  display: flex;
+  height: 100%;
+  flex-shrink: 0;
+  align-items: stretch;
+  gap: clamp(12px, 1.6vw, 22px);
+  padding-right: clamp(12px, 1.6vw, 22px);
+}
+.wish-memory-frame {
+  position: relative;
+  margin: 0;
+  height: 100%;
+  width: clamp(220px, 24vw, 360px);
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid rgba(216, 199, 155, 0.16);
+  background: #0c1228;
+}
+.wish-memory-img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  opacity: 0.22;
+  filter: sepia(0.28) saturate(0.86) brightness(0.76) contrast(1.04);
+}
+.wish-memory-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 56% 52% at 50% 48%,
+      rgba(12, 18, 40, 0.6) 0%,
+      rgba(12, 18, 40, 0.24) 54%,
+      rgba(7, 11, 26, 0.66) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(12, 18, 40, 0.72) 0%,
+      rgba(12, 18, 40, 0.12) 8%,
+      rgba(12, 18, 40, 0.14) 84%,
+      #070b1a 100%
+    );
+}
+@keyframes wish-memory-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@media (max-width: 767px) {
+  .wish-memory-frame {
+    width: 62vw;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .wish-memory-backdrop {
+    transition: none;
+    transform: none;
+  }
+  .wish-memory-track,
   .wish-string,
   .wish-water,
   .wish-star,

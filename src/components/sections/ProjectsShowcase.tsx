@@ -116,7 +116,6 @@ export function ProjectsShowcase() {
     }
 
     const metrics = {
-      wrapperTop: 0,
       scrollable: 1,
       distance: 0,
       maxIdx: Math.max(0, filteredProjects.length - 1),
@@ -128,16 +127,21 @@ export function ProjectsShowcase() {
       const span = Math.max(distance + 180, window.innerHeight * 0.9);
       const totalHeight = Math.round(stageHeight + span);
       wrapper.style.height = `${totalHeight}px`;
-      const rect = wrapper.getBoundingClientRect();
-      metrics.wrapperTop = rect.top + window.scrollY;
       metrics.scrollable = Math.max(1, totalHeight - stageHeight);
       metrics.distance = distance;
     };
 
     const updateHorizontalProgress = () => {
+      if (metrics.distance === 0) {
+        const measured = Math.max(0, track.scrollWidth - stage.clientWidth);
+        if (measured > 0) {
+          syncMetrics();
+        }
+      }
+      const rect = wrapper.getBoundingClientRect();
       const rawProgress = Math.max(
         0,
-        Math.min(1, (window.scrollY - metrics.wrapperTop) / metrics.scrollable),
+        Math.min(1, -rect.top / metrics.scrollable),
       );
       // Finish horizontal travel slightly before unsticking so the last project rests cleanly in view
       const progress = Math.min(1, rawProgress * 1.08);
@@ -174,11 +178,9 @@ export function ProjectsShowcase() {
     };
 
     const unsubResize = subscribeResize(handleResize);
-    let unsubScroll: (() => void) | null = null;
+    const unsubScroll = subscribeScroll(scheduleProgressUpdate);
     if (lenis) {
       lenis.on('scroll', scheduleProgressUpdate);
-    } else {
-      unsubScroll = subscribeScroll(scheduleProgressUpdate);
     }
 
     const resizeObserver =
@@ -192,7 +194,7 @@ export function ProjectsShowcase() {
       cancelScrollFrame?.();
       cancelScrollFrame = null;
       unsubResize();
-      unsubScroll?.();
+      unsubScroll();
       lenis?.off('scroll', scheduleProgressUpdate);
       resizeObserver?.disconnect();
       wrapper.style.height = '';
@@ -243,7 +245,7 @@ export function ProjectsShowcase() {
     <section
       id="projects"
       aria-label="Selected Works"
-      className="relative z-10 overflow-x-clip border-t border-[#4d4d4d] bg-black px-5 py-12 text-[#ffffff] md:px-10 md:py-16 lg:px-14 [content-visibility:auto] [contain-intrinsic-size:auto_760px]"
+      className="relative z-10 overflow-x-clip border-t border-[#4d4d4d] bg-black px-5 py-12 text-[#ffffff] md:px-10 md:py-16 lg:px-14"
     >
       <div className="relative mx-auto max-w-[1440px]">
         <ScrollReveal

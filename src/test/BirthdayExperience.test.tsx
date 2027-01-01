@@ -254,22 +254,13 @@ describe('Phase 4: BirthdayExperience & CandleSurprise (BDAY-01..04, MODE-03)', 
     expect(confettiMock).toHaveBeenCalledTimes(3);
   });
 
-  it('BDAY-04: extinguishes S candle via keyboard Enter/Space on accessible blow button', () => {
-    vi.useFakeTimers();
+  it('BDAY-04: keeps Blow via Mic prominent and removes the hold-to-blow button and hint pills', () => {
     renderWithProviders(<CandleSurprise />);
 
-    const blowBtn = screen.getByRole('button', {
-      name: /Hold or press to blow/i,
-    });
-    expect(blowBtn).toHaveClass('min-h-[48px]', 'md:min-h-[44px]');
-
-    fireEvent.keyDown(blowBtn, { key: 'Enter' });
-    act(() => {
-      vi.advanceTimersByTime(600);
-    });
-
-    expect(screen.getByTestId('s-candle')).toHaveAttribute('data-lit', 'false');
-    expect(screen.getByText(BIRTHDAY_DATA.wishMessage)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Blow via Mic/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Hold or press to blow/i })).toBeNull();
+    expect(screen.queryByText(/^Swipe$/i)).toBeNull();
+    expect(screen.queryByText(/^Hold$/i)).toBeNull();
   });
 
   it('BDAY-05: renders birthday cake and reveals Happy Birthday, Sipra !! popup + keepsake letter after blowout (no wish jar or blessing cards)', () => {
@@ -294,6 +285,58 @@ describe('Phase 4: BirthdayExperience & CandleSurprise (BDAY-01..04, MODE-03)', 
     expect(confettiMock).toHaveBeenCalledTimes(3);
   });
 
+  it('WISH-PHOTO-01: keeps breath-revealed memory backdrop hidden while lit, blooms sip34/sip19/sip29/sip31/sip30/sip6/sip33 on blowout, resets on Relight, and pauses under reduced motion', () => {
+    const { unmount } = renderWithProviders(<CandleSurprise />);
+
+    const backdrop = screen.getByTestId('wish-memory-backdrop');
+    expect(backdrop).toHaveAttribute('data-revealed', 'false');
+    expect(backdrop).toHaveAttribute('data-paused', 'true');
+
+    const imgSrcs = Array.from(backdrop.querySelectorAll('img')).map((img) =>
+      img.getAttribute('src'),
+    );
+    for (const file of [
+      'sip34.webp',
+      'sip19.webp',
+      'sip29.webp',
+      'sip31.webp',
+      'sip30.webp',
+      'sip6.webp',
+      'sip33.webp',
+    ]) {
+      expect(imgSrcs).toContain(`/images/originals/${file}`);
+    }
+    expect(imgSrcs).not.toContain('/images/originals/sip20.webp');
+
+    const stage = screen.getByTestId('candle-stage');
+    fireEvent.pointerDown(stage, { pointerId: 4, clientX: 20 });
+    fireEvent.pointerMove(stage, { pointerId: 4, clientX: 160 });
+    fireEvent.pointerUp(stage, { pointerId: 4, clientX: 160 });
+
+    expect(backdrop).toHaveAttribute('data-revealed', 'true');
+    expect(backdrop).toHaveAttribute('data-paused', 'false');
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: new RegExp(BIRTHDAY_DATA.relightLabel, 'i'),
+      }),
+    );
+    expect(backdrop).toHaveAttribute('data-revealed', 'false');
+    expect(backdrop).toHaveAttribute('data-paused', 'true');
+    unmount();
+
+    mockMatchMedia(true);
+    renderWithProviders(<CandleSurprise />);
+    const reducedBackdrop = screen.getByTestId('wish-memory-backdrop');
+    const reducedStage = screen.getByTestId('candle-stage');
+    fireEvent.pointerDown(reducedStage, { pointerId: 5, clientX: 20 });
+    fireEvent.pointerMove(reducedStage, { pointerId: 5, clientX: 160 });
+    fireEvent.pointerUp(reducedStage, { pointerId: 5, clientX: 160 });
+
+    expect(reducedBackdrop).toHaveAttribute('data-revealed', 'true');
+    expect(reducedBackdrop).toHaveAttribute('data-paused', 'true');
+  });
+
   it('D-09: CandleSurprise section includes overflow-x-clip and 44px+ touch targets', () => {
     renderWithProviders(<CandleSurprise />);
 
@@ -303,10 +346,6 @@ describe('Phase 4: BirthdayExperience & CandleSurprise (BDAY-01..04, MODE-03)', 
     expect(screen.queryByTestId('candle-top-echo')).toBeNull();
 
     const micBtn = screen.getByRole('button', { name: /Blow via Mic/i });
-    const blowBtn = screen.getByRole('button', {
-      name: /Hold or press to blow/i,
-    });
     expect(micBtn).toHaveClass('min-h-[48px]', 'min-w-[48px]', 'md:min-h-[44px]');
-    expect(blowBtn).toHaveClass('min-h-[48px]', 'min-w-[48px]', 'md:min-h-[44px]');
   });
 });

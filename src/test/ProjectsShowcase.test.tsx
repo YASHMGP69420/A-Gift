@@ -125,8 +125,8 @@ describe('ProjectsShowcase & ProjectDrawer (SHOW-02, SHOW-03, MOTN-05)', () => {
       expect(screen.getByAltText(project.coverAlt)).toBeInTheDocument();
     }
 
-    expect(container.querySelectorAll('.aspect-\\[4\\/5\\]').length).toBe(3);
-    expect(container.querySelectorAll('.aspect-\\[16\\/10\\]').length).toBe(3);
+    expect(container.querySelectorAll('.md\\:aspect-\\[4\\/5\\]').length).toBe(3);
+    expect(container.querySelectorAll('.md\\:aspect-\\[16\\/10\\]').length).toBe(3);
     unmount();
 
     mockMedia({ hoverFine: false, reducedMotion: false, desktop: false });

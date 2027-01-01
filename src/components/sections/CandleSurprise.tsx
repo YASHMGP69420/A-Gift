@@ -6,14 +6,12 @@ import {
   useRef,
   useState,
   type CSSProperties,
-  type KeyboardEvent,
   type PointerEvent,
 } from 'react';
 import { motion } from 'motion/react';
 import {
   Mic,
   RotateCcw,
-  Wind,
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { BIRTHDAY_DATA } from '../../data/birthday';
@@ -23,7 +21,7 @@ import {
   unlockBirthdayAudio,
 } from '../../services/birthdayAudio';
 import { fireEditorialConfetti } from '../../services/editorialConfetti';
-import { JhumkaDivider, ShootingStars } from '../birthday/HerEvening';
+import { IkatDivider, JhumkaDivider, ShootingStars, WhiteBlossom } from '../birthday/HerEvening';
 import { JhumkaStrings } from '../birthday/JhumkaStrings';
 import GlassSurface from '../react-bits/GlassSurface';
 import { ShinyText } from '../react-bits/ShinyText';
@@ -62,6 +60,19 @@ const WISH_BOKEH: ReadonlyArray<{
   { left: '80%', top: '10%', size: 'clamp(180px, 26vw, 340px)', bg: 'radial-gradient(circle, rgba(243, 229, 171, 0.13) 0%, transparent 70%)', delay: '-3s' },
   { left: '4%', top: '62%', size: 'clamp(160px, 22vw, 310px)', bg: 'radial-gradient(circle, rgba(253, 186, 116, 0.1) 0%, transparent 70%)', delay: '-5s' },
   { left: '76%', top: '58%', size: 'clamp(170px, 24vw, 320px)', bg: 'radial-gradient(circle, rgba(147, 197, 253, 0.11) 0%, transparent 70%)', delay: '-2s' },
+];
+
+const WISH_MEMORY_PHOTOS: ReadonlyArray<{
+  src: string;
+  objectPosition: string;
+}> = [
+  { src: '/images/originals/sip34.webp', objectPosition: '50% 22%' },
+  { src: '/images/originals/sip19.webp', objectPosition: '50% 26%' },
+  { src: '/images/originals/sip29.webp', objectPosition: '50% 24%' },
+  { src: '/images/originals/sip31.webp', objectPosition: '50% 28%' },
+  { src: '/images/originals/sip30.webp', objectPosition: '50% 24%' },
+  { src: '/images/originals/sip6.webp', objectPosition: '50% 20%' },
+  { src: '/images/originals/sip33.webp', objectPosition: '50% 24%' },
 ];
 
 function WishCornerBotanical({ className }: { className: string }) {
@@ -149,7 +160,6 @@ const DEFAULT_PALETTE: LookPalette = {
 const TICK_MS = 50;
 const HOLD_INCREMENT = 5; // +5 per 50ms => 1000ms full hold
 const DECAY_DECREMENT = 4;
-const SWEEP_INCREMENT = 10; // +10 per 50ms => 500ms accessible sweep
 const SWIPE_COMPLETE_PX = 120;
 const MIC_AVG_THRESHOLD = 36;
 const MIC_LEVEL_THRESHOLD = 0.72;
@@ -193,7 +203,6 @@ export function CandleSurprise() {
 
   const [breathProgress, setBreathProgress] = useState(0);
   const [isExtinguished, setIsExtinguished] = useState(false);
-  const [isHolding, setIsHolding] = useState(false);
   const [pointerOffset, setPointerOffset] = useState(0);
   const [micActive, setMicActive] = useState(false);
   const [micCountdown, setMicCountdown] = useState<number | null>(null);
@@ -262,7 +271,6 @@ export function CandleSurprise() {
       stopMic();
       isPointerActiveRef.current = false;
       swipeStartXRef.current = null;
-      setIsHolding(false);
       setIsExtinguished(true);
 
       if (!hasFiredWishRef.current) {
@@ -306,18 +314,6 @@ export function CandleSurprise() {
     }, TICK_MS);
   }, [clearBreathTimer]);
 
-  const startAccessibleSweep = useCallback(() => {
-    if (isExtinguished) {
-      return;
-    }
-    unlockBirthdayAudio();
-    clearBreathTimer();
-    setIsHolding(true);
-    intervalRef.current = window.setInterval(() => {
-      setBreathProgress((prev) => clamp(prev + SWEEP_INCREMENT, 0, 100));
-    }, TICK_MS);
-  }, [isExtinguished, clearBreathTimer]);
-
   const handleStagePointerDown = (event: PointerEvent<HTMLDivElement>) => {
     const targetEl = event.target as HTMLElement | null;
     if (targetEl?.closest('button, a, input, [role="button"]')) {
@@ -334,7 +330,6 @@ export function CandleSurprise() {
     }
     isPointerActiveRef.current = true;
     swipeStartXRef.current = event.clientX;
-    setIsHolding(true);
     startHoldTimer();
   };
 
@@ -367,7 +362,6 @@ export function CandleSurprise() {
     }
     isPointerActiveRef.current = false;
     swipeStartXRef.current = null;
-    setIsHolding(false);
 
     if (!isExtinguished) {
       startDecayTimer();
@@ -382,13 +376,6 @@ export function CandleSurprise() {
     }
   };
 
-  const handleBlowButtonKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      startAccessibleSweep();
-    }
-  };
-
   const handleRelight = () => {
     clearBreathTimer();
     stopMic();
@@ -398,7 +385,6 @@ export function CandleSurprise() {
     hasFiredWishRef.current = false;
     prevLitRef.current = true;
     particlesRef.current = [];
-    setIsHolding(false);
     setPointerOffset(0);
     setBreathProgress(0);
     setIsExtinguished(false);
@@ -756,6 +742,35 @@ export function CandleSurprise() {
       }`}
     >
       <div aria-hidden="true" className="wish-sky">
+        <div
+          aria-hidden="true"
+          data-testid="wish-memory-backdrop"
+          data-revealed={isExtinguished ? 'true' : 'false'}
+          data-paused={isExtinguished && isInView && !prefersReducedMotion ? 'false' : 'true'}
+          className="wish-memory-backdrop"
+        >
+          <div className="wish-memory-stage">
+            <div className="wish-memory-track">
+              {[0, 1].map((dup) => (
+                <div key={dup} className="wish-memory-group">
+                  {WISH_MEMORY_PHOTOS.map((photo) => (
+                    <figure key={`${dup}-${photo.src}`} className="wish-memory-frame">
+                      <img
+                        src={photo.src}
+                        alt=""
+                        loading="eager"
+                        decoding="async"
+                        style={{ objectPosition: photo.objectPosition }}
+                        className="wish-memory-img"
+                      />
+                    </figure>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="wish-memory-vignette" />
+        </div>
         <svg className="wish-water" viewBox="0 0 1200 900" preserveAspectRatio="none">
           {Array.from({ length: 12 }, (_, k) => (
             <path key={k} d={`M${(k * 457) % 1100} ${50 + k * 68}h${40 + ((k * 53) % 110)}`} />
@@ -909,13 +924,6 @@ export function CandleSurprise() {
               </h2>
             </div>
             <p className="wish-line">Close your eyes, Sipra — and let the light carry it.</p>
-            <div className="wish-hints" aria-hidden="true">
-              <span className="wish-hint-chip">Swipe</span>
-              <span className="wish-hint-sep" />
-              <span className="wish-hint-chip">Hold</span>
-              <span className="wish-hint-sep" />
-              <span className="wish-hint-chip">Blow via Mic</span>
-            </div>
           </>
         )}
       </div>
@@ -1653,25 +1661,6 @@ export function CandleSurprise() {
                             : 'Blow via Mic'}
                       </span>
                     </button>
-                    <span aria-hidden="true" className="wish-dock-divider" />
-                    <button
-                      type="button"
-                      data-cursor="BLOW"
-                      onClick={startAccessibleSweep}
-                      onKeyDown={handleBlowButtonKeyDown}
-                      aria-pressed={isHolding}
-                      className="wish-btn-secondary min-h-[48px] min-w-[48px] md:min-h-[44px]"
-                    >
-                      {breathProgress > 0 && (
-                        <span
-                          aria-hidden="true"
-                          className="wish-btn-progress"
-                          style={{ transform: `scaleX(${clamp(breathProgress, 0, 100) / 100})` }}
-                        />
-                      )}
-                      <Wind className="relative z-10 h-4 w-4" aria-hidden="true" />
-                      <span className="relative z-10">Hold or press to blow</span>
-                    </button>
                   </>
                 ) : (
                   <button
@@ -1714,6 +1703,8 @@ export function CandleSurprise() {
               <span aria-hidden="true" className="wish-corner wish-corner--bl" />
               <span aria-hidden="true" className="wish-corner wish-corner--br" />
               <div aria-hidden="true" className="wish-seal">SM</div>
+              <WhiteBlossom className="pointer-events-none absolute right-5 top-4 opacity-80" />
+              <IkatDivider className="relative mb-3" />
               <p className="relative mb-2 font-label text-[11px] uppercase tracking-[0.26em] text-[#AEB6CC]">
                 01 / 07 · A Note for You
               </p>

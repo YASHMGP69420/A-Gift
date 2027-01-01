@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useTheme } from '../../context/ThemeContext';
 import { subscribeFrame, subscribePointerMove } from '../../services/frameHub';
+import { clearPetals } from '../fun/petals';
 
 interface ConfettiPiece {
   x: number;
@@ -163,6 +164,14 @@ export function BirthdayParticles() {
       if (time - lastZoneCheck >= 80) {
         lastZoneCheck = time;
         targetAlpha = resolveTargetAlpha();
+        if (targetAlpha === 0) {
+          if (document.documentElement.dataset.quietZone !== 'true') {
+            document.documentElement.dataset.quietZone = 'true';
+            clearPetals();
+          }
+        } else if (document.documentElement.dataset.quietZone === 'true') {
+          delete document.documentElement.dataset.quietZone;
+        }
       }
 
       // Quick fade-out (~0.65s) so no stray confetti lingers over quiet sections; gentle fade-in (~1.1s)
@@ -268,6 +277,7 @@ export function BirthdayParticles() {
       document.removeEventListener('mouseleave', onPointerLeave);
       unsubPointerMove();
       window.removeEventListener('resize', resize);
+      delete document.documentElement.dataset.quietZone;
     };
   }, [prefersReducedMotion]);
 

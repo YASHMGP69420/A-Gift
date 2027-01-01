@@ -8,6 +8,7 @@ export function dropPetal(
   color: string,
   { dx, dy, fall, size = 1, duration = 900 }: { dx: number; dy: number; fall: number; size?: number; duration?: number },
 ) {
+  if (document.documentElement.dataset.quietZone === 'true') return;
   if (document.querySelectorAll('[data-cursor-petal]').length >= MAX_PETALS) return;
   const petal = document.createElement('span');
   if (typeof petal.animate !== 'function') return;
